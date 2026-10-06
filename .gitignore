@@ -1,0 +1,22 @@
+# Dependencias y compilaciones
+node_modules/
+dist/
+.astro/
+coverage/
+.cache/
+
+# Configuración privada y registros
+.env
+.env.*
+!.env.example
+*.log
+
+# Archivos locales de editores y sistema
+.DS_Store
+Thumbs.db
+.idea/
+*.tsbuildinfo
+
+# Originales duplicados: los recursos de la app se versionan en public/uct-logo/
+/uct_logo_animado/*.gif
+/uct_logo_animado/*.png

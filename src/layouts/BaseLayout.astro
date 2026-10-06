@@ -1,0 +1,49 @@
+---
+import '../styles/global.css';
+import LoadingOverlay from '../components/LoadingOverlay.astro';
+interface Props { title: string; simulateInitialLoad?: boolean; }
+const { title, simulateInitialLoad = true } = Astro.props;
+---
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="description" content="Mockup mobile de la Universidad Católica de Temuco." />
+    <title>{title}</title>
+  </head>
+  <body>
+    <div id="page-content" data-initial-load={String(simulateInitialLoad)}><slot /></div>
+    <LoadingOverlay />
+    <noscript><style>.loading-overlay { display: none !important; }</style></noscript>
+  </body>
+</html>
+
+<script>
+  import { withLoading } from '../scripts/loading';
+
+  // Transición de salida común para enlaces internos, preservando clics modificados.
+  document.addEventListener('click', (event) => {
+    if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    const link = (event.target as Element)?.closest<HTMLAnchorElement>('a[href]');
+    if (!link || link.target || link.hasAttribute('download')) return;
+    const destination = new URL(link.href);
+    if (destination.origin !== location.origin || destination.pathname === location.pathname) return;
+    event.preventDefault();
+    const content = document.getElementById('page-content');
+    if (!content || content.dataset.navigating === 'true') return;
+    content.dataset.navigating = 'true';
+    void content.animate([{ opacity: 1 }, { opacity: 0 }], {
+      duration: 180, easing: 'ease-out', fill: 'forwards',
+    }).finished.then(() => location.assign(destination.href));
+  });
+
+  // El layout decide la simulación inicial; el componente solo presenta la carga.
+  if (document.getElementById('page-content')?.dataset.initialLoad === 'true') {
+    void withLoading(() => new Promise<void>((resolve) => {
+      const finish = () => window.setTimeout(resolve, 3500);
+      if (document.readyState === 'complete') finish();
+      else window.addEventListener('load', finish, { once: true });
+    }));
+  }
+</script>

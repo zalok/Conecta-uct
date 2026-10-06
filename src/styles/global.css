@@ -1,0 +1,37 @@
+/* Colores base definidos para el mockup UCT. */
+:root {
+  --color-background: #ffffff;
+  --color-surface: #ffffff;
+  --color-text: #20252b;
+  --color-muted: #59616b;
+  --color-primary: #01568e;
+  --color-border: #e1e4e8;
+  --radius-card: 24px;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  color: var(--color-text);
+  background: var(--color-background);
+  font-synthesis: none;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+#page-content { animation: page-enter 260ms ease-out both; }
+@keyframes page-enter { from { opacity: 0; } to { opacity: 1; } }
+.app-shell {
+  width: 100%;
+  max-width: 480px;
+  min-height: 100svh;
+  margin-inline: auto;
+  padding: max(28px, env(safe-area-inset-top)) 24px max(24px, env(safe-area-inset-bottom));
+  background: var(--color-surface);
+}
+.app-header { display: flex; align-items: center; gap: 12px; color: var(--color-primary); }
+.app-header p { margin: 0; font-size: 14px; line-height: 1.5; }
+.brand-mark { display: grid; place-items: center; width: 52px; height: 52px; border: 1px solid var(--color-border); border-radius: 16px; font-weight: 750; }
+.welcome { padding-block: 16px 28px; }
+.eyebrow { font-size: 11px; letter-spacing: 0.14em; font-weight: 700; }
+h1 { margin: 18px 0; font-size: clamp(32px, 9vw, 42px); line-height: 1.12; letter-spacing: -0.04em; }
+h2 { font-size: 22px; line-height: 1.25; letter-spacing: -0.02em; }
+.welcome > p:last-child, .status-card p { color: var(--color-muted); font-size: 15px; line-height: 1.7; }
+.status-card { padding: 24px; border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-background); }
+.status-label { font-size: 12px; font-weight: 650; color: var(--color-primary); }
+footer { padding-top: 48px; color: var(--color-muted); font-size: 12px; line-height: 1.6; }
