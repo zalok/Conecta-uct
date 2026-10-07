@@ -5,6 +5,7 @@ export interface Docente {
   unidadAcademica: string;
   email: string;
   ubicacion: string;
+  buildingId?: string;
   areas: string[];
   modalidadHabitual: string;
 }
@@ -27,6 +28,7 @@ export interface SolicitudAtencion {
   docenteNombre: string;
   docenteCargo: string;
   unidadAcademica: string;
+  buildingId?: string;
   bloqueId: string;
   fechaTexto: string;
   horarioTexto: string;
@@ -44,7 +46,8 @@ export const docentes: Docente[] = [
     cargo: 'Jefatura de Carrera',
     unidadAcademica: 'Ingeniería Civil en Informática',
     email: 'docente1@example.invalid',
-    ubicacion: 'Campus San Juan Pablo II · Edificio C, Oficina 302',
+    ubicacion: 'Campus San Juan Pablo II · Edificio CT, Oficina 302',
+    buildingId: 'bld-ct',
     areas: ['Malla Curricular', 'Convalidaciones', 'Prácticas y Titulación'],
     modalidadHabitual: 'Presencial y Virtual',
   },
@@ -54,7 +57,8 @@ export const docentes: Docente[] = [
     cargo: 'Profesor',
     unidadAcademica: 'Departamento de Tecnologías de Información',
     email: 'docente2@example.invalid',
-    ubicacion: 'Campus San Juan Pablo II · Edificio B, Oficina 204',
+    ubicacion: 'Campus San Juan Pablo II · Edificio CT, Oficina 204',
+    buildingId: 'bld-ct',
     areas: ['Bases de Datos', 'Arquitectura de Software', 'Dudas de Cátedra'],
     modalidadHabitual: 'Presencial',
   },
@@ -64,7 +68,8 @@ export const docentes: Docente[] = [
     cargo: 'Profesor',
     unidadAcademica: 'Departamento de Computación y Métodos Cuantitativos',
     email: 'docente3@example.invalid',
-    ubicacion: 'Campus San Francisco · Edificio Central, Oficina 110',
+    ubicacion: 'Campus San Juan Pablo II · Edificio CT+, Oficina 110',
+    buildingId: 'bld-ct-plus',
     areas: ['Inteligencia Artificial', 'Algoritmos y Complejidad', 'Tesis de Pregrado'],
     modalidadHabitual: 'Presencial y Virtual',
   },
@@ -74,7 +79,8 @@ export const docentes: Docente[] = [
     cargo: 'Jefatura de Carrera',
     unidadAcademica: 'Arquitectura y Urbanismo',
     email: 'docente4@example.invalid',
-    ubicacion: 'Campus San Juan Pablo II · Taller de Diseño 4',
+    ubicacion: 'Campus San Juan Pablo II · Edificio Artes y Arquitectura, Taller 4',
+    buildingId: 'bld-artes-arq',
     areas: ['Orientación Académica', 'Taller de Egreso', 'Gestión Estudiantil'],
     modalidadHabitual: 'Presencial',
   },
@@ -84,7 +90,8 @@ export const docentes: Docente[] = [
     cargo: 'Profesor',
     unidadAcademica: 'Departamento de Ciencias Matemáticas y Físicas',
     email: 'docente5@example.invalid',
-    ubicacion: 'Campus San Francisco · Edificio A, Oficina 105',
+    ubicacion: 'Campus San Juan Pablo II · Edificio EB, Sala 105',
+    buildingId: 'bld-eb',
     areas: ['Cálculo y Álgebra', 'Métodos Numéricos', 'Preparación de Exámenes'],
     modalidadHabitual: 'Presencial',
   },
@@ -221,6 +228,7 @@ export const solicitudesIniciales: SolicitudAtencion[] = [
     docenteNombre: 'Dr. Docente Ejemplo 1',
     docenteCargo: 'Jefatura de Carrera',
     unidadAcademica: 'Ingeniería Civil en Informática',
+    buildingId: 'bld-ct',
     bloqueId: 'blk-01',
     fechaTexto: 'Lunes 12 de Octubre',
     horarioTexto: '10:00 - 10:30 hrs',
@@ -236,6 +244,7 @@ export const solicitudesIniciales: SolicitudAtencion[] = [
     docenteNombre: 'Mg. Docente Ejemplo 2',
     docenteCargo: 'Profesor',
     unidadAcademica: 'Departamento de Tecnologías de Información',
+    buildingId: 'bld-ct',
     bloqueId: 'blk-05',
     fechaTexto: 'Jueves 15 de Octubre',
     horarioTexto: '14:30 - 15:00 hrs',
