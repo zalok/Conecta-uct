@@ -1,10 +1,7 @@
----
-import { LOADING_FILL_MS } from '../scripts/loading';
----
-<div id="loading-overlay" class="loading-overlay" hidden style={`--loading-fill-duration: ${LOADING_FILL_MS}ms`} role="status" aria-live="polite" aria-label="Carga en curso">
+<div id="loading-overlay" class="loading-overlay" hidden role="status" aria-live="polite" aria-label="Carga en curso">
   <div class="loading-fill" aria-hidden="true"></div>
   <div class="loading-content">
-    <img src="/uct-logo/uct_animated_logo.gif" width="1490" height="623" alt="" class="loading-logo" />
+    <img data-loading-logo data-src="/uct-logo/uct_animated_logo.gif" width="1490" height="623" alt="" class="loading-logo" />
     <span id="loading-label">Cargando…</span>
   </div>
 </div>
@@ -20,10 +17,10 @@ import { LOADING_FILL_MS } from '../scripts/loading';
     cursor: wait;
   }
   .loading-overlay[hidden] { display: none; }
-  .loading-fill { position: absolute; inset: 0; background: var(--color-primary); transform-origin: bottom; animation: fill-screen var(--loading-fill-duration) cubic-bezier(0.22, 1, 0.36, 1) both; }
-  .loading-content { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; height: 100%; padding: 24px; animation: reveal-logo 200ms ease-out var(--loading-fill-duration) both; }
+  .loading-fill { position: absolute; inset: 0; background: var(--color-primary); transform-origin: bottom; transform: scaleY(0); }
+  .loading-content { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; height: 100%; padding: 24px; opacity: 0; }
+  .loading-overlay[data-loading-ready] .loading-content { animation: reveal-logo 200ms ease-out both; }
   .loading-logo { display: block; width: min(280px, 75vw); height: auto; }
   span { font-size: 14px; }
-  @keyframes fill-screen { from { transform: scaleY(0); } to { transform: scaleY(1); } }
   @keyframes reveal-logo { from { opacity: 0; } to { opacity: 1; } }
 </style>

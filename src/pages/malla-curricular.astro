@@ -1,8 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHeader from '../components/PageHeader.astro';
-import SemesterBlock from '../components/SemesterBlock.astro';
-import { semesters } from '../data/curriculum';
+import CurriculumPlanner from '../components/CurriculumPlanner.astro';
 ---
 <BaseLayout title="Malla curricular · UCT" simulateInitialLoad={false}>
   <div class="curriculum-page">
@@ -10,89 +9,20 @@ import { semesters } from '../data/curriculum';
     <main>
       <a class="back-link" href="/">← Volver al inicio</a>
       <section class="curriculum-intro" aria-labelledby="curriculum-title">
-        <p class="intro-label">TU RECORRIDO ACADÉMICO</p>
         <h1 id="curriculum-title">Malla curricular</h1>
-        <p class="intro-description">Un semestre a la vez.<br />Explora el camino de tu formación.</p>
-        <div class="intro-stats"><span><strong>10</strong> semestres</span><span><strong>{semesters.reduce((total, block) => total + block.courses.length, 0)}</strong> asignaturas</span></div>
-        <span class="intro-decoration" aria-hidden="true">↗</span>
+        <button type="button" id="show-tutorial">¿Cómo funciona?</button>
       </section>
-      <nav class="semester-picker" aria-label="Ir a un semestre">
-        {semesters.map(({ semester }) => <button type="button" data-semester={semester} aria-label={`Ir al semestre ${semester}`} aria-controls="curriculum-courses" aria-pressed={semester === 1 ? 'true' : 'false'}>{String(semester).padStart(2, '0')}</button>)}
-      </nav>
-      <div class="curriculum-controls">
-        <p id="scroll-hint">Desliza de izquierda a derecha para recorrer los semestres.</p>
-        <div class="scroll-buttons">
-          <button id="previous-semester" type="button" aria-label="Ver semestre anterior" aria-controls="curriculum-courses">←</button>
-          <button id="next-semester" type="button" aria-label="Ver semestre siguiente" aria-controls="curriculum-courses">→</button>
-        </div>
-      </div>
-      <div class="semester-list" id="curriculum-courses" tabindex="0" role="region" aria-label="Semestres de la malla curricular" aria-describedby="scroll-hint">
-        {semesters.map(({ semester, courses }) => <SemesterBlock semester={semester} courses={courses} />)}
-      </div>
+      <CurriculumPlanner />
+      <noscript><p>Activa JavaScript para registrar tu avance y organizar la planificación local.</p></noscript>
     </main>
   </div>
 </BaseLayout>
 
-<script>
-  import { withLoading } from '../scripts/loading';
-
-  const courses = document.getElementById('curriculum-courses');
-  const previous = document.getElementById('previous-semester') as HTMLButtonElement;
-  const next = document.getElementById('next-semester') as HTMLButtonElement;
-  const blocks = Array.from(document.querySelectorAll<HTMLElement>('.semester-block'));
-  const semesterButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-semester]'));
-  const step = () => blocks.length > 1 ? blocks[1].offsetLeft - blocks[0].offsetLeft : 228;
-  function updateControls() {
-    if (!courses) return;
-    previous.disabled = courses.scrollLeft <= 1;
-    next.disabled = courses.scrollLeft >= courses.scrollWidth - courses.clientWidth - 1;
-    const selectedIndex = Math.min(blocks.length - 1, Math.round(courses.scrollLeft / step()));
-    semesterButtons.forEach((button, index) => button.setAttribute('aria-pressed', String(index === selectedIndex)));
-  }
-  previous.addEventListener('click', () => courses?.scrollBy({ left: -step(), behavior: 'smooth' }));
-  next.addEventListener('click', () => courses?.scrollBy({ left: step(), behavior: 'smooth' }));
-  semesterButtons.forEach((button, index) => button.addEventListener('click', () => {
-    courses?.scrollTo({ left: index * step(), behavior: 'smooth' });
-  }));
-  courses?.addEventListener('scroll', updateControls, { passive: true });
-  window.addEventListener('resize', updateControls);
-  if (courses) courses.hidden = true;
-  void withLoading(() => new Promise<void>((resolve) => {
-    window.setTimeout(resolve, 3500);
-  }), 'Cargando cursos…').finally(() => {
-    if (courses) courses.hidden = false;
-    updateControls();
-  });
-</script>
-
 <style>
-  .curriculum-page { min-height: 100svh; background: var(--color-surface); }
-  main { width: 100%; max-width: 1200px; margin-inline: auto; padding: 24px 24px max(32px, env(safe-area-inset-bottom)); }
+  .curriculum-page { min-height: 100svh; background: transparent; }
+  main { --curriculum-gutter: clamp(20px, 4vw, 24px); width: 100%; max-width: 1200px; margin-inline: auto; padding: 24px max(var(--curriculum-gutter), env(safe-area-inset-right)) max(32px, env(safe-area-inset-bottom)) max(var(--curriculum-gutter), env(safe-area-inset-left)); }
   .back-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-primary); text-decoration: none; font-size: 14px; }
   .back-link:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 4px; }
-  .curriculum-intro { position: relative; overflow: hidden; margin: 16px 0 24px; padding: 28px; border: 1px solid #e0edf5; border-radius: 26px; background: linear-gradient(120deg, #f0f7fc, #ffffff); }
-  .intro-label { margin: 0 0 14px; color: var(--color-primary); font-size: 10px; letter-spacing: 0.16em; font-weight: 750; }
-  h1 { position: relative; z-index: 1; margin: 0 0 14px; color: var(--color-primary); font-size: clamp(30px, 7vw, 44px); }
-  .intro-description { position: relative; z-index: 1; margin: 0; color: var(--color-muted); font-size: 14px; line-height: 1.65; }
-  .intro-stats { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
-  .intro-stats span { padding: 9px 12px; border: 1px solid #dceaf3; border-radius: 10px; background: #ffffff; color: var(--color-muted); font-size: 12px; }
-  .intro-stats strong { color: var(--color-primary); margin-right: 4px; }
-  .intro-decoration { position: absolute; right: 20px; bottom: -45px; color: #dcecf7; font-size: 210px; line-height: 1; }
-  .semester-picker { display: flex; gap: 8px; overflow-x: auto; padding: 4px 0 12px; margin-bottom: 12px; }
-  .semester-picker button { flex: 0 0 44px; height: 44px; border: 1px solid #dce7ee; border-radius: 12px; background: #ffffff; color: var(--color-primary); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; transition: background 200ms ease, color 200ms ease, transform 200ms ease; }
-  .semester-picker button[aria-pressed='true'] { background: var(--color-primary); color: #ffffff; border-color: var(--color-primary); }
-  .semester-picker button:hover { transform: translateY(-2px); }
-  .semester-picker button:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
-  .semester-list { position: relative; display: flex; align-items: flex-start; gap: 20px; overflow-x: auto; padding: 4px 4px 20px; scroll-snap-type: x proximity; scroll-behavior: smooth; scrollbar-color: #96bcd4 #f0f6fa; scrollbar-width: thin; animation: courses-enter 300ms ease-out; }
-  .semester-list[hidden] { display: none; }
-  .semester-list::after { content: ''; flex: 0 0 max(0px, calc(100% - 228px)); }
-  .semester-list:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 4px; }
-  .curriculum-controls { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
-  .curriculum-controls p { margin: 0; color: var(--color-muted); font-size: 13px; line-height: 1.5; }
-  .scroll-buttons { display: flex; gap: 8px; }
-  .scroll-buttons button { width: 44px; height: 44px; border: 1px solid var(--color-border); border-radius: 12px; background: #ffffff; color: var(--color-primary); font-size: 22px; cursor: pointer; transition: background 180ms ease, opacity 180ms ease; }
-  .scroll-buttons button:hover:not(:disabled) { background: #edf4f9; }
-  .scroll-buttons button:disabled { opacity: 0.35; cursor: default; }
-  .scroll-buttons button:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; }
-  @keyframes courses-enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  .curriculum-intro { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin: 12px 0 20px; }
+  h1 { margin: 0; color: var(--color-primary); font-size: clamp(26px, 6vw, 36px); }
 </style>

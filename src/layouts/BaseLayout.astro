@@ -13,6 +13,7 @@ const { title, simulateInitialLoad = true } = Astro.props;
     <title>{title}</title>
   </head>
   <body>
+    <div class="app-background" aria-hidden="true"></div>
     <div id="page-content" data-initial-load={String(simulateInitialLoad)}><slot /></div>
     <LoadingOverlay />
     <noscript><style>.loading-overlay { display: none !important; }</style></noscript>

@@ -1,0 +1,115 @@
+<dialog id="planner-tutorial" class="planner-tutorial" aria-labelledby="tutorial-title">
+  <div class="tutorial-top"><span>GUÍA DE LA MALLA</span><button type="button" id="close-tutorial" aria-label="Cerrar tutorial">✕</button></div>
+  <p id="tutorial-step-count" class="tutorial-step-count" role="status" aria-live="polite">Paso 1 de 5</p>
+  <h2 id="tutorial-title" tabindex="-1">Conoce tu malla</h2>
+  <div id="tutorial-step-content">
+  <section data-tutorial-step data-title="Conoce tu malla">
+    <p>En <strong>Mi malla</strong> puedes consultar los diez semestres y marcar ramos como pasados hipotéticamente. El avance se carga desde un expediente simulado de solo lectura.</p>
+    <ol>
+      <li><strong>Recorre los semestres:</strong> desliza horizontalmente o utiliza las flechas y los números para ir a uno en particular.</li>
+      <li><strong>Lee cada tarjeta:</strong> muestra el código, nombre completo, créditos y estado del ramo.</li>
+      <li><strong>Consulta tu avance:</strong> el resumen cuenta tus aprobados. Abre Mi avance y mención para ver también cursando, reprobados y pendientes.</li>
+    </ol>
+    <p class="tutorial-tip">Los aprobados vienen del expediente. Seleccionar o deslizar nunca cambia el avance académico.</p>
+  </section>
+  <section data-tutorial-step data-title="Marca lo pasado en la simulación" hidden>
+  <p>En Mi malla, toca un ramo encendido para <strong>considerarlo pasado y tachar toda su tarjeta</strong>. No significa que lo tomarás ni suma créditos. Los ramos que completen todos sus prerrequisitos se encenderán. Tócalo de nuevo para volverlo a pendiente. Mantén presionada una tarjeta durante 600 ms o enfoca su contenedor y pulsa Enter o Espacio para consultar sus requisitos y desbloqueos.</p>
+  <div class="gesture-instructions"><span>+ Un toque = Pasado simulado</span><span>✓ Otro toque = Pendiente</span></div>
+  <p class="practice-label">Pruébalo aquí. Este ejemplo no cambia tus ramos.</p>
+  <div id="tutorial-practice">
+    <button type="button" class="tutorial-sample" data-course="TUTORIAL" aria-pressed="false" aria-describedby="tutorial-practice-help">
+      <span>RAMO DE EJEMPLO</span><strong>Practica el tachado</strong><span id="tutorial-sample-status">+ Disponible</span>
+      <svg class="course-card-strike" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M 0 100 L 100 0" /></svg>
+    </button>
+  </div>
+  <p id="tutorial-practice-help">Toca para marcar como pasado y vuelve a tocar para dejarlo pendiente. Con teclado, usa Enter o Espacio. Arrastrar o mantener no selecciona.</p>
+  <div class="tutorial-keyboard"><button type="button" id="tutorial-fail">Volver el ejemplo a pendiente</button></div>
+  <p id="tutorial-feedback" role="status" aria-live="polite"></p>
+  <p class="tutorial-tip">Continúa marcando ramos pasados para explorar los desbloqueos, sin límite de créditos en Mi malla. Después, Planificar muestra los ramos habilitados para el semestre elegido: allí marcas únicamente los que tomarás, con un máximo de 30 créditos.</p>
+  </section>
+  <section data-tutorial-step data-title="Entiende los colores" hidden>
+    <p>El color identifica el tipo de materia. Esta agrupación es visual y propia del mockup.</p>
+    <ul class="tutorial-states">
+      <li data-type="mathematics"><strong>Violeta · Matemática</strong></li>
+      <li data-type="science"><strong>Celeste · Ciencias</strong></li>
+      <li data-type="computing"><strong>Azul · Programación y software</strong></li>
+      <li data-type="systems"><strong>Verde · Sistemas y tecnología</strong></li>
+      <li data-type="formation"><strong>Dorado · Formación general</strong></li>
+      <li data-type="professional"><strong>Coral · Formación profesional</strong></li>
+    </ul>
+    <p class="tutorial-tip"><strong>Apagado:</strong> no disponible. <strong>Encendido:</strong> habilitado realmente o en la simulación, según su etiqueta. <strong>Tachado:</strong> pasado hipotéticamente. <strong>En mi planificación:</strong> lo tomarás este semestre, sin tachado. Los aprobados se reconocen por ✓ Aprobado y son de consulta.</p>
+  </section>
+  <section data-tutorial-step data-title="Recupera pendientes y prioriza" hidden>
+    <ol>
+      <li>Abre <strong>Mi avance y mención</strong> para consultar la ruta registrada en tu expediente. La planificación considera solamente esa mención.</li>
+      <li>En <strong>Planificar → Disponibles</strong>, los ramos se ordenan por desbloqueos al aprobarlos, cadenas de requisitos y alcance hacia ramos posteriores.</li>
+      <li>Mantener presionada una tarjeta abre el mismo modal, también para ramos apagados o aprobados. Distingue qué quedaría habilitado al aprobar ese ramo y cuáles todavía dependen de otros requisitos. Con teclado, enfoca el contenedor de la tarjeta y pulsa Enter o Espacio para consultar. En el botón del ramo, esas teclas marcan como pasado en Mi malla o eligen lo que tomarás en Planificar.</li>
+    </ol>
+    <p class="tutorial-tip">Un año tiene dos semestres: los ramos impares se toman en el primero y los pares en el segundo. Si no tomas un ramo cuando se ofrece, la proyección lo lleva a su próxima oferta anual.</p>
+  </section>
+  <section data-tutorial-step data-title="Prepara y guarda tu planificación" hidden>
+    <ol>
+      <li>Entra a <strong>Planificar → Disponibles</strong>. Elige el año y semestre en Qué considera esta planificación. Cada tarjeta indica su semestre de origen: puedes combinar pares entre sí o impares entre sí, respetando los requisitos. El resumen indica cuántos ramos disponibles caben con tu selección y si puedes tomarlos todos. Toca para seleccionar o usa <strong>Completar con sugeridos</strong>, que respeta 30 créditos conocidos. Las alertas de carga aparecen aquí; los tachados de Mi malla se consideran ya pasados y no forman parte de esta carga.</li>
+      <li>En <strong>Mi selección</strong>, revisa únicamente los ramos que elegiste tomar este semestre. En <strong>Mi ruta</strong>, consulta su distribución por años y semestres.</li>
+      <li>Pulsa <strong>Guardar planificación</strong> cuando tengas al menos un ramo elegible. Espera la confirmación de guardado.</li>
+    </ol>
+    <p>Si faltan créditos, la ruta queda parcial. Usa Revisar en los pendientes para ingresar un valor revisado solo para la simulación; el catálogo no cambia. Tu borrador se guarda en este navegador si el almacenamiento está disponible.</p>
+    <p class="tutorial-tip"><strong>Guardar no inscribe ramos.</strong> La ruta es una sugerencia; no garantiza el menor atraso ni verifica horarios, cupos o secciones. Si el navegador no permite guardar, se muestra un aviso y trabajas durante la sesión.</p>
+    <p>Puedes repetir esta guía cuando quieras desde <strong>¿Cómo funciona?</strong>.</p>
+  </section>
+  </div>
+  <div class="tutorial-navigation">
+    <button type="button" id="tutorial-previous" hidden>Anterior</button>
+    <button type="button" id="tutorial-next" class="tutorial-finish">Siguiente</button>
+    <button type="button" id="finish-tutorial" class="tutorial-finish" hidden>Entendido, comenzar</button>
+  </div>
+</dialog>
+
+<style is:global>
+  .planner-tutorial { position: fixed; inset: 0; width: min(520px, calc(100% - 24px)); height: min(720px, 90dvh); max-height: 90dvh; margin: auto; padding: 24px; overflow: hidden; border: 0; border-radius: 24px; background: #ffffff; color: var(--color-text); }
+  .planner-tutorial[open] { display: flex; flex-direction: column; }
+  #tutorial-step-content { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 4px; }
+  .tutorial-top, .tutorial-navigation { flex-shrink: 0; }
+  .planner-tutorial::backdrop { background: rgb(0 0 0 / 52%); animation: tutorial-backdrop-in 340ms ease-out both; }
+  .planner-tutorial[data-closing]::backdrop { animation: tutorial-backdrop-out 240ms ease-in both; }
+  @keyframes tutorial-backdrop-in { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes tutorial-backdrop-out { from { opacity: 1; } to { opacity: 0; } }
+  .planner-tutorial [hidden] { display: none !important; }
+  .tutorial-step-count { color: var(--color-muted); margin-bottom: 8px; }
+  .tutorial-navigation { display: flex; gap: 12px; margin-top: 20px; }
+  .tutorial-navigation > button { flex: 1; }
+  #tutorial-previous { padding: 12px; border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-primary); }
+  .tutorial-tip { padding: 12px; border-left: 3px solid var(--color-primary); background: var(--color-background); }
+  .tutorial-states { display: grid; gap: 8px; list-style: none; padding: 0; }
+  .tutorial-states li { display: grid; gap: 4px; padding: 10px 12px; border-radius: 10px; }
+  .tutorial-states [data-type] { background: var(--type-bg); color: var(--type-accent); }
+  .tutorial-states [data-state='available'] { background: var(--color-course-available-bg); }
+  .tutorial-states [data-state='selected'] { background: var(--color-course-selected-bg); color: var(--color-course-selected-text); }
+  .tutorial-states [data-state='approved'] { background: var(--color-course-approved-bg); color: var(--color-course-approved-text); }
+  .tutorial-states [data-state='failed'] { background: var(--color-course-failed-bg); color: var(--color-course-failed-text); }
+  .tutorial-states [data-state='blocked'] { background: var(--color-course-unavailable-bg); color: var(--color-course-unavailable-text); }
+  .tutorial-top { display: flex; align-items: center; justify-content: space-between; color: var(--color-primary); font-size: 10px; letter-spacing: 0.12em; font-weight: 700; }
+  .planner-tutorial button { min-height: 44px; font: inherit; cursor: pointer; border-radius: 12px; transition: background 200ms ease, border-color 200ms ease; }
+  .tutorial-top button { width: 44px; border: 0; background: #edf5fa; color: var(--color-primary); }
+  .planner-tutorial h2 { color: var(--color-primary); }
+  .planner-tutorial p, .planner-tutorial li { font-size: 13px; line-height: 1.65; }
+  .planner-tutorial ol { padding-left: 20px; }
+  .planner-tutorial li { margin-block: 8px; }
+  .gesture-instructions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .gesture-instructions span { padding: 8px 10px; border-radius: 10px; background: #edf5fa; color: var(--color-primary); font-size: 12px; font-weight: 600; }
+  .practice-label { margin-bottom: 8px; font-weight: 600; }
+  .tutorial-sample { position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 10px; align-items: flex-start; width: 100%; padding: 16px; border: 2px solid #dce7ee; background: #ffffff; color: var(--color-primary); user-select: none; -webkit-touch-callout: none; }
+  .tutorial-sample > span { font-size: 11px; }
+  .tutorial-sample[data-state='selected'] { border-color: var(--color-course-unavailable-border); background: color-mix(in srgb, var(--color-course-selected-muted-bg) 88%, var(--course-computing-bg)); color: var(--color-course-selected-muted-text); --course-accent: var(--color-course-selected-muted-text); }
+  .tutorial-keyboard button { width: 100%; padding: 10px; border: 1px solid #dce7ee; background: #ffffff; color: var(--color-primary); font-size: 12px; }
+  .tutorial-finish { width: 100%; padding: 12px 16px; border: 0; background: var(--color-primary); color: #ffffff; }
+  #tutorial-feedback { color: var(--color-primary); }
+  .planner-tutorial button:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; }
+  .is-holding::after { content: ''; position: absolute; inset: auto 0 0; height: 4px; background: #bd4343; transform-origin: left; animation: hold-progress var(--hold-duration, 600ms) linear both; }
+  @keyframes hold-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  @media (prefers-reduced-motion: reduce) {
+    .planner-tutorial::backdrop, .planner-tutorial[data-closing]::backdrop { animation: none; }
+    .planner-tutorial button { transition: none; }
+    .is-holding::after { animation: none; }
+  }
+</style>

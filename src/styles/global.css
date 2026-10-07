@@ -6,15 +6,56 @@
   --color-muted: #59616b;
   --color-primary: #01568e;
   --color-border: #e1e4e8;
+  --color-course-available-bg: #cde7f7;
+  --color-course-available-border: #8bb7d2;
+  --color-course-selected-bg: var(--color-primary);
+  --color-course-selected-text: #ffffff;
+  --color-course-approved-bg: #cdebd9;
+  --color-course-approved-border: #91c5aa;
+  --color-course-approved-text: #256245;
+  --color-course-failed-bg: #f5d5d5;
+  --color-course-failed-border: #d9aaaa;
+  --color-course-failed-text: #8b2727;
+  --color-course-unavailable-bg: #b9c0c8;
+  --color-course-unavailable-border: #8b96a3;
+  --color-course-unavailable-text: #293440;
+  --color-course-selected-muted-bg: #d0d5db;
+  --color-course-selected-muted-text: #394653;
   --radius-card: 24px;
+  --course-mathematics-bg: #eee2ff;
+  --course-mathematics-accent: #6834a0;
+  --course-science-bg: #d6f1f6;
+  --course-science-accent: #126574;
+  --course-computing-bg: #dceaff;
+  --course-computing-accent: #245da1;
+  --course-systems-bg: #d6f1e5;
+  --course-systems-accent: #20664d;
+  --course-formation-bg: #fff0c9;
+  --course-formation-accent: #795412;
+  --course-professional-bg: #ffe1d6;
+  --course-professional-accent: #974327;
   font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   color: var(--color-text);
   background: var(--color-background);
   font-synthesis: none;
 }
 * { box-sizing: border-box; }
-body { margin: 0; }
-#page-content { animation: page-enter 260ms ease-out both; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.course-card-strike { position: absolute; inset: 4px; width: calc(100% - 8px); height: calc(100% - 8px); color: var(--course-accent, var(--color-primary)); pointer-events: none; display: none; }
+[data-state='selected'] > .course-card-strike { display: block; }
+.course-card-strike path { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; opacity: 0.7; stroke-dasharray: 142; stroke-dashoffset: 0; animation: card-strike-in 240ms ease-out both; }
+@keyframes card-strike-in { from { stroke-dashoffset: 142; opacity: 0; } to { stroke-dashoffset: 0; opacity: 0.7; } }
+@media (prefers-reduced-motion: reduce) { .course-card-strike path { animation: none; } }
+body { margin: 0; background: var(--color-background); isolation: isolate; }
+.app-background {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: url('/uct-logo/uct-symbol.png') center 58% / min(78vw, 520px) auto no-repeat;
+  opacity: 0.045;
+}
+#page-content { position: relative; animation: page-enter 260ms ease-out both; }
 @keyframes page-enter { from { opacity: 0; } to { opacity: 1; } }
 .app-shell {
   width: 100%;
@@ -22,7 +63,7 @@ body { margin: 0; }
   min-height: 100svh;
   margin-inline: auto;
   padding: max(28px, env(safe-area-inset-top)) 24px max(24px, env(safe-area-inset-bottom));
-  background: var(--color-surface);
+  background: transparent;
 }
 .app-header { display: flex; align-items: center; gap: 12px; color: var(--color-primary); }
 .app-header p { margin: 0; font-size: 14px; line-height: 1.5; }
