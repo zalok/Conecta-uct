@@ -1,0 +1,77 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import '../styles/buildings.css';
+---
+<BaseLayout title="UCT · Edificios" simulateInitialLoad={false}>
+  <PageHeader />
+  <main class="app-shell buildings-shell">
+    <h1>Edificios</h1>
+    <p>Ubica y reconoce los edificios de tu campus.</p>
+    <p class="building-notice">Plano provisional ficticio. Tus edificios y fotos se guardan solo en este navegador y dispositivo.</p>
+    <p id="building-status" role="status" aria-live="polite"></p>
+    <button id="building-retry" type="button" hidden>Reintentar carga</button>
+    <fieldset id="building-controls" disabled>
+      <legend class="visually-hidden">Explorar y agregar edificios</legend>
+      <label for="building-search">Buscar edificio</label>
+      <input id="building-search" type="search" placeholder="Nombre del edificio" maxlength="100" />
+      <ul id="building-results" aria-label="Edificios del plano"></ul>
+      <div class="building-actions">
+        <button id="building-add" type="button">Agregar edificio</button>
+        <button id="building-reset" type="button">Ver todo el campus</button>
+      </div>
+      <p id="building-instructions">Selecciona un pin o busca un edificio para consultar su foto.</p>
+      <button id="building-place-center" type="button" hidden>Colocar pin en el centro del mapa</button>
+      <button id="building-cancel-placement" type="button" hidden>Cancelar colocación</button>
+    </fieldset>
+    <div id="building-map" role="region" aria-label="Mapa interactivo del campus provisional" aria-describedby="building-instructions"></div>
+    <section id="building-editor" class="building-panel" aria-labelledby="building-editor-title" hidden>
+      <h2 id="building-editor-title">Agregar edificio</h2>
+      <form id="building-form">
+        <label for="building-name">Nombre del edificio</label>
+        <input id="building-name" required maxlength="100" autocomplete="off" />
+        <label for="building-photo">Foto (opcional, máximo 10 MB)</label>
+        <input id="building-photo" type="file" accept="image/jpeg,image/png,image/webp,image/gif" />
+        <p id="building-photo-empty">Foto pendiente</p>
+        <img id="building-photo-preview" alt="Vista previa de la foto del edificio" hidden />
+        <button id="building-photo-remove" type="button" hidden>Quitar foto</button>
+        <p>Arrastra el pin, toca otra ubicación o utiliza estos controles para ajustarlo.</p>
+        <div class="building-directions" role="group" aria-label="Ajustar ubicación del pin">
+          <button type="button" data-move="0,10" aria-label="Mover pin arriba">↑</button>
+          <button type="button" data-move="-10,0" aria-label="Mover pin a la izquierda">←</button>
+          <button type="button" data-move="10,0" aria-label="Mover pin a la derecha">→</button>
+          <button type="button" data-move="0,-10" aria-label="Mover pin abajo">↓</button>
+        </div>
+        <p id="building-position" aria-live="polite"></p>
+        <div class="building-actions">
+          <button type="submit">Guardar</button>
+          <button id="building-cancel" type="button">Cancelar</button>
+        </div>
+      </form>
+    </section>
+    <section id="building-detail" class="building-panel" aria-labelledby="building-detail-title" hidden>
+      <h2 id="building-detail-title" tabindex="-1"></h2>
+      <img id="building-detail-photo" alt="" hidden />
+      <p id="building-detail-empty">Foto pendiente</p>
+      <div class="building-actions">
+        <button id="building-edit" type="button">Editar</button>
+        <button id="building-relocate" type="button">Reubicar</button>
+        <button id="building-delete" type="button">Eliminar</button>
+        <button id="building-close" type="button">Cerrar ficha</button>
+      </div>
+    </section>
+    <dialog id="building-confirm" aria-labelledby="building-confirm-title">
+      <h2 id="building-confirm-title">¿Eliminar edificio?</h2>
+      <p>Se quitarán el pin y la foto guardada de este edificio.</p>
+      <div class="building-actions">
+        <button id="building-confirm-cancel" type="button" autofocus>Cancelar</button>
+        <button id="building-confirm-delete" type="button">Eliminar edificio</button>
+      </div>
+    </dialog>
+    <noscript>Activa JavaScript para colocar edificios y consultar el mapa local.</noscript>
+  </main>
+</BaseLayout>
+<script>
+  import { initializeBuildings } from '../scripts/buildings-ui';
+  void initializeBuildings();
+</script>
