@@ -20,6 +20,15 @@ test('posiciones y nombres inválidos no se aceptan, ni se migran a otro plano',
   }
 });
 
+test('coordenadas GPS de Campus Norte validan dentro de los límites del campus', () => {
+  const bounds = { minLng: -72.5530, maxLng: -72.5450, minLat: -38.7060, maxLat: -38.7000 };
+  const eb = { id: 'bld-eb', mapId: 'campus-norte-v1', name: 'Edificio EB', x: -72.549216, y: -38.703066 };
+  assert.equal(validBuilding(eb, 'campus-norte-v1', bounds), true);
+  // Fuera de límites
+  assert.equal(validBuilding({ ...eb, x: -73.0 }, 'campus-norte-v1', bounds), false);
+  assert.equal(validBuilding({ ...eb, y: -39.0 }, 'campus-norte-v1', bounds), false);
+});
+
 test('crear, recuperar foto, editar y reubicar conserva un solo edificio', async () => {
   const factory = new IDBFactory();
   let db = await openBuildingStore(factory);

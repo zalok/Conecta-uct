@@ -2,15 +2,25 @@ import L from 'leaflet';
 import { campus, type Building } from '../data/campus';
 
 export function createBuildingMap(element: HTMLElement) {
-  const bounds = L.latLngBounds([0, 0], [campus.height, campus.width]);
-  const map = L.map(element, { crs: L.CRS.Simple, minZoom: -3, maxZoom: 2, maxBounds: bounds.pad(0.15), zoomAnimation: false, markerZoomAnimation: false, fadeAnimation: false });
-  const image = L.imageOverlay(campus.image, bounds, { alt: 'Plano ficticio del campus, dividido en cuatro sectores.' }).addTo(map);
-  const ready = new Promise<void>((resolve, reject) => {
-    const timeout = window.setTimeout(() => reject(new Error('El plano local no respondió.')), 10000);
-    image.once('load', () => { window.clearTimeout(timeout); resolve(); });
-    image.once('error', () => { window.clearTimeout(timeout); reject(new Error('No se pudo cargar el plano local.')); });
+  const campusBounds = L.latLngBounds(
+    [campus.bounds.minLat, campus.bounds.minLng],
+    [campus.bounds.maxLat, campus.bounds.maxLng]
+  );
+  const map = L.map(element, {
+    center: [campus.center.lat, campus.center.lng],
+    zoom: campus.zoom,
+    minZoom: campus.minZoom,
+    maxZoom: campus.maxZoom,
+    maxBounds: campusBounds.pad(0.2),
+    zoomAnimation: !matchMedia('(prefers-reduced-motion: reduce)').matches,
   });
-  map.fitBounds(bounds);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>',
+  }).addTo(map);
+  const ready = new Promise<void>((resolve) => {
+    map.whenReady(() => resolve());
+  });
   const icon = (selected = false) => L.divIcon({
     className: `building-pin${selected ? ' building-pin-selected' : ''}`,
     html: '<span aria-hidden="true">📍</span>', iconSize: [44, 44], iconAnchor: [22, 38],
@@ -38,8 +48,12 @@ export function createBuildingMap(element: HTMLElement) {
       });
     },
     clearDraft() { draft?.remove(); draft = undefined; },
-    center(x: number, y: number) { map.panTo([y, x], { animate: !matchMedia('(prefers-reduced-motion: reduce)').matches }); },
-    reset() { map.fitBounds(bounds, { animate: false }); },
+    center(x: number, y: number) {
+      map.setView([y, x], Math.max(map.getZoom(), 18), { animate: !matchMedia('(prefers-reduced-motion: reduce)').matches });
+    },
+    reset() {
+      map.setView([campus.center.lat, campus.center.lng], campus.zoom, { animate: !matchMedia('(prefers-reduced-motion: reduce)').matches });
+    },
     destroy() { map.remove(); },
   };
 }

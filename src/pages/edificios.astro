@@ -8,7 +8,7 @@ import '../styles/buildings.css';
   <main class="app-shell buildings-shell">
     <h1>Edificios</h1>
     <p>Ubica y reconoce los edificios de tu campus.</p>
-    <p class="building-notice">Plano provisional ficticio. Tus edificios y fotos se guardan solo en este navegador y dispositivo.</p>
+    <p class="building-notice">Campus San Juan Pablo II (Campus Norte). Tus edificios y fotos personalizadas se guardan solo en este navegador y dispositivo.</p>
     <p id="building-status" role="status" aria-live="polite"></p>
     <button id="building-retry" type="button" hidden>Reintentar carga</button>
     <fieldset id="building-controls" disabled>
@@ -24,7 +24,7 @@ import '../styles/buildings.css';
       <button id="building-place-center" type="button" hidden>Colocar pin en el centro del mapa</button>
       <button id="building-cancel-placement" type="button" hidden>Cancelar colocación</button>
     </fieldset>
-    <div id="building-map" role="region" aria-label="Mapa interactivo del campus provisional" aria-describedby="building-instructions"></div>
+    <div id="building-map" role="region" aria-label="Mapa interactivo de Campus Norte" aria-describedby="building-instructions"></div>
     <section id="building-editor" class="building-panel" aria-labelledby="building-editor-title" hidden>
       <h2 id="building-editor-title">Agregar edificio</h2>
       <form id="building-form">
@@ -37,10 +37,10 @@ import '../styles/buildings.css';
         <button id="building-photo-remove" type="button" hidden>Quitar foto</button>
         <p>Arrastra el pin, toca otra ubicación o utiliza estos controles para ajustarlo.</p>
         <div class="building-directions" role="group" aria-label="Ajustar ubicación del pin">
-          <button type="button" data-move="0,10" aria-label="Mover pin arriba">↑</button>
-          <button type="button" data-move="-10,0" aria-label="Mover pin a la izquierda">←</button>
-          <button type="button" data-move="10,0" aria-label="Mover pin a la derecha">→</button>
-          <button type="button" data-move="0,-10" aria-label="Mover pin abajo">↓</button>
+          <button type="button" data-move="0,0.0001" aria-label="Mover pin al norte">↑</button>
+          <button type="button" data-move="-0.0001,0" aria-label="Mover pin al poniente">←</button>
+          <button type="button" data-move="0.0001,0" aria-label="Mover pin al oriente">→</button>
+          <button type="button" data-move="0,-0.0001" aria-label="Mover pin al sur">↓</button>
         </div>
         <p id="building-position" aria-live="polite"></p>
         <div class="building-actions">
@@ -50,9 +50,16 @@ import '../styles/buildings.css';
       </form>
     </section>
     <section id="building-detail" class="building-panel" aria-labelledby="building-detail-title" hidden>
-      <h2 id="building-detail-title" tabindex="-1"></h2>
+      <div class="building-detail-header">
+        <h2 id="building-detail-title" tabindex="-1"></h2>
+        <span id="building-detail-badge" class="building-badge-default" hidden>Institucional UCT</span>
+      </div>
+      <p id="building-detail-desc" class="building-desc" hidden></p>
       <img id="building-detail-photo" alt="" hidden />
       <p id="building-detail-empty">Foto pendiente</p>
+      <div id="building-detail-return-wrap" class="building-return-wrap" hidden>
+        <a id="building-return-atencion" href="/solicitar-horas/" class="btn-return-atencion">← Volver a Atención académica</a>
+      </div>
       <div class="building-actions">
         <button id="building-edit" type="button">Editar</button>
         <button id="building-relocate" type="button">Reubicar</button>

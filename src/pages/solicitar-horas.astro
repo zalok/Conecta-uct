@@ -180,6 +180,11 @@ const getInitials = (name: string): string => {
                     <p class="tile-location">
                       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
                       <span>{doc.ubicacion}</span>
+                      {doc.buildingId && (
+                        <a href={`/edificios/?building=${doc.buildingId}&from=atencion`} class="link-map-tag" title={`Ver ubicación de ${doc.nombre} en el mapa`}>
+                          Ver en mapa ↗
+                        </a>
+                      )}
                     </p>
                     {doc.areas && doc.areas.length > 0 && (
                       <p class="tile-areas-text">
@@ -377,6 +382,7 @@ const getInitials = (name: string): string => {
                 <div>
                   <span class="ticket-label">Modalidad y lugar</span>
                   <p class="ticket-value" id="recap-mode-val">—</p>
+                  <a id="recap-map-link" href="#" class="ticket-map-link" hidden>Ver oficina en mapa del campus ↗</a>
                 </div>
               </div>
             </div>
@@ -481,6 +487,11 @@ const getInitials = (name: string): string => {
                     <span class="booked-dot" aria-hidden="true">·</span>
                     <span>{req.horarioTexto}</span>
                     <span class="booked-mode-text">({req.modalidad})</span>
+                    {req.buildingId && (
+                      <a href={`/edificios/?building=${req.buildingId}&from=atencion`} class="booked-map-pill" title="Ver edificio en el plano del campus">
+                        Ver en mapa ↗
+                      </a>
+                    )}
                   </div>
                   <div class="booked-reason-block">
                     <span class="reason-label">Motivo de consulta:</span>
@@ -593,6 +604,7 @@ const getInitials = (name: string): string => {
   const recapDocVal = document.getElementById('recap-doc-val') as HTMLElement;
   const recapDatetimeVal = document.getElementById('recap-datetime-val') as HTMLElement;
   const recapModeVal = document.getElementById('recap-mode-val') as HTMLElement;
+  const recapMapLink = document.getElementById('recap-map-link') as HTMLAnchorElement;
   const changeSlotBtn = document.getElementById('change-slot-btn') as HTMLButtonElement;
 
   const bookingForm = document.getElementById('booking-form') as HTMLFormElement;
@@ -849,7 +861,8 @@ const getInitials = (name: string): string => {
       e.stopPropagation();
       if (docId) selectTeacher(docId);
     });
-    tile.addEventListener('click', () => {
+    tile.addEventListener('click', (e) => {
+      if ((e.target as HTMLElement).closest('.link-map-tag')) return;
       if (docId) selectTeacher(docId);
     });
   });
@@ -866,6 +879,14 @@ const getInitials = (name: string): string => {
       recapDocVal.textContent = `${selectedDocente.nombre} (${selectedDocente.cargo})`;
       recapDatetimeVal.textContent = `${slot.fechaTexto} · ${slot.inicio} - ${slot.fin} hrs`;
       recapModeVal.textContent = `${slot.modalidad} (${selectedDocente.ubicacion})`;
+      if (recapMapLink) {
+        if (selectedDocente.buildingId) {
+          recapMapLink.href = `/edificios/?building=${selectedDocente.buildingId}&from=atencion`;
+          recapMapLink.hidden = false;
+        } else {
+          recapMapLink.hidden = true;
+        }
+      }
 
       goToStep(3);
     });
@@ -930,6 +951,7 @@ const getInitials = (name: string): string => {
       docenteNombre: selectedDocente.nombre,
       docenteCargo: selectedDocente.cargo,
       unidadAcademica: selectedDocente.unidadAcademica,
+      buildingId: selectedDocente.buildingId,
       bloqueId: selectedBloque.id,
       fechaTexto: selectedBloque.fechaTexto,
       horarioTexto: `${selectedBloque.inicio} - ${selectedBloque.fin} hrs`,
@@ -1006,6 +1028,7 @@ const getInitials = (name: string): string => {
             <span class="booked-dot" aria-hidden="true">·</span>
             <span>${req.horarioTexto}</span>
             <span class="booked-mode-text">(${req.modalidad})</span>
+            ${req.buildingId ? `<a href="/edificios/?building=${req.buildingId}&from=atencion" class="booked-map-pill" title="Ver edificio en el plano del campus">Ver en mapa ↗</a>` : ''}
           </div>
           <div class="booked-reason-block">
             <span class="reason-label">Motivo de consulta:</span>
@@ -1531,6 +1554,23 @@ const getInitials = (name: string): string => {
     margin: 0;
     font-size: 12px;
     color: #475569;
+    flex-wrap: wrap;
+  }
+  .link-map-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--color-primary);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    padding: 2px 4px;
+    border-radius: 4px;
+    transition: background 160ms ease;
+  }
+  .link-map-tag:hover {
+    background: #eef5fa;
   }
   .tile-areas-text {
     margin: 0;
@@ -1921,6 +1961,19 @@ const getInitials = (name: string): string => {
     font-weight: 700;
     color: var(--color-text);
   }
+  .ticket-map-link {
+    display: inline-flex;
+    align-items: center;
+    margin-top: 4px;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--color-primary);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .ticket-map-link:hover {
+    color: #013d63;
+  }
 
   /* Formulario */
   .form-group {
@@ -2205,6 +2258,24 @@ const getInitials = (name: string): string => {
     font-size: 12px;
     font-weight: 600;
   }
+  .booked-map-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: #ffffff;
+    border: 1px solid #dce7ee;
+    color: var(--color-primary);
+    font-size: 11px;
+    font-weight: 700;
+    text-decoration: none;
+    margin-left: auto;
+    transition: background 160ms ease, border-color 160ms ease;
+  }
+  .booked-map-pill:hover {
+    background: #eef5fa;
+    border-color: #b9d5e8;
+  }
   .booked-reason-block {
     padding: 6px 12px;
     border-left: 3px solid #dce7ee;
@@ -2480,6 +2551,24 @@ const getInitials = (name: string): string => {
     color: #475569;
     font-size: 12px;
     font-weight: 600;
+  }
+  .attention-page .booked-card .booked-map-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: #ffffff;
+    border: 1px solid #dce7ee;
+    color: var(--color-primary);
+    font-size: 11px;
+    font-weight: 700;
+    text-decoration: none;
+    margin-left: auto;
+    transition: background 160ms ease, border-color 160ms ease;
+  }
+  .attention-page .booked-card .booked-map-pill:hover {
+    background: #eef5fa;
+    border-color: #b9d5e8;
   }
   .attention-page .booked-card .booked-reason-block {
     padding: 6px 12px;

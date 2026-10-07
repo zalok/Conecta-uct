@@ -1,4 +1,4 @@
-import { campus, type Building } from '../data/campus';
+import { campus, defaultBuildings, type Building } from '../data/campus';
 import { searchBuildings, validBuilding } from '../lib/buildings';
 import { openBuildingStore, readBuildings, writeBuilding } from '../lib/building-store';
 import { createBuildingMap } from './building-map';
@@ -15,6 +15,9 @@ export async function initializeBuildings() {
   const name = get<HTMLInputElement>('name');
   const photo = get<HTMLInputElement>('photo');
   const detail = get('detail');
+  const detailBadge = get('detail-badge');
+  const detailDesc = get('detail-desc');
+  const returnWrap = get('detail-return-wrap');
   const confirmation = get<HTMLDialogElement>('confirm');
   let db: IDBDatabase | undefined;
   let view: ReturnType<typeof createBuildingMap> | undefined;
@@ -63,7 +66,8 @@ export async function initializeBuildings() {
     matches.forEach((building) => {
       const item = document.createElement('li');
       const button = document.createElement('button');
-      button.type = 'button'; button.textContent = building.name;
+      button.type = 'button';
+      button.textContent = building.name + (building.isDefault ? ' (UCT)' : '');
       button.dataset.buildingId = building.id;
       button.disabled = placing || !!draft;
       button.addEventListener('click', () => select(building.id));
@@ -78,6 +82,14 @@ export async function initializeBuildings() {
     returnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : get('add');
     selected = id;
     get('detail-title').textContent = building.name;
+    if (detailBadge) detailBadge.hidden = !building.isDefault;
+    if (detailDesc) {
+      detailDesc.textContent = building.description || '';
+      detailDesc.hidden = !building.description;
+    }
+    get('edit').hidden = !!building.isDefault;
+    get('relocate').hidden = !!building.isDefault;
+    get('delete').hidden = !!building.isDefault;
     get<HTMLImageElement>('detail-photo').alt = `Foto de ${building.name}`;
     showPhoto('detail', building.photo);
     reveal(detail);
@@ -89,10 +101,10 @@ export async function initializeBuildings() {
 
   function setPosition(x: number, y: number) {
     if (!draft || !view) return;
-    draft.x = Math.max(0, Math.min(campus.width, x));
-    draft.y = Math.max(0, Math.min(campus.height, y));
+    draft.x = Math.max(campus.bounds.minLng, Math.min(campus.bounds.maxLng, x));
+    draft.y = Math.max(campus.bounds.minLat, Math.min(campus.bounds.maxLat, y));
     view.showDraft(draft.x, draft.y, setPosition);
-    get('position').textContent = `Posición en el plano: ${Math.round(draft.x)}, ${Math.round(draft.y)}.`;
+    get('position').textContent = `Coordenadas: ${draft.y.toFixed(6)}, ${draft.x.toFixed(6)}.`;
   }
 
   function editingControls(active: boolean) {
@@ -143,7 +155,9 @@ export async function initializeBuildings() {
       await withLoading(async () => {
         db?.close(); db = await openBuildingStore();
         const stored = await readBuildings(db, campus.id);
-        buildings = stored.filter((item) => validBuilding(item, campus.id, campus.width, campus.height));
+        const userBuildings = stored.filter((item) => validBuilding(item, campus.id, campus.bounds));
+        const userIds = new Set(userBuildings.map((b) => b.id));
+        buildings = [...defaultBuildings.filter((b) => !userIds.has(b.id)), ...userBuildings];
         view?.destroy(); view = createBuildingMap(get('map'));
         await view.ready;
         view.map.on('click', (event) => {
@@ -154,7 +168,21 @@ export async function initializeBuildings() {
       }, 'Cargando edificios…');
       controls.disabled = false;
       render();
-      announce('Mapa listo. Puedes agregar edificios.');
+      announce('Mapa listo. Puedes consultar o agregar edificios.');
+
+      // Deep linking desde atención académica u otras secciones
+      const params = new URLSearchParams(window.location.search);
+      const targetBuilding = params.get('building') || params.get('highlight');
+      const fromAtencion = params.get('from') === 'atencion';
+      if (returnWrap && fromAtencion) {
+        returnWrap.hidden = false;
+      }
+      if (targetBuilding) {
+        const found = buildings.find((b) => b.id === targetBuilding);
+        if (found) {
+          select(found.id);
+        }
+      }
     } catch {
       db?.close(); db = undefined;
       view?.destroy(); view = undefined;
@@ -226,7 +254,7 @@ export async function initializeBuildings() {
     event.preventDefault();
     if (!draft || !db || busy) return;
     const saved = { ...draft, name: name.value.trim() };
-    if (!validBuilding(saved, campus.id, campus.width, campus.height)) { announce('Escribe un nombre válido para el edificio.'); name.focus(); return; }
+    if (!validBuilding(saved, campus.id, campus.bounds)) { announce('Escribe un nombre válido para el edificio.'); name.focus(); return; }
     if (!await persist(() => writeBuilding(db!, saved), 'Guardando edificio…')) return;
     buildings = [...buildings.filter((item) => item.id !== saved.id), saved];
     finishDraft(); get('cancel-placement').hidden = true;
