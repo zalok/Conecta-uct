@@ -4,6 +4,8 @@ dist/
 .astro/
 coverage/
 .cache/
+.agents/
+skills-lock.json
 
 # Configuración privada y registros
 .env
