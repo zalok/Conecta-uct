@@ -152,6 +152,14 @@
   padding-top: env(safe-area-inset-top);
 }
 
+@utility z-modal {
+  z-index: 60;
+}
+
+@utility z-fullscreen {
+  z-index: 70;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

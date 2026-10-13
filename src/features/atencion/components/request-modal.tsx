@@ -36,7 +36,7 @@ export function RequestModal({
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/50 backdrop-blur-xs animate-in fade-in duration-200"
+      className="fixed inset-0 z-modal flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200"
     >
       <div className="w-full max-w-lg bg-uct-card rounded-t-2xl sm:rounded-2xl border border-uct-border shadow-2xl max-h-9/10 overflow-y-auto flex flex-col">
         {/* Cabecera del modal */}

@@ -26,7 +26,7 @@ export function TabBar() {
   return (
     <nav
       aria-label="Navegación principal"
-      className="fixed bottom-6 left-1/2 -translate-x-1/2 w-11/12 max-w-md h-16 rounded-3xl bg-uct-card border border-uct-border shadow-md px-2 flex items-center justify-around z-50 select-none pb-safe"
+      className="fixed bottom-6 left-1/2 -translate-x-1/2 w-11/12 max-w-md h-16 rounded-3xl bg-uct-card border border-uct-border shadow-md px-2 flex items-center justify-around z-40 select-none pb-safe"
     >
       {tabs.map((tab) => {
         const isActive =
