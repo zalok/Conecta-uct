@@ -41,7 +41,7 @@ export function TabBar() {
             href={tab.href}
             prefetch
             className={cn(
-              "relative flex-1 h-12 flex flex-col items-center justify-center rounded-2xl transition-colors cursor-pointer",
+              "relative flex-1 h-12 flex flex-col items-center justify-center rounded-2xl transition-colors cursor-pointer active:scale-95 duration-100",
               isActive
                 ? "text-white"
                 : "text-uct-text-secondary hover:text-uct-base-text"
@@ -51,7 +51,7 @@ export function TabBar() {
               <motion.div
                 layoutId="active-tab-indicator"
                 className="absolute inset-0 bg-uct-primary rounded-2xl shadow-sm z-0"
-                transition={{ type: "spring", stiffness: 450, damping: 35 }}
+                transition={{ type: "spring", stiffness: 420, damping: 32 }}
               />
             )}
 

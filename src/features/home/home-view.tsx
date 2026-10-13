@@ -1,18 +1,16 @@
 import { mockUser } from "@/mocks/user.mock";
 import { mockScheduleBlocks } from "@/mocks/schedule.mock";
 import { mockTermGrades } from "@/mocks/grades.mock";
-import { QuickLinksCarousel } from "./components/quick-links-carousel";
-import { NextClassCard } from "./components/next-class-card";
-import { SemesterSummary } from "./components/semester-summary";
+import { TodayAgenda } from "./components/today-agenda";
+import { ActionGrid } from "./components/action-grid";
+import { AcademicGlance } from "./components/academic-glance";
 
 export function HomeView() {
-  const nextClass = mockScheduleBlocks[0];
-
   return (
     <div className="space-y-6">
-      {/* Saludo y Fecha */}
+      {/* Saludo Contextual */}
       <section className="space-y-1">
-        <p className="text-xs font-medium text-uct-text-secondary uppercase tracking-wider">
+        <p className="text-xs font-semibold text-uct-text-secondary uppercase tracking-wider">
           Lunes 13 de octubre, 2026
         </p>
         <h1 className="text-2xl font-bold font-heading text-uct-base-text tracking-tight">
@@ -23,17 +21,14 @@ export function HomeView() {
         </p>
       </section>
 
-      {/* Accesos Rápidos */}
-      <QuickLinksCarousel />
+      {/* 1. Tu Jornada Hoy (Hero + Cronograma) */}
+      <TodayAgenda blocks={mockScheduleBlocks} />
 
-      {/* Próxima Clase */}
-      {nextClass && <NextClassCard block={nextClass} />}
+      {/* 2. Servicios Frecuentes (Grid 3-columnas) */}
+      <ActionGrid />
 
-      {/* Resumen Semestre */}
-      <SemesterSummary
-        termAverage={mockTermGrades.termAverage}
-        todayClassesCount={mockScheduleBlocks.length}
-      />
+      {/* 3. Salud Académica Consolidada */}
+      <AcademicGlance grades={mockTermGrades} />
     </div>
   );
 }
