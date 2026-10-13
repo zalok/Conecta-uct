@@ -1,7 +1,10 @@
+"use client";
+
 import { mockUser } from "@/mocks/user.mock";
 import { mockScheduleBlocks } from "@/mocks/schedule.mock";
 import { mockTermGrades } from "@/mocks/grades.mock";
 import { TodayAgenda } from "./components/today-agenda";
+import { UpcomingAppointment } from "./components/upcoming-appointment";
 import { ActionGrid } from "./components/action-grid";
 import { AcademicGlance } from "./components/academic-glance";
 
@@ -14,20 +17,20 @@ export function HomeView() {
           Lunes 13 de octubre, 2026
         </p>
         <h1 className="text-2xl font-bold font-heading text-uct-base-text tracking-tight">
-          Hola, {mockUser.firstName}
+          Hola, {mockUser.firstName} 👋
         </h1>
-        <p className="text-xs text-uct-text-muted">
-          RUT: {mockUser.rut} · {mockUser.program}
-        </p>
       </section>
 
-      {/* 1. Tu Jornada Hoy (Hero + Cronograma) */}
+      {/* 1. Tu Jornada Hoy (Hero + Cronograma con deep-link a campus) */}
       <TodayAgenda blocks={mockScheduleBlocks} />
 
-      {/* 2. Servicios Frecuentes (Grid 3-columnas) */}
+      {/* 2. Cita de Atención Docente Agendada (Simulación si existe) */}
+      <UpcomingAppointment />
+
+      {/* 3. Servicios Frecuentes (Buscar Sala, Atención, Malla, Pagos) */}
       <ActionGrid />
 
-      {/* 3. Salud Académica Consolidada */}
+      {/* 4. Salud Académica Consolidada */}
       <AcademicGlance grades={mockTermGrades} />
     </div>
   );

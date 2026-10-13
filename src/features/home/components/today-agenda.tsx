@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { MdAccessTime, MdMeetingRoom, MdPersonOutline, MdCheckCircleOutline } from "react-icons/md";
 import { ScheduleBlock } from "@/types/schedule";
 import { Chip } from "@/components/ui/chip";
@@ -64,15 +65,20 @@ export function TodayAgenda({ blocks }: TodayAgendaProps) {
               </div>
             </div>
 
-            <div className="flex items-center gap-2">
-              <MdMeetingRoom className="w-4 h-4 text-uct-text-secondary shrink-0" />
+            <Link
+              href={`/campus?sala=${primaryBlock.room.toLowerCase()}`}
+              className="flex items-center gap-2 group p-1 -m-1 rounded-lg hover:bg-uct-primary/5 transition-colors"
+              title="Localizar sala en Campus"
+            >
+              <MdMeetingRoom className="w-4 h-4 text-uct-primary shrink-0" />
               <div>
                 <p className="text-xs text-uct-text-muted uppercase">Ubicación</p>
-                <p className="text-xs font-semibold text-uct-base-text">
-                  Sala {primaryBlock.room}
+                <p className="text-xs font-semibold text-uct-primary group-hover:underline flex items-center gap-1">
+                  <span>Sala {primaryBlock.room}</span>
+                  <span className="text-xs font-normal">📍</span>
                 </p>
               </div>
-            </div>
+            </Link>
           </div>
 
           {primaryBlock.professor && (

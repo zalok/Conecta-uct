@@ -6,7 +6,7 @@ import { motion } from "motion/react";
 import {
   MdHome,
   MdEvent,
-  MdDescription,
+  MdLocationOn,
   MdGridView,
   MdPerson,
 } from "react-icons/md";
@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils";
 const tabs = [
   { href: "/", label: "Inicio", icon: MdHome },
   { href: "/horarios", label: "Horarios", icon: MdEvent },
-  { href: "/notas", label: "Notas", icon: MdDescription },
+  { href: "/campus", label: "Campus", icon: MdLocationOn },
   { href: "/malla", label: "Malla", icon: MdGridView },
   { href: "/perfil", label: "Perfil", icon: MdPerson },
 ];
