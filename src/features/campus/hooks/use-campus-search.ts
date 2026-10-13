@@ -17,9 +17,15 @@ export interface SalaEnriquecida extends Sala {
   piso: Piso;
 }
 
-export function useCampusSearch(initialQuery = '', initialSalaId?: string) {
+export function useCampusSearch(
+  initialQuery = '',
+  initialSalaId?: string,
+  initialEdificioId?: string | null
+) {
   const [query, setQuery] = useState(initialQuery);
-  const [selectedEdificioId, setSelectedEdificioId] = useState<string | null>(null);
+  const [selectedEdificioId, setSelectedEdificioId] = useState<string | null>(
+    initialEdificioId ?? null
+  );
   const [selectedSalaId, setSelectedSalaId] = useState<string | null>(initialSalaId ?? null);
 
   // Mapeo enriquecido de salas con sus entidades padre
