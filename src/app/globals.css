@@ -1,0 +1,165 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-sans: var(--font-roboto), system-ui, -apple-system, sans-serif;
+  --font-heading: var(--font-work-sans), system-ui, -apple-system, sans-serif;
+
+  /* UCT Brand & Interface Tokens */
+  --color-uct-primary: #007dbc;
+  --color-uct-navy: #003855;
+  --color-uct-accent: #fec601;
+  --color-uct-bg: var(--uct-bg);
+  --color-uct-card: var(--uct-card);
+  --color-uct-border: var(--uct-border);
+  --color-uct-base-text: var(--uct-base-text);
+  --color-uct-text-secondary: var(--uct-text-secondary);
+  --color-uct-text-muted: var(--uct-text-muted);
+  --color-uct-primary-light: var(--uct-primary-light);
+  --color-uct-success-text: var(--uct-success-text);
+  --color-uct-danger-text: var(--uct-danger-text);
+
+  /* Malla status tokens */
+  --color-uct-malla-aprobado-bg: var(--uct-malla-aprobado-bg);
+  --color-uct-malla-aprobado-border: var(--uct-malla-aprobado-border);
+  --color-uct-malla-aprobado-text: var(--uct-malla-aprobado-text);
+  --color-uct-malla-curso-bg: var(--uct-malla-curso-bg);
+  --color-uct-malla-curso-border: var(--uct-malla-curso-border);
+  --color-uct-malla-curso-text: var(--uct-malla-curso-text);
+
+  /* shadcn variables mapping */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+}
+
+:root {
+  /* UCT Semantic Tokens (Light) */
+  --uct-bg: #f8f9fa;
+  --uct-card: #ffffff;
+  --uct-border: #e9ecef;
+  --uct-base-text: #212529;
+  --uct-text-secondary: #495057;
+  --uct-text-muted: #adb5bd;
+  --uct-primary-light: #ebf5fa;
+  --uct-success-text: #28a745;
+  --uct-danger-text: #dc3545;
+
+  --uct-malla-aprobado-bg: #f0fdf4;
+  --uct-malla-aprobado-border: #86efac;
+  --uct-malla-aprobado-text: #14532d;
+  --uct-malla-curso-bg: #eff6ff;
+  --uct-malla-curso-border: #bfdbfe;
+  --uct-malla-curso-text: #1e3a8a;
+
+  /* shadcn bridges */
+  --background: var(--uct-bg);
+  --foreground: var(--uct-base-text);
+  --card: var(--uct-card);
+  --card-foreground: var(--uct-base-text);
+  --popover: var(--uct-card);
+  --popover-foreground: var(--uct-base-text);
+  --primary: #007dbc;
+  --primary-foreground: #ffffff;
+  --secondary: #ebf5fa;
+  --secondary-foreground: #007dbc;
+  --muted: #e9ecef;
+  --muted-foreground: #495057;
+  --accent: #fec601;
+  --accent-foreground: #212529;
+  --destructive: #dc3545;
+  --destructive-foreground: #ffffff;
+  --border: var(--uct-border);
+  --input: var(--uct-border);
+  --ring: #007dbc;
+  --radius: 0.75rem;
+}
+
+.dark {
+  /* UCT Semantic Tokens (Dark) */
+  --uct-bg: #0f1418;
+  --uct-card: #1a2126;
+  --uct-border: #2a3439;
+  --uct-base-text: #f5f7f8;
+  --uct-text-secondary: #a8b3bb;
+  --uct-text-muted: #6c757d;
+  --uct-primary-light: #003855;
+  --uct-success-text: #2fb95b;
+  --uct-danger-text: #e4545a;
+
+  --uct-malla-aprobado-bg: #052e16;
+  --uct-malla-aprobado-border: #166534;
+  --uct-malla-aprobado-text: #dcfce7;
+  --uct-malla-curso-bg: #1e3a8a;
+  --uct-malla-curso-border: #1e40af;
+  --uct-malla-curso-text: #dbeafe;
+
+  /* shadcn bridges */
+  --background: var(--uct-bg);
+  --foreground: var(--uct-base-text);
+  --card: var(--uct-card);
+  --card-foreground: var(--uct-base-text);
+  --popover: var(--uct-card);
+  --popover-foreground: var(--uct-base-text);
+  --primary: #007dbc;
+  --primary-foreground: #ffffff;
+  --secondary: #003855;
+  --secondary-foreground: #f5f7f8;
+  --muted: #2a3439;
+  --muted-foreground: #a8b3bb;
+  --accent: #fec601;
+  --accent-foreground: #0f1418;
+  --destructive: #e4545a;
+  --destructive-foreground: #ffffff;
+  --border: var(--uct-border);
+  --input: var(--uct-border);
+  --ring: #007dbc;
+}
+
+@utility pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+@utility pt-safe {
+  padding-top: env(safe-area-inset-top);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-heading), var(--font-sans);
+  }
+}
