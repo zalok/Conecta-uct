@@ -12,6 +12,7 @@
   --color-uct-primary: #007dbc;
   --color-uct-navy: #003855;
   --color-uct-accent: #fec601;
+  --color-uct-accent-text: var(--uct-accent-text);
   --color-uct-bg: var(--uct-bg);
   --color-uct-card: var(--uct-card);
   --color-uct-border: var(--uct-border);
@@ -66,6 +67,7 @@
   --uct-base-text: #212529;
   --uct-text-secondary: #495057;
   --uct-text-muted: #adb5bd;
+  --uct-accent-text: #725900;
   --uct-primary-light: #ebf5fa;
   --uct-success-text: #28a745;
   --uct-danger-text: #dc3545;
@@ -108,6 +110,7 @@
   --uct-base-text: #f5f7f8;
   --uct-text-secondary: #a8b3bb;
   --uct-text-muted: #6c757d;
+  --uct-accent-text: #fec601;
   --uct-primary-light: #003855;
   --uct-success-text: #2fb95b;
   --uct-danger-text: #e4545a;
