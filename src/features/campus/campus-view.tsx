@@ -15,8 +15,9 @@ function CampusContent() {
   const salaParam = searchParams.get('sala');
   const buildingParam = searchParams.get('building');
 
+  // Mapa del Campus es la opción principal por defecto
   const [userViewMode, setUserViewMode] = useState<'salas' | 'mapa' | null>(null);
-  const viewMode = userViewMode ?? (buildingParam ? 'mapa' : 'salas');
+  const viewMode = userViewMode ?? (salaParam ? 'salas' : 'mapa');
 
   const {
     query,
@@ -47,25 +48,12 @@ function CampusContent() {
             Orientación en Campus
           </h1>
           <p className="text-xs text-uct-text-muted mt-1 leading-relaxed">
-            Localiza recintos, edificios y planos en el Campus Norte de la UCT.
+            Localiza edificios y salas de clases en el Campus Norte de la UCT.
           </p>
         </div>
 
-        {/* Selector de Modo de Vista (Impeccable Navigation Dock) */}
+        {/* Selector de Modo: Mapa como opción primaria */}
         <div className="grid grid-cols-2 p-1 rounded-xl bg-uct-card border border-uct-border text-xs font-semibold">
-          <button
-            type="button"
-            onClick={() => setUserViewMode('salas')}
-            className={`py-2 rounded-lg flex items-center justify-center gap-1.5 transition-all ${
-              viewMode === 'salas'
-                ? 'bg-uct-primary text-white shadow-xs'
-                : 'text-uct-text-secondary hover:text-uct-base-text'
-            }`}
-          >
-            <MdMeetingRoom className="size-4" />
-            <span>Salas y Planos</span>
-          </button>
-
           <button
             type="button"
             onClick={() => setUserViewMode('mapa')}
@@ -78,9 +66,22 @@ function CampusContent() {
             <MdMap className="size-4" />
             <span>Mapa del Campus</span>
           </button>
+
+          <button
+            type="button"
+            onClick={() => setUserViewMode('salas')}
+            className={`py-2 rounded-lg flex items-center justify-center gap-1.5 transition-all ${
+              viewMode === 'salas'
+                ? 'bg-uct-primary text-white shadow-xs'
+                : 'text-uct-text-secondary hover:text-uct-base-text'
+            }`}
+          >
+            <MdMeetingRoom className="size-4" />
+            <span>Buscador de Salas</span>
+          </button>
         </div>
 
-        {/* Vista 1: Mapa Geográfico Real con Leaflet */}
+        {/* Vista Principal: Mapa Geográfico Real Leaflet */}
         {viewMode === 'mapa' ? (
           <div className="space-y-4">
             <CampusMapWrapper
@@ -91,10 +92,10 @@ function CampusContent() {
               }}
             />
 
-            {/* Listado rápido de edificios bajo el mapa */}
+            {/* Listado de edificios georreferenciados */}
             <div>
               <div className="flex items-center justify-between mb-2.5 text-xs text-uct-text-secondary font-semibold uppercase tracking-wider">
-                <span>Edificios Georreferenciados</span>
+                <span>Edificios del Campus Norte</span>
                 <span className="text-uct-text-muted">{edificios.length} ubicaciones</span>
               </div>
 
@@ -113,7 +114,7 @@ function CampusContent() {
             </div>
           </div>
         ) : (
-          /* Vista 2: Catálogo de Salas y Búsqueda */
+          /* Vista Secundaria: Buscador y Catálogo de Salas */
           <div className="space-y-5">
             {/* Buscador de salas y filtros */}
             <ClassroomSearch
@@ -146,7 +147,7 @@ function CampusContent() {
                   ))}
                 </div>
               ) : (
-                /* Caso sin coincidencias Anexo C1 (E / F) */
+                /* Caso sin coincidencias */
                 <div className="p-8 rounded-xl bg-uct-card border border-uct-border text-center flex flex-col items-center gap-3">
                   <div className="size-12 rounded-full bg-uct-primary/10 text-uct-primary flex items-center justify-center">
                     <MdSearchOff className="size-6" />
@@ -156,7 +157,7 @@ function CampusContent() {
                       Sin coincidencias
                     </h3>
                     <p className="text-xs text-uct-text-muted mt-1 max-w-xs">
-                      No se encontraron recintos para &ldquo;{query}&rdquo;. Revisa el código o selecciona otro edificio.
+                      No se encontraron recintos para &ldquo;{query}&rdquo;.
                     </p>
                   </div>
                   <button
@@ -167,7 +168,7 @@ function CampusContent() {
                     }}
                     className="px-4 py-2 rounded-lg bg-uct-primary text-white text-xs font-semibold hover:opacity-90 active:scale-95 transition-all"
                   >
-                    Limpiar búsqueda y filtros
+                    Limpiar filtros
                   </button>
                 </div>
               )}
@@ -197,10 +198,14 @@ function CampusContent() {
         )}
       </div>
 
-      {/* Sheet de Detalle de Sala (Superpuesto en z-modal) */}
+      {/* Sheet de Detalle de Sala (Limpio y con CTA directo al mapa) */}
       <RoomDetailSheet
         sala={salaSeleccionada}
         onClose={() => setSelectedSalaId(null)}
+        onLocateBuilding={(bldId) => {
+          setSelectedEdificioId(bldId);
+          setUserViewMode('mapa');
+        }}
       />
     </div>
   );

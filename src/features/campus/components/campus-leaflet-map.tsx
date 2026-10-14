@@ -9,11 +9,13 @@ import type { Edificio } from '@/types/campus';
 interface CampusLeafletMapProps {
   initialBuildingId?: string | null;
   onSelectBuildingForRooms?: (buildingId: string) => void;
+  className?: string;
 }
 
 export default function CampusLeafletMap({
   initialBuildingId,
   onSelectBuildingForRooms,
+  className = 'h-112',
 }: CampusLeafletMapProps) {
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<L.Map | null>(null);
@@ -43,6 +45,11 @@ export default function CampusLeafletMap({
     });
 
     mapInstanceRef.current = map;
+
+    // Asegurar redibujado de teselas tras montaje o apertura de modal
+    setTimeout(() => {
+      map.invalidateSize();
+    }, 150);
 
     // Capa base OpenStreetMap
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -116,7 +123,7 @@ export default function CampusLeafletMap({
   };
 
   return (
-    <div className="relative w-full h-112 rounded-2xl overflow-hidden border border-uct-border bg-uct-card shadow-sm">
+    <div className={`relative w-full rounded-2xl overflow-hidden border border-uct-border bg-uct-card shadow-sm ${className}`}>
       {/* Contenedor del mapa Leaflet */}
       <div ref={mapContainerRef} className="w-full h-full z-0" />
 
