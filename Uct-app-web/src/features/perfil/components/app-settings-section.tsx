@@ -2,7 +2,15 @@
 
 import { useTheme } from 'next-themes';
 import { useSyncExternalStore, useState } from 'react';
+import { motion } from 'motion/react';
 import { MdLightMode, MdDarkMode, MdSettingsBrightness, MdRestartAlt, MdCheck } from 'react-icons/md';
+import { cn } from '@/lib/utils';
+
+const THEME_OPTIONS = [
+  { id: 'light', label: 'Claro', icon: MdLightMode },
+  { id: 'dark', label: 'Oscuro', icon: MdDarkMode },
+  { id: 'system', label: 'Sistema', icon: MdSettingsBrightness },
+] as const;
 
 export function AppSettingsSection() {
   const { theme, setTheme } = useTheme();
@@ -14,6 +22,34 @@ export function AppSettingsSection() {
     () => true,
     () => false
   );
+
+  const handleThemeChange = (newTheme: string) => {
+    if (theme === newTheme) return;
+
+    if (typeof window === 'undefined') {
+      setTheme(newTheme);
+      return;
+    }
+
+    const doc = document as unknown as {
+      startViewTransition?: (cb: () => void) => void;
+      documentElement: HTMLElement;
+    };
+
+    if (typeof doc.startViewTransition === 'function') {
+      doc.startViewTransition(() => {
+        setTheme(newTheme);
+      });
+      return;
+    }
+
+    // Fallback con clase de transición temporal
+    doc.documentElement.classList.add('theme-transitioning');
+    setTheme(newTheme);
+    setTimeout(() => {
+      doc.documentElement.classList.remove('theme-transitioning');
+    }, 300);
+  };
 
   const handleClearLocalData = () => {
     try {
@@ -38,51 +74,43 @@ export function AppSettingsSection() {
         Preferencias de la Aplicación
       </h3>
 
-      {/* Selector de Tema */}
+      {/* Selector de Tema con Transición Suave */}
       <div className="space-y-2">
         <label className="text-xs font-medium text-uct-text-secondary block">
           Tema Visual
         </label>
 
-        <div className="grid grid-cols-3 p-1 rounded-xl bg-uct-bg border border-uct-border text-xs font-semibold">
-          <button
-            type="button"
-            onClick={() => setTheme('light')}
-            className={`py-2 rounded-lg flex items-center justify-center gap-1.5 transition-all ${
-              theme === 'light'
-                ? 'bg-uct-card text-uct-primary shadow-xs font-bold'
-                : 'text-uct-text-secondary hover:text-uct-base-text'
-            }`}
-          >
-            <MdLightMode className="size-4" />
-            <span>Claro</span>
-          </button>
+        <div className="grid grid-cols-3 p-1 rounded-xl bg-uct-bg border border-uct-border text-xs font-semibold relative">
+          {THEME_OPTIONS.map((opt) => {
+            const isActive = theme === opt.id;
+            const Icon = opt.icon;
 
-          <button
-            type="button"
-            onClick={() => setTheme('dark')}
-            className={`py-2 rounded-lg flex items-center justify-center gap-1.5 transition-all ${
-              theme === 'dark'
-                ? 'bg-uct-card text-uct-primary shadow-xs font-bold'
-                : 'text-uct-text-secondary hover:text-uct-base-text'
-            }`}
-          >
-            <MdDarkMode className="size-4" />
-            <span>Oscuro</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setTheme('system')}
-            className={`py-2 rounded-lg flex items-center justify-center gap-1.5 transition-all ${
-              theme === 'system'
-                ? 'bg-uct-card text-uct-primary shadow-xs font-bold'
-                : 'text-uct-text-secondary hover:text-uct-base-text'
-            }`}
-          >
-            <MdSettingsBrightness className="size-4" />
-            <span>Sistema</span>
-          </button>
+            return (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => handleThemeChange(opt.id)}
+                className={cn(
+                  "relative py-2 rounded-lg flex items-center justify-center gap-1.5 transition-colors cursor-pointer select-none",
+                  isActive
+                    ? "text-uct-primary font-bold"
+                    : "text-uct-text-secondary hover:text-uct-base-text"
+                )}
+              >
+                {isActive && (
+                  <motion.div
+                    layoutId="theme-active-indicator"
+                    className="absolute inset-0 bg-uct-card rounded-lg shadow-xs border border-uct-border z-0"
+                    transition={{ type: "spring", stiffness: 420, damping: 30 }}
+                  />
+                )}
+                <span className="relative z-10 flex items-center justify-center gap-1.5">
+                  <Icon className="size-4" />
+                  <span>{opt.label}</span>
+                </span>
+              </button>
+            );
+          })}
         </div>
       </div>
 
