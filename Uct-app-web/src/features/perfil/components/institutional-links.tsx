@@ -4,7 +4,7 @@ import { MdOpenInNew, MdSchool, MdMenuBook, MdEmail } from 'react-icons/md';
 
 const institutionalLinks = [
   {
-    title: 'Portal Educa (Moodle)',
+    title: 'Portal Educa (BlackBoard)',
     subtitle: 'Aulas virtuales y material de clases',
     url: 'https://educa.uct.cl/',
     icon: MdSchool,
