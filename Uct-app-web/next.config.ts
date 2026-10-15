@@ -1,6 +1,11 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  allowedDevOrigins: [
+    "tablet.example.test",
+    "localhost",
+    "127.0.0.1",
+  ],
   /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
