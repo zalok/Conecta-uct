@@ -1,6 +1,6 @@
 "use client";
 
-import { MdOpenInNew, MdSchool, MdMenuBook, MdEmail, MdHelpOutline } from 'react-icons/md';
+import { MdOpenInNew, MdSchool, MdMenuBook, MdEmail } from 'react-icons/md';
 
 const institutionalLinks = [
   {
@@ -16,16 +16,10 @@ const institutionalLinks = [
     icon: MdMenuBook,
   },
   {
-    title: 'Correo Institucional (365)',
-    subtitle: 'Acceso a Outlook institucional',
-    url: 'https://outlook.office.com/',
+    title: 'Correo Institucional (Google)',
+    subtitle: 'Acceso a Gmail institucional UCT',
+    url: 'https://mail.google.com/',
     icon: MdEmail,
-  },
-  {
-    title: 'Mesa de Ayuda DTI',
-    subtitle: 'Soporte de cuentas y credenciales',
-    url: 'https://dti.uct.cl/',
-    icon: MdHelpOutline,
   },
 ];
 

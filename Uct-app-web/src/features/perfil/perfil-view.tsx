@@ -4,7 +4,6 @@ import { useState } from 'react';
 import { MdPerson } from 'react-icons/md';
 import { useProfile } from './hooks/use-profile';
 import { ProfileHero } from './components/profile-hero';
-import { AcademicSummaryCards } from './components/academic-summary-cards';
 import { AppSettingsSection } from './components/app-settings-section';
 import { InstitutionalLinks } from './components/institutional-links';
 import { AvatarModal } from './components/avatar-modal';
@@ -48,8 +47,6 @@ export function PerfilView() {
         copiedField={copiedField}
       />
 
-      {/* 2. Resumen Académico Consolidado */}
-      <AcademicSummaryCards user={user} />
 
       {/* 3. Portales Institucionales */}
       <InstitutionalLinks />

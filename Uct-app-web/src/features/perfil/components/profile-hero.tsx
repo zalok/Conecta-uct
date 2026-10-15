@@ -57,10 +57,15 @@ export function ProfileHero({
           </button>
         </div>
 
-        {/* Badge de Estado Académico */}
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 border border-emerald-500/20 text-xs font-bold shadow-2xs">
-          <MdVerified className="size-3.5 text-emerald-600 dark:text-emerald-400" />
-          <span>Alumno Regular</span>
+        {/* Badges de Estado Académico y Semestre */}
+        <div className="flex flex-col items-end gap-1.5 shrink-0">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 border border-emerald-500/20 text-xs font-bold shadow-2xs">
+            <MdVerified className="size-3.5 text-emerald-600 dark:text-emerald-400" />
+            <span>Alumno Regular</span>
+          </div>
+          <div className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-uct-primary/10 text-uct-primary border border-uct-primary/20 text-xs font-bold">
+            <span>{user.currentSemester}° Semestre</span>
+          </div>
         </div>
       </div>
 
@@ -76,9 +81,18 @@ export function ProfileHero({
           {user.faculty}
         </p>
 
-        <div className="flex items-center gap-1 text-xs text-uct-text-secondary mt-1.5 font-medium">
-          <MdPlace className="size-3.5 text-uct-primary shrink-0" />
-          <span className="truncate">{user.campus}</span>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-uct-text-secondary mt-2 font-medium">
+          <div className="flex items-center gap-1">
+            <MdPlace className="size-3.5 text-uct-primary shrink-0" />
+            <span className="truncate">{user.campus}</span>
+          </div>
+          <span className="text-uct-border">·</span>
+          <div>
+            <span className="text-uct-text-muted">Nivel: </span>
+            <span className="font-semibold text-uct-base-text">
+              {user.currentSemester}° Semestre (Año {Math.ceil(user.currentSemester / 2)})
+            </span>
+          </div>
         </div>
       </div>
 

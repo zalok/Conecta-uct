@@ -1,23 +1,11 @@
 "use client";
 
 import Image from "next/image";
-import { useTheme } from "next-themes";
-import { useSyncExternalStore } from "react";
-import { MdDarkMode, MdLightMode } from "react-icons/md";
+import Link from "next/link";
 import { mockUser } from "@/mocks/user.mock";
 
-const emptySubscribe = () => () => {};
-
 export function AppHeader() {
-  const { theme, setTheme, resolvedTheme } = useTheme();
-  const mounted = useSyncExternalStore(
-    emptySubscribe,
-    () => true,
-    () => false
-  );
-
   const initials = `${mockUser.firstName?.[0] ?? ""}${mockUser.lastName?.[0] ?? ""}`.toUpperCase();
-  const isDark = (mounted ? resolvedTheme ?? theme : "light") === "dark";
 
   return (
     <header className="sticky top-0 z-40 bg-uct-navy text-white pt-safe shadow-sm border-b border-white/10">
@@ -34,30 +22,16 @@ export function AppHeader() {
         </div>
 
         <div className="flex items-center gap-2">
-          {mounted && (
-            <button
-              type="button"
-              onClick={() => setTheme(isDark ? "light" : "dark")}
-              title={isDark ? "Cambiar a modo claro" : "Cambiar a modo oscuro"}
-              aria-label="Cambiar tema"
-              className="w-9 h-9 rounded-full bg-white/10 border border-white/20 flex items-center justify-center text-white hover:bg-white/20 transition-colors cursor-pointer"
-            >
-              {isDark ? (
-                <MdLightMode className="w-5 h-5 text-uct-accent" />
-              ) : (
-                <MdDarkMode className="w-5 h-5 text-white" />
-              )}
-            </button>
-          )}
-
-          <div
+          <Link
+            href="/perfil"
             title={`${mockUser.name} · ${mockUser.program}`}
-            className="w-9 h-9 rounded-full bg-white/10 border border-white/20 flex items-center justify-center text-xs font-bold text-white tracking-wider cursor-pointer hover:bg-white/20 transition-colors"
+            className="size-9 rounded-full bg-white/10 border border-white/20 flex items-center justify-center text-xs font-bold text-white tracking-wider hover:bg-white/20 transition-colors"
           >
             {initials}
-          </div>
+          </Link>
         </div>
       </div>
     </header>
   );
 }
+
