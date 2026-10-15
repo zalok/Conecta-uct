@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { MdLocationOn, MdPersonSearch, MdSchool, MdCreditCard } from "react-icons/md";
+import { MdLocationOn, MdPersonSearch, MdSchool, MdEvent } from "react-icons/md";
 
 export function ActionGrid() {
   return (
@@ -53,21 +53,19 @@ export function ActionGrid() {
           </div>
         </Link>
 
-        {/* Pago Web */}
-        <a
-          href="https://pagosweb.uct.cl/"
-          target="_blank"
-          rel="noopener noreferrer"
+        {/* Mis Horarios */}
+        <Link
+          href="/horarios"
           className="p-3.5 bg-uct-card rounded-2xl border border-uct-border shadow-xs flex flex-col items-center text-center gap-2 hover:border-uct-primary/40 transition-all group active:scale-95 duration-100"
         >
-          <div className="size-10 rounded-xl bg-emerald-500/10 text-emerald-600 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-            <MdCreditCard className="size-5" />
+          <div className="size-10 rounded-xl bg-uct-primary/10 text-uct-primary flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+            <MdEvent className="size-5" />
           </div>
           <div>
-            <p className="text-xs font-bold text-uct-base-text leading-tight">Pago Web</p>
-            <p className="text-xs text-uct-text-muted mt-0.5">Portal oficial</p>
+            <p className="text-xs font-bold text-uct-base-text leading-tight">Mis Horarios</p>
+            <p className="text-xs text-uct-text-muted mt-0.5">Semana y salas</p>
           </div>
-        </a>
+        </Link>
       </div>
     </section>
   );

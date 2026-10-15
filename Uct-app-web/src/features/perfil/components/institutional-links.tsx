@@ -1,6 +1,6 @@
 "use client";
 
-import { MdOpenInNew, MdSchool, MdMenuBook, MdEmail } from 'react-icons/md';
+import { MdOpenInNew, MdSchool, MdMenuBook, MdEmail, MdCalendarMonth, MdCreditCard } from 'react-icons/md';
 
 const institutionalLinks = [
   {
@@ -10,16 +10,28 @@ const institutionalLinks = [
     icon: MdSchool,
   },
   {
-    title: 'Biblioteca Central UCT',
-    subtitle: 'Catálogo de libros, tesis y reservas',
-    url: 'https://biblioteca.uct.cl/',
-    icon: MdMenuBook,
-  },
-  {
     title: 'Correo Institucional (Google)',
     subtitle: 'Acceso a Gmail institucional UCT',
     url: 'https://mail.google.com/',
     icon: MdEmail,
+  },
+  {
+    title: 'Calendario Académico',
+    subtitle: 'Fechas oficiales, recesos y feriados',
+    url: 'https://www.uct.cl/calendario-academico/',
+    icon: MdCalendarMonth,
+  },
+  {
+    title: 'Pago Web UCT',
+    subtitle: 'Portal de aranceles y mensualidades',
+    url: 'https://pagosweb.uct.cl/',
+    icon: MdCreditCard,
+  },
+  {
+    title: 'Biblioteca Central UCT',
+    subtitle: 'Catálogo de libros, tesis y reservas',
+    url: 'https://biblioteca.uct.cl/',
+    icon: MdMenuBook,
   },
 ];
 
