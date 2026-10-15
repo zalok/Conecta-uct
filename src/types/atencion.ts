@@ -1,0 +1,50 @@
+export type CargoDocente = 'Profesor' | 'Jefatura de Carrera';
+
+export type ModalidadAtencion = 'Presencial' | 'Virtual';
+
+export type EstadoSolicitud =
+  | 'Registrada localmente'
+  | 'Enviada'
+  | 'Confirmada'
+  | 'Cancelada';
+
+export interface Docente {
+  id: string;
+  nombre: string;
+  cargo: CargoDocente;
+  unidadAcademica: string;
+  email: string;
+  ubicacion: string;
+  buildingId?: string;
+  areas: string[];
+  modalidadHabitual: string;
+}
+
+export interface BloqueHorario {
+  id: string;
+  docenteId: string;
+  fecha: string;
+  fechaTexto: string;
+  inicio: string;
+  fin: string;
+  duracionMinutos: number;
+  modalidad: ModalidadAtencion;
+  disponible: boolean;
+}
+
+export interface SolicitudAtencion {
+  id: string;
+  docenteId: string;
+  docenteNombre: string;
+  docenteCargo: CargoDocente;
+  unidadAcademica: string;
+  buildingId?: string;
+  bloqueId: string;
+  fechaTexto: string;
+  horarioTexto: string;
+  modalidad: ModalidadAtencion;
+  motivo: string;
+  creadaEn: string;
+  estado: EstadoSolicitud;
+  simulada: true;
+}

@@ -1,0 +1,251 @@
+import type { Campus, Edificio, Piso, Sala, PlanoPiso } from '@/types/campus';
+
+export const campusNorte: Campus = {
+  id: 'campus-norte-v1',
+  nombre: 'Campus San Juan Pablo II (Campus Norte)',
+  center: { lat: -38.7028, lng: -72.5488 },
+  zoom: 17,
+  bounds: {
+    minLng: -72.5530,
+    maxLng: -72.5450,
+    minLat: -38.7060,
+    maxLat: -38.7000,
+  },
+};
+
+export const edificiosCampusNorte: Edificio[] = [
+  {
+    id: 'bld-ct',
+    campusId: campusNorte.id,
+    nombre: 'Edificio CT (Ciencia y Tecnología)',
+    codigoCorto: 'CT',
+    coordenadas: { lat: -38.702347, lng: -72.548181 },
+    descripcion: 'Jefatura de Carrera Civil en Informática, laboratorios de software y docencia tecnológica.',
+    sector: 'Sector Norte',
+  },
+  {
+    id: 'bld-ct-plus',
+    campusId: campusNorte.id,
+    nombre: 'Edificio CT+',
+    codigoCorto: 'CT+',
+    coordenadas: { lat: -38.701919, lng: -72.54754 },
+    descripcion: 'Laboratorios avanzados, centros de investigación y postgrados en tecnología.',
+    sector: 'Sector Norte',
+  },
+  {
+    id: 'bld-eb',
+    campusId: campusNorte.id,
+    nombre: 'Edificio EB (Estudios Básicos)',
+    codigoCorto: 'EB',
+    coordenadas: { lat: -38.703066, lng: -72.549216 },
+    descripcion: 'Aulas magnas, ciencias básicas, laboratorios de docencia y salas de estudio grupal.',
+    sector: 'Sector Central',
+  },
+  {
+    id: 'bld-artes-arq',
+    campusId: campusNorte.id,
+    nombre: 'Edificio Artes y Arquitectura',
+    codigoCorto: 'ART',
+    coordenadas: { lat: -38.703775, lng: -72.54938 },
+    descripcion: 'Talleres de diseño, escuela de arquitectura y salas de maquetas.',
+    sector: 'Sector Sur',
+  },
+  {
+    id: 'bld-edu',
+    campusId: campusNorte.id,
+    nombre: 'Edificio EDU (Facultad de Educación)',
+    codigoCorto: 'EDU',
+    coordenadas: { lat: -38.703806, lng: -72.548786 },
+    descripcion: 'Facultad de Educación y espacios de formación pedagógica.',
+    sector: 'Sector Sur',
+  },
+  {
+    id: 'bld-veterinaria',
+    campusId: campusNorte.id,
+    nombre: 'Edificio Veterinaria',
+    codigoCorto: 'VET',
+    coordenadas: { lat: -38.702845, lng: -72.55022 },
+    descripcion: 'Escuela de Medicina Veterinaria y laboratorios clínicos.',
+    sector: 'Sector Poniente',
+  },
+];
+
+export const pisosCampusNorte: Piso[] = [
+  // Edificio CT
+  { id: 'piso-ct-1', edificioId: 'bld-ct', nivel: 'Piso 1', tienePlano: true, planoId: 'plano-ct-p1' },
+  { id: 'piso-ct-2', edificioId: 'bld-ct', nivel: 'Piso 2', tienePlano: true, planoId: 'plano-ct-p2' },
+  { id: 'piso-ct-3', edificioId: 'bld-ct', nivel: 'Piso 3', tienePlano: true, planoId: 'plano-ct-p3' },
+  // Edificio EB
+  { id: 'piso-eb-1', edificioId: 'bld-eb', nivel: 'Piso 1', tienePlano: true, planoId: 'plano-eb-p1' },
+  { id: 'piso-eb-2', edificioId: 'bld-eb', nivel: 'Piso 2', tienePlano: false },
+  // Edificio Artes y Arq
+  { id: 'piso-art-1', edificioId: 'bld-artes-arq', nivel: 'Piso 1', tienePlano: true, planoId: 'plano-art-p1' },
+  // Edificio EDU
+  { id: 'piso-edu-1', edificioId: 'bld-edu', nivel: 'Piso 1', tienePlano: false },
+  // Edificio Veterinaria
+  { id: 'piso-vet-1', edificioId: 'bld-veterinaria', nivel: 'Piso 1', tienePlano: false },
+];
+
+export const salasCampusNorte: Sala[] = [
+  {
+    id: 'sala-s204',
+    pisoId: 'piso-ct-2',
+    edificioId: 'bld-ct',
+    campusId: campusNorte.id,
+    codigo: 'S-204',
+    nombre: 'Laboratorio de Ingeniería de Software',
+    referenciaAcceso: 'Entrada norte por pasillo central, subir escalera poniente al 2do piso; la sala está inmediatamente a la derecha.',
+    capacidad: 42,
+    tienePlano: true,
+    coordenadasPlano: { x: 340, y: 80, width: 220, height: 160 },
+  },
+  {
+    id: 'sala-ct101',
+    pisoId: 'piso-ct-1',
+    edificioId: 'bld-ct',
+    campusId: campusNorte.id,
+    codigo: 'CT-101',
+    nombre: 'Laboratorio de Computación 1',
+    referenciaAcceso: 'Planta baja, ala oriente contigua al hall de entrada y secretaría docente.',
+    capacidad: 38,
+    tienePlano: true,
+    coordenadasPlano: { x: 80, y: 80, width: 220, height: 160 },
+  },
+  {
+    id: 'sala-ct302',
+    pisoId: 'piso-ct-3',
+    edificioId: 'bld-ct',
+    campusId: campusNorte.id,
+    codigo: 'CT-302',
+    nombre: 'Oficina Jefatura Civil en Informática',
+    referenciaAcceso: 'Tercer piso, pasillo directivo al fondo junto a la sala de profesores.',
+    capacidad: 6,
+    tienePlano: true,
+    coordenadasPlano: { x: 600, y: 80, width: 200, height: 160 },
+  },
+  {
+    id: 'sala-eb105',
+    pisoId: 'piso-eb-1',
+    edificioId: 'bld-eb',
+    campusId: campusNorte.id,
+    codigo: 'EB-105',
+    nombre: 'Aula de Ciencias y Cálculo',
+    referenciaAcceso: 'Edificio EB, primer piso ingresando por el acceso central techado.',
+    capacidad: 60,
+    tienePlano: true,
+    coordenadasPlano: { x: 120, y: 100, width: 260, height: 180 },
+  },
+  {
+    id: 'sala-eb201',
+    pisoId: 'piso-eb-2',
+    edificioId: 'bld-eb',
+    campusId: campusNorte.id,
+    codigo: 'EB-201',
+    nombre: 'Sala Modular 201',
+    referenciaAcceso: 'Segundo piso ala poniente, final del corredor de talleres.',
+    capacidad: 45,
+    tienePlano: false, // Caso previsto C3: Sin plano disponible
+  },
+  {
+    id: 'sala-taller4',
+    pisoId: 'piso-art-1',
+    edificioId: 'bld-artes-arq',
+    campusId: campusNorte.id,
+    codigo: 'Taller 4',
+    nombre: 'Taller de Egreso y Proyectos de Diseño',
+    referenciaAcceso: 'Planta baja, costado poniente con acceso directo al patio de maquetas.',
+    capacidad: 30,
+    tienePlano: true,
+    coordenadasPlano: { x: 150, y: 90, width: 240, height: 170 },
+  },
+  {
+    id: 'sala-edu102',
+    pisoId: 'piso-edu-1',
+    edificioId: 'bld-edu',
+    campusId: campusNorte.id,
+    codigo: 'EDU-102',
+    nombre: 'Aula Pedagógica 102',
+    referenciaAcceso: 'Planta baja del Edificio EDU, frente al jardín de lectura.',
+    capacidad: 35,
+    tienePlano: false, // Caso C3
+  },
+  {
+    id: 'sala-vet-clinica',
+    pisoId: 'piso-vet-1',
+    edificioId: 'bld-veterinaria',
+    campusId: campusNorte.id,
+    codigo: 'VET-LAB',
+    nombre: 'Pabellón Clínico de Diagnóstico',
+    referenciaAcceso: 'Acceso poniente frente a zona de estacionamientos clínicos.',
+    capacidad: 25,
+    tienePlano: false, // Caso C3
+  },
+];
+
+export const planosEsquematicos: Record<string, PlanoPiso> = {
+  'plano-ct-p2': {
+    id: 'plano-ct-p2',
+    pisoId: 'piso-ct-2',
+    edificioId: 'bld-ct',
+    formato: 'svg',
+    ancho: 880,
+    alto: 400,
+    elementos: [
+      { salaId: 'sala-ct201', label: 'Sala CT-201', x: 80, y: 80, width: 220, height: 160 },
+      { salaId: 'sala-s204', label: 'Sala S-204 (Ing. Soft)', x: 340, y: 80, width: 220, height: 160 },
+      { salaId: 'sala-ct203', label: 'Laboratorio Redes', x: 600, y: 80, width: 200, height: 160 },
+    ],
+  },
+  'plano-ct-p1': {
+    id: 'plano-ct-p1',
+    pisoId: 'piso-ct-1',
+    edificioId: 'bld-ct',
+    formato: 'svg',
+    ancho: 880,
+    alto: 400,
+    elementos: [
+      { salaId: 'sala-ct101', label: 'Lab Computación 1', x: 80, y: 80, width: 220, height: 160 },
+      { salaId: 'sala-ct102', label: 'Hall y Secretaría', x: 340, y: 80, width: 220, height: 160 },
+      { salaId: 'sala-ct103', label: 'Sala de Estudio', x: 600, y: 80, width: 200, height: 160 },
+    ],
+  },
+  'plano-ct-p3': {
+    id: 'plano-ct-p3',
+    pisoId: 'piso-ct-3',
+    edificioId: 'bld-ct',
+    formato: 'svg',
+    ancho: 880,
+    alto: 400,
+    elementos: [
+      { salaId: 'sala-ct301', label: 'Sala Profesores', x: 80, y: 80, width: 220, height: 160 },
+      { salaId: 'sala-ct302', label: 'Jefatura Informática (302)', x: 340, y: 80, width: 220, height: 160 },
+      { salaId: 'sala-ct303', label: 'Sala Reuniones', x: 600, y: 80, width: 200, height: 160 },
+    ],
+  },
+  'plano-eb-p1': {
+    id: 'plano-eb-p1',
+    pisoId: 'piso-eb-1',
+    edificioId: 'bld-eb',
+    formato: 'svg',
+    ancho: 880,
+    alto: 400,
+    elementos: [
+      { salaId: 'sala-eb101', label: 'Aula Magna', x: 80, y: 80, width: 300, height: 200 },
+      { salaId: 'sala-eb105', label: 'Sala EB-105', x: 420, y: 80, width: 240, height: 200 },
+      { salaId: 'sala-eb108', label: 'Estudio Grupal', x: 700, y: 80, width: 140, height: 200 },
+    ],
+  },
+  'plano-art-p1': {
+    id: 'plano-art-p1',
+    pisoId: 'piso-art-1',
+    edificioId: 'bld-artes-arq',
+    formato: 'svg',
+    ancho: 880,
+    alto: 400,
+    elementos: [
+      { salaId: 'sala-taller1', label: 'Taller 1', x: 80, y: 80, width: 200, height: 180 },
+      { salaId: 'sala-taller4', label: 'Taller 4 (Egreso)', x: 320, y: 80, width: 260, height: 180 },
+      { salaId: 'sala-taller5', label: 'Patio Maquetas', x: 620, y: 80, width: 200, height: 180 },
+    ],
+  },
+};
