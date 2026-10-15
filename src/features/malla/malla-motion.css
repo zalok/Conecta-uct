@@ -1,0 +1,114 @@
+.malla-surface,
+.malla-dialog {
+  --malla-ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.malla-surface {
+  animation: malla-arrive 200ms var(--malla-ease);
+}
+
+.malla-surface button,
+.malla-surface input,
+.malla-surface select,
+.malla-dialog button,
+.malla-dialog input {
+  transition: background-color 150ms ease-out, color 150ms ease-out,
+    border-color 150ms ease-out, box-shadow 150ms ease-out,
+    opacity 150ms ease-out, scale 150ms var(--malla-ease);
+}
+
+.malla-surface button:not(:disabled):not([aria-disabled="true"]):active,
+.malla-dialog button:not(:disabled):active {
+  scale: 0.98;
+}
+
+.malla-card {
+  transition: background-color 200ms ease-out, color 200ms ease-out,
+    border-color 200ms ease-out, box-shadow 200ms ease-out;
+}
+
+.malla-feedback {
+  animation: malla-feedback 150ms ease-out;
+}
+
+.malla-disclosure-panel {
+  height: var(--collapsible-panel-height);
+  overflow: clip;
+  opacity: 1;
+  transition: height 200ms var(--malla-ease), opacity 150ms ease-out;
+}
+
+.malla-disclosure-panel[data-starting-style],
+.malla-disclosure-panel[data-ending-style] {
+  height: 0;
+  opacity: 0;
+}
+
+.malla-backdrop {
+  opacity: 1;
+  transition: opacity 200ms ease-out;
+}
+
+.malla-dialog {
+  opacity: 1;
+  scale: 1;
+  transition: opacity 200ms ease-out, translate 250ms var(--malla-ease),
+    scale 200ms var(--malla-ease);
+}
+
+.malla-backdrop[data-starting-style],
+.malla-backdrop[data-ending-style],
+.malla-dialog[data-starting-style],
+.malla-dialog[data-ending-style] {
+  opacity: 0;
+}
+
+.malla-dialog[data-starting-style],
+.malla-dialog[data-ending-style] {
+  scale: 0.985;
+}
+
+.malla-course-dialog[data-starting-style],
+.malla-course-dialog[data-ending-style] {
+  /* La propiedad individual preserva el centrado de Tailwind. */
+  translate: -50% 12px;
+}
+
+.malla-dialog[data-ending-style],
+.malla-backdrop[data-ending-style] {
+  transition-duration: 150ms;
+}
+
+@media (min-width: 640px) {
+  .malla-course-dialog[data-starting-style],
+  .malla-course-dialog[data-ending-style] {
+    translate: -50% calc(-50% + 8px);
+  }
+}
+
+@keyframes malla-arrive {
+  from { opacity: 0.65; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes malla-feedback {
+  from { opacity: 0.55; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .malla-surface { animation-name: malla-feedback; }
+  .malla-surface button,
+  .malla-dialog button { scale: 1 !important; }
+  .malla-disclosure-panel { transition: opacity 150ms ease-out; }
+  .malla-dialog { transition: opacity 150ms ease-out; }
+  .malla-dialog[data-starting-style],
+  .malla-dialog[data-ending-style] { scale: 1; }
+  .malla-course-dialog[data-starting-style],
+  .malla-course-dialog[data-ending-style] { translate: -50% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) and (min-width: 640px) {
+  .malla-course-dialog[data-starting-style],
+  .malla-course-dialog[data-ending-style] { translate: -50% -50%; }
+}
