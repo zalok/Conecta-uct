@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, type Ref } from 'react';
+import { motion, useIsPresent, useReducedMotion } from 'motion/react';
 import { MdCheckCircle, MdInfoOutline, MdLockOutline, MdSchedule, MdAddCircleOutline } from 'react-icons/md';
 import { prerequisites } from '@/mocks/malla-prerequisites.mock';
 import type { Course } from '@/types/malla';
@@ -18,7 +19,8 @@ interface Props {
   planner: Planner;
   planning: boolean;
   explore?: boolean;
-  onDetail: () => void;
+  onDetail: (course: Course) => void;
+  ref?: Ref<HTMLElement>;
 }
 
 export function courseStatus(code: string, planner: Planner) {
@@ -41,7 +43,9 @@ export function courseStatus(code: string, planner: Planner) {
     : { label: 'Próxima oferta', kind: 'available' as const };
 }
 
-export function CourseCard({ course, planner, planning, explore = false, onDetail }: Props) {
+export function CourseCard({ course, planner, planning, explore = false, onDetail, ref }: Props) {
+  const present = useIsPresent();
+  const reducedMotion = useReducedMotion();
   const { state, options, planningState } = planner;
   const status = courseStatus(course.code, planner);
   const selected = planning ? state.selected.includes(course.code) || Boolean(options.futureSelected?.includes(course.code)) : Boolean(options.assumedPassed?.includes(course.code));
@@ -51,7 +55,7 @@ export function CourseCard({ course, planner, planning, explore = false, onDetai
   const credits = planner.effectiveCatalog.find(({ code }) => code === course.code)!.credits;
   const recommendation = planning && !explore ? planner.recommendations.find(({ code }) => code === course.code) : undefined;
   const Icon = status.kind === 'passed' ? MdCheckCircle : status.kind === 'planned' ? MdSchedule : status.kind === 'blocked' ? MdLockOutline : MdAddCircleOutline;
-  const gesture = useMemo(() => createPressGesture(onDetail, (callback, duration) => window.setTimeout(callback, duration), (timer) => window.clearTimeout(timer)), [onDetail]);
+  const gesture = useMemo(() => createPressGesture(() => onDetail(course), (callback, duration) => window.setTimeout(callback, duration), (timer) => window.clearTimeout(timer)), [onDetail, course]);
 
   useEffect(() => {
     const cancel = () => gesture.cancel();
@@ -65,7 +69,7 @@ export function CourseCard({ course, planner, planning, explore = false, onDetai
   }, [gesture]);
 
   return (
-    <article className={cn('rounded-xl border overflow-hidden',
+    <motion.article ref={ref} inert={!present} layout={planning && !explore && !reducedMotion ? 'position' : false} initial={{ opacity: 0.65 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.15 } }} className={cn('malla-card rounded-xl border overflow-hidden',
       status.kind === 'passed' ? 'bg-uct-malla-aprobado-bg border-uct-malla-aprobado-border text-uct-malla-aprobado-text' :
       status.kind === 'planned' ? 'bg-uct-malla-curso-bg border-uct-malla-curso-border text-uct-malla-curso-text' :
       'bg-uct-card border-uct-border text-uct-base-text', selected && 'ring-2 ring-uct-primary/40')}>
@@ -74,10 +78,15 @@ export function CourseCard({ course, planner, planning, explore = false, onDetai
         aria-label={`${course.code} · ${course.name} · ${status.label}`}
         aria-pressed={selected}
         aria-disabled={!actionable}
-        onPointerDown={(event) => { if (event.isPrimary && event.button === 0) gesture.start(event.clientX, event.clientY); else gesture.cancel(); }}
+        onPointerDown={(event) => {
+          if (!event.isPrimary || event.button !== 0) { gesture.cancel(); return; }
+          event.currentTarget.setPointerCapture(event.pointerId);
+          gesture.start(event.clientX, event.clientY);
+        }}
         onPointerMove={(event) => gesture.move(event.clientX, event.clientY)}
         onPointerUp={() => gesture.release()}
         onPointerCancel={() => gesture.cancel()}
+        onLostPointerCapture={() => gesture.cancel()}
         onPointerLeave={() => gesture.cancel()}
         onBlur={() => gesture.cancel()}
         onContextMenu={(event) => event.preventDefault()}
@@ -87,12 +96,12 @@ export function CourseCard({ course, planner, planning, explore = false, onDetai
         <span className="block text-xs font-medium">{courseTypeLabels[courseTypes[course.code]]}</span>
         <span className={cn('block font-heading font-bold text-base leading-snug', !planning && selected && 'line-through')}>{course.name}</span>
         <span className="block text-xs tabular-nums">{course.code} · {credits ?? '—'} créditos{course.credits === null && credits !== null ? ' simulados' : ''}</span>
-        <span className="flex items-center gap-1.5 text-xs font-semibold"><Icon aria-hidden className="size-4 shrink-0" />{status.label}</span>
+        <span key={status.label} className="malla-feedback flex items-center gap-1.5 text-xs font-semibold"><Icon aria-hidden className="size-4 shrink-0" />{status.label}</span>
         {recommendation && <span className="block text-xs leading-relaxed">{recommendation.immediate.length ? `Al aprobar, habilita ${recommendation.immediate.length} ramo(s).` : `Aporta a ${recommendation.downstream} ramo(s) posteriores.`}{recommendation.overdue ? ' Pendiente de un semestre anterior.' : ''}</span>}
       </button>
-      <button type="button" onClick={onDetail} aria-label={`Ver detalle de ${course.code}`} className="flex items-center justify-center gap-1.5 w-full min-h-11 border-t border-current/15 text-xs font-medium hover:bg-uct-primary/5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-uct-primary">
+      <button type="button" onClick={() => onDetail(course)} aria-label={`Ver detalle de ${course.code}`} className="flex items-center justify-center gap-1.5 w-full min-h-11 border-t border-current/15 text-xs font-medium hover:bg-uct-primary/5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-uct-primary">
         <MdInfoOutline aria-hidden className="size-4" /> Ver requisitos y detalle
       </button>
-    </article>
+    </motion.article>
   );
 }

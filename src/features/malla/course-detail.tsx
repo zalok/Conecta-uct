@@ -20,6 +20,7 @@ export function CourseDetail({ course, planner, planning, explore, onClose }: {
   explore: boolean;
   onClose: () => void;
 }) {
+  const [open, setOpen] = useState(true);
   const { state, options, planningState } = planner;
   const [manualCredits, setManualCredits] = useState(options.creditOverrides?.[course.code]?.toString() ?? '');
   const rule = prerequisites[course.code];
@@ -37,14 +38,14 @@ export function CourseDetail({ course, planner, planning, explore, onClose }: {
     })}</ul>;
   }
   return (
-    <Dialog.Root open onOpenChange={(open) => { if (!open) onClose(); }}>
+    <Dialog.Root open={open} onOpenChange={setOpen} onOpenChangeComplete={(isOpen) => { if (!isOpen) onClose(); }}>
       <Dialog.Portal>
-        <Dialog.Backdrop className="fixed inset-0 z-modal bg-black/60" />
-        <Dialog.Popup className="fixed z-modal bottom-0 left-1/2 -translate-x-1/2 w-full max-w-lg max-h-[85dvh] overflow-y-auto rounded-t-xl bg-uct-card p-5 pb-safe text-uct-base-text shadow-xl sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2 sm:rounded-xl outline-none">
+        <Dialog.Backdrop className="malla-backdrop fixed inset-0 z-modal bg-black/60" />
+        <Dialog.Popup className="malla-dialog malla-course-dialog fixed z-modal bottom-0 left-1/2 -translate-x-1/2 w-full max-w-lg max-h-[85dvh] overflow-y-auto rounded-t-xl bg-uct-card p-5 pb-safe text-uct-base-text shadow-xl sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2 sm:rounded-xl outline-none">
           <div className="flex items-start justify-between gap-3 mb-4">
             <div>
               <Dialog.Title className="font-heading text-xl font-bold leading-snug">{course.name}</Dialog.Title>
-              <Dialog.Description className="text-sm text-uct-text-secondary mt-2">{course.code} · {credits ?? 'Por confirmar'} créditos · {courseStatus(course.code, planner).label}</Dialog.Description>
+              <Dialog.Description key={`${credits}-${courseStatus(course.code, planner).label}`} className="malla-feedback text-sm text-uct-text-secondary mt-2">{course.code} · {credits ?? 'Por confirmar'} créditos · {courseStatus(course.code, planner).label}</Dialog.Description>
             </div>
             <Dialog.Close aria-label="Cerrar detalle" className="size-11 shrink-0 grid place-items-center rounded-xl hover:bg-uct-primary/10 focus-visible:outline-2 focus-visible:outline-uct-primary"><MdClose aria-hidden className="size-6" /></Dialog.Close>
           </div>
@@ -76,7 +77,7 @@ export function CourseDetail({ course, planner, planning, explore, onClose }: {
             <button type="button" disabled={!actionable} onClick={() => { if (planning) planner.toggleSelected(course.code, explore); else planner.togglePassed(course.code); }} className="w-full min-h-11 rounded-xl px-4 py-3 bg-uct-primary text-primary-foreground font-semibold text-sm hover:opacity-90 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary">
               {planning ? selected ? 'Quitar de la planificación' : 'Agregar a la planificación' : selected ? 'Volver a pendiente en simulación' : 'Marcar como pasado en simulación'}
             </button>
-            {planner.feedback && <p role="status" className="text-sm leading-relaxed text-uct-text-secondary">{planner.feedback}</p>}
+            <div role="status" aria-live="polite">{planner.feedback && <p key={planner.feedback} className="malla-feedback text-sm leading-relaxed text-uct-text-secondary">{planner.feedback}</p>}</div>
           </div>
         </Dialog.Popup>
       </Dialog.Portal>

@@ -32,7 +32,11 @@ export function createPressGesture(
       return false;
     },
     release() { clearTimer(); active = false; },
-    cancel() { clearTimer(); active = false; suppressClick = true; },
+    cancel() {
+      // Un pointerleave posterior a pointerup no debe anular el toque ya terminado.
+      if (!active) return;
+      clearTimer(); active = false; suppressClick = true;
+    },
     allowClick() {
       const allow = !suppressClick;
       suppressClick = false;

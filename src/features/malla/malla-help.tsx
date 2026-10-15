@@ -23,8 +23,8 @@ export function MallaHelp({ open, onOpenChange, ready }: { open: boolean; onOpen
   }
   return <Dialog.Root open={open} onOpenChange={changeOpen}>
     <Dialog.Portal>
-      <Dialog.Backdrop className="fixed inset-0 z-modal bg-black/60" />
-      <Dialog.Popup className="fixed z-modal left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[calc(100%-2rem)] max-w-md max-h-[85dvh] overflow-y-auto rounded-xl bg-uct-card p-5 text-uct-base-text shadow-xl outline-none space-y-4">
+      <Dialog.Backdrop className="malla-backdrop fixed inset-0 z-modal bg-black/60" />
+      <Dialog.Popup className="malla-dialog fixed z-modal left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[calc(100%-2rem)] max-w-md max-h-[85dvh] overflow-y-auto rounded-xl bg-uct-card p-5 text-uct-base-text shadow-xl outline-none space-y-4">
         <Dialog.Title className="font-heading font-bold text-xl">Organiza tu malla</Dialog.Title>
         <Dialog.Description className="text-sm text-uct-text-secondary">Explora el efecto de aprobar ramos y prepara tu próximo período con datos locales.</Dialog.Description>
         <ol className="list-decimal pl-5 space-y-3 text-sm leading-relaxed">
