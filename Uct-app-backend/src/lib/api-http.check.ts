@@ -22,22 +22,32 @@ for (const method of ['POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS']) {
 const head = await fetch(`${base}/api/health`, { method: 'HEAD' });
 assert.equal(head.status, 200);
 assert.equal(await head.text(), '');
-for (const path of ['/api/auth/google', '/api/auth/callback', '/api/auth/session']) {
+for (const path of ['/api/auth/session']) {
   const response = await fetch(`${base}${path}`, { method: 'POST' });
   assert.equal(response.status, 405);
   assert.equal(response.headers.get('allow'), 'GET');
   await checkError(response, 'POST');
 }
-const logoutMethod = await fetch(`${base}/api/auth/logout`);
-assert.equal(logoutMethod.status, 405);
-assert.equal(logoutMethod.headers.get('allow'), 'POST');
-await checkError(logoutMethod, 'GET');
-for (const suffix of ['', '?error=access_denied&error_description=secret']) {
-  const callback = await fetch(`${base}/api/auth/callback${suffix}`);
-  assert.equal(callback.status, 401);
-  await checkError(callback, 'GET');
+for (const path of ['/api/auth/login', '/api/auth/logout']) {
+  const response = await fetch(`${base}${path}`);
+  assert.equal(response.status, 405);
+  assert.equal(response.headers.get('allow'), 'POST');
+  await checkError(response, 'GET');
 }
-console.log('HTTP: health, HEAD, unknown routes, auth methods and rejected callbacks verified.');
+for (const path of ['/api/auth/google', '/api/auth/callback?code=secret']) {
+  const response = await fetch(`${base}${path}`);
+  assert.equal(response.status, 404);
+  await checkError(response, 'GET');
+}
+const missingSession = await fetch(`${base}/api/auth/session`);
+assert.ok([401, 503].includes(missingSession.status));
+await checkError(missingSession, 'GET');
+const invalidLogin = await fetch(`${base}/api/auth/login`, {
+  method: 'POST', headers: { Origin: process.env.AUTH_ORIGIN ?? new URL(base).origin, 'Content-Type': 'application/json' }, body: '{}',
+});
+assert.ok([400, 503].includes(invalidLogin.status), 'Invalid POST body must be handled without consuming the request in cookie parsing');
+await checkError(invalidLogin, 'POST');
+console.log('HTTP: health, HEAD, unknown routes, auth methods, removed OAuth and absent session verified.');
 
 async function checkError(response: Response, method: string) {
   assert.equal(response.headers.get('cache-control'), 'no-store');

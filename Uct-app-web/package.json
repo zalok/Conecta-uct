@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "check:auth": "bun src/features/auth/auth-proxy.check.ts",
+    "check:auth:http": "bun src/features/auth/auth-http.check.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

@@ -1,10 +1,22 @@
 import { afterEach, describe, expect, spyOn, test } from 'bun:test';
-import { apiError, withApiErrors, type ApiErrorStatus } from './api-errors';
+import { apiError, withApiErrors, type ApiErrorStatus, type DiagnosticStage } from './api-errors';
 
 const log = spyOn(console, 'error').mockImplementation(() => {});
 afterEach(() => log.mockClear());
 
 describe('API errors', () => {
+  test('diagnostic stages use a fixed allowlist and stay private', async () => {
+    const request = new Request('http://localhost/api/auth/login');
+    const response = apiError(503, request, '/api/auth/*', undefined, 'browser_launch', 502);
+    const body = await response.json();
+    expect(JSON.parse(log.mock.calls.at(-1)![0] as string)).toMatchObject({ stage: 'browser_launch', requestId: body.error.requestId });
+    expect(body.error).not.toHaveProperty('stage');
+    expect(body.error).not.toHaveProperty('upstreamStatus');
+    expect(JSON.parse(log.mock.calls.at(-1)![0] as string).upstreamStatus).toBe(502);
+    apiError(503, request, '/api/auth/*', undefined, 'token=secret' as DiagnosticStage, 9000);
+    expect(log.mock.calls.at(-1)![0]).not.toContain('secret');
+    expect(JSON.parse(log.mock.calls.at(-1)![0] as string)).not.toHaveProperty('upstreamStatus');
+  });
   test('every public failure uses the same body and safe headers', async () => {
     const ids = new Set<string>();
     const statuses: ApiErrorStatus[] = [400, 401, 404, 405, 413, 415, 429, 500, 503];
