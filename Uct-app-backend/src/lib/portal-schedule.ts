@@ -67,6 +67,11 @@ export function weeklySchedule(json: string, context: ScheduleContext, anchorDay
     requireValue(match && match[1] === anchorDay);
     return match[2];
   }
+  function periodTime(value: unknown) {
+    const match = plain(value, 80).match(/^(?:\d+\s*\)\s*)?((?:[01]\d|2[0-3]):[0-5]\d)$/);
+    requireValue(match);
+    return match[1];
+  }
   const classes = events.map(event => {
     requireValue(event && typeof event === 'object' && !Array.isArray(event));
     const item = event as Record<string, unknown>;
@@ -80,7 +85,7 @@ export function weeklySchedule(json: string, context: ScheduleContext, anchorDay
     requireValue(/^[A-Z0-9_-]{2,30}$/.test(courseCode) && courseName.length > 0);
     return {
       courseCode, courseName, section: plain(props.seccion, 30), group: plain(props.grupo, 30),
-      dayOfWeek, startTime, endTime, periodStart: plain(props.per_inicio, 80), periodEnd: plain(props.per_fin, 80),
+      dayOfWeek, startTime, endTime, periodStart: periodTime(props.per_inicio), periodEnd: periodTime(props.per_fin),
       room: plain(props.sala), building: plain(props.edificio), campus: plain(props.campus),
     };
   });

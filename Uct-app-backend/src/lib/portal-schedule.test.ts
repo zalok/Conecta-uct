@@ -25,11 +25,26 @@ test('schedule parameters come from a single portal payload and match the verifi
 
 test('weekly blocks use weekday resources rather than the display anchor date, retaining clean location data', () => {
   const result = weeklySchedule(JSON.stringify([event]), context, '2099-03-01');
-  expect(result).toMatchObject({ academicYear: 2099, semester: 2, provisional: false, classes: [{ dayOfWeek: 3, startTime: '09:00', endTime: '10:20', periodStart: '1) 09:00', room: 'Sala de prueba' }] });
+  expect(result).toMatchObject({ academicYear: 2099, semester: 2, provisional: false, classes: [{ dayOfWeek: 3, startTime: '09:00', endTime: '10:20', periodStart: '09:00', periodEnd: '10:20', room: 'Sala de prueba' }] });
   expect(JSON.stringify(result)).not.toContain('2099-03-01');
   expect(weeklySchedule('[]', { ...context, module: '177' }, '2099-03-01')).toMatchObject({ provisional: true, classes: [] });
   for (const invalid of ['<html>Login</html>', '{}', JSON.stringify([{ ...event, resourceId: '1' }]), JSON.stringify([{ ...event, end: '2099-03-01T08:00' }]), JSON.stringify([{ ...event, start: '2099-03-02T09:00' }]), JSON.stringify([{ ...event, extendedProps: null }])]) {
     expect(() => weeklySchedule(invalid, context, '2099-03-01')).toThrow();
+  }
+});
+
+test('period labels retain only valid hours, with or without a numeric prefix', () => {
+  for (const periodStart of ['11) 13:50', ' 11)   13:50 ', '<b>11) 13:50</b>', '13:50']) {
+    const changed = { ...event, extendedProps: { ...event.extendedProps, per_inicio: periodStart, per_fin: '12) 15:10' } };
+    const block = weeklySchedule(JSON.stringify([changed]), context, '2099-03-01').classes[0];
+    expect(block.periodStart).toBe('13:50');
+    expect(block.periodEnd).toBe('15:10');
+    // Preserve each source field's time; period labels need not equal event boundaries.
+    expect(block.startTime).toBe('09:00');
+    expect(block.endTime).toBe('10:20');
+  }
+  for (const invalid of ['11) 25:00', '11) 13:60', '11)', 'texto 13:50']) {
+    expect(() => weeklySchedule(JSON.stringify([{ ...event, extendedProps: { ...event.extendedProps, per_inicio: invalid } }]), context, '2099-03-01')).toThrow();
   }
 });
 

@@ -50,7 +50,9 @@ function allowLogin(email: string): boolean {
   return ++record.count <= 6;
 }
 function result(account: Account) {
-  return { user: { id: account.id, email: account.email }, academics: account.snapshot, syncedAt: account.synced_at };
+  return { user: { id: account.id, email: account.email, rut: account.snapshot.student?.rut ?? account.portal_subject,
+    ...(account.snapshot.student ? { fullName: account.snapshot.student.fullName } : {}),
+  }, academics: account.snapshot, syncedAt: account.synced_at };
 }
 export const handleAuth = withApiErrors('/api/auth/*', async (request) => {
   const path = new URL(request.url).pathname;
@@ -102,7 +104,8 @@ export const handleAuth = withApiErrors('/api/auth/*', async (request) => {
     const subject = await portal.authenticate(input);
     stage = 'cache_lookup';
     let account = await store.account(subject);
-    if (!account || input.refresh || account.snapshot.schemaVersion !== 1
+    if (!account || input.refresh || account.snapshot.schemaVersion !== 1 || !account.snapshot.student
+      || !/^\d{6,9}-[\dK]$/.test(account.snapshot.student.rut)
       || account.snapshot.programs.some(program => !program.schedule || !Array.isArray(program.grades))) {
       stage = 'academic_sync';
       const snapshot = await portal.snapshot(subject);

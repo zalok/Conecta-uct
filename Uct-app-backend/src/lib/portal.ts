@@ -17,7 +17,8 @@ export type AcademicProgram = {
   schedule?: WeeklySchedule;
   grades?: CourseGrades[];
 };
-export type AcademicSnapshot = { schemaVersion: 1; academicYear: number | null; programs: AcademicProgram[] };
+export type StudentIdentity = { rut: string; fullName: string };
+export type AcademicSnapshot = { schemaVersion: 1; academicYear: number | null; programs: AcademicProgram[]; student?: StudentIdentity };
 function text(value: string) { return value.replace(/\s+/g, ' ').trim(); }
 function requireValue(condition: unknown, stage?: DiagnosticStage): asserts condition { if (!condition) throw new PortalError(503, stage); }
 
@@ -27,6 +28,25 @@ export function loginSubject(html: string): string {
   const match = $('body').text().match(/\bRUT\s*:\s*(\d{6,9})(?:-[\dkK])?\b/i);
   if (!match || !/Redireccionando/i.test($('title').text())) throw new PortalError(401);
   return match[1];
+}
+export function studentDetails(html: string, subject: string, fullRutHtml: string): StudentIdentity {
+  const $ = load(html);
+  $('script,style').remove();
+  const cells = (label: string) => $('td[data-th]').filter((_, cell) => ($(cell).attr('data-th') ?? '').trim().toLowerCase() === label);
+  const rutCells = cells('rut'), nameCells = cells('nombre');
+  requireValue(rutCells.length === 1 && nameCells.length === 1, 'academic_identity');
+  const overviewRut = rutCells.text().replace(/[.\s]/g, '').toUpperCase().match(/^(\d{6,9})(?:-[\dK])?$/);
+  requireValue(overviewRut && overviewRut[1] === subject, 'academic_identity');
+  const personal = load(fullRutHtml);
+  personal('script,style').remove();
+  const fullRutCells = personal('td[data-th]').filter((_, cell) => /^rut$/i.test((personal(cell).attr('data-th') ?? '').trim()));
+  requireValue(fullRutCells.length === 1, 'academic_identity');
+  const rut = fullRutCells.text().replace(/[.\s]/g, '').toUpperCase();
+  const match = rut.match(/^(\d{6,9})-[\dK]$/);
+  requireValue(match && match[1] === subject, 'academic_identity');
+  const fullName = text(nameCells.text());
+  requireValue(fullName.length > 0 && fullName.length <= 300 && /\p{L}/u.test(fullName), 'academic_identity');
+  return { rut, fullName };
 }
 export function registrations(html: string, subject: string): string[] {
   const $ = load(html);
@@ -162,7 +182,10 @@ export class PortalClient {
     try {
       await this.get('/index2.php');
       stage = 'academic_registrations';
-      const ownRegistrations = registrations(await this.get('/contenido.php?pep=2'), subject);
+      const overview = await this.get('/contenido.php?pep=2');
+      const ownRegistrations = registrations(overview, subject);
+      stage = 'academic_identity';
+      const student = studentDetails(overview, subject, await this.get('/contenido.php?pep=7'));
       const programs: AcademicProgram[] = [];
       for (const registration of ownRegistrations) {
         stage = 'academic_program';
@@ -202,7 +225,7 @@ export class PortalClient {
         const schedule = weeklySchedule(json, context, range.start.slice(0, 10));
         programs.push({ ...details, courses, schedule, grades });
       }
-      return { schemaVersion: 1, academicYear: null, programs };
+      return { schemaVersion: 1, academicYear: null, programs, student };
     } catch (error) { throw new PortalError(503, error instanceof PortalError && error.stage ? error.stage : stage,
       error instanceof PortalError ? error.upstreamStatus : undefined); }
   }

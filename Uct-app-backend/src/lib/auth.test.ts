@@ -1,7 +1,7 @@
 import { afterEach, expect, spyOn, test } from 'bun:test';
 import { handleAuth } from './auth';
 import { backendConfig, type Account } from './academic-store';
-import { attendanceTables, courseOptions, loginSubject, programDetails, registrations } from './portal';
+import { attendanceTables, courseOptions, loginSubject, programDetails, registrations, studentDetails } from './portal';
 
 const origin = 'http://localhost:3001';
 const originalEnv = { ...process.env };
@@ -10,7 +10,9 @@ let fetchSpy: ReturnType<typeof spyOn<typeof globalThis, 'fetch'>> | undefined;
 let loginNumber = 0;
 const subject = '12345678';
 const registration = '2099000001';
-const overview = `<table><tr><td data-th="Rut">12.345.678-5</td></tr></table><select id="carr"><option value="0">Elegir</option><option value="${registration}">Carrera de prueba</option></select>`;
+const fullName = 'Estudiante de Prueba';
+const personalInfo = '<table><tr><td data-th="Rut">12345678-5</td></tr></table>';
+const overview = `<table><tr><td data-th="Rut">12.345.678-5</td><td data-th="Nombre">${fullName}</td></tr></table><select id="carr"><option value="0">Elegir</option><option value="${registration}">Carrera de prueba</option></select>`;
 const career = `<table><tr><td>100</td><td>Ingeniería de prueba</td><td>3</td><td>2099</td><td>${registration}</td><td>REGULAR</td></tr></table>`;
 const success = `<title>Redireccionando</title><body>RUT: ${subject}</body>`;
 const attendance = '<table id="asistencia"><thead><tr><th>Fecha</th><th>Asistencia</th></tr></thead><tbody><tr><td>01/04/2099</td><td>Presente</td></tr></tbody></table>';
@@ -48,6 +50,7 @@ function mockServices() {
   let invalidScheduleContext = false;
   let failGrades = false;
   let emptyGradeCourses = false;
+  let missingName = false;
   const requests: { url: URL; method: string; body: string; cookie: string }[] = [];
   fetchSpy = spyOn(globalThis, 'fetch').mockImplementation((async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = new URL(String(input instanceof Request ? input.url : input));
@@ -61,7 +64,10 @@ function mockServices() {
         return new Response(rejectLogin ? '<title>Error</title>' : success, { headers: { 'Set-Cookie': 'PHPSESSID=renewedsession12345678; Path=/' } });
       }
       if (url.pathname === '/index2.php') return new Response('<html>Inicio autenticado</html>');
-      if (url.pathname === '/contenido.php') return new Response(portalMismatch ? overview.replace('12.345.678', '87.654.321') : overview);
+      if (url.pathname === '/contenido.php') {
+        if (url.searchParams.get('pep') === '7') return new Response(personalInfo);
+        return new Response(portalMismatch ? overview.replace('12.345.678', '87.654.321') : missingName ? overview.replace(fullName, '') : overview);
+      }
       if (url.pathname === '/traer_carrera.php') return new Response(career);
       if (url.pathname === '/obtener_asignatura_asis.php') return new Response(options(Number(url.searchParams.get('semestre'))).replace('id="carr"', 'id="asis"'));
       if (url.pathname === '/obtener_asignatura.php') {
@@ -126,6 +132,7 @@ function mockServices() {
     legacySnapshot() { for (const program of account!.snapshot.programs) delete program.schedule; },
     legacyGrades() { for (const program of account!.snapshot.programs) delete program.grades; },
     failGrades() { failGrades = true; }, emptyGradeCourses() { emptyGradeCourses = true; },
+    legacyStudent() { delete account!.snapshot.student; }, missingName() { missingName = true; },
   };
 }
 afterEach(() => {
@@ -168,6 +175,9 @@ test('first login imports complete data, subsequent login uses cache, sessions a
   expect(result.academics.programs[0].registration).toBe(registration);
   expect(result.academics.programs[0].courses[0].attendance[0].rows[0][1]).toBe('Presente');
   expect(result.academics.academicYear).toBeNull();
+  expect(result.user).toMatchObject({ rut: '12345678-5', fullName });
+  expect(result.academics.student).toEqual({ rut: '12345678-5', fullName });
+  expect(mock.account?.snapshot.student).toEqual(result.academics.student);
   expect(result.academics.programs[0].schedule).toMatchObject({ academicYear: 2099, semester: 2, timeZone: 'America/Santiago', classes: [{ dayOfWeek: 3, startTime: '09:00', endTime: '10:20' }] });
   expect(result.academics.programs[0].grades).toHaveLength(3);
   expect(result.academics.programs[0].grades[0]).toMatchObject({ code: 'INFO0002', semester: 1,
@@ -206,6 +216,46 @@ test('portal identity mismatch cannot bind another student to an account', async
   const mock = mockServices(); mock.mismatch();
   expect((await handleAuth(login())).status).toBe(503);
   expect(mock.account).toBeNull();
+});
+
+test('student names come from the identity-verified portal page and preserve normalized text', () => {
+  expect(studentDetails(overview, subject, personalInfo)).toEqual({ rut: '12345678-5', fullName });
+  expect(studentDetails(overview.replace(fullName, '  Estudiante\n de   Prueba  '), subject, personalInfo).fullName).toBe(fullName);
+  expect(studentDetails(overview.replace('12.345.678-5', subject), subject, personalInfo).rut).toBe('12345678-5');
+  expect(studentDetails(overview, subject, personalInfo.replace('12345678-5', '12.345.678-k')).rut).toBe('12345678-K');
+  for (const info of [personalInfo.replace('12345678-5', subject), personalInfo.replace('12345678-5', '87654321-K'), '<html>Login</html>']) {
+    expect(() => studentDetails(overview, subject, info)).toThrow();
+  }
+  for (const page of [overview.replace(fullName, ''), overview.replace('12.345.678-5', '87.654.321-K'), overview.replace('</tr>', '<td data-th="Nombre">Otro nombre</td></tr>'), overview.replace(fullName, 'x'.repeat(301))]) {
+    expect(() => studentDetails(page, subject, personalInfo)).toThrow();
+  }
+});
+
+test('legacy student caches upgrade once and a missing name preserves the previous full snapshot', async () => {
+  const mock = mockServices();
+  const first = await handleAuth(login());
+  expect(first.status).toBe(200);
+  const firstCookie = first.headers.getSetCookie()[0].split(';')[0];
+  mock.legacyStudent();
+  const legacy = await handleAuth(new Request(`${origin}/api/auth/session`, { headers: { Cookie: firstCookie } }));
+  expect(legacy.status).toBe(200);
+  const legacyUser = (await legacy.json()).user;
+  expect(legacyUser.rut).toBe(subject);
+  expect(legacyUser).not.toHaveProperty('fullName');
+  const cookie = (await handleAuth(login({}, firstCookie))).headers.getSetCookie()[0].split(';')[0];
+  expect(mock.account?.snapshot.student).toEqual({ rut: '12345678-5', fullName });
+  const before = mock.requests.filter(request => request.url.pathname === '/contenido.php').length;
+  const cached = await handleAuth(login({}, cookie));
+  expect(cached.status).toBe(200);
+  expect(mock.requests.filter(request => request.url.pathname === '/contenido.php')).toHaveLength(before);
+  const cachedCookie = cached.headers.getSetCookie()[0].split(';')[0];
+  const restored = await handleAuth(new Request(`${origin}/api/auth/session`, { headers: { Cookie: cachedCookie } }));
+  expect((await restored.json()).user).toMatchObject({ rut: '12345678-5', fullName });
+  const previous = JSON.stringify(mock.account);
+  mock.missingName();
+  expect((await handleAuth(login({ refresh: true }))).status).toBe(503);
+  expect(JSON.stringify(mock.account)).toBe(previous);
+  expect(JSON.stringify(log.mock.calls)).not.toMatch(/Estudiante de Prueba|12345678/);
 });
 
 test('legacy snapshots import schedules once, then use cache without repeating portal queries', async () => {
