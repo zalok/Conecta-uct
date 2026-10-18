@@ -22,6 +22,9 @@ export function AppHeader() {
         </div>
 
         <div className="flex items-center gap-2">
+          <Link href="/login" className="inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-foreground">
+            Acceso UCT
+          </Link>
           <Link
             href="/perfil"
             title={`${mockUser.name} · ${mockUser.program}`}
