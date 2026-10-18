@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from 'next/navigation';
 import { ArrowLeft, CircleAlert, Eye, EyeOff, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,6 +12,7 @@ import { AcademicResult } from "./academic-result";
 import { authErrorMessage, authRequest, AuthRequestError, type PortalSession } from "./client";
 
 export function LoginView() {
+  const router = useRouter();
   const [session, setSession] = useState<PortalSession | null>(null);
   const [phase, setPhase] = useState<"checking" | "idle" | "login" | "logout">("checking");
   const [showPassword, setShowPassword] = useState(false);
@@ -48,7 +50,7 @@ export function LoginView() {
     const controller = new AbortController(); active.current = controller;
     try {
       const value = await authRequest("login", input, controller.signal);
-      if (!controller.signal.aborted) setSession(value);
+      if (!controller.signal.aborted) { setSession(value); router.replace('/'); router.refresh(); }
     } catch (cause) {
       if (!controller.signal.aborted) setError({ message: authErrorMessage(cause), reference: cause instanceof AuthRequestError ? cause.requestId : undefined });
     } finally { if (!controller.signal.aborted) setPhase("idle"); }
@@ -70,7 +72,7 @@ export function LoginView() {
       </div>
     </header>
     <main className="mx-auto w-full max-w-xl px-5 pb-10 pt-4">
-      <Link href="/" className="mb-4 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-uct-base-text underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-uct-primary"><ArrowLeft className="size-4" aria-hidden="true" />Volver al prototipo</Link>
+      {session && <Link href="/" className="mb-4 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-uct-base-text underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-uct-primary"><ArrowLeft className="size-4" aria-hidden="true" />Entrar al portal</Link>}
       <div className="rounded-xl bg-uct-card p-5 shadow-sm sm:p-7">
         {error && <div ref={errorBox} role="alert" tabIndex={-1} className="mb-6 flex gap-3 rounded-xl border border-destructive p-4 text-base leading-relaxed outline-none focus-visible:ring-2 focus-visible:ring-uct-primary">
           <CircleAlert className="mt-0.5 size-5 shrink-0 text-destructive" aria-hidden="true" /><div><p>{error.message}</p>{error.reference && <p className="mt-2 break-all text-xs text-uct-text-secondary">Referencia: {error.reference}</p>}</div>
@@ -92,7 +94,7 @@ export function LoginView() {
               </form>
             </>}
       </div>
-      <p className="mt-5 text-sm leading-relaxed text-uct-text-secondary">Esta pantalla muestra los datos de tu sesión real. Las demás secciones del prototipo conservan información de demostración.</p>
+      <p className="mt-5 text-sm leading-relaxed text-uct-text-secondary">El acceso requiere una cuenta UCT. Tu perfil y horario usan los datos del backend; los demás módulos conservan información de demostración.</p>
     </main>
   </div>;
 }

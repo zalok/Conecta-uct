@@ -15,3 +15,29 @@ export interface DaySchedule {
   date: string; // ISO string
   blocks: ScheduleBlock[];
 }
+
+/** Bloques semanales del portal; horas locales, no fechas de eventos. */
+export interface WeeklyScheduleClass {
+  courseCode: string;
+  courseName: string;
+  section: string;
+  group: string;
+  dayOfWeek: number;
+  startTime: string;
+  endTime: string;
+  periodStart: string;
+  periodEnd: string;
+  room: string;
+  building: string;
+  campus: string;
+}
+
+export interface WeeklySchedule {
+  academicYear: number;
+  semester: number;
+  mention: string;
+  module: string;
+  provisional: boolean;
+  timeZone: 'America/Santiago';
+  classes: WeeklyScheduleClass[];
+}

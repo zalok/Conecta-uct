@@ -2,12 +2,14 @@
 
 import { useRef, useState } from 'react';
 import { AnimatePresence, motion, MotionConfig } from 'motion/react';
-import { MdCheckCircle, MdLockOutline, MdSchedule, MdHelpOutline, MdChevronLeft, MdChevronRight } from 'react-icons/md';
+import { MdCheckCircle, MdLockOutline, MdSchedule, MdCancel, MdHelpOutline, MdChevronLeft, MdChevronRight } from 'react-icons/md';
 import { semesters } from '@/mocks/malla.mock';
-import { mentionLabels } from '@/mocks/malla-prerequisites.mock';
+import { demoStudent } from '@/mocks/malla-student.mock';
 import { cn } from '@/lib/utils';
 import type { Course } from '@/types/malla';
 import { CourseCard } from './course-card';
+import { AcademicSummary } from './academic-summary';
+import { recordSnapshot } from './academic-progress';
 import { CourseDetail } from './course-detail';
 import { MallaHelp } from './malla-help';
 import { MallaDisclosure } from './malla-disclosure';
@@ -16,12 +18,14 @@ import { semesterCapacity } from './route-planner';
 import { prerequisites } from '@/mocks/malla-prerequisites.mock';
 import './malla-motion.css';
 
-type PlanningView = 'available' | 'selection' | 'route' | 'explore';
+type PlanningView = 'available' | 'selection' | 'route' | 'explore' | 'progress';
 const views: { id: PlanningView; label: string }[] = [
   { id: 'available', label: 'Disponibles' }, { id: 'selection', label: 'Mi selección' },
   { id: 'route', label: 'Mi ruta' }, { id: 'explore', label: 'Explorar malla' },
+  { id: 'progress', label: 'Simular avance' },
 ];
 const control = 'min-h-11 rounded-xl px-3 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary';
+
 
 export function MallaView() {
   const planner = useMallaPlanner();
@@ -34,11 +38,10 @@ export function MallaView() {
   const [period, setPeriod] = useState<string | null>(null);
   const mapRef = useRef<HTMLDivElement>(null);
   const columns = useRef<(HTMLElement | null)[]>([]);
-  const approved = catalog.filter(({ code }) => state.progress[code] === 'approved').length;
-  const taking = catalog.filter(({ code }) => state.progress[code] === 'taking').length;
-  const failed = catalog.filter(({ code }) => state.progress[code] === 'failed').length;
+  const recordPlanner = { ...planner, ...recordSnapshot(demoStudent, semesters, prerequisites) };
+  const activePlanner = planning ? planner : recordPlanner;
   const capacity = semesterCapacity(state, prerequisites, semesters, options);
-  const showMap = !planning || view === 'explore';
+  const showMap = !planning || view === 'explore' || view === 'progress';
   const selected = [...state.selected, ...(options.futureSelected ?? [])];
   const list = view === 'selection' ? catalog.filter(({ code }) => selected.includes(code)) : planner.recommendations.map(({ code }) => catalog.find((course) => course.code === code)!);
 
@@ -50,8 +53,8 @@ export function MallaView() {
     map.scrollTo({ left: column.offsetLeft, behavior: reducedMotion ? 'auto' : 'smooth' });
     setSemester(number);
   }
-  function card(course: Course, explore = false) {
-    return <CourseCard key={course.code} course={course} planner={planner} planning={planning} explore={explore} onDetail={setDetail} />;
+  function card(course: Course, explore = false, compact = false) {
+    return <CourseCard key={course.code} course={course} planner={activePlanner} planning={planning && view !== 'progress'} readOnly={!planning} explore={explore} compact={compact} onDetail={setDetail} />;
   }
 
   return (
@@ -59,7 +62,7 @@ export function MallaView() {
     <div className="malla-surface space-y-5">
       <header className="flex items-start justify-between gap-3">
         <div>
-          <h1 className="font-heading text-2xl font-bold text-uct-base-text">Malla Curricular</h1>
+          <h1 className="font-heading text-2xl font-bold text-uct-base-text">Mi malla</h1>
           <p className="text-sm text-uct-text-secondary mt-1">Ingeniería Civil Informática</p>
         </div>
         <button type="button" onClick={() => setHelp(true)} aria-label="Cómo funciona la malla" className="size-11 shrink-0 grid place-items-center rounded-xl bg-uct-primary-light text-uct-base-text focus-visible:outline-2 focus-visible:outline-uct-primary"><MdHelpOutline aria-hidden className="size-6" /></button>
@@ -67,19 +70,10 @@ export function MallaView() {
 
       {!planner.ready ? <div role="status" className="space-y-3 rounded-xl bg-uct-card p-5 shadow-sm"><p className="text-sm text-uct-text-secondary">Cargando avance curricular...</p><div className="h-4 w-2/3 rounded-lg bg-uct-border motion-safe:animate-pulse" /><div className="h-20 rounded-lg bg-uct-border motion-safe:animate-pulse" /></div> : <>
         <nav aria-label="Secciones de la malla" className="grid grid-cols-2 gap-1 rounded-xl bg-uct-card p-1 border border-uct-border">
-          {['Mi malla', 'Planificar'].map((label, index) => <button key={label} type="button" aria-pressed={planning === Boolean(index)} onClick={() => setPlanning(Boolean(index))} className={cn(control, planning === Boolean(index) ? 'bg-uct-primary text-primary-foreground' : 'text-uct-text-secondary hover:bg-uct-primary/5')}>{label}</button>)}
+          {['Mi malla', 'Planificar'].map((label, index) => <button key={label} type="button" aria-pressed={planning === Boolean(index)} onClick={() => { setPlanning(Boolean(index)); setDetail(null); }} className={cn(control, planning === Boolean(index) ? 'bg-uct-primary text-primary-foreground' : 'text-uct-text-secondary hover:bg-uct-primary/5')}>{label}</button>)}
         </nav>
 
-        <div className="space-y-2">
-          <p className="text-sm text-uct-text-secondary"><strong key={`approved-${approved}`} className="malla-feedback inline-block tabular-nums font-bold text-uct-base-text">{approved}</strong> aprobados · <strong key={`passed-${options.assumedPassed?.length ?? 0}`} className="malla-feedback inline-block tabular-nums font-bold text-uct-base-text">{options.assumedPassed?.length ?? 0}</strong> pasados en simulación</p>
-          <MallaDisclosure title="Mi avance y mención" className="rounded-xl bg-uct-card border border-uct-border p-4">
-            <div className="space-y-2 pt-2 text-uct-text-secondary">
-              <p>{approved} aprobados · {taking} cursando · {failed} reprobados · {catalog.length - approved - taking - failed} pendientes</p>
-              <p>Mención: {state.mention ? mentionLabels[state.mention] : 'Sin informar'}</p>
-              <p>Expediente de demostración, cargado desde datos locales. El avance y la mención son de consulta.</p>
-            </div>
-          </MallaDisclosure>
-        </div>
+        <AcademicSummary planner={activePlanner} />
 
         <AnimatePresence initial={false}>
         {planning && <motion.section initial={{ opacity: 0.65 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.15 } }} className="space-y-4" aria-label="Opciones de planificación">
@@ -104,15 +98,15 @@ export function MallaView() {
         </AnimatePresence>
 
         <div role="status" aria-live="polite" className={!planner.feedback ? 'contents' : undefined}>
-          {planner.feedback && <p key={planner.feedback} className="malla-feedback rounded-xl bg-uct-primary-light p-4 text-sm leading-relaxed text-uct-base-text">{planner.feedback}</p>}
+          {planning && planner.feedback && <p key={planner.feedback} className="malla-feedback rounded-xl bg-uct-primary-light p-4 text-sm leading-relaxed text-uct-base-text">{planner.feedback}</p>}
         </div>
 
         <AnimatePresence initial={false} mode="wait">
         <motion.section key={planning ? view : 'map'} initial={{ opacity: 0.65 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.15 } }} aria-labelledby="malla-stage-title" className="space-y-3">
-          <h2 id="malla-stage-title" className="font-heading text-lg font-bold">{!planning ? 'Mi avance' : view === 'available' ? 'Ramos disponibles' : view === 'selection' ? 'Mi selección' : view === 'route' ? 'Mi ruta proyectada' : 'Explorar semestres'}</h2>
-          <p className="text-sm leading-relaxed text-uct-text-secondary">{!planning ? 'Toca un ramo habilitado para considerarlo pasado. Mantén presionado o abre el detalle para ver sus requisitos.' : view === 'explore' ? 'Elige ramos para tu ruta futura. Primero selecciona las asignaturas que cumplen sus requisitos.' : view === 'route' ? 'El primer período usa tu selección. Los siguientes priorizan tus elecciones futuras y sugieren otros ramos habilitados.' : 'Toca para agregar o quitar un ramo. Seleccionar no modifica tu expediente.'}</p>
+          <h2 id="malla-stage-title" className="font-heading text-lg font-bold">{!planning ? 'Asignaturas' : view === 'progress' ? 'Simular avance' : view === 'available' ? 'Ramos disponibles' : view === 'selection' ? 'Mi selección' : view === 'route' ? 'Mi ruta proyectada' : 'Explorar semestres'}</h2>
+          {planning && <p className="text-sm leading-relaxed text-uct-text-secondary">{view === 'progress' ? 'Toca un ramo habilitado para simular su aprobación. Tu expediente no cambia.' : view === 'explore' ? 'Elige ramos para tu ruta futura. Primero selecciona las asignaturas que cumplen sus requisitos.' : view === 'route' ? 'El primer período usa tu selección. Los siguientes priorizan tus elecciones futuras y sugieren otros ramos habilitados.' : 'Toca para agregar o quitar un ramo. Seleccionar no modifica tu expediente.'}</p>}
           {showMap ? <>
-            <div className="flex flex-wrap gap-x-3 gap-y-2 text-xs text-uct-text-secondary" aria-label="Leyenda de estados"><span className="flex items-center gap-1"><MdCheckCircle aria-hidden className="size-4" />Aprobado o simulado</span><span className="flex items-center gap-1"><MdSchedule aria-hidden className="size-4" />Cursando o planificado</span><span className="flex items-center gap-1"><MdLockOutline aria-hidden className="size-4" />Requisito pendiente</span></div>
+            <div className="flex flex-wrap gap-x-3 gap-y-2 text-xs text-uct-text-secondary" aria-label="Leyenda de estados"><span className="flex items-center gap-1 text-uct-malla-aprobado-text"><MdCheckCircle aria-hidden className="size-4" />{planning ? 'Aprobado o simulado' : 'Aprobado'}</span><span className="flex items-center gap-1 text-uct-malla-curso-text"><MdSchedule aria-hidden className="size-4" />{planning ? 'En curso o planificado' : 'En curso'}</span><span className="flex items-center gap-1"><MdCancel aria-hidden className="size-4 text-uct-danger-text" />Reprobado</span><span className="flex items-center gap-1"><MdLockOutline aria-hidden className="size-4" />Requisito pendiente</span></div>
             <div className="flex items-center justify-between gap-2">
               <button type="button" disabled={semester === 1} onClick={() => goToSemester(semester - 1)} aria-label="Semestre anterior" className="size-11 shrink-0 rounded-xl bg-uct-card border border-uct-border grid place-items-center disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-uct-primary"><MdChevronLeft aria-hidden className="size-6" /></button>
               <label className="flex items-center gap-2 text-sm font-semibold">Semestre
@@ -131,7 +125,7 @@ export function MallaView() {
               }, { index: 0, distance: Infinity });
               setSemester(closest.index + 1);
             }} className="relative flex gap-4 overflow-x-auto snap-x snap-mandatory pb-4 focus-visible:outline-2 focus-visible:outline-uct-primary [scrollbar-color:var(--uct-text-secondary)_var(--uct-bg)]">
-              {semesters.map((block, index) => <section key={block.semester} ref={(element) => { columns.current[index] = element; }} aria-label={`Semestre ${block.semester}`} className="w-60 max-w-full shrink-0 snap-start space-y-3"><h3 className="font-heading text-base font-bold">Semestre {block.semester}</h3>{block.courses.map((course) => card(course, planning))}</section>)}
+              {semesters.map((block, index) => <section key={block.semester} ref={(element) => { columns.current[index] = element; }} aria-label={`Semestre ${block.semester}`} className="w-full max-w-lg shrink-0 snap-start space-y-3"><h3 className="font-heading text-base font-bold">Semestre {block.semester}</h3><div className="grid grid-cols-2 items-stretch gap-2 sm:gap-3">{block.courses.map((course) => card(course, view === 'explore', true))}</div></section>)}
             </div>
           </> : view === 'route' ? <div className="space-y-4">
             {planner.route.periods.map((item, index) => <section key={`${item.year}-${item.term}`} className="rounded-xl bg-uct-card p-5 shadow-sm space-y-3"><h3 className="font-heading font-bold text-base">Año {item.year} · Semestre {item.term}</h3><p key={item.credits} className="malla-feedback text-xs text-uct-text-secondary tabular-nums">{item.credits}/30 créditos · {index === 0 ? 'Tu selección' : 'Proyección hipotética'}</p>{item.codes.length ? <ul className="divide-y divide-uct-border">{item.codes.map((code) => <li key={code}><button type="button" onClick={() => setDetail(catalog.find((course) => course.code === code)!)} className="w-full min-h-11 text-left py-3 text-sm hover:text-uct-primary focus-visible:outline-2 focus-visible:outline-uct-primary">{catalog.find((course) => course.code === code)?.name}<span className="block text-xs text-uct-text-secondary">{code}{options.futureSelected?.includes(code) ? ' · Elección futura' : ''}</span></button></li>)}</ul> : <p className="text-sm text-uct-text-secondary">Sin ramos proyectados para este período.</p>}</section>)}
@@ -155,7 +149,7 @@ export function MallaView() {
         </AnimatePresence>
       </>}
 
-      {detail && <CourseDetail key={detail.code} course={detail} planner={planner} planning={planning} explore={view === 'explore' || view === 'route'} onClose={() => setDetail(null)} />}
+      {detail && <CourseDetail key={detail.code} course={detail} planner={activePlanner} planning={planning && view !== 'progress'} readOnly={!planning} explore={view === 'explore' || view === 'route'} onClose={() => setDetail(null)} />}
       <MallaHelp open={help} onOpenChange={setHelp} ready={planner.ready} />
     </div>
     </MotionConfig>

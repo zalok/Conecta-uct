@@ -7,8 +7,11 @@ import { ProfileHero } from './components/profile-hero';
 import { AppSettingsSection } from './components/app-settings-section';
 import { InstitutionalLinks } from './components/institutional-links';
 import { AvatarModal } from './components/avatar-modal';
+import { useSession } from '@/components/app/session-provider';
+import Link from 'next/link';
 
 export function PerfilView() {
+  const session = useSession();
   const [isPhotoModalOpen, setIsPhotoModalOpen] = useState(false);
 
   const {
@@ -46,7 +49,7 @@ export function PerfilView() {
         onCopy={copyToClipboard}
         copiedField={copiedField}
       />
-
+      <p className="text-xs text-uct-text-secondary">Última sincronización: {new Date(session.syncedAt).toLocaleString('es-CL', { timeZone: 'America/Santiago' })}. <Link href="/login" className="inline-flex min-h-11 items-center font-semibold text-uct-primary underline">Gestionar sesión y actualizar datos</Link></p>
 
       {/* 3. Portales Institucionales */}
       <InstitutionalLinks />

@@ -13,11 +13,12 @@ import { courseStatus } from './course-card';
 
 const describe = (code: string) => `${code} · ${catalog.find((course) => course.code === code)?.name ?? code}`;
 
-export function CourseDetail({ course, planner, planning, explore, onClose }: {
+export function CourseDetail({ course, planner, planning, explore, readOnly = false, onClose }: {
   course: Course;
   planner: ReturnType<typeof useMallaPlanner>;
   planning: boolean;
   explore: boolean;
+  readOnly?: boolean;
   onClose: () => void;
 }) {
   const [open, setOpen] = useState(true);
@@ -65,7 +66,7 @@ export function CourseDetail({ course, planner, planning, explore, onClose }: {
               <h3 className="font-heading font-bold text-base">Ramos que dependen de este</h3>
               {dependentCodes.length ? <ul className="space-y-2 text-sm">{dependentCodes.map((code) => <li key={code}>{describe(code)}<span className="block text-xs text-uct-text-secondary">{eligibility(code, projected.progress, prerequisites, state.mention) === 'available' ? 'Habilitado en la simulación' : 'Faltan requisitos por aprobar'}</span></li>)}</ul> : <p className="text-sm text-uct-text-secondary">No hay relaciones de desbloqueo registradas.</p>}
             </section>
-            {course.credits === null && <form className="space-y-2" onSubmit={(event) => { event.preventDefault(); planner.setCredits(course.code, manualCredits); }}>
+            {!readOnly && course.credits === null && <form className="space-y-2" onSubmit={(event) => { event.preventDefault(); planner.setCredits(course.code, manualCredits); }}>
               <label htmlFor="manual-credits" className="block text-sm font-semibold">Créditos para la simulación</label>
               <p className="text-xs text-uct-text-secondary">Por confirmar en el catálogo. Revisa el valor antes de proyectar su aprobación.</p>
               <div className="flex gap-2">
@@ -73,11 +74,11 @@ export function CourseDetail({ course, planner, planning, explore, onClose }: {
                 <button type="submit" className="min-h-11 px-4 rounded-xl bg-uct-primary-light text-uct-base-text font-semibold text-sm focus-visible:outline-2 focus-visible:outline-uct-primary">Aplicar</button>
               </div>
             </form>}
-            <p className="text-sm text-uct-text-secondary">{planning ? `La planificación considera un máximo de 30 créditos y la oferta de semestres ${options.startTerm === 1 ? 'impares' : 'pares'}. Seleccionar no equivale a aprobar ni inscribir.` : 'Marcar como pasado desbloquea sus dependientes hipotéticamente y no suma créditos de planificación. Tu expediente no cambia.'}</p>
+            {!readOnly && <><p className="text-sm text-uct-text-secondary">{planning ? `La planificación considera un máximo de 30 créditos y la oferta de semestres ${options.startTerm === 1 ? 'impares' : 'pares'}. Seleccionar no equivale a aprobar ni inscribir.` : 'Marcar como pasado desbloquea sus dependientes hipotéticamente y no suma créditos de planificación. Tu expediente no cambia.'}</p>
             <button type="button" disabled={!actionable} onClick={() => { if (planning) planner.toggleSelected(course.code, explore); else planner.togglePassed(course.code); }} className="w-full min-h-11 rounded-xl px-4 py-3 bg-uct-primary text-primary-foreground font-semibold text-sm hover:opacity-90 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary">
               {planning ? selected ? 'Quitar de la planificación' : 'Agregar a la planificación' : selected ? 'Volver a pendiente en simulación' : 'Marcar como pasado en simulación'}
             </button>
-            <div role="status" aria-live="polite">{planner.feedback && <p key={planner.feedback} className="malla-feedback text-sm leading-relaxed text-uct-text-secondary">{planner.feedback}</p>}</div>
+            <div role="status" aria-live="polite">{planner.feedback && <p key={planner.feedback} className="malla-feedback text-sm leading-relaxed text-uct-text-secondary">{planner.feedback}</p>}</div></>}
           </div>
         </Dialog.Popup>
       </Dialog.Portal>

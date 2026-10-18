@@ -2,10 +2,10 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { mockUser } from "@/mocks/user.mock";
+import { useSession } from './session-provider';
 
 export function AppHeader() {
-  const initials = `${mockUser.firstName?.[0] ?? ""}${mockUser.lastName?.[0] ?? ""}`.toUpperCase();
+  const { user } = useSession();
 
   return (
     <header className="sticky top-0 z-40 bg-uct-navy text-white pt-safe shadow-sm border-b border-white/10">
@@ -27,10 +27,11 @@ export function AppHeader() {
           </Link>
           <Link
             href="/perfil"
-            title={`${mockUser.name} · ${mockUser.program}`}
+            title={`Mi perfil · ${user.email}`}
+            aria-label="Abrir mi perfil"
             className="size-9 rounded-full bg-white/10 border border-white/20 flex items-center justify-center text-xs font-bold text-white tracking-wider hover:bg-white/20 transition-colors"
           >
-            {initials}
+            UCT
           </Link>
         </div>
       </div>

@@ -2,10 +2,10 @@
 
 import Image from 'next/image';
 import { MdCameraAlt, MdContentCopy, MdCheck, MdVerified, MdPlace } from 'react-icons/md';
-import type { User } from '@/types/user';
+import type { ProfileUser } from '../profile';
 
 interface ProfileHeroProps {
-  user: User;
+  user: ProfileUser;
   photoUrl: string | null;
   initials: string;
   onOpenPhotoModal: () => void;
@@ -22,7 +22,11 @@ export function ProfileHero({
   copiedField,
 }: ProfileHeroProps) {
   return (
-    <div className="p-5 rounded-3xl bg-uct-card border border-uct-border shadow-xs space-y-4">
+    <div className="relative isolate overflow-hidden p-5 pt-20 rounded-3xl bg-uct-card border border-uct-border shadow-xs space-y-4">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-44">
+        <Image src="/images/profile-banner.jpg" alt="" fill sizes="(max-width: 512px) 100vw, 472px" priority className="object-cover object-center" />
+        <div className="absolute inset-0 bg-linear-to-b from-uct-card/10 via-uct-card/60 to-uct-card" />
+      </div>
       {/* Fila superior: Avatar interactivo + Estado */}
       <div className="flex items-start justify-between gap-3">
         <div className="relative group">
@@ -57,14 +61,11 @@ export function ProfileHero({
           </button>
         </div>
 
-        {/* Badges de Estado Académico y Semestre */}
-        <div className="flex flex-col items-end gap-1.5 shrink-0">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 border border-emerald-500/20 text-xs font-bold shadow-2xs">
+        {/* Estado académico */}
+        <div className="absolute top-5 right-5">
+          <div className="inline-flex max-w-48 items-center gap-1.5 px-3 py-1 rounded-full bg-uct-card text-uct-base-text border border-uct-border text-xs font-bold shadow-2xs">
             <MdVerified className="size-3.5 text-emerald-600 dark:text-emerald-400" />
-            <span>Alumno Regular</span>
-          </div>
-          <div className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-uct-primary/10 text-uct-primary border border-uct-primary/20 text-xs font-bold">
-            <span>{user.currentSemester}° Semestre</span>
+            <span>{user.academicStatus}</span>
           </div>
         </div>
       </div>
@@ -86,13 +87,6 @@ export function ProfileHero({
             <MdPlace className="size-3.5 text-uct-primary shrink-0" />
             <span className="truncate">{user.campus}</span>
           </div>
-          <span className="text-uct-border">·</span>
-          <div>
-            <span className="text-uct-text-muted">Nivel: </span>
-            <span className="font-semibold text-uct-base-text">
-              {user.currentSemester}° Semestre (Año {Math.ceil(user.currentSemester / 2)})
-            </span>
-          </div>
         </div>
       </div>
 
@@ -103,13 +97,14 @@ export function ProfileHero({
           <div>
             <span className="text-xs text-uct-text-muted block">RUT</span>
             <span className="font-bold text-uct-base-text tabular-nums text-xs mt-0.5 block">
-              {user.rut}
+              {user.rut || 'No informado'}
             </span>
           </div>
           <button
             type="button"
             onClick={() => onCopy(user.rut, 'rut')}
-            className="min-h-11 min-w-11 p-1.5 rounded-lg text-uct-text-muted hover:text-uct-primary hover:bg-uct-primary/10 transition-colors"
+            disabled={!user.rut}
+            className="min-h-11 min-w-11 p-1.5 rounded-lg text-uct-text-muted hover:text-uct-primary hover:bg-uct-primary/10 transition-colors disabled:opacity-40"
             title="Copiar RUT"
             aria-label="Copiar RUT"
           >

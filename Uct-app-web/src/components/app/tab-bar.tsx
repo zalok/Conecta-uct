@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import {
   MdHome,
   MdEvent,
@@ -22,17 +22,26 @@ const tabs = [
 
 export function TabBar() {
   const pathname = usePathname();
+  const reducedMotion = useReducedMotion();
+  const activeIndex = tabs.findIndex(tab => tab.href === '/' ? pathname === '/' : pathname.startsWith(tab.href));
 
   return (
     <nav
       aria-label="Navegación principal"
       className="fixed bottom-6 left-1/2 -translate-x-1/2 w-11/12 max-w-md h-16 rounded-3xl bg-uct-card border border-uct-border shadow-md px-2 flex items-center justify-around z-40 select-none pb-safe"
     >
-      {tabs.map((tab) => {
-        const isActive =
-          tab.href === "/"
-            ? pathname === "/"
-            : pathname?.startsWith(tab.href);
+      {activeIndex >= 0 && (
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-2 top-1/2 h-12 -translate-y-1/2">
+          <motion.div
+            initial={false}
+            animate={{ x: `${activeIndex * 100}%` }}
+            transition={reducedMotion ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 32 }}
+            className="h-full w-1/5 bg-uct-primary rounded-2xl shadow-sm"
+          />
+        </div>
+      )}
+      {tabs.map((tab, index) => {
+        const isActive = index === activeIndex;
         const Icon = tab.icon;
 
         return (
@@ -40,6 +49,7 @@ export function TabBar() {
             key={tab.href}
             href={tab.href}
             prefetch
+            aria-current={isActive ? 'page' : undefined}
             className={cn(
               "relative flex-1 h-12 flex flex-col items-center justify-center rounded-2xl transition-colors cursor-pointer active:scale-95 duration-100",
               isActive
@@ -47,14 +57,6 @@ export function TabBar() {
                 : "text-uct-text-secondary hover:text-uct-base-text"
             )}
           >
-            {isActive && (
-              <motion.div
-                layoutId="active-tab-indicator"
-                className="absolute inset-0 bg-uct-primary rounded-2xl shadow-sm z-0"
-                transition={{ type: "spring", stiffness: 420, damping: 32 }}
-              />
-            )}
-
             <span className="relative z-10 flex flex-col items-center">
               <Icon className="w-5 h-5" />
               <span

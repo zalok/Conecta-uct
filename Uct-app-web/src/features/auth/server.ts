@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { DEV_FRONTEND_ORIGIN } from '@/lib/dev-origin';
 
 export function authProxyConfig(env: Record<string, string | undefined> = process.env) {
   try {
@@ -6,9 +7,11 @@ export function authProxyConfig(env: Record<string, string | undefined> = proces
     const backend = new URL(env.AUTH_BACKEND_ORIGIN ?? "http://localhost:3001");
     for (const url of [frontend, backend]) {
       if (url.username || url.password || url.search || url.hash || url.pathname !== "/") return null;
-      if (url.protocol !== "https:" && !(url.protocol === "http:" && ["localhost", "127.0.0.1"].includes(url.hostname))) return null;
+      const localFrontend = url === frontend && env.NODE_ENV === 'development' && url.origin === DEV_FRONTEND_ORIGIN;
+      if (url.protocol !== "https:" && !(url.protocol === "http:" && ["localhost", "127.0.0.1"].includes(url.hostname)) && !localFrontend) return null;
     }
-    return { frontend: frontend.origin, backend: backend.origin };
+    return { frontend: frontend.origin, backend: backend.origin,
+      frontendOrigins: [frontend.origin, ...(env.NODE_ENV === 'development' ? [DEV_FRONTEND_ORIGIN] : [])] };
   } catch { return null; }
 }
 
@@ -43,7 +46,8 @@ export async function proxyAuth(request: Request): Promise<Response> {
   if (request.method !== method) return failure(request, 405, method);
   const config = authProxyConfig();
   if (!config) return failure(request, 503);
-  if (method === "POST" && request.headers.get("origin") !== config.frontend) return failure(request, 400);
+  const frontendOrigin = request.headers.get('origin') ?? config.frontend;
+  if (method === "POST" && !config.frontendOrigins.includes(frontendOrigin)) return failure(request, 400);
   const headers = new Headers({ Accept: "application/json" });
   // Cache Components supplies a tracked Request; do not wrap it in another Request.
   const token = request.headers.get("cookie")?.match(/(?:^|;)\s*uct-session=([A-Za-z0-9_-]{43})(?=;|$)/)?.[1];
@@ -70,7 +74,7 @@ export async function proxyAuth(request: Request): Promise<Response> {
       const match = cookie.match(/^uct-session=([A-Za-z0-9_-]*)(?:;|$)/);
       if (!match || (match[1] && match[1].length !== 43)) continue;
       const maxAge = match[1] ? Math.max(0, Math.min(604800, Number(cookie.match(/max-age=(\d+)/i)?.[1] ?? 604800))) : 0;
-      output.cookies.set("uct-session", match[1], { httpOnly: true, secure: config.frontend.startsWith("https:"), sameSite: "lax", path: "/", maxAge });
+      output.cookies.set("uct-session", match[1], { httpOnly: true, secure: (method === 'POST' ? frontendOrigin : config.frontend).startsWith("https:"), sameSite: "lax", path: "/", maxAge });
     }
     return output;
   } catch { return failure(request, 502); }

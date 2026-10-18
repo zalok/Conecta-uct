@@ -1,20 +1,21 @@
 "use client";
 
 import { useState, useCallback, useSyncExternalStore } from 'react';
-import { mockUser } from '@/mocks/user.mock';
-import type { User } from '@/types/user';
+import { useSession } from '@/components/app/session-provider';
+import { sessionProfile } from '../profile';
 import { toast } from 'sonner';
 
-const PHOTO_STORAGE_KEY = 'uct.user.photo.v1';
 const emptySubscribe = () => () => {};
 
 export function useProfile() {
   const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
-  const [user, setUser] = useState<User>(mockUser);
+  const session = useSession();
+  const user = sessionProfile(session);
+  const photoStorageKey = `uct.user.photo.v1.${user.id}`;
   const [customPhoto, setCustomPhoto] = useState<string | null>(() => {
     if (typeof window === 'undefined') return null;
     try {
-      return localStorage.getItem(PHOTO_STORAGE_KEY);
+      return localStorage.getItem(photoStorageKey);
     } catch {
       return null;
     }
@@ -23,23 +24,23 @@ export function useProfile() {
 
   const setProfilePhoto = useCallback((photoData: string) => {
     try {
-      localStorage.setItem(PHOTO_STORAGE_KEY, photoData);
+      localStorage.setItem(photoStorageKey, photoData);
       setCustomPhoto(photoData);
     } catch {
       toast.error('No se pudo guardar la foto. Prueba con una imagen más pequeña.');
       return false;
     }
     return true;
-  }, []);
+  }, [photoStorageKey]);
 
   const removeProfilePhoto = useCallback(() => {
     try {
-      localStorage.removeItem(PHOTO_STORAGE_KEY);
+      localStorage.removeItem(photoStorageKey);
       setCustomPhoto(null);
     } catch {
       toast.error('No se pudo quitar la foto del dispositivo.');
     }
-  }, []);
+  }, [photoStorageKey]);
 
   const copyToClipboard = useCallback((text: string, fieldName: string) => {
     if (typeof navigator !== 'undefined' && navigator.clipboard) {
@@ -51,14 +52,13 @@ export function useProfile() {
   }, []);
 
   // Foto efectiva (prioridad a la personalizada)
-  const activePhoto = (mounted ? customPhoto : null) ?? user.photoUrl ?? null;
+  const activePhoto = mounted ? customPhoto : null;
 
   // Iniciales del estudiante
-  const initials = `${user.firstName[0]}${user.lastName[0]}`.toUpperCase();
+  const initials = 'UCT';
 
   return {
     user,
-    setUser,
     activePhoto,
     initials,
     setProfilePhoto,

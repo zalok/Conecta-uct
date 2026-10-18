@@ -1,6 +1,5 @@
 "use client";
 
-import { mockUser } from "@/mocks/user.mock";
 import { mockScheduleBlocks } from "@/mocks/schedule.mock";
 import { mockTermGrades } from "@/mocks/grades.mock";
 import { TodayAgenda } from "./components/today-agenda";
@@ -17,7 +16,7 @@ export function HomeView() {
           Lunes 13 de octubre, 2026
         </p>
         <h1 className="text-2xl font-bold font-heading text-uct-base-text tracking-tight">
-          Hola, {mockUser.firstName} 👋
+          Hola 👋
         </h1>
       </section>
 

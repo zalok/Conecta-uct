@@ -22,4 +22,5 @@ export interface StudentRecord {
   mention: Mention;
   academicYear: number;
   progress: Record<string, Progress>;
+  finalGrades?: Record<string, number>;
 }
