@@ -31,6 +31,27 @@
   animation: malla-feedback 150ms ease-out;
 }
 
+.malla-panorama {
+  padding: env(safe-area-inset-top) env(safe-area-inset-right)
+    env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+
+@media (orientation: portrait) {
+  .malla-panorama {
+    inset: auto;
+    top: 50%;
+    left: 50%;
+    width: 100dvh;
+    height: 100dvw;
+    max-width: none;
+    max-height: none;
+    translate: -50% -50%;
+    rotate: 90deg;
+    padding: env(safe-area-inset-right) env(safe-area-inset-bottom)
+      env(safe-area-inset-left) env(safe-area-inset-top);
+  }
+}
+
 .malla-disclosure-panel {
   height: var(--collapsible-panel-height);
   overflow: clip;

@@ -14,7 +14,7 @@ export function AcademicSummary({ planner }: { planner: ReturnType<typeof useMal
     { label: 'Carga académica', value: `${stats.load.total}/30`, unit: 'SCT', detail: stats.load.partial ? 'Créditos conocidos' : null, badge: true },
   ];
 
-  return <section aria-label="Calculadora de progreso académico">
+  return <section aria-label="Calculadora de progreso académico" className="max-w-lg">
     <dl className="grid grid-cols-3 gap-2 sm:gap-3">
       {metrics.map((metric) => <div key={metric.label} className="relative aspect-square min-h-0 min-w-0 rounded-xl bg-uct-card shadow-sm">
         <div className="absolute inset-0 grid grid-rows-[minmax(0,1fr)_1.5rem_2rem] gap-1 p-2 sm:grid-rows-[minmax(0,1fr)_2rem_2rem] sm:p-3">

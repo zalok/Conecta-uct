@@ -72,11 +72,12 @@ export function CourseCard({ course, planner, planning, explore = false, compact
   }, [gesture]);
 
   return (
-    <motion.article ref={ref} inert={!present} layout={planning && !explore && !reducedMotion ? 'position' : false} initial={{ opacity: 0.65 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.15 } }} className={cn('malla-card min-h-0 min-w-0 flex flex-col rounded-xl border-2 border-solid overflow-hidden', compact ? 'aspect-square' : 'h-56',
+    <motion.article ref={ref} inert={!present} layout={planning && !explore && !reducedMotion ? 'position' : false} initial={{ opacity: 0.65 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.15 } }} className={cn('malla-card relative w-full min-h-0 min-w-0 rounded-xl border-2 border-solid overflow-hidden', compact ? 'aspect-square self-start' : 'h-56',
       status.kind === 'passed' ? 'bg-uct-malla-aprobado-bg border-uct-malla-aprobado-text/60 text-uct-malla-aprobado-text' :
       status.kind === 'planned' ? 'bg-uct-malla-curso-bg border-uct-malla-curso-text/60 text-uct-malla-curso-text' :
       status.kind === 'failed' ? 'bg-uct-danger-text/10 border-uct-danger-text/60 text-uct-base-text' :
       'bg-uct-card border-uct-text-secondary/60 text-uct-base-text', status.kind === 'blocked' && 'border-dashed border-uct-text-secondary/60 bg-uct-border/70 text-uct-text-secondary dark:bg-uct-bg', selected && 'ring-2 ring-uct-primary/40')}>
+      <div className="absolute inset-0 flex min-h-0 min-w-0 flex-col">
       <div className="flex shrink-0 items-start justify-between gap-1">
         <button type="button" onClick={() => onDetail(course)} aria-label={`Consultar requisitos de ${course.code}`} className={cn('min-h-11 min-w-11 text-left text-xs font-medium underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-uct-primary', compact ? 'pl-3 sm:pl-4' : 'pl-5')}>{course.code}</button>
         <span aria-label={`${credits ?? 'Sin confirmar'} créditos${course.credits === null && credits !== null ? ' simulados' : ''}`} className={cn('shrink-0 pt-3 text-xs font-bold tabular-nums', compact ? 'pr-3 sm:pr-4' : 'pr-5')}>{credits ?? '—'} cr{course.credits === null && credits !== null ? '*' : ''}</span>
@@ -101,9 +102,10 @@ export function CourseCard({ course, planner, planning, explore = false, compact
         onClick={(event) => { if (event.detail !== 0 && !gesture.allowClick()) return; if (readOnly) { onDetail(course); return; } if (actionable) { if (planning) planner.toggleSelected(course.code, explore); else planner.togglePassed(course.code); } }}
         className={cn('w-full min-h-0 flex flex-1 flex-col gap-2 text-left hover:bg-uct-primary/5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-uct-primary transition-colors touch-auto', compact ? 'px-3 pb-3 sm:px-4 sm:pb-4' : 'px-5 pb-5')}
       >
-        <span className={cn('line-clamp-5 font-heading font-bold leading-snug wrap-break-word', compact ? 'text-sm' : 'text-base', !planning && selected && 'line-through')}>{course.name}</span>
+        <span className={cn('min-h-0 shrink line-clamp-5 font-heading font-bold leading-snug wrap-break-word', compact ? 'text-sm' : 'text-base', !planning && selected && 'line-through')}>{course.name}</span>
         {visibleStatus && <span key={visibleStatus} className="malla-feedback mt-auto flex shrink-0 items-center gap-1.5 text-xs font-semibold"><Icon aria-hidden className="size-4 shrink-0" />{visibleStatus}</span>}
       </button>
+      </div>
     </motion.article>
   );
 }
