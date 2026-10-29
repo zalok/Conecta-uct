@@ -1,4 +1,4 @@
-import { canSelect, creditTotal, eligibility, emptyState, restoreState } from './planner';
+import { canApprove, canSelect, creditTotal, eligibility, emptyState, restoreState } from './planner';
 import type { PlannerState, StoragePort } from './planner';
 import type { Course } from '@/types/malla';
 import type { Requirements } from '@/types/malla';
@@ -18,6 +18,11 @@ export interface ProjectedRoute { periods: RoutePeriod[]; remaining: string[]; c
 export const ROUTE_STORAGE_KEY = 'uct.curriculum.route.v2';
 export const defaultRouteOptions = (student: StudentRecord): RouteOptions => ({ startYear: student.academicYear, startTerm: 1, maxCredits: 30, assumedPassed: [] });
 
+/** Simular una aprobación admite ramos en curso; seleccionarlos para cursar, no. */
+export function canAssumePassed(code: string, state: PlannerState, rules: Requirements): boolean {
+  return state.progress[code] !== 'approved' && canApprove(code, state, rules);
+}
+
 /** Ramos pasados hipotéticamente, separados de la carga que se desea cursar. */
 export function assumedRouteState(state: PlannerState, rules: Requirements, options: RouteOptions) {
   const simulated = { ...state, progress: { ...state.progress } };
@@ -26,7 +31,7 @@ export function assumedRouteState(state: PlannerState, rules: Requirements, opti
   while (changed) {
     changed = false;
     for (const code of options.assumedPassed ?? []) {
-      if (valid.has(code) || !canSelect(code, simulated, rules)) continue;
+      if (valid.has(code) || !canAssumePassed(code, simulated, rules)) continue;
       simulated.progress[code] = 'approved'; valid.add(code); changed = true;
     }
   }
@@ -36,11 +41,20 @@ export function assumedRouteState(state: PlannerState, rules: Requirements, opti
 export function toggleAssumedPassed(code: string, state: PlannerState, rules: Requirements, options: RouteOptions) {
   const before = options.assumedPassed ?? [];
   const removing = before.includes(code);
-  if (!removing && !canSelect(code, assumedRouteState(state, rules, options).state, rules)) return { updated: false, removed: [] as string[] };
+  if (!removing && !canAssumePassed(code, assumedRouteState(state, rules, options).state, rules)) return { updated: false, removed: [] as string[] };
   options.assumedPassed = removing ? before.filter((item) => item !== code) : [...before, code];
   const reconciled = assumedRouteState(state, rules, options);
   options.assumedPassed = reconciled.valid;
   return { updated: true, removed: reconciled.removed };
+}
+
+/** Carga los ramos en curso como aprobaciones hipotéticas, conservando el borrador. */
+export function assumeTakingCourses(state: PlannerState, rules: Requirements, options: RouteOptions) {
+  const before = options.assumedPassed ?? [];
+  const taking = Object.keys(state.progress).filter((code) => state.progress[code] === 'taking');
+  const reconciled = assumedRouteState(state, rules, { ...options, assumedPassed: [...new Set([...before, ...taking])] });
+  options.assumedPassed = reconciled.valid;
+  return { added: reconciled.valid.filter((code) => !before.includes(code)), removed: reconciled.removed };
 }
 
 /** Créditos introducidos para la simulación; nunca sobrescribe el catálogo. */
@@ -60,7 +74,7 @@ export function canTake(code: string, state: PlannerState, rules: Requirements, 
   return canSelect(code, state, rules) && offeredIn(code, blocks, term);
 }
 
-function belongs(code: string, state: PlannerState, rules: Requirements): boolean {
+export function belongsToMention(code: string, state: Pick<PlannerState, 'mention'>, rules: Requirements): boolean {
   const rule = rules[code];
   return !rule?.mention || rule.mention === state.mention;
 }
@@ -68,7 +82,7 @@ function belongs(code: string, state: PlannerState, rules: Requirements): boolea
 /** Aprobaciones hipotéticas solo para comparar impacto; nunca modifica el expediente. */
 export function rankCourses(state: PlannerState, rules: Requirements, blocks: SemesterCatalog[], year: number, term: 1 | 2): Recommendation[] {
   const catalog = blocks.flatMap((block) => block.courses);
-  const remaining = catalog.filter(({ code }) => state.progress[code] !== 'approved' && belongs(code, state, rules));
+  const remaining = catalog.filter(({ code }) => state.progress[code] !== 'approved' && belongsToMention(code, state, rules));
   const dependents = (code: string) => remaining.filter(({ code: dependent }) => {
     const rule = rules[dependent];
     return rule && [...rule.allOf, ...(rule.anyOf ?? []), ...(state.mention ? rule.byMention?.[state.mention] ?? [] : [])].includes(code);
@@ -200,7 +214,7 @@ export function projectRoute(state: PlannerState, rules: Requirements, blocks: S
   let year = options.startYear;
   let term = options.startTerm;
   let emptyPeriods = 0;
-  const remaining = () => catalog.filter(({ code }) => simulated.progress[code] !== 'approved' && belongs(code, simulated, rules)).map(({ code }) => code);
+  const remaining = () => catalog.filter(({ code }) => simulated.progress[code] !== 'approved' && belongsToMention(code, simulated, rules)).map(({ code }) => code);
   for (let index = 0; index < 40 && remaining().length; index++) {
     const candidates = rankCourses(simulated, rules, blocks, year, term);
     const codes: string[] = [];

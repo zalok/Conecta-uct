@@ -5,8 +5,10 @@ import { Dialog } from '@base-ui/react/dialog';
 import { MdAdd, MdRemove, MdFitScreen, MdClose } from 'react-icons/md';
 import { semesters } from '@/mocks/malla.mock';
 import { demoStudent } from '@/mocks/malla-student.mock';
+import { prerequisites } from '@/mocks/malla-prerequisites.mock';
 import type { Course } from '@/types/malla';
 import { cn } from '@/lib/utils';
+import { belongsToMention } from './route-planner';
 import { boundViewport, moveViewport, viewportPoint, type Point, type Viewport } from './panorama-viewport';
 
 const width = 1488;
@@ -138,7 +140,7 @@ export function MallaPanorama({ onDetail, onClose }: { onDetail: (course: Course
             {semesters.slice(year * 2, year * 2 + 2).map((semester) => <section key={semester.semester} aria-label={`Semestre ${semester.semester}`}>
               <h4 className="mb-1 bg-uct-primary-light py-1 text-center text-sm font-bold">Semestre {semester.semester}</h4>
               <div className="grid auto-rows-[112px] gap-1">
-                {semester.courses.map((course, index) => {
+                {semester.courses.filter(({ code }) => belongsToMention(code, demoStudent, prerequisites)).map((course, index) => {
                   const status = demoStudent.progress[course.code] ?? 'pending';
                   return <button key={course.code} type="button" onClick={() => onDetail(course)}
                     onFocus={(event) => {

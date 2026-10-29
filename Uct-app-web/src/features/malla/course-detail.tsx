@@ -6,8 +6,8 @@ import { MdCheckCircle, MdLockOutline, MdClose } from 'react-icons/md';
 import { mentionLabels, prerequisites } from '@/mocks/malla-prerequisites.mock';
 import { semesters } from '@/mocks/malla.mock';
 import type { Course } from '@/types/malla';
-import { canSelect, eligibility, unlockedBy } from './planner';
-import { futureAvailable, offeredIn, simulatedRouteState } from './route-planner';
+import { eligibility, unlockedBy } from './planner';
+import { canAssumePassed, futureAvailable, offeredIn, simulatedRouteState } from './route-planner';
 import { catalog, type useMallaPlanner } from './use-malla-planner';
 import { courseStatus } from './course-card';
 
@@ -26,7 +26,7 @@ export function CourseDetail({ course, planner, planning, explore, readOnly = fa
   const [manualCredits, setManualCredits] = useState(options.creditOverrides?.[course.code]?.toString() ?? '');
   const rule = prerequisites[course.code];
   const selected = planning ? state.selected.includes(course.code) || Boolean(options.futureSelected?.includes(course.code)) : Boolean(options.assumedPassed?.includes(course.code));
-  const actionable = selected || (planning ? futureAvailable(course.code, state, prerequisites, options) && (explore || offeredIn(course.code, semesters, options.startTerm)) : canSelect(course.code, planningState, prerequisites));
+  const actionable = selected || (planning ? futureAvailable(course.code, state, prerequisites, options) && (explore || offeredIn(course.code, semesters, options.startTerm)) : canAssumePassed(course.code, planningState, prerequisites));
   const projected = simulatedRouteState(state, prerequisites, options).state;
   const dependentCodes = unlockedBy(course.code, prerequisites).filter((code) => !prerequisites[code]?.mention || prerequisites[code]?.mention === state.mention);
   const credits = planner.effectiveCatalog.find(({ code }) => code === course.code)!.credits;
@@ -76,7 +76,7 @@ export function CourseDetail({ course, planner, planning, explore, readOnly = fa
             </form>}
             {!readOnly && <><p className="text-sm text-uct-text-secondary">{planning ? `La planificación considera un máximo de 30 créditos y la oferta de semestres ${options.startTerm === 1 ? 'impares' : 'pares'}. Seleccionar no equivale a aprobar ni inscribir.` : 'Marcar como pasado desbloquea sus dependientes hipotéticamente y no suma créditos de planificación. Tu expediente no cambia.'}</p>
             <button type="button" disabled={!actionable} onClick={() => { if (planning) planner.toggleSelected(course.code, explore); else planner.togglePassed(course.code); }} className="w-full min-h-11 rounded-xl px-4 py-3 bg-uct-primary text-primary-foreground font-semibold text-sm hover:opacity-90 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary">
-              {planning ? selected ? 'Quitar de la planificación' : 'Agregar a la planificación' : selected ? 'Volver a pendiente en simulación' : 'Marcar como pasado en simulación'}
+              {planning ? selected ? 'Quitar de la planificación' : 'Agregar a la planificación' : selected ? 'Deshacer aprobación simulada' : 'Marcar como pasado en simulación'}
             </button>
             <div role="status" aria-live="polite">{planner.feedback && <p key={planner.feedback} className="malla-feedback text-sm leading-relaxed text-uct-text-secondary">{planner.feedback}</p>}</div></>}
           </div>

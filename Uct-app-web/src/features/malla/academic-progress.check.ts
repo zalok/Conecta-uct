@@ -1,11 +1,11 @@
 import { strict as assert } from 'node:assert';
 import { academicLoad, academicProgress, recordSnapshot } from './academic-progress';
-import { emptyState } from './planner';
-import { projectRoute, type RouteOptions } from './route-planner';
+import { canSelect, emptyState } from './planner';
+import { assumedRouteState, assumeTakingCourses, belongsToMention, canAssumePassed, defaultRouteOptions, loadRouteDraft, persistRouteDraft, projectRoute, toggleAssumedPassed, type RouteOptions } from './route-planner';
 import type { Requirements } from '@/types/malla';
 import { demoStudent } from '@/mocks/malla-student.mock';
 import { semesters } from '@/mocks/malla.mock';
-import { prerequisites } from '@/mocks/malla-prerequisites.mock';
+import { mentionCourses, prerequisites } from '@/mocks/malla-prerequisites.mock';
 
 const blocks = [
   { semester: 1, courses: [{ code: 'A', name: 'Base', credits: 6 }, { code: 'B', name: 'Complemento', credits: 3 }] },
@@ -75,4 +75,51 @@ assert.deepEqual(roboticsRoute.periods.map(({ year, term, codes }) => ({ year, t
   { year: 5, term: 1, codes: ['INFO1168'] },
 ]);
 assert.equal(roboticsRoute.complete, true);
-console.log('Progreso académico: cálculos, estados de referencia y aislamiento del expediente verificados.');
+// Los ramos en curso pueden aprobarse hipotéticamente, desbloquear y restaurarse al recargar.
+const simulation = recordSnapshot(demoStudent, semesters, prerequisites);
+const simulationOptions = defaultRouteOptions(demoStudent);
+for (const code of ['INFO1165', 'FIS1115', 'INFO1173']) {
+  assert.equal(canSelect(code, simulation.state, prerequisites), false);
+  assert.equal(canAssumePassed(code, simulation.state, prerequisites), true);
+  assert.equal(toggleAssumedPassed(code, simulation.state, prerequisites, simulationOptions).updated, true);
+  assert.equal(assumedRouteState(simulation.state, prerequisites, simulationOptions).state.progress[code], 'approved');
+  assert.equal(simulation.state.progress[code], 'taking');
+}
+assert.equal(canSelect('INFO1184', assumedRouteState(simulation.state, prerequisites, simulationOptions).state, prerequisites), true);
+assert.equal(toggleAssumedPassed('INFO1184', simulation.state, prerequisites, simulationOptions).updated, true);
+let savedDraft = '';
+const storage = { getItem: () => savedDraft, setItem: (_key: string, value: string) => { savedDraft = value; } };
+assert.equal(persistRouteDraft(storage, simulation.state, simulationOptions), true);
+const restoredSimulation = loadRouteDraft(storage, demoStudent, semesters.flatMap(({ courses }) => courses), prerequisites);
+assert.deepEqual(restoredSimulation.options.assumedPassed, simulationOptions.assumedPassed);
+assert.equal(restoredSimulation.state.progress.INFO1165, 'taking');
+assert.deepEqual(toggleAssumedPassed('INFO1165', simulation.state, prerequisites, simulationOptions).removed, ['INFO1184']);
+assert.equal(assumedRouteState(simulation.state, prerequisites, simulationOptions).state.progress.INFO1165, 'taking');
+assert.equal(canSelect('INFO1184', assumedRouteState(simulation.state, prerequisites, simulationOptions).state, prerequisites), false);
+assert.equal(simulation.state.selected.length, 0);
+assert.deepEqual(simulation.state.progress, demoStudent.progress);
+assert.equal(canAssumePassed('INFO1184', simulation.state, prerequisites), false);
+assert.equal(canAssumePassed('NO-EXISTE', simulation.state, prerequisites), false);
+assert.equal(canAssumePassed('INFO1101', { ...simulation.state, progress: { INFO1101: 'approved' } }, prerequisites), false);
+// La carga conjunta conserva las elecciones y no duplica las aprobaciones simuladas.
+const currentOptions = defaultRouteOptions(demoStudent);
+const currentRecord = recordSnapshot(demoStudent, semesters, prerequisites);
+currentRecord.state.selected = ['INFO1159'];
+currentOptions.assumedPassed = ['INFO1108'];
+assert.deepEqual(assumeTakingCourses(currentRecord.state, prerequisites, currentOptions).added.sort(), ['FIS1115', 'INFO1165', 'INFO1173']);
+assert.ok(currentOptions.assumedPassed.includes('INFO1108'));
+assert.deepEqual(currentRecord.state.selected, ['INFO1159']);
+assert.deepEqual(currentRecord.state.progress, demoStudent.progress);
+assert.deepEqual(assumeTakingCourses(currentRecord.state, prerequisites, currentOptions).added, []);
+const blockedOptions = defaultRouteOptions(demoStudent);
+assert.deepEqual(assumeTakingCourses({ ...emptyState(), progress: { C: 'taking' } }, rules, blockedOptions).removed, ['C']);
+assert.deepEqual(blockedOptions.assumedPassed, []);
+// Las dos menciones comparten los ramos comunes y muestran solo sus cuatro tópicos.
+for (const mention of ['information', 'software'] as const) {
+  const otherMention = mention === 'information' ? 'software' : 'information';
+  const visibleCodes = semesters.flatMap(({ courses }) => courses).filter(({ code }) => belongsToMention(code, { mention }, prerequisites)).map(({ code }) => code);
+  assert.ok(mentionCourses[mention].every((code) => visibleCodes.includes(code)));
+  assert.ok(mentionCourses[otherMention].every((code) => !visibleCodes.includes(code)));
+  assert.ok(visibleCodes.includes('INFO1198'));
+}
+console.log('Progreso académico: cálculos, simulación de ramos en curso, menciones y aislamiento del expediente verificados.');

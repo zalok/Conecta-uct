@@ -6,8 +6,8 @@ import { MdCheckCircle, MdSchedule, MdCancel } from 'react-icons/md';
 import { prerequisites } from '@/mocks/malla-prerequisites.mock';
 import type { Course } from '@/types/malla';
 import { cn } from '@/lib/utils';
-import { canSelect, eligibility } from './planner';
-import { futureAvailable, offeredIn } from './route-planner';
+import { eligibility } from './planner';
+import { canAssumePassed, futureAvailable, offeredIn } from './route-planner';
 import { semesters } from '@/mocks/malla.mock';
 import { createPressGesture } from './press-gesture';
 import type { useMallaPlanner } from './use-malla-planner';
@@ -27,8 +27,8 @@ interface Props {
 export function courseStatus(code: string, planner: Planner) {
   const { state, options, planningState } = planner;
   if (state.progress[code] === 'approved') return { label: 'Aprobado', kind: 'passed' as const };
-  if (state.progress[code] === 'taking') return { label: 'Cursando', kind: 'planned' as const };
   if (options.assumedPassed?.includes(code)) return { label: 'Pasado en simulación', kind: 'passed' as const };
+  if (state.progress[code] === 'taking') return { label: 'Cursando', kind: 'planned' as const };
   if (state.selected.includes(code)) return { label: 'Seleccionado', kind: 'planned' as const };
   if (options.futureSelected?.includes(code)) return { label: 'En ruta futura', kind: 'planned' as const };
   if (state.progress[code] === 'failed') return { label: 'Reprobado', kind: 'failed' as const };
@@ -52,7 +52,7 @@ export function CourseCard({ course, planner, planning, explore = false, compact
   const selected = planning ? state.selected.includes(course.code) || Boolean(options.futureSelected?.includes(course.code)) : Boolean(options.assumedPassed?.includes(course.code));
   const actionable = selected || (planning
     ? futureAvailable(course.code, state, prerequisites, options) && (explore || offeredIn(course.code, semesters, options.startTerm))
-    : canSelect(course.code, planningState, prerequisites));
+    : canAssumePassed(course.code, planningState, prerequisites));
   const credits = planner.effectiveCatalog.find(({ code }) => code === course.code)!.credits;
   const progress = state.progress[course.code];
   const academicStatus = progress === 'approved' ? 'Aprobado' : progress === 'taking' ? 'En curso' : progress === 'failed' ? 'Reprobado' : null;

@@ -6,7 +6,7 @@ import { prerequisites } from '@/mocks/malla-prerequisites.mock';
 import { demoStudent } from '@/mocks/malla-student.mock';
 import { creditTotal, emptyState, type PlannerState } from './planner';
 import {
-  assumedRouteState, canTake, defaultRouteOptions, loadRouteDraft,
+  assumedRouteState, assumeTakingCourses, canTake, defaultRouteOptions, loadRouteDraft,
   persistRouteDraft, projectRoute, rankCourses, routeCatalog, selectionFits,
   simulatedRouteState, toggleAssumedPassed, toggleRouteCourse, type RouteOptions,
 } from './route-planner';
@@ -84,7 +84,7 @@ export function useMallaPlanner() {
     const wasPassed = next.options.assumedPassed?.includes(code);
     const result = toggleAssumedPassed(code, next.state, prerequisites, next.options);
     if (!result.updated) { setFeedback('Este ramo no se puede considerar pasado: revisa sus requisitos y mención en el detalle.'); return; }
-    commit(next, `${wasPassed ? 'Ramo vuelto a pendiente.' : 'Ramo pasado en la simulación.'}${result.removed.length ? ` Se retiraron también: ${result.removed.join(', ')}.` : ''} Tu expediente no cambia.`);
+    commit(next, `${wasPassed ? 'Aprobación simulada deshecha.' : 'Ramo pasado en la simulación.'}${result.removed.length ? ` Se retiraron también: ${result.removed.join(', ')}.` : ''} Tu expediente no cambia.`);
   }
 
   function toggleSelected(code: string, explore = false) {
@@ -93,6 +93,12 @@ export function useMallaPlanner() {
     if (result === 'unavailable') { setFeedback('Este ramo no está habilitado. Consulta sus requisitos, mención y oferta en el detalle.'); return; }
     if (result === 'capacity') { setFeedback('No se agregó el ramo: superaría los 30 créditos del semestre. Quita otro de tu selección.'); return; }
     commit(next, result === 'added' ? 'Ramo agregado a la planificación. Seleccionar no equivale a aprobar ni inscribir.' : 'Ramo quitado de la planificación.');
+  }
+
+  function planCurrentSemester() {
+    const next = copy();
+    const { added, removed } = assumeTakingCourses(next.state, prerequisites, next.options);
+    commit(next, `${added.length ? `Se cargaron ${added.length} ramos en curso como aprobados en la simulación.` : removed.length ? 'Hay ramos en curso que no se pudieron cargar en la simulación.' : 'Los ramos en curso habilitados ya están considerados en la simulación.'}${removed.length ? ` Revisa los requisitos de: ${removed.join(', ')}.` : ''} Tu expediente no cambia.`);
   }
 
   function changePeriod(startYear: number, startTerm: 1 | 2) {
@@ -137,5 +143,5 @@ export function useMallaPlanner() {
     commit(next, `Planificación guardada en este navegador.${savedTotal.partial ? ' Revisa los créditos pendientes: es un borrador parcial.' : ''} Esto no inscribe ramos en la universidad.`, true);
   }
 
-  return { state, options, planningState, effectiveCatalog, recommendations, route, total, ready, feedback, togglePassed, toggleSelected, changePeriod, suggest, setCredits, savePlan };
+  return { state, options, planningState, effectiveCatalog, recommendations, route, total, ready, feedback, togglePassed, toggleSelected, planCurrentSemester, changePeriod, suggest, setCredits, savePlan };
 }
