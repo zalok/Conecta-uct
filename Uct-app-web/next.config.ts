@@ -3,6 +3,9 @@ import { DEV_FRONTEND_ORIGIN } from './src/lib/dev-origin';
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  experimental: {
+    agentUpgrade: "security",
+  },
   allowedDevOrigins: [
     new URL(DEV_FRONTEND_ORIGIN).hostname,
     "tablet.example.test",
