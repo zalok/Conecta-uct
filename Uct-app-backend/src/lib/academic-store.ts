@@ -28,6 +28,11 @@ export function academicStore(config: BackendConfig) {
   }
   return {
     account,
+    async accountByEmail(email: string): Promise<Account | null> {
+      const { data, error } = await client.from('portal_accounts').select(fields).eq('email', email).maybeSingle();
+      if (error) throw new Error('Storage unavailable');
+      return data as Account | null;
+    },
     async save(subject: string, email: string, snapshot: AcademicSnapshot, existing: Account | null): Promise<Account> {
       const row = { email, snapshot, synced_at: new Date().toISOString() };
       if (existing) {

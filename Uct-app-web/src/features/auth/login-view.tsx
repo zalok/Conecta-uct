@@ -44,7 +44,7 @@ export function LoginView() {
     if (busy) return;
     const form = event.currentTarget;
     const data = new FormData(form);
-    const input = { email: String(data.get("email") ?? "").trim().toLowerCase(), password: String(data.get("password") ?? ""), refresh: data.get("refresh") === "on" };
+    const input = { email: String(data.get("email") ?? "").trim().toLowerCase(), password: String(data.get("password") ?? "") };
     (form.elements.namedItem("password") as HTMLInputElement).value = "";
     setPasswordRevision(value => value + 1); setShowPassword(false); setError(null); setPhase("login");
     const controller = new AbortController(); active.current = controller;
@@ -81,16 +81,15 @@ export function LoginView() {
           : session ? <><AcademicResult session={session} headingRef={resultHeading} /><Button onClick={logout} disabled={busy} variant="outline" className="mt-6 min-h-12 w-full text-base"><LogOut aria-hidden="true" />{phase === "logout" ? "Cerrando sesión…" : "Cerrar sesión"}</Button></>
             : <>
               <h1 ref={loginHeading} tabIndex={-1} className="font-heading text-2xl font-bold tracking-tight outline-none">Inicia sesión con tu cuenta UCT</h1>
-              <p className="mt-3 text-base leading-relaxed text-uct-text-secondary">Consulta tu carrera, asignaturas y asistencia con tus credenciales institucionales.</p>
+              <p className="mt-3 text-base leading-relaxed text-uct-text-secondary">Accede a tu información guardada. Este acceso offline no consulta ni actualiza datos del portal UCT.</p>
               <form onSubmit={submit} className="mt-7 space-y-5" aria-busy={phase === "login"}>
                 <fieldset disabled={busy} className="space-y-5">
-                  <legend className="sr-only">Credenciales institucionales</legend>
+                  <legend className="sr-only">Acceso offline a una cuenta registrada</legend>
                   <div className="space-y-2"><label htmlFor="login-email" className="block text-base font-medium">Correo institucional</label><Input id="login-email" name="email" type="email" autoComplete="username" autoCapitalize="none" spellCheck={false} required maxLength={120} aria-describedby="email-help" className="h-12 rounded-xl border-uct-text-secondary px-3 md:text-base" /><p id="email-help" className="text-sm text-uct-text-secondary">Usa tu correo @alu.uct.cl o @uct.cl.</p></div>
                   <div className="space-y-2"><label htmlFor="login-password" className="block text-base font-medium">Contraseña</label><div className="relative"><Input key={passwordRevision} id="login-password" name="password" type={showPassword ? "text" : "password"} autoComplete="current-password" required maxLength={1024} aria-describedby="password-help" className="h-12 rounded-xl border-uct-text-secondary pl-3 pr-12 md:text-base" /><button type="button" onClick={() => setShowPassword(value => !value)} aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"} aria-pressed={showPassword} className="absolute inset-y-0 right-0 flex min-h-11 w-12 items-center justify-center rounded-xl text-uct-text-secondary focus-visible:outline-2 focus-visible:outline-uct-primary">{showPassword ? <EyeOff className="size-5" aria-hidden="true" /> : <Eye className="size-5" aria-hidden="true" />}</button></div><p id="password-help" className="text-sm text-uct-text-secondary">Tu contraseña no se guarda en la app.</p></div>
-                  <label className="flex min-h-11 cursor-pointer items-start gap-3 text-sm leading-relaxed text-uct-text-secondary"><input type="checkbox" name="refresh" className="mt-1 size-5 shrink-0 accent-uct-primary" /><span><span className="block font-medium text-uct-base-text">Actualizar información al ingresar</span>Consulta de nuevo el portal aunque ya haya datos guardados.</span></label>
                   <Button type="submit" disabled={busy} className="h-12 w-full rounded-xl bg-uct-navy text-base font-semibold text-primary-foreground hover:bg-uct-navy/90">{phase === "login" ? "Validando tu cuenta…" : "Iniciar sesión"}</Button>
                 </fieldset>
-                <p role="status" aria-live="polite" className="min-h-10 text-sm leading-relaxed text-uct-text-secondary">{phase === "login" ? "El primer acceso puede tardar mientras se consultan tus datos. Mantén esta página abierta." : "Los próximos accesos reutilizan tu información guardada, salvo que solicites actualizarla."}</p>
+                <p role="status" aria-live="polite" className="min-h-10 text-sm leading-relaxed text-uct-text-secondary">{phase === "login" ? "Abriendo tu información guardada…" : "Solo pueden ingresar las cuentas ya registradas. Se necesita conexión con la app para leer los datos guardados."}</p>
               </form>
             </>}
       </div>

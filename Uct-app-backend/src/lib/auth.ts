@@ -2,7 +2,6 @@ import { createHash, randomBytes } from 'node:crypto';
 import { NextResponse } from 'next/server';
 import { apiError, withApiErrors, type DiagnosticStage } from './api-errors';
 import { academicStore, backendConfig, type Account } from './academic-store';
-import { PortalClient, PortalError, type PortalCredentials } from './portal';
 
 const cookieName = 'uct-session';
 const sessionSeconds = 7 * 24 * 60 * 60;
@@ -11,7 +10,7 @@ const hash = (value: string) => createHash('sha256').update(value).digest('hex')
 function sessionToken(request: Request): string | null {
   return request.headers.get('cookie')?.match(/(?:^|;)\s*uct-session=([A-Za-z0-9_-]{43})(?=;|$)/)?.[1] ?? null;
 }
-async function loginInput(request: Request): Promise<PortalCredentials & { refresh: boolean }> {
+async function loginInput(request: Request): Promise<{ email: string; password: string }> {
   if (request.headers.get('content-type')?.split(';')[0].trim() !== 'application/json') throw new TypeError();
   const reader = request.body?.getReader();
   if (!reader) throw new TypeError();
@@ -28,13 +27,11 @@ async function loginInput(request: Request): Promise<PortalCredentials & { refre
   } finally { reader.releaseLock(); }
   const data = JSON.parse(Buffer.concat(chunks).toString('utf8'));
   if (!data || typeof data !== 'object' || Array.isArray(data)
-    || Object.keys(data).some(key => !['email', 'password', 'recaptchaToken', 'refresh'].includes(key))) throw new TypeError();
-  const { email, password, recaptchaToken, refresh = false } = data;
+    || Object.keys(data).some(key => !['email', 'password'].includes(key))) throw new TypeError();
+  const { email, password } = data;
   if (typeof email !== 'string' || !/^[^\s@]{1,100}@(alu\.)?uct\.cl$/i.test(email)
-    || typeof password !== 'string' || password.length < 1 || password.length > 1024
-    || (recaptchaToken !== undefined && (typeof recaptchaToken !== 'string' || recaptchaToken.length < 1 || recaptchaToken.length > 8192))
-    || typeof refresh !== 'boolean') throw new TypeError();
-  return { email: email.toLowerCase(), password, recaptchaToken, refresh };
+    || typeof password !== 'string' || password.length < 1 || password.length > 1024) throw new TypeError();
+  return { email: email.toLowerCase(), password };
 }
 function allowLogin(email: string): boolean {
   const now = Date.now();
@@ -84,7 +81,7 @@ export const handleAuth = withApiErrors('/api/auth/*', async (request) => {
     }
     return output;
   };
-  let stage: DiagnosticStage = 'portal_auth';
+  let stage: DiagnosticStage = 'cache_lookup';
   try {
     if (path === '/api/auth/logout') {
       stage = 'session_revoke';
@@ -99,28 +96,17 @@ export const handleAuth = withApiErrors('/api/auth/*', async (request) => {
     let input: Awaited<ReturnType<typeof loginInput>>;
     try { input = await loginInput(request); } catch { return finish(apiError(400, request, '/api/auth/*')); }
     if (!allowLogin(input.email)) return finish(apiError(429, request, '/api/auth/*'));
-    const portal = new PortalClient();
-    // Revalidate credentials on every login, including when academic data is cached.
-    const subject = await portal.authenticate(input);
     stage = 'cache_lookup';
-    let account = await store.account(subject);
-    if (!account || input.refresh || account.snapshot.schemaVersion !== 1 || !account.snapshot.student
-      || !/^\d{6,9}-[\dK]$/.test(account.snapshot.student.rut)
-      || account.snapshot.programs.some(program => !program.schedule || !Array.isArray(program.grades))) {
-      stage = 'academic_sync';
-      const snapshot = await portal.snapshot(subject);
-      stage = 'cache_write';
-      account = await store.save(subject, input.email, snapshot, account);
-    }
+    // Acceso de prototipo autorizado: solo cuentas ya guardadas, sin consultas UCT.
+    const account = await store.accountByEmail(input.email);
+    if (!account || !process.env.PROTOTYPE_PASSWORD || input.password !== process.env.PROTOTYPE_PASSWORD) return finish(apiError(401, request, '/api/auth/*'));
     const nextToken = randomBytes(32).toString('base64url');
     stage = 'session_write';
     await store.createSession(account.id, hash(nextToken), new Date(Date.now() + sessionSeconds * 1000).toISOString());
     stage = 'session_revoke';
     if (token) await store.revoke(hash(token));
     return finish(Response.json(result(account)), { token: nextToken, maxAge: sessionSeconds });
-  } catch (error) {
-    return finish(apiError(error instanceof PortalError ? error.status : 503, request, '/api/auth/*', undefined,
-      error instanceof PortalError && error.stage ? error.stage : stage,
-      error instanceof PortalError ? error.upstreamStatus : undefined));
+  } catch {
+    return finish(apiError(503, request, '/api/auth/*', undefined, stage));
   }
 });

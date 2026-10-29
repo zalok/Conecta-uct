@@ -79,7 +79,7 @@ try {
   globalThis.fetch = (async () => { throw new Error('private'); }) as typeof fetch;
   await assert.rejects(() => readSession(`uct-session=${token}`), /comprobar/);
   globalThis.fetch = (async () => Response.json(sample)) as unknown as typeof fetch;
-  assert.deepEqual(await authRequest("login", { email: "demo@alu.uct.cl", password: "test-only", refresh: false }), sample);
+  assert.deepEqual(await authRequest("login", { email: "demo@alu.uct.cl", password: "test-only" }), sample);
   const session = await readSession(`uct-session=${token}`);
   assert.ok(session);
   assert.equal(sessionProfile(session).email, sample.user.email);

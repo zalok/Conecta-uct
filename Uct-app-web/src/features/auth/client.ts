@@ -43,7 +43,7 @@ export function validSession(value: unknown): value is PortalSession {
           && Array.isArray(table.rows) && table.rows.every(row => Array.isArray(row) && row.length === table.columns.length && row.every(cell => typeof cell === "string")))));
 }
 
-export async function authRequest(action: "login" | "session" | "logout", input?: { email: string; password: string; refresh: boolean }, signal?: AbortSignal): Promise<PortalSession | null> {
+export async function authRequest(action: "login" | "session" | "logout", input?: { email: string; password: string }, signal?: AbortSignal): Promise<PortalSession | null> {
   const response = await fetch(`/api/auth/${action}`, {
     method: action === "session" ? "GET" : "POST", credentials: "same-origin", cache: "no-store",
     ...(input ? { headers: { "Content-Type": "application/json" }, body: JSON.stringify(input) } : {}),
@@ -70,5 +70,5 @@ export function authErrorMessage(error: unknown): string {
     if (error.status === 429) return "Demasiados intentos. Espera un minuto antes de volver a intentarlo.";
     if (error.status === 400) return "Revisa el correo y la contraseña antes de volver a intentarlo.";
   }
-  return "No pudimos completar la solicitud al portal. Inténtalo de nuevo más tarde.";
+  return "No pudimos acceder a tus datos guardados. Inténtalo de nuevo más tarde.";
 }
