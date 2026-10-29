@@ -14,12 +14,14 @@ import { FacultyCard } from './components/faculty-card';
 import { ScheduleSlotPicker } from './components/schedule-slot-picker';
 import { RequestModal } from './components/request-modal';
 import { MyRequestsList } from './components/my-requests-list';
+import { AppointmentScheduleModal } from './components/appointment-schedule-modal';
 import type { Docente, BloqueHorario } from '@/types/atencion';
 
 export function AtencionView() {
   const [activeTab, setActiveTab] = useState<'directorio' | 'solicitudes'>('directorio');
   const [selectedDocente, setSelectedDocente] = useState<Docente | null>(null);
   const [selectedBloque, setSelectedBloque] = useState<BloqueHorario | null>(null);
+  const [calendarModalDocente, setCalendarModalDocente] = useState<Docente | null>(null);
   const [successToast, setSuccessToast] = useState<string | null>(null);
 
   const {
@@ -208,6 +210,7 @@ export function AtencionView() {
                       docente={docente}
                       bloques={getBloquesDocente(docente.id)}
                       onSelectDocente={(d) => setSelectedDocente(d)}
+                      onOpenCalendarModal={(d) => setCalendarModalDocente(d)}
                     />
                   ))}
                 </div>
@@ -248,6 +251,19 @@ export function AtencionView() {
           bloque={selectedBloque}
           onConfirm={handleConfirmRequest}
           onCancel={() => setSelectedBloque(null)}
+          onOpenCalendarModal={() => {
+            const doc = selectedDocente;
+            setSelectedBloque(null);
+            setCalendarModalDocente(doc);
+          }}
+        />
+      )}
+
+      {/* Modal interactivo con Appointment Schedule oficial de Google Workspace */}
+      {calendarModalDocente && (
+        <AppointmentScheduleModal
+          docente={calendarModalDocente}
+          onClose={() => setCalendarModalDocente(null)}
         />
       )}
     </div>

@@ -20,6 +20,7 @@ interface RequestModalProps {
   bloque: BloqueHorario;
   onConfirm: (motivo: string) => void;
   onCancel: () => void;
+  onOpenCalendarModal?: () => void;
 }
 
 export function RequestModal({
@@ -27,6 +28,7 @@ export function RequestModal({
   bloque,
   onConfirm,
   onCancel,
+  onOpenCalendarModal,
 }: RequestModalProps) {
   const [motivo, setMotivo] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -111,15 +113,26 @@ export function RequestModal({
                 <MdCalendarMonth className="size-4 text-blue-600 dark:text-blue-400 shrink-0" />
                 <span>¿Prefieres agendar en Google Workspace?</span>
               </div>
-              <a
-                href={docente.googleCalendarUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="px-2.5 py-1 rounded-md bg-blue-600 hover:bg-blue-700 text-white font-bold text-[11px] shrink-0 flex items-center gap-1 shadow-xs transition-all active:scale-95"
-              >
-                <span>Abrir agenda</span>
-                <MdOpenInNew className="size-3" />
-              </a>
+              {onOpenCalendarModal ? (
+                <button
+                  type="button"
+                  onClick={onOpenCalendarModal}
+                  className="px-2.5 py-1 rounded-md bg-blue-600 hover:bg-blue-700 text-white font-bold text-[11px] shrink-0 flex items-center gap-1 shadow-xs transition-all active:scale-95"
+                >
+                  <span>Ver citas</span>
+                  <MdOpenInNew className="size-3" />
+                </button>
+              ) : (
+                <a
+                  href={docente.googleCalendarUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-2.5 py-1 rounded-md bg-blue-600 hover:bg-blue-700 text-white font-bold text-[11px] shrink-0 flex items-center gap-1 shadow-xs transition-all active:scale-95"
+                >
+                  <span>Abrir agenda</span>
+                  <MdOpenInNew className="size-3" />
+                </a>
+              )}
             </div>
           )}
 

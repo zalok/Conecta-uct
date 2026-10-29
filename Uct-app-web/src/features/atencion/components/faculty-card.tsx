@@ -15,9 +15,15 @@ interface FacultyCardProps {
   docente: Docente;
   bloques: BloqueHorario[];
   onSelectDocente: (docente: Docente) => void;
+  onOpenCalendarModal?: (docente: Docente) => void;
 }
 
-export function FacultyCard({ docente, bloques, onSelectDocente }: FacultyCardProps) {
+export function FacultyCard({
+  docente,
+  bloques,
+  onSelectDocente,
+  onOpenCalendarModal,
+}: FacultyCardProps) {
   const isJefatura = docente.cargo === 'Jefatura de Carrera';
   const hasBloques = bloques.length > 0;
 
@@ -89,17 +95,16 @@ export function FacultyCard({ docente, bloques, onSelectDocente }: FacultyCardPr
         <div className="p-2.5 rounded-lg bg-blue-500/10 border border-blue-500/25 flex items-center justify-between gap-2 text-xs">
           <div className="flex items-center gap-1.5 text-blue-900 dark:text-blue-300 font-semibold truncate">
             <MdCalendarMonth className="size-4 text-blue-600 dark:text-blue-400 shrink-0" />
-            <span className="truncate">Horario Google Workspace</span>
+            <span className="truncate">Citas en vivo de Workspace</span>
           </div>
-          <a
-            href={docente.googleCalendarUrl}
-            target="_blank"
-            rel="noopener noreferrer"
+          <button
+            type="button"
+            onClick={() => onOpenCalendarModal?.(docente)}
             className="px-2.5 py-1 rounded-md bg-blue-600 hover:bg-blue-700 text-white font-bold text-[11px] shrink-0 transition-all active:scale-95 flex items-center gap-1 shadow-xs"
           >
-            <span>Abrir agenda</span>
+            <span>Ver citas</span>
             <MdOpenInNew className="size-3" />
-          </a>
+          </button>
         </div>
       )}
 

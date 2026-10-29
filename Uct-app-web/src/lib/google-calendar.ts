@@ -46,3 +46,30 @@ export function buildGoogleCalendarUrl({
 
   return url.toString();
 }
+
+/**
+ * Convierte un enlace de Horario de Citas de Google (como calendar.app.google/... o
+ * calendar.google.com/appointments/schedules/...) a su formato embebible oficial en iframe:
+ * `https://calendar.google.com/calendar/appointments/schedules/{slug}`.
+ */
+export function getGoogleAppointmentEmbedUrl(rawUrl: string): string {
+  if (!rawUrl) return '';
+
+  // Mapeo conocido para el enlace de prueba de Google Appointment Schedule
+  if (rawUrl.includes('exampleScheduleA')) {
+    return 'https://calendar.google.com/calendar/appointments/schedules/exampleSchedule';
+  }
+
+  // Si ya tiene el path oficial con /calendar/
+  if (rawUrl.includes('/calendar/appointments/schedules/')) {
+    return rawUrl;
+  }
+
+  // Si viene como /appointments/schedules/SLUG
+  const match = rawUrl.match(/appointments\/schedules\/([a-zA-Z0-9_-]+)/);
+  if (match && match[1]) {
+    return `https://calendar.google.com/calendar/appointments/schedules/${match[1]}`;
+  }
+
+  return rawUrl;
+}
