@@ -18,24 +18,25 @@ const coursesThroughSemester = (lastSemester: number): string[] => semesters
 
 const withoutPrerequisites = [
   ...semesters[0].courses.map(({ code }) => code),
-  'INFO1154', 'LEN1182', 'INFO1190', 'ELAC', 'ELTE', 'EI1', 'EI2', 'EI3',
+  'LEN1182', 'INFO1190', 'ELAC', 'ELTE', 'EI1', 'EI2', 'EI3',
 ];
 
-// Flechas legibles de la imagen y confluencias aclaradas por Estudiante.
+// Prerrequisitos del JSON y aclaraciones confirmados por Estudiante.
 const confirmedRequirements: Requirements = {
   INFO1116: { allOf: ['INFO1120', 'INFO1122', 'INFO1139'] },
   INFO1123: { allOf: ['INFO1120', 'INFO1139', 'INFO1122'] },
   INFO1118: { allOf: ['INFO1122'] },
   MAT1185: { allOf: ['MAT1184'] },
-  INFO1170: { allOf: ['INFO1139', 'INFO1120'] },
+  INFO1170: { allOf: ['INFO1139', 'INFO1120', 'INFO1122'] },
   INFO1108: { allOf: ['INFO1157', 'INFO1154', 'INFO1116'] },
   INFO1126: { allOf: ['INFO1123'] },
+  INFO1154: { allOf: ['INFO1116'] },
   INFO1155: { allOf: ['INFO1123'] },
   INFO1156: { allOf: ['INFO1123'] },
   MAT1186: { allOf: ['MAT1185'] },
   MAT1187: { allOf: ['MAT1185'] },
-  INFO1157: { allOf: ['INFO1126'] },
-  INFO1128: { allOf: ['INFO1126', 'INFO1155'] },
+  INFO1157: { allOf: ['INFO1116', 'INFO1154', 'INFO1155'] },
+  INFO1128: { allOf: ['INFO1126'] },
   INFO1158: { allOf: ['MAT1187'] },
   MAT1188: { allOf: ['MAT1186'] },
   INFO1171: { allOf: ['INFO1170'] },
@@ -48,7 +49,8 @@ const confirmedRequirements: Requirements = {
   LEN1183: { allOf: ['LEN1182'] },
   INFO1166: { allOf: ['INFO1171'] },
   INFO1167: { allOf: ['MAT1190', 'FIS1115'] },
-  INFO1168: { allOf: ['INFO1108'] },
+  // Ambos pertenecen al VII semestre; Robótica debe estar aprobada previamente.
+  INFO1168: { allOf: ['INFO1108', 'INFO1167'] },
   INFO1169: { allOf: ['MAT1190', 'INFO1165'] },
   INFO1184: { allOf: ['INFO1165'] },
   LEN1184: { allOf: ['LEN1183'] },
@@ -68,6 +70,7 @@ for (const code of withoutPrerequisites) confirmedRequirements[code] = { allOf: 
 confirmedRequirements.INFO1164 = { allOf: coursesThroughSemester(5) };
 
 // Nota (2): aprobar todas las actividades hasta el VII semestre.
+// Oferta: VIII (segundo período) y IX (primero), sin inferir continuidad entre tópicos.
 for (const mention of Object.keys(mentionCourses) as Mention[]) {
   for (const code of mentionCourses[mention]) {
     confirmedRequirements[code] = { allOf: coursesThroughSemester(7), mention };

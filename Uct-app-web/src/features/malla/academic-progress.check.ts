@@ -61,4 +61,18 @@ assert.deepEqual(Object.keys(demoStudent.progress).filter((code) => demoStudent.
 assert.ok(Object.keys(demoStudent.progress).every((code) => semesters.some(({ courses }) => courses.some((course) => course.code === code))));
 const demoRecord = recordSnapshot(demoStudent, semesters, prerequisites);
 assert.equal(academicProgress(demoRecord.state, demoRecord.options, semesters, prerequisites, demoRecord.route).load.total, 13);
+// La selección de Robótica no satisface Aseguramiento dentro del mismo período.
+const roboticsState = emptyState();
+roboticsState.mention = 'software';
+roboticsState.progress = Object.fromEntries(semesters.flatMap(({ courses }) => courses.map(({ code }) => [code, 'approved' as const])));
+roboticsState.progress.INFO1167 = 'pending';
+roboticsState.progress.INFO1168 = 'pending';
+roboticsState.selected = ['INFO1167', 'INFO1168'];
+const roboticsRoute = projectRoute(roboticsState, prerequisites, semesters, { startYear: 4, startTerm: 1, maxCredits: 30 });
+assert.deepEqual(roboticsRoute.periods.map(({ year, term, codes }) => ({ year, term, codes })), [
+  { year: 4, term: 1, codes: ['INFO1167'] },
+  { year: 4, term: 2, codes: [] },
+  { year: 5, term: 1, codes: ['INFO1168'] },
+]);
+assert.equal(roboticsRoute.complete, true);
 console.log('Progreso académico: cálculos, estados de referencia y aislamiento del expediente verificados.');
