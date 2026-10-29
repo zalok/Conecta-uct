@@ -6,6 +6,7 @@ import {
   bloquesHorariosUCT,
   solicitudesInicialesUCT,
 } from '@/mocks/atencion.mock';
+import { buildGoogleCalendarUrl } from '@/lib/google-calendar';
 import type {
   Docente,
   BloqueHorario,
@@ -48,6 +49,15 @@ export function useAcademicAttention() {
     }
   }, [solicitudes]);
 
+  // Bloques calculados reactivamente según solicitudes activas (bloqueo/liberación)
+  const bloques = useMemo(() => {
+    const reservedBlockIds = new Set(solicitudes.map((s) => s.bloqueId));
+    return bloquesHorariosUCT.map((b) => ({
+      ...b,
+      disponible: !reservedBlockIds.has(b.id),
+    }));
+  }, [solicitudes]);
+
   // Filtrado de docentes
   const docentesFiltrados = useMemo(() => {
     const term = normalizeText(query);
@@ -70,13 +80,14 @@ export function useAcademicAttention() {
   }, [query, cargoFilter]);
 
   // Obtener bloques de un docente
-  const getBloquesDocente = useCallback((docenteId: string): BloqueHorario[] => {
-    return bloquesHorariosUCT.filter(
-      (b) => b.docenteId === docenteId && b.disponible
-    );
-  }, []);
+  const getBloquesDocente = useCallback(
+    (docenteId: string): BloqueHorario[] => {
+      return bloques.filter((b) => b.docenteId === docenteId && b.disponible);
+    },
+    [bloques]
+  );
 
-  // Registrar nueva solicitud (Simulación)
+  // Registrar nueva solicitud (Simulación + Deep-Link de Google Calendar)
   const registrarSolicitud = useCallback(
     (docente: Docente, bloque: BloqueHorario, motivo: string): SolicitudAtencion => {
       const ahora = new Date();
@@ -86,6 +97,21 @@ export function useAcademicAttention() {
         year: 'numeric',
         hour: '2-digit',
         minute: '2-digit',
+      });
+
+      const locationStr =
+        bloque.modalidad === 'Presencial'
+          ? docente.ubicacion
+          : 'Google Meet / Sesión Virtual UCT';
+
+      const googleCalendarSyncUrl = buildGoogleCalendarUrl({
+        title: `Consulta Docente: ${docente.nombre}`,
+        startDate: bloque.fecha,
+        startTime: bloque.inicio,
+        endTime: bloque.fin,
+        location: locationStr,
+        guestEmail: docente.email,
+        details: `Motivo: ${motivo.trim()}\nUnidad: ${docente.unidadAcademica}\nModalidad: ${bloque.modalidad}\nAgendado desde Conecta UCT`,
       });
 
       const nueva: SolicitudAtencion = {
@@ -103,6 +129,12 @@ export function useAcademicAttention() {
         creadaEn: fechaFormateada,
         estado: 'Registrada localmente',
         simulada: true,
+        fechaIso: bloque.fecha,
+        horaInicio: bloque.inicio,
+        horaFin: bloque.fin,
+        docenteEmail: docente.email,
+        ubicacion: locationStr,
+        googleCalendarSyncUrl,
       };
 
       setSolicitudes((prev) => [nueva, ...prev]);
@@ -111,7 +143,7 @@ export function useAcademicAttention() {
     []
   );
 
-  // Cancelar solicitud
+  // Cancelar solicitud (libera el bloque automáticamente)
   const cancelarSolicitud = useCallback((solicitudId: string) => {
     setSolicitudes((prev) => prev.filter((s) => s.id !== solicitudId));
   }, []);

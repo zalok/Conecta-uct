@@ -9,6 +9,7 @@ import {
   MdDeleteOutline,
   MdCalendarMonth,
   MdInfoOutline,
+  MdOpenInNew,
 } from 'react-icons/md';
 import { SimulationBadge } from './simulation-badge';
 import type { SolicitudAtencion } from '@/types/atencion';
@@ -129,6 +130,22 @@ export function MyRequestsList({
                 &ldquo;{req.motivo}&rdquo;
               </p>
             </div>
+
+            {/* Sincronización con Google Calendar */}
+            {req.googleCalendarSyncUrl && (
+              <div>
+                <a
+                  href={req.googleCalendarSyncUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full py-2 px-3 rounded-lg bg-blue-500/10 hover:bg-blue-500/15 border border-blue-500/25 text-blue-900 dark:text-blue-300 text-xs font-semibold flex items-center justify-center gap-1.5 transition-all active:scale-98"
+                >
+                  <MdCalendarMonth className="size-4 text-blue-600 dark:text-blue-400 shrink-0" />
+                  <span>Añadir a mi Google Calendar</span>
+                  <MdOpenInNew className="size-3 text-blue-600 dark:text-blue-400 shrink-0" />
+                </a>
+              </div>
+            )}
 
             {/* Footer con fecha de registro y cancelar */}
             <div className="pt-2 border-t border-uct-border flex items-center justify-between text-xs">

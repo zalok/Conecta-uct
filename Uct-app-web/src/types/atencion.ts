@@ -18,6 +18,7 @@ export interface Docente {
   buildingId?: string;
   areas: string[];
   modalidadHabitual: string;
+  googleCalendarUrl?: string | null;
 }
 
 export interface BloqueHorario {
@@ -47,4 +48,10 @@ export interface SolicitudAtencion {
   creadaEn: string;
   estado: EstadoSolicitud;
   simulada: true;
+  fechaIso?: string;
+  horaInicio?: string;
+  horaFin?: string;
+  docenteEmail?: string;
+  ubicacion?: string;
+  googleCalendarSyncUrl?: string;
 }

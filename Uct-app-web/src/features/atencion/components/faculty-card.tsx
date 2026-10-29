@@ -1,7 +1,14 @@
 "use client";
 
 import Link from 'next/link';
-import { MdPlace, MdEventAvailable, MdEventBusy, MdArrowForward } from 'react-icons/md';
+import {
+  MdPlace,
+  MdEventAvailable,
+  MdEventBusy,
+  MdArrowForward,
+  MdCalendarMonth,
+  MdOpenInNew,
+} from 'react-icons/md';
 import type { Docente, BloqueHorario } from '@/types/atencion';
 
 interface FacultyCardProps {
@@ -76,6 +83,25 @@ export function FacultyCard({ docente, bloques, onSelectDocente }: FacultyCardPr
           </Link>
         )}
       </div>
+
+      {/* Banner / Acceso directo a Google Workspace Calendar si está configurado */}
+      {docente.googleCalendarUrl && (
+        <div className="p-2.5 rounded-lg bg-blue-500/10 border border-blue-500/25 flex items-center justify-between gap-2 text-xs">
+          <div className="flex items-center gap-1.5 text-blue-900 dark:text-blue-300 font-semibold truncate">
+            <MdCalendarMonth className="size-4 text-blue-600 dark:text-blue-400 shrink-0" />
+            <span className="truncate">Horario Google Workspace</span>
+          </div>
+          <a
+            href={docente.googleCalendarUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="px-2.5 py-1 rounded-md bg-blue-600 hover:bg-blue-700 text-white font-bold text-[11px] shrink-0 transition-all active:scale-95 flex items-center gap-1 shadow-xs"
+          >
+            <span>Abrir agenda</span>
+            <MdOpenInNew className="size-3" />
+          </a>
+        </div>
+      )}
 
       {/* Áreas de atención */}
       <div className="flex flex-wrap gap-1">
