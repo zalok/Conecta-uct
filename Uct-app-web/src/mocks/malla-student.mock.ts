@@ -1,5 +1,8 @@
 import type { StudentRecord } from '@/types/malla';
 
+// Período de demostración confirmado por Estudiante: segundo semestre, desde agosto de 2026.
+export const demoAcademicPeriod = { year: 2026, term: 2 as const };
+
 // Estados transcritos de la imagen aportada por Estudiante; solo demostración local.
 const approvedCodes = [
   'FIS1102', 'INFO1120', 'INFO1122', 'INFO1139', 'MAT1184',

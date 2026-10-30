@@ -3,16 +3,19 @@
 import { useEffect, useState } from 'react';
 import { semesters } from '@/mocks/malla.mock';
 import { prerequisites } from '@/mocks/malla-prerequisites.mock';
-import { demoStudent } from '@/mocks/malla-student.mock';
+import { demoAcademicPeriod, demoStudent } from '@/mocks/malla-student.mock';
 import { creditTotal, emptyState, type PlannerState } from './planner';
 import {
   assumedRouteState, assumeTakingCourses, canTake, defaultRouteOptions, loadRouteDraft,
-  persistRouteDraft, projectRoute, rankCourses, routeCatalog, selectionFits,
+  nextPlanningPeriods, persistRouteDraft, projectRoute, rankCourses, routeCatalog, selectionFits,
   simulatedRouteState, toggleAssumedPassed, toggleRouteCourse, type RouteOptions,
 } from './route-planner';
 
 export const catalog = semesters.flatMap(({ courses }) => courses);
 type Draft = { state: PlannerState; options: RouteOptions };
+const planningPeriods = nextPlanningPeriods(demoAcademicPeriod.year, demoAcademicPeriod.term).map((period) => ({
+  ...period, academicYear: demoStudent.academicYear + period.year - demoAcademicPeriod.year,
+}));
 
 function reconcileDraft(draft: Draft) {
   const { state, options } = draft;
@@ -32,7 +35,7 @@ function reconcileDraft(draft: Draft) {
 export function useMallaPlanner() {
   const [draft, setDraft] = useState<Draft>(() => ({
     state: { ...emptyState(), mention: demoStudent.mention, progress: { ...demoStudent.progress } },
-    options: defaultRouteOptions(demoStudent),
+    options: { ...defaultRouteOptions(demoStudent), startYear: planningPeriods[0].academicYear, startTerm: planningPeriods[0].term },
   }));
   const [ready, setReady] = useState(false);
   const [feedback, setFeedback] = useState('');
@@ -52,6 +55,11 @@ export function useMallaPlanner() {
       }
       // Las aprobaciones simuladas se comparten con Mi malla; no hay ruta futura editable.
       restored.options.futureSelected = [];
+      const period = planningPeriods.find((item) => item.academicYear === restored.options.startYear && item.term === restored.options.startTerm)
+        ?? (restored.state.selected.length ? planningPeriods.find((item) => item.term === restored.options.startTerm) : undefined)
+        ?? planningPeriods[0];
+      restored.options.startYear = period.academicYear;
+      restored.options.startTerm = period.term;
       const removed = reconcileDraft(restored);
       setDraft({ state: restored.state, options: restored.options });
       setFeedback(removed.length ? `Se retiraron del borrador ramos sin requisitos u oferta válida: ${removed.join(', ')}.` : restored.warning ?? '');
@@ -145,5 +153,5 @@ export function useMallaPlanner() {
     commit(next, `Planificación guardada.${savedTotal.partial ? ' Hay créditos por confirmar.' : ''}`, true);
   }
 
-  return { state, options, planningState, effectiveCatalog, recommendations, route, total, ready, feedback, togglePassed, toggleSelected, planCurrentSemester, changePeriod, suggest, setCredits, savePlan };
+  return { state, options, planningPeriods, planningState, effectiveCatalog, recommendations, route, total, ready, feedback, togglePassed, toggleSelected, planCurrentSemester, changePeriod, suggest, setCredits, savePlan };
 }

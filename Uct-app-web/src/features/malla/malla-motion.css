@@ -31,6 +31,22 @@
   animation: malla-feedback 150ms ease-out;
 }
 
+.malla-hold-progress {
+  opacity: 0;
+  transform: scaleX(0);
+}
+
+.malla-card[data-holding] .malla-hold-progress {
+  opacity: 1;
+  animation-name: malla-hold-fill;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+@keyframes malla-hold-fill {
+  to { transform: scaleX(1); }
+}
+
 .malla-panorama {
   padding: env(safe-area-inset-top) env(safe-area-inset-right)
     env(safe-area-inset-bottom) env(safe-area-inset-left);
@@ -118,6 +134,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .malla-card[data-holding] .malla-hold-progress {
+    animation-name: none;
+    transform: scaleX(1);
+  }
   .malla-surface { animation-name: malla-feedback; }
   .malla-surface button,
   .malla-dialog button { scale: 1 !important; }

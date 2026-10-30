@@ -1,7 +1,7 @@
 import { strict as assert } from 'node:assert';
 import { academicLoad, academicProgress, recordSnapshot } from './academic-progress';
 import { canSelect, emptyState } from './planner';
-import { assumedRouteState, assumeTakingCourses, belongsToMention, canAssumePassed, canTake, defaultRouteOptions, loadRouteDraft, persistRouteDraft, projectRoute, toggleAssumedPassed, type RouteOptions } from './route-planner';
+import { assumedRouteState, assumeTakingCourses, belongsToMention, canAssumePassed, canTake, defaultRouteOptions, loadRouteDraft, nextPlanningPeriods, persistRouteDraft, projectRoute, toggleAssumedPassed, type RouteOptions } from './route-planner';
 import type { Requirements } from '@/types/malla';
 import { demoStudent } from '@/mocks/malla-student.mock';
 import { semesters } from '@/mocks/malla.mock';
@@ -12,6 +12,10 @@ const blocks = [
   { semester: 2, courses: [{ code: 'C', name: 'Continuación', credits: 6 }] },
 ];
 const rules: Requirements = { A: { allOf: [] }, B: { allOf: [] }, C: { allOf: ['A'] } };
+assert.deepEqual(nextPlanningPeriods(2, 1), [{ year: 2, term: 2 }, { year: 3, term: 1 }]);
+assert.deepEqual(nextPlanningPeriods(2, 2), [{ year: 3, term: 1 }, { year: 3, term: 2 }]);
+assert.deepEqual(nextPlanningPeriods(2026, 1), [{ year: 2026, term: 2 }, { year: 2027, term: 1 }]);
+assert.deepEqual(nextPlanningPeriods(2026, 2), [{ year: 2027, term: 1 }, { year: 2027, term: 2 }]);
 // La disponibilidad incluye distintos niveles, sin aprobar selecciones del mismo período.
 const planningBlocks = [...blocks, { semester: 5, courses: [{ code: 'D', name: 'Nivel avanzado', credits: 6 }] }];
 const planningRules = { ...rules, D: { allOf: [] } };

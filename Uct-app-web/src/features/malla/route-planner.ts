@@ -18,6 +18,12 @@ export interface ProjectedRoute { periods: RoutePeriod[]; remaining: string[]; c
 export const ROUTE_STORAGE_KEY = 'uct.curriculum.route.v2';
 export const defaultRouteOptions = (student: StudentRecord): RouteOptions => ({ startYear: student.academicYear, startTerm: 1, maxCredits: 30, assumedPassed: [] });
 
+export function nextPlanningPeriods(year: number, term: 1 | 2) {
+  return term === 1
+    ? [{ year, term: 2 as const }, { year: year + 1, term: 1 as const }]
+    : [{ year: year + 1, term: 1 as const }, { year: year + 1, term: 2 as const }];
+}
+
 /** Simular una aprobación admite ramos en curso; seleccionarlos para cursar, no. */
 export function canAssumePassed(code: string, state: PlannerState, rules: Requirements): boolean {
   return state.progress[code] !== 'approved' && canApprove(code, state, rules);
