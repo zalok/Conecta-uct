@@ -59,6 +59,9 @@ export function AppSettingsSection({ onClearPhoto }: { onClearPhoto: () => void 
   const handleClearLocalData = () => {
     try {
       localStorage.removeItem('uct.solicitudes.v1');
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new Event('uct.solicitudes.changed'));
+      }
       onClearPhoto();
       setClearedNotice(true);
       setTimeout(() => setClearedNotice(false), 3000);

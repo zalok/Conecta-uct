@@ -11,7 +11,7 @@ export const docentesUCT: Docente[] = [
     buildingId: 'bld-ct',
     areas: ['Ingeniería de Software', 'Arquitectura Web', 'Proyecto de Título'],
     modalidadHabitual: 'Presencial y Virtual',
-    googleCalendarUrl: 'https://calendar.app.google/exampleScheduleA',
+    googleCalendarUrl: 'https://calendar.app.google/exampleScheduleB',
   },
   {
     id: 'doc-01',
@@ -71,40 +71,6 @@ export const docentesUCT: Docente[] = [
 ];
 
 export const bloquesHorariosUCT: BloqueHorario[] = [
-  // Bloques Mg. Docente Demo (Google Workspace Calendar)
-  {
-    id: 'blk-test-01',
-    docenteId: 'doc-test-01',
-    fecha: '2026-10-30',
-    fechaTexto: 'Viernes 30 de Octubre',
-    inicio: '10:00',
-    fin: '10:30',
-    duracionMinutos: 30,
-    modalidad: 'Presencial',
-    disponible: true,
-  },
-  {
-    id: 'blk-test-02',
-    docenteId: 'doc-test-01',
-    fecha: '2026-10-30',
-    fechaTexto: 'Viernes 30 de Octubre',
-    inicio: '11:00',
-    fin: '11:30',
-    duracionMinutos: 30,
-    modalidad: 'Virtual',
-    disponible: true,
-  },
-  {
-    id: 'blk-test-03',
-    docenteId: 'doc-test-01',
-    fecha: '2026-11-02',
-    fechaTexto: 'Lunes 2 de Noviembre',
-    inicio: '15:30',
-    fin: '16:00',
-    duracionMinutos: 30,
-    modalidad: 'Virtual',
-    disponible: true,
-  },
   // Bloques Dr. Docente Ejemplo 1 (Jefatura Informática)
   {
     id: 'blk-01',
@@ -226,7 +192,7 @@ export const solicitudesInicialesUCT: SolicitudAtencion[] = [
     modalidad: 'Presencial',
     motivo: 'Orientación de convalidaciones y avance de memoria de título',
     creadaEn: '10 oct 2026, 14:30',
-    estado: 'Registrada localmente',
+    estado: 'Confirmada',
     simulada: true,
     fechaIso: '2026-10-14',
     horaInicio: '10:00',
@@ -249,7 +215,7 @@ export const solicitudesInicialesUCT: SolicitudAtencion[] = [
     modalidad: 'Virtual',
     motivo: 'Dudas sobre modelo relacional y consultas SQL complejas',
     creadaEn: '11 oct 2026, 09:15',
-    estado: 'Registrada localmente',
+    estado: 'Confirmada',
     simulada: true,
     fechaIso: '2026-10-15',
     horaInicio: '14:30',

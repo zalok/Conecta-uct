@@ -4,8 +4,11 @@ export type ModalidadAtencion = 'Presencial' | 'Virtual';
 
 export type EstadoSolicitud =
   | 'Registrada localmente'
+  | 'Pendiente en Google'
   | 'Enviada'
   | 'Confirmada'
+  | 'Declinada por docente'
+  | 'Reprogramada por docente'
   | 'Cancelada';
 
 export interface Docente {
@@ -31,6 +34,7 @@ export interface BloqueHorario {
   duracionMinutos: number;
   modalidad: ModalidadAtencion;
   disponible: boolean;
+  unixTimestamp?: number;
 }
 
 export interface SolicitudAtencion {
@@ -47,6 +51,10 @@ export interface SolicitudAtencion {
   motivo: string;
   creadaEn: string;
   estado: EstadoSolicitud;
+  sincronizadaConGoogle?: boolean;
+  ultimaSincronizacion?: string;
+  googleEventId?: string;
+  reprogramadaPorDocente?: boolean;
   simulada: true;
   fechaIso?: string;
   horaInicio?: string;
@@ -54,4 +62,8 @@ export interface SolicitudAtencion {
   docenteEmail?: string;
   ubicacion?: string;
   googleCalendarSyncUrl?: string;
+  estudianteNombre?: string;
+  estudianteEmail?: string;
+  estudianteCarrera?: string;
+  estudianteRut?: string;
 }
