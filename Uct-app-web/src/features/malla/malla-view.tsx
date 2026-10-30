@@ -1,8 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { AnimatePresence, motion, MotionConfig } from 'motion/react';
-import { MdCheckCircle, MdLockOutline, MdSchedule, MdCancel, MdHelpOutline, MdChevronLeft, MdChevronRight, MdFullscreen } from 'react-icons/md';
+import { MdCheckCircle, MdLockOutline, MdSchedule, MdCancel, MdHelpOutline, MdChevronLeft, MdChevronRight } from 'react-icons/md';
 import { semesters } from '@/mocks/malla.mock';
 import { demoStudent } from '@/mocks/malla-student.mock';
 import { cn } from '@/lib/utils';
@@ -12,19 +12,13 @@ import { AcademicSummary } from './academic-summary';
 import { recordSnapshot } from './academic-progress';
 import { CourseDetail } from './course-detail';
 import { MallaHelp } from './malla-help';
-import { MallaDisclosure } from './malla-disclosure';
-import { MallaPanorama } from './malla-panorama';
+import { Switch } from '@/components/ui/switch';
 import { catalog, useMallaPlanner } from './use-malla-planner';
-import { belongsToMention, semesterCapacity } from './route-planner';
+import { belongsToMention, canTake } from './route-planner';
 import { prerequisites } from '@/mocks/malla-prerequisites.mock';
 import './malla-motion.css';
 
-type PlanningView = 'available' | 'selection' | 'route' | 'explore' | 'progress';
-const views: { id: PlanningView; label: string }[] = [
-  { id: 'available', label: 'Disponibles' }, { id: 'selection', label: 'Mi selección' },
-  { id: 'route', label: 'Mi ruta' }, { id: 'explore', label: 'Explorar malla' },
-  { id: 'progress', label: 'Simular avance' },
-];
+const terms = [{ id: 1, label: 'Primer semestre' }, { id: 2, label: 'Segundo semestre' }] as const;
 const control = 'min-h-11 rounded-xl px-3 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary';
 const initialSemester = semesters.find(({ courses }) => courses.some(({ code }) => demoStudent.progress[code] === 'taking'))?.semester ?? 1;
 
@@ -33,10 +27,7 @@ export function MallaView() {
   const planner = useMallaPlanner();
   const { state, options } = planner;
   const [planning, setPlanning] = useState(false);
-  const [panorama, setPanorama] = useState(false);
-  const panoramaActive = useRef(false);
-  const nativeFullscreen = useRef(false);
-  const [view, setView] = useState<PlanningView>('available');
+  const [editing, setEditing] = useState(false);
   const [detail, setDetail] = useState<Course | null>(null);
   const [help, setHelp] = useState(false);
   const [semester, setSemester] = useState(initialSemester);
@@ -49,54 +40,8 @@ export function MallaView() {
     if (element) element.scrollLeft = (element.children[visibleSemester.current - 1] as HTMLElement)?.offsetLeft ?? 0;
   }, []);
   const recordPlanner = { ...planner, ...recordSnapshot(demoStudent, semesters, prerequisites) };
-  const activePlanner = planning ? planner : recordPlanner;
-  const capacity = semesterCapacity(state, prerequisites, semesters, options);
-  const showMap = !planning || view === 'explore' || view === 'progress';
-  const selected = [...state.selected, ...(options.futureSelected ?? [])];
-  const list = view === 'selection' ? catalog.filter(({ code }) => selected.includes(code)) : planner.recommendations.map(({ code }) => catalog.find((course) => course.code === code)!);
-
-  const closePanorama = useCallback(() => {
-    panoramaActive.current = false;
-    setPanorama(false);
-    setDetail(null);
-    if (nativeFullscreen.current) {
-      nativeFullscreen.current = false;
-      screen.orientation?.unlock?.();
-      if (document.fullscreenElement) void document.exitFullscreen().catch(() => {});
-    }
-  }, []);
-
-  async function openPanorama() {
-    panoramaActive.current = true;
-    setPanorama(true);
-    if (document.fullscreenElement || !document.documentElement.requestFullscreen) return;
-    try {
-      // El documento incluye también los portales de los detalles de asignaturas.
-      await document.documentElement.requestFullscreen();
-      nativeFullscreen.current = true;
-      if (!panoramaActive.current) { closePanorama(); return; }
-      const orientation = screen.orientation as ScreenOrientation & { lock?: (value: 'landscape') => Promise<void> };
-      await orientation?.lock?.('landscape');
-      if (!panoramaActive.current) orientation?.unlock?.();
-    } catch {
-      // El diálogo ocupa la pantalla aunque el navegador no admita fullscreen o giro.
-    }
-  }
-
-  useEffect(() => {
-    const onFullscreenChange = () => {
-      if (nativeFullscreen.current && !document.fullscreenElement) closePanorama();
-    };
-    document.addEventListener('fullscreenchange', onFullscreenChange);
-    return () => {
-      document.removeEventListener('fullscreenchange', onFullscreenChange);
-      panoramaActive.current = false;
-      if (nativeFullscreen.current) {
-        screen.orientation?.unlock?.();
-        if (document.fullscreenElement) void document.exitFullscreen().catch(() => {});
-      }
-    };
-  }, [closePanorama]);
+  const activePlanner = planning ? planner : { ...planner, state: { ...state, selected: [] }, options: { ...options, futureSelected: [] } };
+  const list = catalog.filter(({ code }) => canTake(code, planner.planningState, prerequisites, semesters, options.startTerm));
 
   function goToSemester(number: number) {
     const column = columns.current[number - 1];
@@ -107,8 +52,8 @@ export function MallaView() {
     visibleSemester.current = number;
     setSemester(number);
   }
-  function card(course: Course, explore = false, compact = false) {
-    return <CourseCard key={course.code} course={course} planner={activePlanner} planning={planning && view !== 'progress'} readOnly={!planning} explore={explore} compact={compact} onDetail={setDetail} />;
+  function card(course: Course, compact = false) {
+    return <CourseCard key={course.code} course={course} planner={activePlanner} planning={planning} readOnly={!planning && !editing} compact={compact} onDetail={setDetail} />;
   }
 
   return (
@@ -130,45 +75,34 @@ export function MallaView() {
           {['Mi malla', 'Planificar'].map((label, index) => <button key={label} type="button" aria-pressed={planning === Boolean(index)} onClick={() => { setPlanning(Boolean(index)); setDetail(null); }} className={cn(control, planning === Boolean(index) ? 'text-primary-foreground' : 'text-uct-text-secondary hover:text-uct-base-text')}>{label}</button>)}
         </nav>
 
-        <AcademicSummary planner={activePlanner} />
+        {!planning && <AcademicSummary planner={recordPlanner} />}
 
         <AnimatePresence initial={false}>
         {planning && <motion.section initial={{ opacity: 0.65 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.15 } }} className="space-y-4" aria-label="Opciones de planificación">
-          <div className="grid grid-cols-2 gap-2" role="group" aria-label="Vista de planificación">{views.map((item) => <button key={item.id} type="button" aria-pressed={view === item.id} onClick={() => setView(item.id)} className={cn(control, view === item.id ? 'bg-uct-primary-light text-uct-base-text ring-1 ring-uct-primary' : 'bg-uct-card text-uct-text-secondary border border-uct-border')}>{item.label}</button>)}</div>
-          <MallaDisclosure title="Qué considera esta planificación" className="rounded-xl bg-uct-card border border-uct-border p-4">
-            <div className="space-y-3 pt-3">
-              <button type="button" onClick={planner.planCurrentSemester} disabled={!Object.values(state.progress).includes('taking')} className={cn(control, 'w-full bg-uct-primary-light text-uct-base-text hover:bg-uct-primary/10 disabled:opacity-50')}>Planificar semestre actual</button>
-              <p className="text-sm leading-relaxed text-uct-text-secondary">Carga tus ramos en curso como aprobados en la simulación para ver qué puedes cursar después.</p>
-              <label className="block text-sm">Año de carrera
-                <input key={options.startYear} type="number" defaultValue={options.startYear} min={1} max={30} step={1} onBlur={(event) => { planner.changePeriod(Number(event.target.value), options.startTerm); event.target.value = String(Number.isInteger(Number(event.target.value)) && Number(event.target.value) >= 1 && Number(event.target.value) <= 30 ? Number(event.target.value) : options.startYear); }} className="block mt-1 w-full h-11 rounded-xl bg-uct-bg border border-uct-border px-3 focus-visible:outline-2 focus-visible:outline-uct-primary" />
-              </label>
-              <label className="block text-sm">Semestre del año
-                <select value={options.startTerm} onChange={(event) => planner.changePeriod(options.startYear, event.target.value === '2' ? 2 : 1)} className="block mt-1 w-full h-11 rounded-xl bg-uct-bg border border-uct-border px-3 focus-visible:outline-2 focus-visible:outline-uct-primary"><option value={1}>Primero · ramos impares</option><option value={2}>Segundo · ramos pares</option></select>
-              </label>
-              <p className="text-sm leading-relaxed text-uct-text-secondary">Máximo 30 créditos por semestre. La oferta se simula según semestres pares o impares. La ruta supone aprobar al final de cada período; los créditos desconocidos requieren revisión manual. No verifica horarios, cupos ni secciones, ni garantiza la ruta más corta.</p>
-            </div>
-          </MallaDisclosure>
-          <div className="flex flex-wrap justify-between items-center gap-2 text-sm">
-            <p>Año {options.startYear} · Semestre {options.startTerm}<br /><strong key={planner.total.total} className="malla-feedback inline-block tabular-nums font-bold">{planner.total.total}/30 créditos</strong>{planner.total.partial ? ' conocidos · total parcial' : ''}</p>
-            <button type="button" onClick={planner.suggest} className={cn(control, 'bg-uct-primary text-primary-foreground hover:opacity-90')}>Completar con sugeridos</button>
+          <div className="grid max-w-lg grid-cols-2 gap-2" role="group" aria-label="Semestre a planificar">
+            {terms.map((term) => <button key={term.id} type="button" aria-pressed={options.startTerm === term.id} onClick={() => { if (options.startTerm !== term.id) planner.changePeriod(options.startYear, term.id); setDetail(null); }} className={cn(control, 'py-3', options.startTerm === term.id ? 'bg-uct-primary text-primary-foreground' : 'bg-uct-card text-uct-text-secondary border border-uct-border')}>{term.label}</button>)}
           </div>
-          <p key={`${capacity.available}-${capacity.additional}`} className="malla-feedback text-xs text-uct-text-secondary">{capacity.available} ramos disponibles · Caben {capacity.additional} ramos adicionales con créditos conocidos.</p>
+          <p className="text-sm text-uct-text-secondary"><strong className="tabular-nums text-uct-base-text">{state.selected.length} seleccionados · {planner.total.total}/30 créditos</strong>{planner.total.partial ? ' conocidos · total parcial' : ''}</p>
         </motion.section>}
         </AnimatePresence>
 
         <div role="status" aria-live="polite" className={!planner.feedback ? 'contents' : undefined}>
-          {planning && planner.feedback && <p key={planner.feedback} className="malla-feedback rounded-xl bg-uct-primary-light p-4 text-sm leading-relaxed text-uct-base-text">{planner.feedback}</p>}
+          {(planning || editing) && planner.feedback && <p key={planner.feedback} className="malla-feedback text-sm leading-relaxed text-uct-text-secondary">{planner.feedback}</p>}
         </div>
 
         <AnimatePresence initial={false} mode="wait">
-        <motion.section key={planning ? view : 'map'} initial={{ opacity: 0.65 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.15 } }} aria-labelledby="malla-stage-title" className="space-y-3">
+        <motion.section key={planning ? 'planning' : 'map'} initial={{ opacity: 0.65 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.15 } }} aria-labelledby="malla-stage-title" className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 id="malla-stage-title" className="font-heading text-lg font-bold">{!planning ? 'Asignaturas' : view === 'progress' ? 'Simular avance' : view === 'available' ? 'Ramos disponibles' : view === 'selection' ? 'Mi selección' : view === 'route' ? 'Mi ruta proyectada' : 'Explorar semestres'}</h2>
-            {!planning && <button type="button" onClick={openPanorama} aria-haspopup="dialog" className={cn(control, 'inline-flex items-center gap-2 bg-uct-primary-light text-uct-base-text')}><MdFullscreen aria-hidden className="size-5" />Pantalla completa</button>}
+            <h2 id="malla-stage-title" className="font-heading text-lg font-bold">{planning ? `Ramos disponibles (${list.length})` : 'Asignaturas'}</h2>
+            {!planning && <label htmlFor="malla-editing" className="flex min-h-11 cursor-pointer items-center gap-3 text-sm font-semibold">
+              Habilitar edición
+              <Switch id="malla-editing" checked={editing} onCheckedChange={(checked) => { setEditing(checked); setDetail(null); }} className="motion-reduce:transition-none [&_[data-slot=switch-thumb]]:motion-reduce:transition-none" />
+            </label>}
           </div>
-          {planning && <p className="text-sm leading-relaxed text-uct-text-secondary">{view === 'progress' ? 'Toca un ramo habilitado, incluso uno en curso, para simular su aprobación y ver qué desbloquea. Tu expediente no cambia.' : view === 'explore' ? 'Elige ramos para tu ruta futura. Primero selecciona las asignaturas que cumplen sus requisitos.' : view === 'route' ? 'El primer período usa tu selección. Los siguientes priorizan tus elecciones futuras y sugieren otros ramos habilitados.' : 'Toca para agregar o quitar un ramo. Seleccionar no modifica tu expediente.'}</p>}
-          {showMap ? <>
-            <div className="flex flex-wrap gap-x-3 gap-y-2 text-xs text-uct-text-secondary" aria-label="Leyenda de estados"><span className="flex items-center gap-1 text-uct-malla-aprobado-text"><MdCheckCircle aria-hidden className="size-4" />{planning ? 'Aprobado o simulado' : 'Aprobado'}</span><span className="flex items-center gap-1 text-uct-malla-curso-text"><MdSchedule aria-hidden className="size-4" />{planning ? 'En curso o planificado' : 'En curso'}</span><span className="flex items-center gap-1"><MdCancel aria-hidden className="size-4 text-uct-danger-text" />Reprobado</span><span className="flex items-center gap-1"><MdLockOutline aria-hidden className="size-4" />Requisito pendiente</span></div>
+          {!planning && editing && <p className="text-sm text-uct-text-secondary">Toca para simular aprobaciones. Tu expediente no cambia.</p>}
+          {planning && list.length > 0 && <p className="text-sm text-uct-text-secondary">Toca un ramo para seleccionarlo.</p>}
+          {!planning ? <>
+            <div className="flex flex-wrap gap-x-3 gap-y-2 text-xs text-uct-text-secondary" aria-label="Leyenda de estados"><span className="flex items-center gap-1 text-uct-malla-aprobado-text"><MdCheckCircle aria-hidden className="size-4" />Aprobado</span><span className="flex items-center gap-1 text-uct-malla-curso-text"><MdSchedule aria-hidden className="size-4" />En curso</span><span className="flex items-center gap-1"><MdCancel aria-hidden className="size-4 text-uct-danger-text" />Reprobado</span><span className="flex items-center gap-1 text-uct-malla-disponible-text"><MdSchedule aria-hidden className="size-4" />Disponible</span><span className="flex items-center gap-1"><MdLockOutline aria-hidden className="size-4" />Requisito pendiente</span></div>
             <div className="flex items-center justify-between gap-2">
               <button type="button" disabled={semester === 1} onClick={() => goToSemester(semester - 1)} aria-label="Semestre anterior" className="size-11 shrink-0 rounded-xl bg-uct-card border border-uct-border grid place-items-center disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-uct-primary"><MdChevronLeft aria-hidden className="size-6" /></button>
               <label className="flex items-center gap-2 text-sm font-semibold">Semestre
@@ -188,32 +122,34 @@ export function MallaView() {
               visibleSemester.current = closest.index + 1;
               setSemester(closest.index + 1);
             }} className="relative flex gap-2 sm:gap-3 overflow-x-auto snap-x snap-mandatory pb-4 focus-visible:outline-2 focus-visible:outline-uct-primary [scrollbar-color:var(--uct-text-secondary)_var(--uct-bg)]">
-              {semesters.map((block, index) => <section key={block.semester} ref={(element) => { columns.current[index] = element; }} aria-label={`Semestre ${block.semester}`} className="w-[calc(100%-2rem)] max-w-lg shrink-0 snap-start space-y-3"><h3 className="font-heading text-base font-bold">Semestre {block.semester}</h3><div className="grid grid-cols-2 items-stretch gap-2 sm:gap-3">{block.courses.filter(({ code }) => belongsToMention(code, state, prerequisites)).map((course) => card(course, view === 'explore', true))}</div></section>)}
+              {semesters.map((block, index) => <section key={block.semester} ref={(element) => { columns.current[index] = element; }} aria-label={`Semestre ${block.semester}`} className="w-[calc(100%-2rem)] max-w-lg shrink-0 snap-start space-y-3"><h3 className="font-heading text-base font-bold">Semestre {block.semester}</h3><div className="grid grid-cols-2 items-stretch gap-2 sm:gap-3">{block.courses.filter(({ code }) => belongsToMention(code, state, prerequisites)).map((course) => card(course, true))}</div></section>)}
             </div>
-          </> : view === 'route' ? <div className="space-y-4">
-            {planner.route.periods.map((item, index) => <section key={`${item.year}-${item.term}`} className="rounded-xl bg-uct-card p-5 shadow-sm space-y-3"><h3 className="font-heading font-bold text-base">Año {item.year} · Semestre {item.term}</h3><p key={item.credits} className="malla-feedback text-xs text-uct-text-secondary tabular-nums">{item.credits}/30 créditos · {index === 0 ? 'Tu selección' : 'Proyección hipotética'}</p>{item.codes.length ? <ul className="divide-y divide-uct-border">{item.codes.map((code) => <li key={code}><button type="button" onClick={() => setDetail(catalog.find((course) => course.code === code)!)} className="w-full min-h-11 text-left py-3 text-sm hover:text-uct-primary focus-visible:outline-2 focus-visible:outline-uct-primary">{catalog.find((course) => course.code === code)?.name}<span className="block text-xs text-uct-text-secondary">{code}{options.futureSelected?.includes(code) ? ' · Elección futura' : ''}</span></button></li>)}</ul> : <p className="text-sm text-uct-text-secondary">Sin ramos proyectados para este período.</p>}</section>)}
-            <p className="text-sm text-uct-text-secondary">{planner.route.complete ? 'La proyección cubre todos los ramos de tu mención.' : `Ruta parcial: ${planner.route.remaining.length} ramos requieren revisión de créditos, requisitos o avance.`}</p>
-            {planner.route.remaining.length > 0 && <MallaDisclosure title="Ver ramos pendientes de proyectar"><ul>{planner.route.remaining.map((code) => <li key={code}><button type="button" onClick={() => setDetail(catalog.find((course) => course.code === code)!)} className="min-h-11 text-left focus-visible:outline-2 focus-visible:outline-uct-primary">{code} · {catalog.find((course) => course.code === code)?.name}</button></li>)}</ul></MallaDisclosure>}
-          </div> : <div className="relative space-y-3"><AnimatePresence initial={false} mode="popLayout">
-            {list.length ? list.map((course) => card(course)) : <motion.div key="empty" initial={{ opacity: 0.65 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.15 } }} className="rounded-xl bg-uct-card p-5 shadow-sm space-y-3"><p className="text-sm text-uct-text-secondary">{view === 'selection' ? 'Aún no elegiste ramos. Revisa los disponibles para agregar asignaturas.' : 'No hay ramos habilitados para este semestre. Revisa los requisitos y la oferta del período.'}</p><button type="button" onClick={() => setView(view === 'selection' ? 'available' : 'explore')} className={cn(control, 'bg-uct-primary-light text-uct-base-text')}>{view === 'selection' ? 'Ver disponibles' : 'Explorar malla'}</button></motion.div>}
-          </AnimatePresence></div>}
+          </> : <div className="space-y-5">
+            {semesters.map((block) => {
+              const available = block.courses.filter((course) => list.includes(course));
+              return available.length > 0 && <section key={block.semester} className="space-y-3" aria-label={`Semestre ${block.semester} de la malla`}>
+                <h3 className="font-heading text-base font-semibold">Semestre {block.semester}</h3>
+                <div className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-3">{available.map((course) => card(course, true))}</div>
+              </section>;
+            })}
+            {!list.length && <p className="rounded-xl bg-uct-card p-5 text-sm leading-relaxed text-uct-text-secondary">Sin ramos disponibles. Prueba el otro semestre.</p>}
+          </div>}
         </motion.section>
         </AnimatePresence>
 
         <AnimatePresence initial={false}>
         {planning && <motion.section initial={{ opacity: 0.65 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.15 } }} className="space-y-3 border-t border-uct-border pt-5" aria-label="Guardar planificación">
-          <label className="block text-sm font-semibold">Nombre del período
+          <label className="block text-sm font-semibold">Nombre del plan
             <input value={period ?? state.period} onChange={(event) => setPeriod(event.target.value)} maxLength={80} className="block w-full mt-2 h-11 px-3 rounded-xl border border-uct-border bg-uct-card text-sm font-normal focus-visible:outline-2 focus-visible:outline-uct-primary" />
           </label>
-          <button type="button" onClick={() => planner.savePlan(period ?? state.period)} disabled={!selected.length} className={cn(control, 'w-full bg-uct-primary text-primary-foreground hover:opacity-90 disabled:opacity-50')}>Guardar planificación</button>
-          {state.savedPlan && <p key={state.savedPlan.savedAt} className="malla-feedback text-xs text-uct-text-secondary">Último guardado: {state.savedPlan.period} · {new Date(state.savedPlan.savedAt).toLocaleString('es-CL', { timeZone: 'America/Santiago' })} · {state.savedPlan.selected.length + (state.savedPlan.futureSelected?.length ?? 0)} ramos.</p>}
-          <p className="text-xs leading-relaxed text-uct-text-secondary">Simulación local. Se guarda en este navegador y no inscribe ramos en la universidad.</p>
+          <button type="button" onClick={() => planner.savePlan(period ?? state.period)} disabled={!state.selected.length} className={cn(control, 'w-full bg-uct-primary text-primary-foreground hover:opacity-90 disabled:opacity-50')}>Guardar planificación</button>
+          {state.savedPlan && <p key={state.savedPlan.savedAt} className="malla-feedback text-xs text-uct-text-secondary">Guardado · {new Date(state.savedPlan.savedAt).toLocaleString('es-CL', { timeZone: 'America/Santiago' })}</p>}
+          <p className="text-xs leading-relaxed text-uct-text-secondary">Solo en este navegador. No inscribe ramos.</p>
         </motion.section>}
         </AnimatePresence>
       </>}
 
-      {panorama && <MallaPanorama onDetail={setDetail} onClose={closePanorama} />}
-      {detail && <CourseDetail key={detail.code} course={detail} planner={activePlanner} planning={planning && view !== 'progress'} readOnly={!planning} explore={view === 'explore' || view === 'route'} onClose={() => setDetail(null)} />}
+      {detail && <CourseDetail key={detail.code} course={detail} planner={activePlanner} planning={planning} readOnly={!planning && !editing} explore={false} onClose={() => setDetail(null)} />}
       <MallaHelp open={help} onOpenChange={setHelp} ready={planner.ready} />
     </div>
     </MotionConfig>

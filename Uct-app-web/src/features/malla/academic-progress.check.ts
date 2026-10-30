@@ -1,7 +1,7 @@
 import { strict as assert } from 'node:assert';
 import { academicLoad, academicProgress, recordSnapshot } from './academic-progress';
 import { canSelect, emptyState } from './planner';
-import { assumedRouteState, assumeTakingCourses, belongsToMention, canAssumePassed, defaultRouteOptions, loadRouteDraft, persistRouteDraft, projectRoute, toggleAssumedPassed, type RouteOptions } from './route-planner';
+import { assumedRouteState, assumeTakingCourses, belongsToMention, canAssumePassed, canTake, defaultRouteOptions, loadRouteDraft, persistRouteDraft, projectRoute, toggleAssumedPassed, type RouteOptions } from './route-planner';
 import type { Requirements } from '@/types/malla';
 import { demoStudent } from '@/mocks/malla-student.mock';
 import { semesters } from '@/mocks/malla.mock';
@@ -12,6 +12,17 @@ const blocks = [
   { semester: 2, courses: [{ code: 'C', name: 'Continuación', credits: 6 }] },
 ];
 const rules: Requirements = { A: { allOf: [] }, B: { allOf: [] }, C: { allOf: ['A'] } };
+// La disponibilidad incluye distintos niveles, sin aprobar selecciones del mismo período.
+const planningBlocks = [...blocks, { semester: 5, courses: [{ code: 'D', name: 'Nivel avanzado', credits: 6 }] }];
+const planningRules = { ...rules, D: { allOf: [] } };
+const planningRecord = { ...emptyState(), selected: ['A'] };
+const availableFor = (term: 1 | 2) => planningBlocks.flatMap(({ courses }) => courses).filter(({ code }) => canTake(code, planningRecord, planningRules, planningBlocks, term)).map(({ code }) => code);
+assert.deepEqual(availableFor(1), ['A', 'B', 'D']);
+assert.deepEqual(availableFor(2), []);
+planningRecord.progress.A = 'approved';
+assert.deepEqual(availableFor(2), ['C']);
+planningRecord.progress.D = 'taking';
+assert.deepEqual(availableFor(1), ['B']);
 const state = emptyState();
 const options: RouteOptions = { startYear: 1, startTerm: 1, maxCredits: 30 };
 const summarize = () => academicProgress(state, options, blocks, rules, projectRoute(state, rules, blocks, options), { A: 6, B: 4 });
@@ -93,8 +104,25 @@ assert.equal(persistRouteDraft(storage, simulation.state, simulationOptions), tr
 const restoredSimulation = loadRouteDraft(storage, demoStudent, semesters.flatMap(({ courses }) => courses), prerequisites);
 assert.deepEqual(restoredSimulation.options.assumedPassed, simulationOptions.assumedPassed);
 assert.equal(restoredSimulation.state.progress.INFO1165, 'taking');
+const restoredPlanningState = assumedRouteState(restoredSimulation.state, prerequisites, restoredSimulation.options).state;
+assert.equal(restoredPlanningState.progress.INFO1184, 'approved');
+assert.equal(canTake('INFO1184', restoredPlanningState, prerequisites, semesters, 1), false);
+// Sin simular su aprobación, INFO1184 se ofrece en el primer semestre tras aprobar sus bases.
+const availableSimulation = { ...simulationOptions, assumedPassed: simulationOptions.assumedPassed!.filter((code) => code !== 'INFO1184') };
+assert.equal(canTake('INFO1184', assumedRouteState(simulation.state, prerequisites, availableSimulation).state, prerequisites, semesters, 1), true);
+assert.equal(canTake('INFO1184', assumedRouteState(simulation.state, prerequisites, availableSimulation).state, prerequisites, semesters, 2), false);
 assert.deepEqual(toggleAssumedPassed('INFO1165', simulation.state, prerequisites, simulationOptions).removed, ['INFO1184']);
-assert.equal(assumedRouteState(simulation.state, prerequisites, simulationOptions).state.progress.INFO1165, 'taking');
+assert.equal(assumedRouteState(simulation.state, prerequisites, simulationOptions).state.progress.INFO1165, 'failed');
+assert.deepEqual(simulationOptions.assumedFailed, ['INFO1165']);
+assert.equal(canTake('INFO1165', assumedRouteState(simulation.state, prerequisites, simulationOptions).state, prerequisites, semesters, 2), true);
+assert.equal(persistRouteDraft(storage, simulation.state, simulationOptions), true);
+const restoredFailure = loadRouteDraft(storage, demoStudent, semesters.flatMap(({ courses }) => courses), prerequisites);
+assert.deepEqual(restoredFailure.options.assumedFailed, ['INFO1165']);
+assert.equal(assumedRouteState(restoredFailure.state, prerequisites, restoredFailure.options).state.progress.INFO1165, 'failed');
+assert.equal(restoredFailure.state.progress.INFO1165, 'taking');
+assert.equal(toggleAssumedPassed('INFO1165', restoredFailure.state, prerequisites, restoredFailure.options).updated, true);
+assert.deepEqual(restoredFailure.options.assumedFailed, []);
+assert.equal(assumedRouteState(restoredFailure.state, prerequisites, restoredFailure.options).state.progress.INFO1165, 'approved');
 assert.equal(canSelect('INFO1184', assumedRouteState(simulation.state, prerequisites, simulationOptions).state, prerequisites), false);
 assert.equal(simulation.state.selected.length, 0);
 assert.deepEqual(simulation.state.progress, demoStudent.progress);

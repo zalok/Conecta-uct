@@ -23,6 +23,7 @@ export function CourseDetail({ course, planner, planning, explore, readOnly = fa
 }) {
   const [open, setOpen] = useState(true);
   const { state, options, planningState } = planner;
+  const status = courseStatus(course.code, planner, planning, !readOnly && !planning);
   const [manualCredits, setManualCredits] = useState(options.creditOverrides?.[course.code]?.toString() ?? '');
   const rule = prerequisites[course.code];
   const selected = planning ? state.selected.includes(course.code) || Boolean(options.futureSelected?.includes(course.code)) : Boolean(options.assumedPassed?.includes(course.code));
@@ -46,12 +47,12 @@ export function CourseDetail({ course, planner, planning, explore, readOnly = fa
           <div className="flex items-start justify-between gap-3 mb-4">
             <div>
               <Dialog.Title className="font-heading text-xl font-bold leading-snug">{course.name}</Dialog.Title>
-              <Dialog.Description key={`${credits}-${courseStatus(course.code, planner).label}`} className="malla-feedback text-sm text-uct-text-secondary mt-2">{course.code} · {credits ?? 'Por confirmar'} créditos · {courseStatus(course.code, planner).label}</Dialog.Description>
+              <Dialog.Description key={`${credits}-${status.label}`} className="malla-feedback text-sm text-uct-text-secondary mt-2">{course.code} · {credits ?? 'Por confirmar'} créditos · {status.label}</Dialog.Description>
             </div>
             <Dialog.Close aria-label="Cerrar detalle" className="size-11 shrink-0 grid place-items-center rounded-xl hover:bg-uct-primary/10 focus-visible:outline-2 focus-visible:outline-uct-primary"><MdClose aria-hidden className="size-6" /></Dialog.Close>
           </div>
           <div className="space-y-5 pb-5">
-            <p className="text-sm text-uct-text-secondary">Expediente: {progressLabels[state.progress[course.code] ?? 'pending']} · Solo lectura</p>
+            {!planning && <p className="text-sm text-uct-text-secondary">Expediente: {progressLabels[state.progress[course.code] ?? 'pending']} · Solo lectura</p>}
             <section className="space-y-3">
               <h3 className="font-heading font-bold text-base">Prerrequisitos</h3>
               {rule == null ? <p className="text-sm">Los requisitos aún no están confirmados. No se puede determinar si está habilitado.</p> : <>
@@ -76,7 +77,7 @@ export function CourseDetail({ course, planner, planning, explore, readOnly = fa
             </form>}
             {!readOnly && <><p className="text-sm text-uct-text-secondary">{planning ? `La planificación considera un máximo de 30 créditos y la oferta de semestres ${options.startTerm === 1 ? 'impares' : 'pares'}. Seleccionar no equivale a aprobar ni inscribir.` : 'Marcar como pasado desbloquea sus dependientes hipotéticamente y no suma créditos de planificación. Tu expediente no cambia.'}</p>
             <button type="button" disabled={!actionable} onClick={() => { if (planning) planner.toggleSelected(course.code, explore); else planner.togglePassed(course.code); }} className="w-full min-h-11 rounded-xl px-4 py-3 bg-uct-primary text-primary-foreground font-semibold text-sm hover:opacity-90 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary">
-              {planning ? selected ? 'Quitar de la planificación' : 'Agregar a la planificación' : selected ? 'Deshacer aprobación simulada' : 'Marcar como pasado en simulación'}
+              {planning ? selected ? 'Quitar de la planificación' : 'Agregar a la planificación' : selected ? state.progress[course.code] === 'taking' ? 'Reprobar en simulación' : 'Deshacer aprobación simulada' : 'Aprobar en simulación'}
             </button>
             <div role="status" aria-live="polite">{planner.feedback && <p key={planner.feedback} className="malla-feedback text-sm leading-relaxed text-uct-text-secondary">{planner.feedback}</p>}</div></>}
           </div>

@@ -50,6 +50,8 @@ export function useMallaPlanner() {
           warning: 'El navegador no permite almacenamiento local. Puedes planificar durante esta sesión.',
         };
       }
+      // Las aprobaciones simuladas se comparten con Mi malla; no hay ruta futura editable.
+      restored.options.futureSelected = [];
       const removed = reconcileDraft(restored);
       setDraft({ state: restored.state, options: restored.options });
       setFeedback(removed.length ? `Se retiraron del borrador ramos sin requisitos u oferta válida: ${removed.join(', ')}.` : restored.warning ?? '');
@@ -66,7 +68,7 @@ export function useMallaPlanner() {
   const total = creditTotal(state.selected, effectiveCatalog);
 
   function copy(): Draft {
-    return { state: { ...state, progress: { ...state.progress }, selected: [...state.selected] }, options: { ...options, assumedPassed: [...(options.assumedPassed ?? [])], futureSelected: [...(options.futureSelected ?? [])], creditOverrides: { ...options.creditOverrides } } };
+    return { state: { ...state, progress: { ...state.progress }, selected: [...state.selected] }, options: { ...options, assumedPassed: [...(options.assumedPassed ?? [])], assumedFailed: [...(options.assumedFailed ?? [])], futureSelected: [...(options.futureSelected ?? [])], creditOverrides: { ...options.creditOverrides } } };
   }
 
   function commit(next: Draft, message: string, saving = false) {
@@ -75,7 +77,7 @@ export function useMallaPlanner() {
     try { stored = persistRouteDraft(window.localStorage, next.state, next.options); } catch { /* El acceso a localStorage también puede fallar. */ }
     if (saving && !stored) next.state.savedPlan = state.savedPlan;
     setDraft(next);
-    setFeedback(stored ? `${message}${removed.length ? ` Se retiraron dependientes sin requisitos: ${removed.join(', ')}.` : ''}` : 'No se pudo guardar en este navegador. Los cambios se conservan solo durante esta sesión.');
+    setFeedback(stored ? `${message}${removed.length ? ` Se retiraron ramos sin requisitos u oferta para este semestre: ${removed.join(', ')}.` : ''}` : 'No se pudo guardar en este navegador. Los cambios se conservan solo durante esta sesión.');
     return stored;
   }
 
@@ -84,7 +86,7 @@ export function useMallaPlanner() {
     const wasPassed = next.options.assumedPassed?.includes(code);
     const result = toggleAssumedPassed(code, next.state, prerequisites, next.options);
     if (!result.updated) { setFeedback('Este ramo no se puede considerar pasado: revisa sus requisitos y mención en el detalle.'); return; }
-    commit(next, `${wasPassed ? 'Aprobación simulada deshecha.' : 'Ramo pasado en la simulación.'}${result.removed.length ? ` Se retiraron también: ${result.removed.join(', ')}.` : ''} Tu expediente no cambia.`);
+    commit(next, `${wasPassed ? state.progress[code] === 'taking' ? 'Reprobado en simulación.' : 'Aprobación simulada deshecha.' : 'Aprobado en simulación.'}${result.removed.length ? ` Se retiraron también: ${result.removed.join(', ')}.` : ''}`);
   }
 
   function toggleSelected(code: string, explore = false) {
@@ -92,7 +94,7 @@ export function useMallaPlanner() {
     const result = toggleRouteCourse(code, next.state, prerequisites, semesters, next.options, explore);
     if (result === 'unavailable') { setFeedback('Este ramo no está habilitado. Consulta sus requisitos, mención y oferta en el detalle.'); return; }
     if (result === 'capacity') { setFeedback('No se agregó el ramo: superaría los 30 créditos del semestre. Quita otro de tu selección.'); return; }
-    commit(next, result === 'added' ? 'Ramo agregado a la planificación. Seleccionar no equivale a aprobar ni inscribir.' : 'Ramo quitado de la planificación.');
+    commit(next, result === 'added' ? 'Ramo agregado.' : 'Ramo quitado.');
   }
 
   function planCurrentSemester() {
@@ -106,7 +108,7 @@ export function useMallaPlanner() {
     const next = copy();
     next.options.startYear = startYear;
     next.options.startTerm = startTerm;
-    commit(next, 'Período actualizado. Recomendaciones recalculadas.');
+    commit(next, 'Semestre actualizado.');
   }
 
   function suggest() {
@@ -138,9 +140,9 @@ export function useMallaPlanner() {
     const removed = reconcileDraft(next);
     if (removed.length || !next.state.selected.length && !next.options.futureSelected?.length) { setFeedback('Agrega al menos un ramo habilitado y revisa tu selección antes de guardar.'); return; }
     next.state.period = period.trim().slice(0, 80) || 'Próximo período';
-    next.state.savedPlan = { period: next.state.period, selected: [...next.state.selected], futureSelected: [...(next.options.futureSelected ?? [])], assumedPassed: [...(next.options.assumedPassed ?? [])], savedAt: new Date().toISOString() };
+    next.state.savedPlan = { period: next.state.period, selected: [...next.state.selected], futureSelected: [...(next.options.futureSelected ?? [])], assumedPassed: [...(next.options.assumedPassed ?? [])], assumedFailed: [...(next.options.assumedFailed ?? [])], savedAt: new Date().toISOString() };
     const savedTotal = creditTotal([...next.state.selected, ...(next.options.futureSelected ?? [])], routeCatalog(catalog, next.options));
-    commit(next, `Planificación guardada en este navegador.${savedTotal.partial ? ' Revisa los créditos pendientes: es un borrador parcial.' : ''} Esto no inscribe ramos en la universidad.`, true);
+    commit(next, `Planificación guardada.${savedTotal.partial ? ' Hay créditos por confirmar.' : ''}`, true);
   }
 
   return { state, options, planningState, effectiveCatalog, recommendations, route, total, ready, feedback, togglePassed, toggleSelected, planCurrentSemester, changePeriod, suggest, setCredits, savePlan };

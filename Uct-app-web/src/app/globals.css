@@ -31,6 +31,8 @@
   --color-uct-malla-curso-bg: var(--uct-malla-curso-bg);
   --color-uct-malla-curso-border: var(--uct-malla-curso-border);
   --color-uct-malla-curso-text: var(--uct-malla-curso-text);
+  --color-uct-malla-disponible-bg: var(--uct-malla-disponible-bg);
+  --color-uct-malla-disponible-text: var(--uct-malla-disponible-text);
 
   /* shadcn variables mapping */
   --color-background: var(--background);
@@ -79,6 +81,8 @@
   --uct-malla-curso-bg: #eff6ff;
   --uct-malla-curso-border: #bfdbfe;
   --uct-malla-curso-text: #1e3a8a;
+  --uct-malla-disponible-bg: #fff0df;
+  --uct-malla-disponible-text: #9a4100;
 
   /* shadcn bridges */
   --background: var(--uct-bg);
@@ -122,6 +126,8 @@
   --uct-malla-curso-bg: #1e3a8a;
   --uct-malla-curso-border: #1e40af;
   --uct-malla-curso-text: #dbeafe;
+  --uct-malla-disponible-bg: #472708;
+  --uct-malla-disponible-text: #ffbd80;
 
   /* shadcn bridges */
   --background: var(--uct-bg);

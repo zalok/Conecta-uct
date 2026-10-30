@@ -5,7 +5,7 @@ import type { Requirements } from '@/types/malla';
 import type { StudentRecord } from '@/types/malla';
 
 export interface SemesterCatalog { semester: number; courses: Course[]; }
-export interface RouteOptions { startYear: number; startTerm: 1 | 2; maxCredits: number; creditOverrides?: Record<string, number>; futureSelected?: string[]; assumedPassed?: string[]; }
+export interface RouteOptions { startYear: number; startTerm: 1 | 2; maxCredits: number; creditOverrides?: Record<string, number>; futureSelected?: string[]; assumedPassed?: string[]; assumedFailed?: string[]; }
 export interface Recommendation {
   code: string;
   immediate: string[];
@@ -26,6 +26,9 @@ export function canAssumePassed(code: string, state: PlannerState, rules: Requir
 /** Ramos pasados hipotéticamente, separados de la carga que se desea cursar. */
 export function assumedRouteState(state: PlannerState, rules: Requirements, options: RouteOptions) {
   const simulated = { ...state, progress: { ...state.progress } };
+  for (const code of options.assumedFailed ?? []) {
+    if (state.progress[code] === 'taking') simulated.progress[code] = 'failed';
+  }
   const valid = new Set<string>();
   let changed = true;
   while (changed) {
@@ -43,6 +46,8 @@ export function toggleAssumedPassed(code: string, state: PlannerState, rules: Re
   const removing = before.includes(code);
   if (!removing && !canAssumePassed(code, assumedRouteState(state, rules, options).state, rules)) return { updated: false, removed: [] as string[] };
   options.assumedPassed = removing ? before.filter((item) => item !== code) : [...before, code];
+  const failed = (options.assumedFailed ?? []).filter((item) => item !== code);
+  options.assumedFailed = removing && state.progress[code] === 'taking' ? [...failed, code] : failed;
   const reconciled = assumedRouteState(state, rules, options);
   options.assumedPassed = reconciled.valid;
   return { updated: true, removed: reconciled.removed };
@@ -54,6 +59,7 @@ export function assumeTakingCourses(state: PlannerState, rules: Requirements, op
   const taking = Object.keys(state.progress).filter((code) => state.progress[code] === 'taking');
   const reconciled = assumedRouteState(state, rules, { ...options, assumedPassed: [...new Set([...before, ...taking])] });
   options.assumedPassed = reconciled.valid;
+  options.assumedFailed = (options.assumedFailed ?? []).filter((code) => !reconciled.valid.includes(code));
   return { added: reconciled.valid.filter((code) => !before.includes(code)), removed: reconciled.removed };
 }
 
@@ -259,6 +265,7 @@ export function loadRouteDraft(storage: StoragePort, student: StudentRecord, cat
       const data = JSON.parse(raw);
       if (!data || typeof data !== 'object' || (data.version !== 1 && data.version !== 2)) throw new Error('Invalid draft');
       const savedAssumptions = data.options?.assumedPassed;
+      options.assumedFailed = Array.isArray(data.options?.assumedFailed) ? [...new Set(data.options.assumedFailed.filter((code: unknown): code is string => typeof code === 'string' && student.progress[code] === 'taking' && catalog.some((course) => course.code === code)))] as string[] : [];
       const assumedPassed = Array.isArray(savedAssumptions) ? savedAssumptions : data.version === 2 ? [...(Array.isArray(data.selected) ? data.selected : []), ...(Array.isArray(data.options?.futureSelected) ? data.options.futureSelected : [])] : [];
       const validAssumptions = assumedRouteState({ ...emptyState(), mention: student.mention, progress: student.progress }, rules, { ...options, assumedPassed: [...new Set(assumedPassed.filter((code: unknown): code is string => typeof code === 'string' && catalog.some((course) => course.code === code)))] }).valid;
       const migrated = data.version === 2 && !Array.isArray(savedAssumptions);
@@ -275,7 +282,7 @@ export function loadRouteDraft(storage: StoragePort, student: StudentRecord, cat
           }
         }
         const futureSelected = Array.isArray(savedOptions.futureSelected) ? [...new Set(savedOptions.futureSelected.filter((code: unknown): code is string => typeof code === 'string' && catalog.some((course) => course.code === code)))] as string[] : [];
-        options = { startYear: savedOptions.startYear, startTerm: savedOptions.startTerm, maxCredits: 30, creditOverrides, futureSelected: migrated ? [] : futureSelected, assumedPassed: validAssumptions };
+        options = { startYear: savedOptions.startYear, startTerm: savedOptions.startTerm, maxCredits: 30, creditOverrides, futureSelected: migrated ? [] : futureSelected, assumedPassed: validAssumptions, assumedFailed: options.assumedFailed?.filter((code) => !validAssumptions.includes(code)) };
       }
       options.assumedPassed = validAssumptions;
       if (migrated && validAssumptions.length) warning = 'Los tachados anteriores se recuperaron como ramos pasados en la simulación; la selección para cursar comienza vacía.';

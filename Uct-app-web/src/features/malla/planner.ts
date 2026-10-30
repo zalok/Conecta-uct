@@ -3,7 +3,7 @@ import type { Mention, Requirements, Progress } from '@/types/malla';
 
 export type { Progress } from '@/types/malla';
 export type Eligibility = 'unknown' | 'blocked' | 'available';
-export interface SavedPlan { period: string; selected: string[]; savedAt: string; futureSelected?: string[]; assumedPassed?: string[]; }
+export interface SavedPlan { period: string; selected: string[]; savedAt: string; futureSelected?: string[]; assumedPassed?: string[]; assumedFailed?: string[]; }
 export interface PlannerState {
   version: 1;
   mention: Mention | null;
@@ -96,6 +96,7 @@ export function restoreState(raw: string | null, catalog: Course[], requirements
         state.savedPlan = { period: saved.period.slice(0, 80), selected: sanitize(saved.selected), savedAt: saved.savedAt };
         if (Array.isArray(saved.futureSelected)) state.savedPlan.futureSelected = sanitize(saved.futureSelected);
         if (Array.isArray(saved.assumedPassed)) state.savedPlan.assumedPassed = sanitize(saved.assumedPassed);
+        if (Array.isArray(saved.assumedFailed)) state.savedPlan.assumedFailed = sanitize(saved.assumedFailed);
       } else corrected = true;
     }
     const removed = reconcile(state, requirements);
