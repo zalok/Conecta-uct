@@ -33,6 +33,9 @@
   --color-uct-malla-curso-text: var(--uct-malla-curso-text);
   --color-uct-malla-disponible-bg: var(--uct-malla-disponible-bg);
   --color-uct-malla-disponible-text: var(--uct-malla-disponible-text);
+  --color-uct-malla-desbloqueo-bg: var(--uct-malla-desbloqueo-bg);
+  --color-uct-malla-desbloqueo-text: var(--uct-malla-desbloqueo-text);
+  --color-uct-malla-desbloqueo-border: var(--uct-malla-desbloqueo-border);
 
   /* shadcn variables mapping */
   --color-background: var(--background);
@@ -75,14 +78,17 @@
   --uct-success-text: #28a745;
   --uct-danger-text: #dc3545;
 
-  --uct-malla-aprobado-bg: #f0fdf4;
+  --uct-malla-aprobado-bg: #c6dfce;
   --uct-malla-aprobado-border: #86efac;
   --uct-malla-aprobado-text: #14532d;
-  --uct-malla-curso-bg: #eff6ff;
+  --uct-malla-curso-bg: #c7d9ed;
   --uct-malla-curso-border: #bfdbfe;
   --uct-malla-curso-text: #1e3a8a;
-  --uct-malla-disponible-bg: #fff0df;
-  --uct-malla-disponible-text: #9a4100;
+  --uct-malla-disponible-bg: #efd4b5;
+  --uct-malla-disponible-text: #7c2d12;
+  --uct-malla-desbloqueo-bg: #e5cf94;
+  --uct-malla-desbloqueo-text: #604817;
+  --uct-malla-desbloqueo-border: #a78334;
 
   /* shadcn bridges */
   --background: var(--uct-bg);
@@ -128,6 +134,9 @@
   --uct-malla-curso-text: #dbeafe;
   --uct-malla-disponible-bg: #472708;
   --uct-malla-disponible-text: #ffbd80;
+  --uct-malla-desbloqueo-bg: #554522;
+  --uct-malla-desbloqueo-text: #f7e4b3;
+  --uct-malla-desbloqueo-border: #bd9845;
 
   /* shadcn bridges */
   --background: var(--uct-bg);

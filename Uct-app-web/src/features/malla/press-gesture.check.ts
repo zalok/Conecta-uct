@@ -1,62 +1,73 @@
 import { strict as assert } from 'node:assert';
-import { createPressGesture, HOLD_MS } from './press-gesture';
+import { createTapGesture } from './press-gesture';
 
+const tap = createTapGesture();
+tap.start(0, 0);
+tap.release();
+tap.lostCapture();
+assert.equal(tap.allowClick(), true);
+assert.equal(tap.allowClick(), false);
+tap.start(0, 0);
+tap.move(20, 0);
+tap.release();
+assert.equal(tap.allowClick(), false);
+tap.start(0, 0);
+tap.cancel();
+tap.release();
+assert.equal(tap.allowClick(), false);
+tap.start(0, 0);
+tap.release();
+tap.cancel(); // Un desplazamiento anterior al clic también lo cancela.
+assert.equal(tap.allowClick(), false);
+tap.start(0, 0);
+tap.lostCapture();
+tap.release();
+assert.equal(tap.allowClick(), false);
+tap.start(0, 0);
+tap.move(3, 2);
+tap.release();
+assert.equal(tap.allowClick(), true);
+console.log('Toque: activación única, arrastre, desplazamiento y cancelación verificados.');
+
+let pending: (() => void) | null = null;
 let holds = 0;
-let pressing = false;
-let nextTimer = 0;
-const timers = new Map<number, () => void>();
-const gesture = createPressGesture(() => { holds++; }, (callback, duration) => {
-  assert.equal(duration, HOLD_MS);
-  timers.set(++nextTimer, callback);
-  return nextTimer;
-}, (timer) => { timers.delete(timer); }, (active) => { pressing = active; });
-
-gesture.start(0, 0);
-assert.equal(pressing, true);
-gesture.release();
-gesture.cancel(); // Salir después de soltar conserva el toque corto.
-assert.equal(pressing, false);
-assert.equal(timers.size, 0);
-assert.equal(gesture.allowClick(), true);
-
-gesture.start(0, 0);
-assert.equal(gesture.move(20, 0), true);
-assert.equal(pressing, false);
-assert.equal(timers.size, 0);
-assert.equal(gesture.allowClick(), false);
-
-gesture.start(0, 0);
-gesture.cancel(); // Scroll, pérdida de foco o cancelación del puntero.
-assert.equal(pressing, false);
-assert.equal(timers.size, 0);
-assert.equal(gesture.allowClick(), false);
-
-gesture.start(0, 0);
-timers.get(nextTimer)!();
-timers.clear();
-assert.equal(pressing, false);
+let holding = false;
+const press = createTapGesture(() => { holds++; }, (value) => { holding = value; }, (callback, duration) => {
+  assert.equal(duration, 600);
+  pending = callback;
+  return () => { pending = null; };
+});
+const finishHold = () => { const callback = pending; callback?.(); };
+press.start(0, 0);
+assert.equal(holding, true);
+finishHold();
 assert.equal(holds, 1);
-gesture.release();
-assert.equal(gesture.allowClick(), false); // Mantener no selecciona ni cambia estados.
-assert.equal(gesture.allowClick(), true);
-// El tiempo mínimo por sí solo no abre el detalle: también debe terminar la barra.
-const animatedGesture = createPressGesture(() => { holds++; }, (callback) => {
-  timers.set(++nextTimer, callback);
-  return nextTimer;
-}, (timer) => { timers.delete(timer); }, (active) => { pressing = active; }, true);
-animatedGesture.start(0, 0);
-timers.get(nextTimer)!();
-timers.clear();
+assert.equal(holding, false);
+press.release();
+press.lostCapture();
+assert.equal(press.allowClick(), false);
+assert.equal(pending, null);
+press.start(0, 0);
+press.release();
+assert.equal(press.allowClick(), true);
+assert.equal(pending, null);
+finishHold();
 assert.equal(holds, 1);
-assert.equal(pressing, true);
-animatedGesture.animationEnd();
-assert.equal(holds, 2);
-assert.equal(pressing, false);
-assert.equal(animatedGesture.allowClick(), false);
-
-animatedGesture.start(0, 0);
-animatedGesture.release();
-animatedGesture.animationEnd();
-assert.equal(holds, 2); // Un fin de animación tardío no reabre un gesto cancelado.
-assert.equal(timers.size, 0);
-console.log('Pulsación prolongada: progreso, cancelación y toque corto verificados.');
+press.start(0, 0);
+press.move(12, 0);
+finishHold();
+assert.equal(holds, 1);
+assert.equal(holding, false);
+press.release();
+assert.equal(press.allowClick(), false);
+press.start(0, 0);
+press.cancel();
+finishHold();
+assert.equal(holds, 1);
+assert.equal(pending, null);
+press.start(0, 0);
+press.lostCapture();
+finishHold();
+assert.equal(holds, 1);
+assert.equal(holding, false);
+console.log('Pulsación de 600 ms: detalle único, sin toque posterior y cancelación segura verificados.');

@@ -23,12 +23,10 @@
 }
 
 .malla-card {
+  user-select: none;
+  -webkit-touch-callout: none;
   transition: background-color 200ms ease-out, color 200ms ease-out,
     border-color 200ms ease-out, box-shadow 200ms ease-out;
-}
-
-.malla-feedback {
-  animation: malla-feedback 150ms ease-out;
 }
 
 .malla-hold-progress {
@@ -36,15 +34,45 @@
   transform: scaleX(0);
 }
 
+.malla-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-color: rgb(0 0 0);
+  opacity: 0;
+  transition: opacity 240ms ease-out;
+}
+
+.malla-card[data-dimmed]::after { opacity: 0.22; }
+.malla-card:focus-visible::after { opacity: 0; }
+
+.malla-card[data-dependent] {
+  border-style: solid;
+  box-shadow: 0 3px 14px color-mix(in srgb, var(--uct-malla-desbloqueo-border) 28%, transparent);
+  animation: malla-unlock-on 260ms var(--malla-ease) both;
+}
+
+.malla-card[data-dependent="blocked"] {
+  border-style: dashed;
+}
+
+@keyframes malla-unlock-on {
+  from { filter: brightness(0.96); transform: translateY(1px); }
+  to { filter: brightness(1); transform: translateY(0); }
+}
+
 .malla-card[data-holding] .malla-hold-progress {
   opacity: 1;
-  animation-name: malla-hold-fill;
-  animation-timing-function: linear;
-  animation-fill-mode: forwards;
+  animation: malla-hold-fill 600ms linear forwards;
 }
 
 @keyframes malla-hold-fill {
   to { transform: scaleX(1); }
+}
+
+.malla-feedback {
+  animation: malla-feedback 150ms ease-out;
 }
 
 .malla-panorama {
@@ -83,12 +111,14 @@
 
 .malla-backdrop {
   opacity: 1;
+  animation: malla-backdrop-in 180ms ease-out;
   transition: opacity 200ms ease-out;
 }
 
 .malla-dialog {
   opacity: 1;
   scale: 1;
+  animation: malla-dialog-in 220ms var(--malla-ease);
   transition: opacity 200ms ease-out, translate 250ms var(--malla-ease),
     scale 200ms var(--malla-ease);
 }
@@ -105,24 +135,41 @@
   scale: 0.985;
 }
 
-.malla-course-dialog[data-starting-style],
-.malla-course-dialog[data-ending-style] {
-  /* La propiedad individual preserva el centrado de Tailwind. */
-  translate: -50% 12px;
-}
-
 .malla-dialog[data-ending-style],
 .malla-backdrop[data-ending-style] {
+  animation: none;
   transition-duration: 150ms;
 }
 
-@media (min-width: 640px) {
-  .malla-course-dialog[data-starting-style],
-  .malla-course-dialog[data-ending-style] {
-    translate: -50% calc(-50% + 8px);
-  }
+@keyframes malla-dialog-in {
+  from { opacity: 0; scale: 0.97; }
+  to { opacity: 1; scale: 1; }
 }
 
+@keyframes malla-backdrop-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.malla-course-dialog {
+  --malla-slide-distance: calc(100% + 1rem);
+  animation: none;
+  transform: translateY(0);
+  transition: transform 320ms var(--malla-ease), opacity 240ms ease-out;
+}
+
+.malla-course-dialog[data-starting-style],
+.malla-course-dialog[data-ending-style] {
+  opacity: 0;
+  scale: 1;
+  transform: translateY(var(--malla-slide-distance));
+}
+
+.malla-course-dialog[data-ending-style] { transition-duration: 240ms; }
+
+@media (min-width: 640px) {
+  .malla-course-dialog { --malla-slide-distance: calc(50dvh + 50% + 1rem); }
+}
 @keyframes malla-arrive {
   from { opacity: 0.65; transform: translateY(4px); }
   to { opacity: 1; transform: translateY(0); }
@@ -134,10 +181,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .malla-card[data-holding] .malla-hold-progress {
-    animation-name: none;
-    transform: scaleX(1);
-  }
+  .malla-dialog, .malla-backdrop { animation: none; }
+  .malla-card::after { transition: none; }
+  .malla-card[data-dependent] { animation: none; }
+  .malla-card[data-holding] .malla-hold-progress { animation: none; transform: scaleX(1); }
   .malla-surface { animation-name: malla-feedback; }
   .malla-surface button,
   .malla-dialog button { scale: 1 !important; }
@@ -145,11 +192,10 @@
   .malla-dialog { transition: opacity 150ms ease-out; }
   .malla-dialog[data-starting-style],
   .malla-dialog[data-ending-style] { scale: 1; }
+  .malla-course-dialog,
   .malla-course-dialog[data-starting-style],
-  .malla-course-dialog[data-ending-style] { translate: -50% 0; }
-}
-
-@media (prefers-reduced-motion: reduce) and (min-width: 640px) {
-  .malla-course-dialog[data-starting-style],
-  .malla-course-dialog[data-ending-style] { translate: -50% -50%; }
+  .malla-course-dialog[data-ending-style] {
+    transform: none;
+    transition: opacity 120ms ease-out;
+  }
 }

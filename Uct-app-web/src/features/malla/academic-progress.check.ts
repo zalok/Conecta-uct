@@ -155,3 +155,15 @@ for (const mention of ['information', 'software'] as const) {
   assert.ok(visibleCodes.includes('INFO1198'));
 }
 console.log('Progreso académico: cálculos, simulación de ramos en curso, menciones y aislamiento del expediente verificados.');
+
+// Las notas ficticias existen solo para ramos evaluados y respetan el umbral 4.0.
+assert.equal(Object.keys(demoStudent.finalGrades ?? {}).length, 38);
+for (const course of semesters.flatMap(({ courses }) => courses)) {
+  const grade = demoStudent.finalGrades?.[course.code];
+  const progress = demoStudent.progress[course.code];
+  if (progress === 'approved') assert.ok(grade !== undefined && grade >= 4 && grade <= 7);
+  else if (progress === 'failed') assert.ok(grade !== undefined && grade >= 1 && grade < 4);
+  else assert.equal(grade, undefined);
+}
+assert.ok(Object.values(demoStudent.finalGrades ?? {}).includes(4));
+assert.ok(Object.values(demoStudent.finalGrades ?? {}).includes(7));

@@ -5,7 +5,8 @@ import type { Requirements } from '@/types/malla';
 import type { StudentRecord } from '@/types/malla';
 
 export interface SemesterCatalog { semester: number; courses: Course[]; }
-export interface RouteOptions { startYear: number; startTerm: 1 | 2; maxCredits: number; creditOverrides?: Record<string, number>; futureSelected?: string[]; assumedPassed?: string[]; assumedFailed?: string[]; }
+export interface PeriodEdit { added: string[]; excluded: string[]; }
+export interface RouteOptions { startYear: number; startTerm: 1 | 2; maxCredits: number; horizon?: 1 | 2; creditOverrides?: Record<string, number>; futureSelected?: string[]; assumedPassed?: string[]; assumedFailed?: string[]; autoPlan?: boolean; periodEdits?: Record<string, PeriodEdit>; manualSelection?: boolean; }
 export interface Recommendation {
   code: string;
   immediate: string[];
@@ -13,10 +14,25 @@ export interface Recommendation {
   chain: number;
   overdue: boolean;
 }
-export interface RoutePeriod { year: number; term: 1 | 2; codes: string[]; credits: number; }
-export interface ProjectedRoute { periods: RoutePeriod[]; remaining: string[]; complete: boolean; }
+export interface RoutePeriod { year: number; term: 1 | 2; codes: string[]; credits: number; candidates?: Recommendation[]; progress?: PlannerState['progress']; }
+export interface ProjectedRoute { periods: RoutePeriod[]; remaining: string[]; complete: boolean; removedEdits?: string[]; }
+export const periodKey = (year: number, term: 1 | 2) => `${year}-${term}`;
 export const ROUTE_STORAGE_KEY = 'uct.curriculum.route.v2';
 export const defaultRouteOptions = (student: StudentRecord): RouteOptions => ({ startYear: student.academicYear, startTerm: 1, maxCredits: 30, assumedPassed: [] });
+
+/** Los ajustes lejanos se conservan, pero no reservan ramos de la propuesta cercana. */
+export function planningOptions(options: RouteOptions, horizon = options.horizon ?? 1): RouteOptions {
+  const start = options.startYear * 2 + options.startTerm;
+  return { ...options, periodEdits: Object.fromEntries(Object.entries(options.periodEdits ?? {}).filter(([key]) => {
+    const [year, term] = key.split('-').map(Number);
+    return year * 2 + term >= start && year * 2 + term < start + horizon;
+  })) };
+}
+
+export function planningSignature(route: ProjectedRoute, options: RouteOptions) {
+  const horizon = options.horizon ?? 1;
+  return JSON.stringify({ horizon, route: routeSignature({ ...route, periods: route.periods.slice(0, horizon), remaining: [] }, planningOptions(options)) });
+}
 
 export function nextPlanningPeriods(year: number, term: 1 | 2) {
   return term === 1
@@ -223,6 +239,11 @@ export function projectRoute(state: PlannerState, rules: Requirements, blocks: S
   const byCode = new Map(catalog.map((course) => [course.code, course]));
   const simulated = { ...state, progress: { ...state.progress }, selected: [] };
   const periods: RoutePeriod[] = [];
+  const removedEdits: string[] = [];
+  const reserved = new Map<string, string>();
+  if (options.autoPlan) for (const [key, edit] of Object.entries(options.periodEdits ?? {})) {
+    for (const code of edit.added) if (!reserved.has(code)) reserved.set(code, key);
+  }
   let year = options.startYear;
   let term = options.startTerm;
   let emptyPeriods = 0;
@@ -231,7 +252,24 @@ export function projectRoute(state: PlannerState, rules: Requirements, blocks: S
     const candidates = rankCourses(simulated, rules, blocks, year, term);
     const codes: string[] = [];
     let credits = 0;
-    if (index === 0) {
+    const key = periodKey(year, term);
+    const edit = options.autoPlan ? options.periodEdits?.[key] : undefined;
+    const progress = options.autoPlan ? { ...simulated.progress } : undefined;
+    if (options.autoPlan) {
+      for (const code of edit?.added ?? []) {
+        const course = byCode.get(code);
+        if (course && course.credits !== null && canTake(code, simulated, rules, blocks, term) && !codes.includes(code) && credits + course.credits <= options.maxCredits) {
+          codes.push(code); credits += course.credits;
+        } else removedEdits.push(`${key}:${code}`);
+        reserved.delete(code);
+      }
+      for (const candidate of candidates) {
+        const course = byCode.get(candidate.code)!;
+        if (!codes.includes(course.code) && !edit?.excluded.includes(course.code) && !reserved.has(course.code) && course.credits !== null && credits + course.credits <= options.maxCredits) {
+          codes.push(course.code); credits += course.credits;
+        }
+      }
+    } else if (index === 0) {
       for (const code of state.selected) {
         const course = byCode.get(code);
         if (course && course.credits !== null && canTake(code, simulated, rules, blocks, term) && !codes.includes(code) && credits + course.credits <= options.maxCredits) {
@@ -248,16 +286,53 @@ export function projectRoute(state: PlannerState, rules: Requirements, blocks: S
         }
       }
     }
-    periods.push({ year, term, codes, credits });
+    periods.push({ year, term, codes, credits, ...(options.autoPlan ? { candidates, progress } : {}) });
     codes.forEach((code) => { simulated.progress[code] = 'approved'; });
     emptyPeriods = codes.length ? 0 : emptyPeriods + 1;
     // El primer período puede estar vacío porque la selección es del alumno.
-    if (emptyPeriods >= 2 && index > 1) break;
+    const futureEdit = Object.keys(options.periodEdits ?? {}).some((item) => {
+      const [editYear, editTerm] = item.split('-').map(Number);
+      return editYear * 2 + editTerm > year * 2 + term;
+    });
+    if (emptyPeriods >= 2 && index > 1 && (!options.autoPlan || !futureEdit)) break;
     if (term === 1) term = 2;
     else { term = 1; year++; }
   }
   const unresolved = remaining();
-  return { periods, remaining: unresolved, complete: unresolved.length === 0 };
+  return { periods, remaining: unresolved, complete: unresolved.length === 0, ...(options.autoPlan ? { removedEdits } : {}) };
+}
+
+export function togglePeriodSelection(code: string, year: number, term: 1 | 2, state: PlannerState, rules: Requirements, blocks: SemesterCatalog[], options: RouteOptions): 'added' | 'removed' | 'unavailable' | 'capacity' {
+  const period = projectRoute(state, rules, blocks, options).periods.find((item) => item.year === year && item.term === term);
+  if (!period) return 'unavailable';
+  const removing = period.codes.includes(code);
+  const course = routeCatalog(blocks.flatMap((block) => block.courses), options).find((item) => item.code === code);
+  if (!removing && (!period.candidates?.some((item) => item.code === code) || !course || course.credits === null)) return 'unavailable';
+  if (!removing && period.credits + course!.credits! > options.maxCredits) return 'capacity';
+  options.periodEdits ??= {};
+  const key = periodKey(year, term);
+  const edit = options.periodEdits[key] ?? { added: [], excluded: [] };
+  if (removing) {
+    edit.added = edit.added.filter((item) => item !== code);
+    edit.excluded = [...new Set([...edit.excluded, code])];
+  } else {
+    for (const other of Object.values(options.periodEdits)) other.added = other.added.filter((item) => item !== code);
+    edit.added = [...edit.added, code];
+    edit.excluded = edit.excluded.filter((item) => item !== code);
+  }
+  options.periodEdits[key] = edit;
+  return removing ? 'removed' : 'added';
+}
+
+/** Firma de la propuesta y sus supuestos, independiente de la fecha de guardado. */
+export function routeSignature(route: ProjectedRoute, options: RouteOptions) {
+  return JSON.stringify({
+    periods: route.periods.map(({ year, term, codes, credits }) => ({ year, term, codes, credits })),
+    remaining: route.remaining,
+    passed: [...(options.assumedPassed ?? [])].sort(), failed: [...(options.assumedFailed ?? [])].sort(),
+    edits: Object.entries(options.periodEdits ?? {}).sort(([a], [b]) => a.localeCompare(b)).map(([key, edit]) => [key, [...edit.added].sort(), [...edit.excluded].sort()]),
+    credits: Object.entries(options.creditOverrides ?? {}).sort(([a], [b]) => a.localeCompare(b)),
+  });
 }
 
 /** El expediente local es la fuente de avance; v1 se lee sin escribir ni borrar su historial. */
@@ -275,7 +350,7 @@ export function loadRouteDraft(storage: StoragePort, student: StudentRecord, cat
       const assumedPassed = Array.isArray(savedAssumptions) ? savedAssumptions : data.version === 2 ? [...(Array.isArray(data.selected) ? data.selected : []), ...(Array.isArray(data.options?.futureSelected) ? data.options.futureSelected : [])] : [];
       const validAssumptions = assumedRouteState({ ...emptyState(), mention: student.mention, progress: student.progress }, rules, { ...options, assumedPassed: [...new Set(assumedPassed.filter((code: unknown): code is string => typeof code === 'string' && catalog.some((course) => course.code === code)))] }).valid;
       const migrated = data.version === 2 && !Array.isArray(savedAssumptions);
-      const restored = restoreState(JSON.stringify({ ...data, selected: migrated ? [] : data.selected, version: 1, mention: student.mention, progress: assumedRouteState({ ...emptyState(), mention: student.mention, progress: student.progress }, rules, { ...options, assumedPassed: validAssumptions }).state.progress }), catalog, rules);
+      const restored = restoreState(JSON.stringify({ ...data, selected: migrated ? [] : data.selected, version: 1, mention: student.mention, progress: assumedRouteState({ ...emptyState(), mention: student.mention, progress: student.progress }, rules, { ...options, assumedPassed: validAssumptions }).state.progress }), catalog, rules, data.options?.manualSelection === true);
       state = restored.state;
       warning = restored.warning;
       const savedOptions = data.options;
@@ -291,6 +366,19 @@ export function loadRouteDraft(storage: StoragePort, student: StudentRecord, cat
         options = { startYear: savedOptions.startYear, startTerm: savedOptions.startTerm, maxCredits: 30, creditOverrides, futureSelected: migrated ? [] : futureSelected, assumedPassed: validAssumptions, assumedFailed: options.assumedFailed?.filter((code) => !validAssumptions.includes(code)) };
       }
       options.assumedPassed = validAssumptions;
+      options.horizon = data.options?.horizon === 2 ? 2 : 1;
+      options.manualSelection = data.options?.manualSelection === true;
+      if (data.options?.periodEdits && typeof data.options.periodEdits === 'object' && !Array.isArray(data.options.periodEdits)) {
+        options.periodEdits = {};
+        const knownCodes = new Set(catalog.map(({ code }) => code));
+        const codes = (value: unknown): string[] => Array.isArray(value) ? [...new Set(value.filter((code): code is string => typeof code === 'string' && knownCodes.has(code)))] : [];
+        for (const [key, value] of Object.entries(data.options.periodEdits)) {
+          if (!/^([1-9]|[12]\d|30)-[12]$/.test(key) || !value || typeof value !== 'object') continue;
+          const edit = value as Record<string, unknown>;
+          const added = codes(edit.added);
+          options.periodEdits[key] = { added, excluded: codes(edit.excluded).filter((code) => !added.includes(code)) };
+        }
+      }
       if (migrated && validAssumptions.length) warning = 'Los tachados anteriores se recuperaron como ramos pasados en la simulación; la selección para cursar comienza vacía.';
     }
   } catch { warning = 'No se pudo restaurar la planificación local. El expediente simulado sigue disponible.'; }

@@ -18,6 +18,12 @@ export const demoStudent: StudentRecord = {
   id: 'alumno-demo',
   mention: 'software',
   academicYear: 2,
+  // Notas ficticias autorizadas por Estudiante; no provienen de UCT.
+  finalGrades: {
+    ...Object.fromEntries(approvedCodes.map((code, index) => [code, Number((4 + ((index * 7) % 31) / 10).toFixed(1))])),
+    INFO1108: 3.2,
+    INFO1159: 3.8,
+  },
   progress: {
     ...Object.fromEntries(approvedCodes.map((code) => [code, 'approved' as const])),
     INFO1108: 'failed',

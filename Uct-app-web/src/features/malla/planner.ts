@@ -3,7 +3,8 @@ import type { Mention, Requirements, Progress } from '@/types/malla';
 
 export type { Progress } from '@/types/malla';
 export type Eligibility = 'unknown' | 'blocked' | 'available';
-export interface SavedPlan { period: string; selected: string[]; savedAt: string; futureSelected?: string[]; assumedPassed?: string[]; assumedFailed?: string[]; }
+export interface SavedRoutePeriod { year: number; term: 1 | 2; codes: string[]; credits: number; }
+export interface SavedPlan { period: string; selected: string[]; savedAt: string; horizon?: 1 | 2; futureSelected?: string[]; assumedPassed?: string[]; assumedFailed?: string[]; route?: SavedRoutePeriod[]; signature?: string; }
 export interface PlannerState {
   version: 1;
   mention: Mention | null;
@@ -70,7 +71,7 @@ export function creditTotal(selected: string[], catalog: Course[]) {
 }
 
 /** Valida el almacenamiento y descarta referencias que no pertenecen al catálogo. */
-export function restoreState(raw: string | null, catalog: Course[], requirements: Requirements): { state: PlannerState; warning: string | null } {
+export function restoreState(raw: string | null, catalog: Course[], requirements: Requirements, preserveSavedPeriods = false): { state: PlannerState; warning: string | null } {
   const state = emptyState();
   if (raw === null) return { state, warning: null };
   try {
@@ -94,9 +95,23 @@ export function restoreState(raw: string | null, catalog: Course[], requirements
       const saved = data.savedPlan as Record<string, unknown>;
       if (typeof saved.period === 'string' && Array.isArray(saved.selected) && typeof saved.savedAt === 'string' && Number.isFinite(Date.parse(saved.savedAt))) {
         state.savedPlan = { period: saved.period.slice(0, 80), selected: sanitize(saved.selected), savedAt: saved.savedAt };
+        if (saved.horizon === 1 || saved.horizon === 2) state.savedPlan.horizon = saved.horizon;
         if (Array.isArray(saved.futureSelected)) state.savedPlan.futureSelected = sanitize(saved.futureSelected);
         if (Array.isArray(saved.assumedPassed)) state.savedPlan.assumedPassed = sanitize(saved.assumedPassed);
         if (Array.isArray(saved.assumedFailed)) state.savedPlan.assumedFailed = sanitize(saved.assumedFailed);
+        if (Array.isArray(saved.route)) {
+          const seen = new Set<string>();
+          state.savedPlan.route = saved.route.slice(0, 40).flatMap((item: unknown) => {
+            if (!item || typeof item !== 'object') return [];
+            const period = item as Record<string, unknown>;
+            if (!Number.isInteger(period.year) || Number(period.year) < 1900 || Number(period.year) > 9999 || (period.term !== 1 && period.term !== 2) || !Array.isArray(period.codes)) return [];
+            const selected = sanitize(period.codes).filter((code) => preserveSavedPeriods || !seen.has(code));
+            selected.forEach((code) => seen.add(code));
+            const credits = Number.isInteger(period.credits) && Number(period.credits) >= 0 && Number(period.credits) <= 30 ? Number(period.credits) : creditTotal(selected, catalog).total;
+            return [{ year: Number(period.year), term: period.term, codes: selected, credits }];
+          });
+          if (typeof saved.signature === 'string' && saved.signature.length <= 100000) state.savedPlan.signature = saved.signature;
+        }
       } else corrected = true;
     }
     const removed = reconcile(state, requirements);
