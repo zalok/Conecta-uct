@@ -5,6 +5,8 @@ import { courseRelations, courseStatus, laterDependentCodes, nextSemestersAvaila
 import { getMallaData } from './malla-data';
 
 import { demoStudent } from '@/mocks/malla-student.mock';
+import { prerequisites } from '@/mocks/malla-prerequisites.mock';
+import { semesters } from '@/mocks/malla.mock';
 
 const blocks = [
   { semester: 1, courses: [{ code: 'A', name: 'Base', credits: 6 }, { code: 'D', name: 'Primero', credits: 6 }, { code: 'M', name: 'Otra mención', credits: 6 }, { code: 'U', name: 'Desconocido', credits: null }] },
@@ -59,6 +61,17 @@ assert.deepEqual(laterDependentCodes(downstream, 1, blocks), ['C']);
 assert.deepEqual(laterDependentCodes(downstream, 2, blocks), []);
 assert.deepEqual(laterDependentCodes([...downstream, ...downstream], 1, blocks), ['C']);
 assert.deepEqual(laterDependentCodes([], 1, blocks), []);
+
+// Los requisitos acumulativos siguen vigentes, pero no son dependencias directas.
+for (const mention of ['software', 'information'] as const) {
+  const student = { ...data.state, mention };
+  for (const course of data.effectiveCatalog) {
+    const relations = courseRelations(course.code, student, data.options, semesters, prerequisites);
+    assert.ok(relations.every(({ code }) => !prerequisites[code]?.throughSemester), course.code);
+  }
+  assert.equal(courseStatus('INFO1164', student, data.options, semesters, prerequisites).label, 'Faltan prerrequisitos');
+}
+assert.ok(courseRelations('INFO1165', data.state, data.options, semesters, prerequisites).some(({ code }) => code === 'INFO1184'));
 
 // Regresión visual: el dorado sustituye la superficie, incluso en pendientes bloqueados.
 const { createElement } = await import('react');

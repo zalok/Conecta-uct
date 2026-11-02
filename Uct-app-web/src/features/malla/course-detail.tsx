@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { Dialog } from '@base-ui/react/dialog';
-import { MdCheckCircle, MdLockOutline, MdClose } from 'react-icons/md';
+import { MdCheckCircle, MdLockOutline, MdClose, MdSchool } from 'react-icons/md';
 import { mentionLabels, prerequisites } from '@/mocks/malla-prerequisites.mock';
 import { semesters } from '@/mocks/malla.mock';
 import { demoStudent } from '@/mocks/malla-student.mock';
@@ -44,12 +44,12 @@ export function CourseDetail({ course, planner, viewedSemester, onClose }: {
   return <Dialog.Root open={open} onOpenChange={(next) => { closing.current = !next; setOpen(next); }} onOpenChangeComplete={(isOpen) => { if (!isOpen && closing.current) onClose(); }}>
     <Dialog.Portal>
       <Dialog.Backdrop className="malla-backdrop fixed inset-0 z-modal bg-black/60" />
-      <Dialog.Popup className="malla-dialog malla-course-dialog fixed bottom-0 left-1/2 z-modal max-h-[85dvh] w-full max-w-lg -translate-x-1/2 overflow-y-auto rounded-t-xl bg-uct-card p-5 pb-safe text-uct-base-text shadow-xl outline-none sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2 sm:rounded-xl">
-        <div className="mb-4 flex items-start justify-between gap-3">
-          <div><Dialog.Title className="font-heading text-xl font-bold leading-snug">{course.name}</Dialog.Title><Dialog.Description className="mt-2 text-sm text-uct-text-secondary">{course.code} · {credits ?? 'Por confirmar'} créditos · {status.label}</Dialog.Description></div>
+      <Dialog.Popup className="malla-dialog malla-course-dialog fixed bottom-0 left-1/2 z-modal flex max-h-[90dvh] w-full max-w-lg -translate-x-1/2 flex-col overflow-hidden rounded-t-2xl bg-uct-card text-uct-base-text outline-none sm:bottom-auto sm:top-1/2 sm:w-[calc(100%-2rem)] sm:-translate-y-1/2 sm:rounded-2xl">
+        <div className="malla-dialog-header">
+          <div className="flex min-w-0 items-start gap-3"><span className="grid size-11 shrink-0 place-items-center rounded-xl bg-uct-primary/10 text-uct-primary"><MdSchool aria-hidden className="size-6" /></span><div className="min-w-0"><Dialog.Title className="font-heading text-xl font-bold leading-snug wrap-break-word">{course.name}</Dialog.Title><Dialog.Description className="mt-2 text-sm text-uct-text-secondary">{course.code} · {credits ?? 'Por confirmar'} créditos · {status.label}</Dialog.Description></div></div>
           <Dialog.Close aria-label="Cerrar detalle" className="grid size-11 shrink-0 place-items-center rounded-xl hover:bg-uct-primary/10 focus-visible:outline-2 focus-visible:outline-uct-primary"><MdClose aria-hidden className="size-6" /></Dialog.Close>
         </div>
-        <div className="space-y-5 pb-5">
+        <div className="malla-dialog-body space-y-5">
           <p className="text-sm text-uct-text-secondary">Estado registrado: {progressLabels[state.progress[course.code] ?? 'pending']}</p>
           {demoStudent.finalGrades?.[course.code] !== undefined && <p className="text-sm">Nota ficticia: <strong className="tabular-nums">{demoStudent.finalGrades[course.code].toFixed(1)}</strong> · aprobación desde 4.0 · máximo 7.0</p>}
           <section className="space-y-3">

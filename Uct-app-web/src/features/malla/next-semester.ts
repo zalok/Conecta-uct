@@ -40,6 +40,7 @@ export function courseRelations(code: string, state: PlannerState, options: Rout
   const known = new Set(blocks.flatMap(({ courses }) => courses).map((course) => course.code));
   return unlockedBy(code, rules).filter((target) => {
     const rule = rules[target];
+    if (rule?.throughSemester) return false;
     const required = [...(rule?.allOf ?? []), ...(rule?.anyOf ?? []), ...(state.mention ? rule?.byMention?.[state.mention] ?? [] : [])];
     return known.has(target) && belongsToMention(target, state, rules) && required.includes(code);
   }).map((target) => {

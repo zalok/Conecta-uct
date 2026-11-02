@@ -1,3 +1,5 @@
+@reference "../../app/globals.css";
+
 .malla-surface,
 .malla-dialog {
   --malla-ease: cubic-bezier(0.16, 1, 0.3, 1);
@@ -110,17 +112,33 @@
 }
 
 .malla-backdrop {
+  @apply backdrop-blur-xs;
   opacity: 1;
   animation: malla-backdrop-in 180ms ease-out;
   transition: opacity 200ms ease-out;
 }
 
 .malla-dialog {
+  @apply border border-uct-border shadow-2xl;
   opacity: 1;
   scale: 1;
   animation: malla-dialog-in 220ms var(--malla-ease);
   transition: opacity 200ms ease-out, translate 250ms var(--malla-ease),
     scale 200ms var(--malla-ease);
+}
+
+.malla-dialog-header {
+  @apply flex shrink-0 items-start justify-between gap-3 border-b border-uct-border bg-uct-card/95 px-5 py-4 backdrop-blur-md;
+}
+
+.malla-dialog-body {
+  @apply min-h-0 overflow-y-auto overscroll-contain p-5;
+  padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
+}
+
+.malla-dialog-footer {
+  @apply shrink-0 border-t border-uct-border bg-uct-bg p-4;
+  padding-bottom: max(1rem, env(safe-area-inset-bottom));
 }
 
 .malla-backdrop[data-starting-style],

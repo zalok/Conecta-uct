@@ -1,7 +1,7 @@
 "use client";
 
 import { Dialog } from '@base-ui/react/dialog';
-import { MdChevronRight, MdClose } from 'react-icons/md';
+import { MdChevronRight, MdClose, MdMenuBook } from 'react-icons/md';
 import { semesters } from '@/mocks/malla.mock';
 import { prerequisites } from '@/mocks/malla-prerequisites.mock';
 import { demoStudent } from '@/mocks/malla-student.mock';
@@ -46,23 +46,25 @@ export function AcademicSummary({ planner }: { planner: MallaData }) {
   </section>
     <Dialog.Portal>
       <Dialog.Backdrop className="malla-backdrop fixed inset-0 z-modal bg-black/60" />
-      <Dialog.Popup className="malla-dialog fixed left-1/2 top-1/2 z-modal max-h-[85dvh] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-xl bg-uct-card p-5 text-uct-base-text shadow-xl outline-none">
-        <div className="flex items-start justify-between gap-3">
-          <div>
+      <Dialog.Popup className="malla-dialog fixed bottom-0 left-1/2 z-modal flex max-h-[90dvh] w-full max-w-lg -translate-x-1/2 flex-col overflow-hidden rounded-t-2xl bg-uct-card text-uct-base-text outline-none sm:bottom-auto sm:top-1/2 sm:w-[calc(100%-2rem)] sm:-translate-y-1/2 sm:rounded-2xl">
+        <div className="malla-dialog-header">
+          <div className="flex min-w-0 items-start gap-3"><span className="grid size-11 shrink-0 place-items-center rounded-xl bg-uct-primary/10 text-uct-primary"><MdMenuBook aria-hidden className="size-6" /></span><div className="min-w-0">
             <Dialog.Title className="font-heading text-xl font-bold">Mi carga académica</Dialog.Title>
             <Dialog.Description className="mt-2 text-sm text-uct-text-secondary">Ramos en curso · Datos de demostración</Dialog.Description>
-          </div>
+          </div></div>
           <Dialog.Close aria-label="Cerrar carga académica" className="grid size-11 shrink-0 place-items-center rounded-xl hover:bg-uct-primary/10 focus-visible:outline-2 focus-visible:outline-uct-primary"><MdClose aria-hidden className="size-6" /></Dialog.Close>
         </div>
+        <div className="malla-dialog-body">
         {taking.length > 0 ? <>
-          <ul className="mt-4 divide-y divide-uct-border">
+          <ul className="divide-y divide-uct-border">
             {taking.map((course) => <li key={course.code} className="flex items-start justify-between gap-4 py-4">
               <div className="min-w-0"><h3 className="font-heading text-base font-semibold leading-snug wrap-break-word">{course.name}</h3><p className="mt-1 text-sm text-uct-text-secondary">{course.code} · En curso</p></div>
               <span className="shrink-0 text-sm font-semibold tabular-nums">{course.credits === null ? 'SCT por confirmar' : `${course.credits} SCT`}</span>
             </li>)}
           </ul>
           <p className="border-t border-uct-border pt-4 text-sm font-semibold">{taking.length} {taking.length === 1 ? 'ramo' : 'ramos'} · {credits.total} SCT{credits.partial ? ' conocidos' : ''}</p>
-        </> : <p className="mt-5 text-sm text-uct-text-secondary">No tienes ramos en curso registrados.</p>}
+        </> : <p className="text-sm text-uct-text-secondary">No tienes ramos en curso registrados.</p>}
+        </div>
       </Dialog.Popup>
     </Dialog.Portal>
   </Dialog.Root>;
