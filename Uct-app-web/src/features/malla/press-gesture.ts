@@ -1,46 +1,36 @@
 export const HOLD_MS = 600;
-const MOVE_TOLERANCE = 12;
+type Schedule = (callback: () => void, duration: number) => () => void;
+const scheduleHold: Schedule = (callback, duration) => {
+  const timer = setTimeout(callback, duration);
+  return () => clearTimeout(timer);
+};
 
-/** Reconoce mantener sin confundirlo con arrastrar la malla o un toque corto. */
-export function createPressGesture(
-  onHold: () => void,
-  schedule: (callback: () => void, duration: number) => number,
-  unschedule: (timer: number) => void,
-) {
-  let timer: number | null = null;
-  let startX = 0;
-  let startY = 0;
-  let active = false;
-  let suppressClick = false;
-  const clearTimer = () => {
-    if (timer !== null) unschedule(timer);
-    timer = null;
-  };
+/** El toque explora; mantener abre detalles sin ejecutar después el toque corto. */
+export function createTapGesture(onHold?: () => void, onHolding: (holding: boolean) => void = () => {}, schedule: Schedule = scheduleHold) {
+  let origin: { x: number; y: number } | null = null;
+  let cancelled = true;
+  let completed = false;
+  let stopTimer: (() => void) | null = null;
+  const stop = () => { stopTimer?.(); stopTimer = null; onHolding(false); };
+  const cancel = () => { stop(); cancelled = true; completed = false; origin = null; };
   return {
     start(x: number, y: number) {
-      clearTimer();
-      startX = x; startY = y; active = true; suppressClick = false;
-      timer = schedule(() => {
-        timer = null; active = false; suppressClick = true; onHold();
-      }, HOLD_MS);
-    },
-    move(x: number, y: number) {
-      if (active && Math.hypot(x - startX, y - startY) > MOVE_TOLERANCE) {
-        clearTimer(); active = false; suppressClick = true;
-        return true;
+      cancel();
+      origin = { x, y }; cancelled = false;
+      if (onHold) {
+        onHolding(true);
+        stopTimer = schedule(() => {
+          if (!origin || cancelled) return;
+          cancelled = true;
+          stop();
+          onHold();
+        }, HOLD_MS);
       }
-      return false;
     },
-    release() { clearTimer(); active = false; },
-    cancel() {
-      // Un pointerleave posterior a pointerup no debe anular el toque ya terminado.
-      if (!active) return;
-      clearTimer(); active = false; suppressClick = true;
-    },
-    allowClick() {
-      const allow = !suppressClick;
-      suppressClick = false;
-      return allow;
-    },
+    move(x: number, y: number) { if (origin && Math.hypot(x - origin.x, y - origin.y) > 8) cancel(); },
+    release() { stop(); completed = origin !== null && !cancelled; origin = null; },
+    cancel,
+    lostCapture() { if (origin) cancel(); },
+    allowClick() { const allowed = completed; completed = false; return allowed; },
   };
 }

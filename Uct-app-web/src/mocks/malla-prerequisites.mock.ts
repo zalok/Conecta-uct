@@ -67,13 +67,13 @@ for (const code of withoutPrerequisites) confirmedRequirements[code] = { allOf: 
 
 // Nota (1): aprobar todas las actividades hasta el V semestre.
 // Producción escrita no está en el catálogo y Estudiante confirmó que no cuenta.
-confirmedRequirements.INFO1164 = { allOf: coursesThroughSemester(5) };
+confirmedRequirements.INFO1164 = { allOf: coursesThroughSemester(5), throughSemester: 5 };
 
 // Nota (2): aprobar todas las actividades hasta el VII semestre.
 // Oferta: VIII (segundo período) y IX (primero), sin inferir continuidad entre tópicos.
 for (const mention of Object.keys(mentionCourses) as Mention[]) {
   for (const code of mentionCourses[mention]) {
-    confirmedRequirements[code] = { allOf: coursesThroughSemester(7), mention };
+    confirmedRequirements[code] = { allOf: coursesThroughSemester(7), mention, throughSemester: 7 };
   }
 }
 
@@ -83,6 +83,7 @@ const commonCoursesThroughNine = coursesThroughSemester(9).filter((code) => !men
 for (const code of ['INFO1197', 'INFO1198']) {
   confirmedRequirements[code] = {
     allOf: [...commonCoursesThroughNine],
+    throughSemester: 9,
     byMention: {
       information: [...mentionCourses.information],
       software: [...mentionCourses.software],

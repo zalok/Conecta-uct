@@ -1,0 +1,79 @@
+import { strict as assert } from 'node:assert';
+import type { Requirements } from '@/types/malla';
+import { emptyState } from './planner';
+import { courseRelations, courseStatus, laterDependentCodes, nextSemestersAvailability, prerequisiteCodes } from './next-semester';
+import { getMallaData } from './malla-data';
+
+import { demoStudent } from '@/mocks/malla-student.mock';
+
+const blocks = [
+  { semester: 1, courses: [{ code: 'A', name: 'Base', credits: 6 }, { code: 'D', name: 'Primero', credits: 6 }, { code: 'M', name: 'Otra mención', credits: 6 }, { code: 'U', name: 'Desconocido', credits: null }] },
+  { semester: 2, courses: [{ code: 'T', name: 'En curso', credits: 6 }, { code: 'B', name: 'Segundo', credits: 6 }, { code: 'C', name: 'Condicional', credits: 6 }, { code: 'E', name: 'Futura cadena', credits: 6 }] },
+];
+const rules: Requirements = { A: { allOf: [] }, D: { allOf: ['A'] }, M: { allOf: ['A'], mention: 'information' }, U: null, T: { allOf: [] }, B: { allOf: [] }, C: { allOf: ['A', 'T'] }, E: { allOf: ['D'] } };
+const state = { ...emptyState(), mention: 'software' as const, progress: { A: 'approved' as const, T: 'taking' as const }, selected: ['D'] };
+const options = { startYear: 1, startTerm: 1 as const, maxCredits: 30, assumedPassed: ['D', 'T'], assumedFailed: ['T'], creditOverrides: { U: 6 } };
+const snapshot = JSON.stringify(state);
+const periods = nextSemestersAvailability(state, { year: 2026, term: 2 }, blocks, rules);
+assert.deepEqual(periods.map(({ year, term }) => ({ year, term })), [{ year: 2027, term: 1 }, { year: 2027, term: 2 }]);
+assert.equal(periods.length, 2);
+assert.equal(periods[0].courses.find(({ course }) => course.code === 'D')?.conditional, false);
+assert.equal(periods[1].courses.find(({ course }) => course.code === 'C')?.conditional, true);
+assert.equal(periods[1].courses.find(({ course }) => course.code === 'B')?.conditional, false);
+assert.equal(periods.flatMap(({ courses }) => courses).some(({ course }) => ['M', 'U', 'T', 'E'].includes(course.code)), false);
+// El horizonte avanza de manera consecutiva incluso al cambiar el año.
+assert.deepEqual(nextSemestersAvailability(state, { year: 2027, term: 1 }, blocks, rules).map(({ year, term }) => ({ year, term })), [{ year: 2027, term: 2 }, { year: 2028, term: 1 }]);
+assert.equal(courseStatus('T', state, options, blocks, rules).label, 'En curso');
+assert.equal(courseStatus('A', state, options, blocks, rules).label, 'Aprobado');
+assert.equal(courseStatus('D', state, options, blocks, rules).label, 'Disponible');
+assert.equal(courseStatus('U', state, options, blocks, rules).label, 'Requisitos por confirmar');
+assert.equal(courseStatus('C', state, options, blocks, rules).label, 'Faltan prerrequisitos');
+assert.deepEqual(prerequisiteCodes('C', state, blocks, rules), ['A', 'T']);
+assert.equal(courseRelations('A', state, options, blocks, rules).find(({ code }) => code === 'C')?.kind, 'blocked');
+assert.equal(courseRelations('T', state, options, blocks, rules).find(({ code }) => code === 'C')?.kind, 'other-term');
+assert.equal(courseRelations('A', state, options, blocks, rules).some(({ code }) => code === 'M'), false);
+assert.equal(JSON.stringify(state), snapshot);
+const approved = { ...state, progress: { A: 'approved' as const, T: 'approved' as const } };
+assert.equal(nextSemestersAvailability(approved, { year: 2026, term: 2 }, blocks, rules)[1].courses.find(({ course }) => course.code === 'C')?.conditional, false);
+const failed = { ...state, progress: { A: 'approved' as const, T: 'failed' as const } };
+assert.equal(nextSemestersAvailability(failed, { year: 2026, term: 2 }, blocks, rules)[1].courses.some(({ course }) => course.code === 'C'), false);
+const byMention: Requirements = { ...rules, D: { allOf: [], byMention: { software: ['A'], information: ['T'] } } };
+assert.deepEqual(prerequisiteCodes('D', state, blocks, byMention), ['A']);
+assert.equal(courseRelations('T', state, options, blocks, byMention).some(({ code }) => code === 'D'), false);
+// La fuente de consulta no expone edición ni carga elecciones o supuestos históricos.
+const data = getMallaData();
+assert.deepEqual(data.state.progress, demoStudent.progress);
+assert.deepEqual(data.state.selected, []);
+assert.equal(data.state.savedPlan, null);
+assert.equal('togglePassed' in data, false);
+assert.equal('toggleSelected' in data, false);
+assert.equal('setCredits' in data, false);
+assert.equal('assumedPassed' in data.options, false);
+assert.equal('creditOverrides' in data.options, false);
+assert.equal(data.availability.length, 2);
+assert.deepEqual(getMallaData(demoStudent, { year: 2027, term: 1 }).availability.map(({ year, term }) => ({ year, term })), [{ year: 2027, term: 2 }, { year: 2028, term: 1 }]);
+console.log('Malla de consulta: dos períodos consecutivos, condiciones, requisitos y registro sin edición verificados.');
+
+const downstream = courseRelations('A', state, options, blocks, rules);
+assert.deepEqual(laterDependentCodes(downstream, 1, blocks), ['C']);
+assert.deepEqual(laterDependentCodes(downstream, 2, blocks), []);
+assert.deepEqual(laterDependentCodes([...downstream, ...downstream], 1, blocks), ['C']);
+assert.deepEqual(laterDependentCodes([], 1, blocks), []);
+
+// Regresión visual: el dorado sustituye la superficie, incluso en pendientes bloqueados.
+const { createElement } = await import('react');
+const { renderToStaticMarkup } = await import('react-dom/server');
+const { CourseCard } = await import('./course-card');
+for (const code of ['INFO1167', 'INFO1165', 'INFO1184']) {
+  const course = data.effectiveCatalog.find((entry) => entry.code === code)!;
+  const markup = renderToStaticMarkup(createElement(CourseCard, {
+    course, planner: data, focused: false, prerequisite: false, dimmed: false,
+    relation: { code, kind: 'blocked', label: 'Faltan otros requisitos' },
+    onFocus: () => {}, onDetail: () => {},
+  }));
+  const classes = markup.match(/class="([^"]+)"/)![1];
+  assert.equal(markup.includes('Desbloquea'), false);
+  assert.ok(classes.includes('bg-uct-malla-desbloqueo-bg'), code);
+  assert.equal(/bg-uct-malla-aprobado-bg|bg-uct-malla-curso-bg|bg-uct-border\/70|dark:bg-uct-bg/.test(classes), false, code);
+}
+console.log('Dorado: reemplaza el fondo de tarjetas aprobadas, en curso y bloqueadas.');

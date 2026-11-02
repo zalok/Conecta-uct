@@ -1,5 +1,8 @@
 import type { StudentRecord } from '@/types/malla';
 
+// Período de demostración confirmado por Estudiante: segundo semestre, desde agosto de 2026.
+export const demoAcademicPeriod = { year: 2026, term: 2 as const };
+
 // Estados transcritos de la imagen aportada por Estudiante; solo demostración local.
 const approvedCodes = [
   'FIS1102', 'INFO1120', 'INFO1122', 'INFO1139', 'MAT1184',
@@ -15,6 +18,12 @@ export const demoStudent: StudentRecord = {
   id: 'alumno-demo',
   mention: 'software',
   academicYear: 2,
+  // Notas ficticias autorizadas por Estudiante; no provienen de UCT.
+  finalGrades: {
+    ...Object.fromEntries(approvedCodes.map((code, index) => [code, Number((4 + ((index * 7) % 31) / 10).toFixed(1))])),
+    INFO1108: 3.2,
+    INFO1159: 3.8,
+  },
   progress: {
     ...Object.fromEntries(approvedCodes.map((code) => [code, 'approved' as const])),
     INFO1108: 'failed',

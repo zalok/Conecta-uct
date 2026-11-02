@@ -32,7 +32,7 @@ async function AuthenticatedShell({ children }: { children: React.ReactNode }) {
     <SessionProvider session={session}>
     <div className="min-h-dvh flex flex-col bg-uct-bg text-uct-base-text">
       <AppHeader />
-      <main className="flex-1 w-full max-w-lg mx-auto px-5 pt-5 pb-28 has-[.malla-surface]:md:max-w-5xl has-[.malla-surface]:xl:max-w-7xl">
+      <main className="flex-1 w-full max-w-lg mx-auto px-5 pt-5 pb-[calc(7rem+env(safe-area-inset-bottom))] has-[.malla-surface]:md:max-w-5xl has-[.malla-surface]:xl:max-w-7xl">
         {children}
       </main>
       <TabBar />

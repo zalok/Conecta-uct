@@ -1,87 +1,75 @@
 "use client";
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Dialog } from '@base-ui/react/dialog';
 import { MdCheckCircle, MdLockOutline, MdClose } from 'react-icons/md';
 import { mentionLabels, prerequisites } from '@/mocks/malla-prerequisites.mock';
 import { semesters } from '@/mocks/malla.mock';
+import { demoStudent } from '@/mocks/malla-student.mock';
 import type { Course } from '@/types/malla';
-import { eligibility, unlockedBy } from './planner';
-import { canAssumePassed, futureAvailable, offeredIn, simulatedRouteState } from './route-planner';
-import { catalog, type useMallaPlanner } from './use-malla-planner';
-import { courseStatus } from './course-card';
+
+import { catalog, type MallaData } from './malla-data';
+import { courseRelations, courseStatus, laterDependentCodes } from './next-semester';
+import { MallaDisclosure } from './malla-disclosure';
 
 const describe = (code: string) => `${code} · ${catalog.find((course) => course.code === code)?.name ?? code}`;
 
-export function CourseDetail({ course, planner, planning, explore, readOnly = false, onClose }: {
+export function CourseDetail({ course, planner, viewedSemester, onClose }: {
   course: Course;
-  planner: ReturnType<typeof useMallaPlanner>;
-  planning: boolean;
-  explore: boolean;
-  readOnly?: boolean;
+  planner: MallaData;
+  viewedSemester: number;
   onClose: () => void;
 }) {
-  const [open, setOpen] = useState(true);
-  const { state, options, planningState } = planner;
-  const [manualCredits, setManualCredits] = useState(options.creditOverrides?.[course.code]?.toString() ?? '');
+  const [open, setOpen] = useState(false);
+  const closing = useRef(false);
+  useEffect(() => {
+    // Abrir después del montaje activa el estado inicial de transición de Base UI.
+    const frame = requestAnimationFrame(() => setOpen(true));
+    return () => cancelAnimationFrame(frame);
+  }, []);
+  const { state, options } = planner;
+  const status = courseStatus(course.code, state, options, semesters, prerequisites);
   const rule = prerequisites[course.code];
-  const selected = planning ? state.selected.includes(course.code) || Boolean(options.futureSelected?.includes(course.code)) : Boolean(options.assumedPassed?.includes(course.code));
-  const actionable = selected || (planning ? futureAvailable(course.code, state, prerequisites, options) && (explore || offeredIn(course.code, semesters, options.startTerm)) : canAssumePassed(course.code, planningState, prerequisites));
-  const projected = simulatedRouteState(state, prerequisites, options).state;
-  const dependentCodes = unlockedBy(course.code, prerequisites).filter((code) => !prerequisites[code]?.mention || prerequisites[code]?.mention === state.mention);
+  const dependents = courseRelations(course.code, state, options, semesters, prerequisites);
+  const laterCount = laterDependentCodes(dependents, viewedSemester, semesters).length;
   const credits = planner.effectiveCatalog.find(({ code }) => code === course.code)!.credits;
-  const progressLabels = { pending: 'Pendiente', approved: 'Aprobado', taking: 'Cursando', failed: 'Reprobado' };
+  const progressLabels = { pending: 'Pendiente', approved: 'Aprobado', taking: 'En curso', failed: 'Reprobado' };
   function requirementsList(codes: string[]) {
     return <ul className="space-y-2">{codes.map((code) => {
-      const passed = planningState.progress[code] === 'approved';
+      const passed = state.progress[code] === 'approved';
       const Icon = passed ? MdCheckCircle : MdLockOutline;
-      return <li key={code} className="flex items-start gap-2 text-sm"><Icon aria-hidden className="size-4 mt-0.5 shrink-0" /><span>{describe(code)}<span className="block text-xs text-uct-text-secondary">{passed ? state.progress[code] === 'approved' ? 'Aprobado en expediente' : 'Pasado en simulación' : 'Pendiente de aprobación'}</span></span></li>;
+      return <li key={code} className="flex items-start gap-2 text-sm"><Icon aria-hidden className="mt-0.5 size-4 shrink-0" /><span>{describe(code)}<span className="block text-xs text-uct-text-secondary">{passed ? 'Ya aprobado' : state.progress[code] === 'taking' ? 'En curso' : 'Aún debes aprobarlo'}</span></span></li>;
     })}</ul>;
   }
-  return (
-    <Dialog.Root open={open} onOpenChange={setOpen} onOpenChangeComplete={(isOpen) => { if (!isOpen) onClose(); }}>
-      <Dialog.Portal>
-        <Dialog.Backdrop className="malla-backdrop fixed inset-0 z-modal bg-black/60" />
-        <Dialog.Popup className="malla-dialog malla-course-dialog fixed z-modal bottom-0 left-1/2 -translate-x-1/2 w-full max-w-lg max-h-[85dvh] overflow-y-auto rounded-t-xl bg-uct-card p-5 pb-safe text-uct-base-text shadow-xl sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2 sm:rounded-xl outline-none">
-          <div className="flex items-start justify-between gap-3 mb-4">
-            <div>
-              <Dialog.Title className="font-heading text-xl font-bold leading-snug">{course.name}</Dialog.Title>
-              <Dialog.Description key={`${credits}-${courseStatus(course.code, planner).label}`} className="malla-feedback text-sm text-uct-text-secondary mt-2">{course.code} · {credits ?? 'Por confirmar'} créditos · {courseStatus(course.code, planner).label}</Dialog.Description>
-            </div>
-            <Dialog.Close aria-label="Cerrar detalle" className="size-11 shrink-0 grid place-items-center rounded-xl hover:bg-uct-primary/10 focus-visible:outline-2 focus-visible:outline-uct-primary"><MdClose aria-hidden className="size-6" /></Dialog.Close>
-          </div>
-          <div className="space-y-5 pb-5">
-            <p className="text-sm text-uct-text-secondary">Expediente: {progressLabels[state.progress[course.code] ?? 'pending']} · Solo lectura</p>
-            <section className="space-y-3">
-              <h3 className="font-heading font-bold text-base">Prerrequisitos</h3>
-              {rule == null ? <p className="text-sm">Los requisitos aún no están confirmados. No se puede determinar si está habilitado.</p> : <>
-                {rule.mention && <p className="text-sm">Pertenece a la mención {mentionLabels[rule.mention]}.{rule.mention !== state.mention ? ' Tu mención registrada es diferente.' : ''}</p>}
-                {rule.allOf.length > 0 && <><p className="text-sm text-uct-text-secondary">Debes aprobar todos estos ramos:</p>{requirementsList(rule.allOf)}</>}
-                {Boolean(rule.anyOf?.length) && <><p className="text-sm text-uct-text-secondary">Debes aprobar al menos uno:</p>{requirementsList(rule.anyOf!)}</>}
-                {rule.byMention && (state.mention ? <><p className="text-sm text-uct-text-secondary">También los ramos de tu mención:</p>{requirementsList(rule.byMention[state.mention])}</> : <p className="text-sm">El expediente debe informar una mención.</p>)}
-                {!rule.allOf.length && !rule.anyOf?.length && !rule.byMention && <p className="text-sm">Este ramo no tiene prerrequisitos.</p>}
-              </>}
-            </section>
-            <section className="space-y-3">
-              <h3 className="font-heading font-bold text-base">Ramos que dependen de este</h3>
-              {dependentCodes.length ? <ul className="space-y-2 text-sm">{dependentCodes.map((code) => <li key={code}>{describe(code)}<span className="block text-xs text-uct-text-secondary">{eligibility(code, projected.progress, prerequisites, state.mention) === 'available' ? 'Habilitado en la simulación' : 'Faltan requisitos por aprobar'}</span></li>)}</ul> : <p className="text-sm text-uct-text-secondary">No hay relaciones de desbloqueo registradas.</p>}
-            </section>
-            {!readOnly && course.credits === null && <form className="space-y-2" onSubmit={(event) => { event.preventDefault(); planner.setCredits(course.code, manualCredits); }}>
-              <label htmlFor="manual-credits" className="block text-sm font-semibold">Créditos para la simulación</label>
-              <p className="text-xs text-uct-text-secondary">Por confirmar en el catálogo. Revisa el valor antes de proyectar su aprobación.</p>
-              <div className="flex gap-2">
-                <input id="manual-credits" type="number" min={1} max={30} step={1} value={manualCredits} onChange={(event) => setManualCredits(event.target.value)} className="min-w-0 w-full h-11 px-3 rounded-xl border border-uct-border bg-uct-bg focus-visible:outline-2 focus-visible:outline-uct-primary" />
-                <button type="submit" className="min-h-11 px-4 rounded-xl bg-uct-primary-light text-uct-base-text font-semibold text-sm focus-visible:outline-2 focus-visible:outline-uct-primary">Aplicar</button>
-              </div>
-            </form>}
-            {!readOnly && <><p className="text-sm text-uct-text-secondary">{planning ? `La planificación considera un máximo de 30 créditos y la oferta de semestres ${options.startTerm === 1 ? 'impares' : 'pares'}. Seleccionar no equivale a aprobar ni inscribir.` : 'Marcar como pasado desbloquea sus dependientes hipotéticamente y no suma créditos de planificación. Tu expediente no cambia.'}</p>
-            <button type="button" disabled={!actionable} onClick={() => { if (planning) planner.toggleSelected(course.code, explore); else planner.togglePassed(course.code); }} className="w-full min-h-11 rounded-xl px-4 py-3 bg-uct-primary text-primary-foreground font-semibold text-sm hover:opacity-90 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary">
-              {planning ? selected ? 'Quitar de la planificación' : 'Agregar a la planificación' : selected ? 'Deshacer aprobación simulada' : 'Marcar como pasado en simulación'}
-            </button>
-            <div role="status" aria-live="polite">{planner.feedback && <p key={planner.feedback} className="malla-feedback text-sm leading-relaxed text-uct-text-secondary">{planner.feedback}</p>}</div></>}
-          </div>
-        </Dialog.Popup>
-      </Dialog.Portal>
-    </Dialog.Root>
-  );
+  return <Dialog.Root open={open} onOpenChange={(next) => { closing.current = !next; setOpen(next); }} onOpenChangeComplete={(isOpen) => { if (!isOpen && closing.current) onClose(); }}>
+    <Dialog.Portal>
+      <Dialog.Backdrop className="malla-backdrop fixed inset-0 z-modal bg-black/60" />
+      <Dialog.Popup className="malla-dialog malla-course-dialog fixed bottom-0 left-1/2 z-modal max-h-[85dvh] w-full max-w-lg -translate-x-1/2 overflow-y-auto rounded-t-xl bg-uct-card p-5 pb-safe text-uct-base-text shadow-xl outline-none sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2 sm:rounded-xl">
+        <div className="mb-4 flex items-start justify-between gap-3">
+          <div><Dialog.Title className="font-heading text-xl font-bold leading-snug">{course.name}</Dialog.Title><Dialog.Description className="mt-2 text-sm text-uct-text-secondary">{course.code} · {credits ?? 'Por confirmar'} créditos · {status.label}</Dialog.Description></div>
+          <Dialog.Close aria-label="Cerrar detalle" className="grid size-11 shrink-0 place-items-center rounded-xl hover:bg-uct-primary/10 focus-visible:outline-2 focus-visible:outline-uct-primary"><MdClose aria-hidden className="size-6" /></Dialog.Close>
+        </div>
+        <div className="space-y-5 pb-5">
+          <p className="text-sm text-uct-text-secondary">Estado registrado: {progressLabels[state.progress[course.code] ?? 'pending']}</p>
+          {demoStudent.finalGrades?.[course.code] !== undefined && <p className="text-sm">Nota ficticia: <strong className="tabular-nums">{demoStudent.finalGrades[course.code].toFixed(1)}</strong> · aprobación desde 4.0 · máximo 7.0</p>}
+          <section className="space-y-3">
+            <h3 className="font-heading text-base font-bold">Para tomar este ramo</h3>
+            {rule == null ? <p className="text-sm">Requisitos por confirmar.</p> : <>
+              {rule.mention && <p className="text-sm">Mención {mentionLabels[rule.mention]}.</p>}
+              {rule.throughSemester ? <>
+                <p className="text-sm">Debes aprobar todos los ramos hasta el semestre {rule.throughSemester}{rule.byMention ? ', incluidos los de tu mención' : ''}.</p>
+                <MallaDisclosure title="Ver requisitos">{requirementsList([...rule.allOf, ...(rule.byMention && state.mention ? rule.byMention[state.mention] : [])])}</MallaDisclosure>
+              </> : rule.allOf.length > 0 && requirementsList(rule.allOf)}
+              {Boolean(rule.anyOf?.length) && <><p className="text-sm">Aprueba al menos uno:</p>{requirementsList(rule.anyOf!)}</>}
+              {!rule.throughSemester && rule.byMention && (state.mention ? requirementsList(rule.byMention[state.mention]) : <p className="text-sm">Falta confirmar tu mención.</p>)}
+              {!rule.allOf.length && !rule.anyOf?.length && !rule.byMention && <p className="text-sm">Sin prerrequisitos.</p>}
+            </>}
+          </section>
+          {laterCount > 0 && <p className="text-sm text-uct-text-secondary">Más adelante hay {laterCount} {laterCount === 1 ? 'ramo que depende' : 'ramos que dependen'} de este ramo.</p>}
+          {dependents.length > 0 && <MallaDisclosure title={`Dependientes directos · ${dependents.length}`}><ul className="space-y-2 text-sm">{dependents.map((dependent) => <li key={dependent.code}>{describe(dependent.code)}<span className="block text-xs text-uct-text-secondary">{dependent.label}</span></li>)}</ul></MallaDisclosure>}
+          {course.credits === null && <p className="text-sm text-uct-text-secondary">Créditos por confirmar.</p>}
+        </div>
+      </Dialog.Popup>
+    </Dialog.Portal>
+  </Dialog.Root>;
 }

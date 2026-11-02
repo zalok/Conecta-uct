@@ -13,6 +13,7 @@ export type Requirement = {
   anyOf?: string[];
   mention?: Mention;
   byMention?: Record<Mention, string[]>;
+  throughSemester?: number;
 } | null;
 export type Requirements = Record<string, Requirement>;
 

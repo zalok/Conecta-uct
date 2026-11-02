@@ -28,7 +28,7 @@ export function TabBar() {
   return (
     <nav
       aria-label="Navegación principal"
-      className="fixed bottom-6 left-1/2 -translate-x-1/2 w-11/12 max-w-md h-16 rounded-3xl bg-uct-card border border-uct-border shadow-md px-2 flex items-center justify-around z-40 select-none pb-safe"
+      className="fixed bottom-[calc(1.5rem+env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 w-11/12 max-w-md h-16 rounded-3xl bg-uct-card border border-uct-border shadow-md px-2 grid grid-cols-5 items-center z-40 select-none"
     >
       {activeIndex >= 0 && (
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-2 top-1/2 h-12 -translate-y-1/2">
@@ -51,7 +51,7 @@ export function TabBar() {
             prefetch
             aria-current={isActive ? 'page' : undefined}
             className={cn(
-              "relative flex-1 h-12 flex flex-col items-center justify-center rounded-2xl transition-colors cursor-pointer active:scale-95 duration-100",
+              "relative h-12 flex flex-col items-center justify-center rounded-2xl transition-colors cursor-pointer active:scale-95 duration-100",
               isActive
                 ? "text-white"
                 : "text-uct-text-secondary hover:text-uct-base-text"
