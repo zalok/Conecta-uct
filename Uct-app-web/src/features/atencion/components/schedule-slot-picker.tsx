@@ -1,12 +1,21 @@
 "use client";
 
-import { useState } from 'react';
-import { MdEventBusy, MdAccessTime, MdPlace, MdVideocam, MdArrowBack } from 'react-icons/md';
+import { useState, useMemo } from 'react';
+import {
+  MdEventBusy,
+  MdAccessTime,
+  MdPlace,
+  MdVideocam,
+  MdArrowBack,
+  MdCalendarMonth,
+  MdCheck,
+} from 'react-icons/md';
 import type { Docente, BloqueHorario } from '@/types/atencion';
 
 interface ScheduleSlotPickerProps {
   docente: Docente;
   bloques: BloqueHorario[];
+  isLoadingGoogleSlots?: boolean;
   onSelectSlot: (bloque: BloqueHorario) => void;
   onBack: () => void;
 }
@@ -14,25 +23,99 @@ interface ScheduleSlotPickerProps {
 export function ScheduleSlotPicker({
   docente,
   bloques,
+  isLoadingGoogleSlots = false,
   onSelectSlot,
   onBack,
 }: ScheduleSlotPickerProps) {
   const [selectedBloqueId, setSelectedBloqueId] = useState<string | null>(null);
 
-  // Caso Borde D2 Anexo D: Sin horarios disponibles
-  if (bloques.length === 0) {
+  // Agrupar bloques disponibles por fechaTexto preservando orden cronológico
+  const bloquesPorFecha = useMemo(() => {
+    return bloques.reduce<Record<string, BloqueHorario[]>>((acc, bloque) => {
+      if (!acc[bloque.fechaTexto]) acc[bloque.fechaTexto] = [];
+      acc[bloque.fechaTexto].push(bloque);
+      return acc;
+    }, {});
+  }, [bloques]);
+
+  const fechasDisponibles = useMemo(
+    () => Object.keys(bloquesPorFecha),
+    [bloquesPorFecha]
+  );
+
+  // Fecha activa seleccionada (si no está seleccionada o ya no existe, usa la primera disponible)
+  const [selectedFecha, setSelectedFecha] = useState<string>('');
+  const activeFecha = fechasDisponibles.includes(selectedFecha)
+    ? selectedFecha
+    : fechasDisponibles[0] || '';
+
+  if (isLoadingGoogleSlots && bloques.length === 0) {
     return (
-      <div className="p-6 rounded-2xl bg-uct-card border border-uct-border text-center flex flex-col items-center gap-4">
-        <div className="size-14 rounded-full bg-amber-500/10 text-amber-800 dark:text-amber-300 flex items-center justify-center">
-          <MdEventBusy className="size-7" />
+      <div className="space-y-4 animate-in fade-in duration-150">
+        {/* Cabecera Volver Skeleton */}
+        <div className="flex items-center justify-between">
+          <div className="h-4 w-28 rounded-md bg-uct-border/40 animate-pulse" />
+          <div className="h-5 w-36 rounded-full bg-uct-border/40 animate-pulse" />
         </div>
 
-        <div>
-          <h3 className="font-heading font-bold text-lg text-uct-base-text">
+        {/* Cabecera Docente Skeleton */}
+        <div className="p-3.5 rounded-xl bg-uct-card border border-uct-border flex items-center gap-3">
+          <div className="size-10 rounded-xl bg-uct-border/40 animate-pulse shrink-0" />
+          <div className="flex-1 space-y-1.5 min-w-0">
+            <div className="h-4 w-44 rounded-md bg-uct-border/40 animate-pulse" />
+            <div className="h-3 w-56 rounded-md bg-uct-border/30 animate-pulse" />
+          </div>
+        </div>
+
+        {/* Píldoras de Fecha Skeleton */}
+        <div className="space-y-2">
+          <div className="flex items-center justify-between">
+            <div className="h-3 w-32 rounded-md bg-uct-border/40 animate-pulse" />
+            <div className="h-3 w-20 rounded-md bg-uct-border/30 animate-pulse" />
+          </div>
+          <div className="flex gap-2 overflow-x-hidden">
+            <div className="h-12 w-28 rounded-xl bg-uct-border/40 animate-pulse shrink-0" />
+            <div className="h-12 w-28 rounded-xl bg-uct-border/30 animate-pulse shrink-0" />
+            <div className="h-12 w-28 rounded-xl bg-uct-border/20 animate-pulse shrink-0" />
+          </div>
+        </div>
+
+        {/* Matriz 2x2 de Horas Skeleton */}
+        <div className="space-y-2.5 pt-1 border-t border-uct-border/60">
+          <div className="flex items-center justify-between">
+            <div className="h-3 w-36 rounded-md bg-uct-border/40 animate-pulse" />
+            <div className="h-3 w-28 rounded-md bg-uct-border/30 animate-pulse" />
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <div className="h-12 rounded-xl bg-uct-border/40 animate-pulse" />
+            <div className="h-12 rounded-xl bg-uct-border/40 animate-pulse" />
+            <div className="h-12 rounded-xl bg-uct-border/40 animate-pulse" />
+            <div className="h-12 rounded-xl bg-uct-border/40 animate-pulse" />
+          </div>
+        </div>
+
+        {/* Botón Acción Skeleton */}
+        <div className="pt-2">
+          <div className="h-11 w-full rounded-xl bg-uct-border/30 animate-pulse" />
+        </div>
+      </div>
+    );
+  }
+
+  // Caso Borde: Sin horarios disponibles
+  if (bloques.length === 0) {
+    return (
+      <div className="p-6 rounded-2xl bg-uct-card border border-uct-border text-center flex flex-col items-center gap-4 animate-in fade-in">
+        <div className="size-12 rounded-full bg-amber-500/10 text-amber-800 dark:text-amber-300 flex items-center justify-center">
+          <MdEventBusy className="size-6" />
+        </div>
+
+        <div className="space-y-1">
+          <h3 className="font-heading font-bold text-base text-uct-base-text">
             Sin horarios disponibles
           </h3>
-          <p className="text-xs text-uct-text-muted mt-1.5 max-w-sm leading-relaxed">
-            {docente.nombre} ({docente.cargo}) no tiene bloques de atención publicados en este periodo. No es posible registrar una cita en este momento.
+          <p className="text-xs text-uct-text-muted max-w-xs leading-relaxed">
+            {docente.nombre} no tiene bloques publicados en este momento.
           </p>
         </div>
 
@@ -42,114 +125,175 @@ export function ScheduleSlotPicker({
           className="h-10 px-4 rounded-xl bg-uct-primary text-white text-xs font-semibold hover:opacity-90 active:scale-95 transition-all flex items-center gap-2"
         >
           <MdArrowBack className="size-4" />
-          Volver al directorio docente
+          <span>Volver al directorio</span>
         </button>
       </div>
     );
   }
 
-  // Agrupar bloques por fecha
-  const bloquesPorFecha = bloques.reduce<Record<string, BloqueHorario[]>>((acc, bloque) => {
-    if (!acc[bloque.fechaTexto]) acc[bloque.fechaTexto] = [];
-    acc[bloque.fechaTexto].push(bloque);
-    return acc;
-  }, {});
-
   const selectedBloque = bloques.find((b) => b.id === selectedBloqueId);
+  const slotsDeFechaActiva = bloquesPorFecha[activeFecha] || [];
+  const modalidadGlobal = slotsDeFechaActiva[0]?.modalidad || 'Presencial';
+  const duracionGlobal = slotsDeFechaActiva[0]?.duracionMinutos || 30;
+
+  // Iniciales para el avatar compacto
+  const iniciales = docente.nombre
+    .replace(/(Dr\.|Dra\.|Mg\.|Prof\.)/g, '')
+    .trim()
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0])
+    .join('');
 
   return (
-    <div className="space-y-4">
-      {/* Botón Volver y Docente */}
+    <div className="space-y-4 animate-in fade-in duration-200">
+      {/* Botón Volver y Paso */}
       <div className="flex items-center justify-between">
         <button
           type="button"
           onClick={onBack}
-          className="text-xs font-medium text-uct-text-muted hover:text-uct-primary flex items-center gap-1 transition-colors"
+          className="text-xs font-semibold text-uct-text-secondary hover:text-uct-primary flex items-center gap-1 transition-colors"
         >
           <MdArrowBack className="size-4" />
-          Volver a búsqueda
+          <span>Volver a búsqueda</span>
         </button>
-        <span className="text-xs text-uct-text-muted font-medium">
+        <span className="text-[11px] font-semibold text-uct-primary bg-uct-primary/10 px-2 py-0.5 rounded-full">
           Paso 1 de 2: Elegir Bloque
         </span>
       </div>
 
-      <div className="p-3.5 rounded-xl bg-uct-primary/5 border border-uct-primary/15">
-        <span className="text-xs font-bold text-uct-primary uppercase tracking-wider block">
-          Docente Seleccionado
-        </span>
-        <h3 className="font-heading font-bold text-base text-uct-base-text mt-0.5">
-          {docente.nombre}
-        </h3>
-        <p className="text-xs text-uct-text-muted">
-          {docente.cargo} · {docente.unidadAcademica}
-        </p>
-      </div>
-
-      {/* Lista de bloques agrupados por fecha */}
-      <div className="space-y-4">
-        {Object.entries(bloquesPorFecha).map(([fechaTexto, items]) => (
-          <div key={fechaTexto} className="space-y-2">
-            <h4 className="text-xs font-bold text-uct-text-secondary uppercase tracking-wider">
-              {fechaTexto}
-            </h4>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              {items.map((bloque) => {
-                const isSelected = selectedBloqueId === bloque.id;
-                const isPresencial = bloque.modalidad === 'Presencial';
-
-                return (
-                  <button
-                    key={bloque.id}
-                    type="button"
-                    onClick={() => setSelectedBloqueId(bloque.id)}
-                    className={`p-3 rounded-xl border text-left transition-all flex items-center justify-between ${
-                      isSelected
-                        ? 'border-uct-primary bg-uct-primary/10 ring-2 ring-uct-primary/20 shadow-xs'
-                        : 'border-uct-border bg-uct-card hover:border-uct-primary/30'
-                    }`}
-                  >
-                    <div>
-                      <div className="flex items-center gap-1.5 text-sm font-bold text-uct-base-text tabular-nums">
-                        <MdAccessTime className="size-4 text-uct-primary" />
-                        <span>{bloque.inicio} - {bloque.fin} hrs</span>
-                      </div>
-                      <span className="text-xs text-uct-text-muted mt-0.5 block">
-                        Duración: {bloque.duracionMinutos} min
-                      </span>
-                    </div>
-
-                    <div className="flex flex-col items-end gap-1">
-                      <span
-                        className={`text-xs px-2 py-0.5 rounded-md font-semibold flex items-center gap-1 ${
-                          isPresencial
-                            ? 'bg-uct-primary/10 text-uct-primary'
-                            : 'bg-emerald-500/10 text-emerald-800 dark:text-emerald-300'
-                        }`}
-                      >
-                        {isPresencial ? (
-                          <>
-                            <MdPlace className="size-3" />
-                            Presencial
-                          </>
-                        ) : (
-                          <>
-                            <MdVideocam className="size-3" />
-                            Virtual
-                          </>
-                        )}
-                      </span>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
+      {/* Cabecera Docente Compacta (Impeccable Minimal) */}
+      <div className="p-3 rounded-xl bg-uct-card border border-uct-border flex items-center gap-3 shadow-xs">
+        <div className="size-10 rounded-xl bg-uct-primary/10 text-uct-primary font-bold text-xs flex items-center justify-center shrink-0">
+          {iniciales}
+        </div>
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center gap-2 flex-wrap">
+            <h3 className="font-heading font-bold text-sm text-uct-base-text truncate">
+              {docente.nombre}
+            </h3>
+            {docente.googleCalendarUrl && (
+              <span className="text-[10px] font-semibold px-1.5 py-0.2 rounded-md bg-blue-500/10 text-blue-700 dark:text-blue-300 flex items-center gap-1 shrink-0">
+                <MdCalendarMonth className="size-3" />
+                Google Calendar
+              </span>
+            )}
           </div>
-        ))}
+          <p className="text-xs text-uct-text-muted truncate mt-0.5">
+            {docente.cargo} · {docente.unidadAcademica}
+          </p>
+        </div>
       </div>
 
-      {/* Botón de continuar a ingresar motivo */}
+      {/* Selector de Fechas Horizontal (Pills) */}
+      <div className="space-y-2">
+        <div className="flex items-center justify-between text-xs">
+          <span className="font-bold text-uct-text-secondary uppercase tracking-wider text-[11px]">
+            1. Selecciona la Fecha
+          </span>
+          <span className="text-uct-text-muted text-[11px]">
+            {fechasDisponibles.length} {fechasDisponibles.length === 1 ? 'día disponible' : 'días disponibles'}
+          </span>
+        </div>
+
+        <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1 snap-x scrollbar-none">
+          {fechasDisponibles.map((fecha) => {
+            const count = bloquesPorFecha[fecha]?.length || 0;
+            const isSelected = activeFecha === fecha;
+
+            return (
+              <button
+                key={fecha}
+                type="button"
+                onClick={() => {
+                  setSelectedFecha(fecha);
+                  setSelectedBloqueId(null);
+                }}
+                className={`py-2.5 px-3.5 rounded-xl border text-left shrink-0 transition-all snap-start flex flex-col min-w-[115px] ${
+                  isSelected
+                    ? 'bg-uct-primary text-white border-uct-primary shadow-xs'
+                    : 'bg-uct-card text-uct-base-text border-uct-border hover:border-uct-primary/40'
+                }`}
+              >
+                <span className="text-xs font-bold leading-tight truncate">
+                  {fecha}
+                </span>
+                <span
+                  className={`text-[10px] font-medium mt-0.5 ${
+                    isSelected ? 'text-white/80' : 'text-uct-text-muted'
+                  }`}
+                >
+                  {count} {count === 1 ? 'horario' : 'horarios'}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Selector de Horarios en Matriz Compacta de 2 Columnas */}
+      <div className="space-y-2.5">
+        <div className="flex items-center justify-between text-xs pt-1 border-t border-uct-border/60">
+          <span className="font-bold text-uct-text-secondary uppercase tracking-wider text-[11px]">
+            2. Horas para {activeFecha}
+          </span>
+          <div className="flex items-center gap-1.5 text-[11px] text-uct-text-muted font-medium">
+            <span className="flex items-center gap-1">
+              {modalidadGlobal === 'Presencial' ? (
+                <MdPlace className="size-3 text-uct-primary" />
+              ) : (
+                <MdVideocam className="size-3 text-emerald-600" />
+              )}
+              {modalidadGlobal}
+            </span>
+            <span>·</span>
+            <span>{duracionGlobal} min</span>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 gap-2">
+          {slotsDeFechaActiva.map((bloque) => {
+            const isSelected = selectedBloqueId === bloque.id;
+
+            return (
+              <button
+                key={bloque.id}
+                type="button"
+                onClick={() => setSelectedBloqueId(bloque.id)}
+                className={`h-12 px-3 rounded-xl border text-left transition-all flex items-center justify-between ${
+                  isSelected
+                    ? 'border-uct-primary bg-uct-primary/10 ring-2 ring-uct-primary/30 shadow-xs'
+                    : 'border-uct-border bg-uct-card hover:border-uct-primary/40'
+                }`}
+              >
+                <div className="flex items-center gap-1.5 font-bold text-xs text-uct-base-text tabular-nums">
+                  <MdAccessTime
+                    className={`size-4 shrink-0 ${
+                      isSelected ? 'text-uct-primary' : 'text-uct-text-muted'
+                    }`}
+                  />
+                  <span>
+                    {bloque.inicio} - {bloque.fin}
+                  </span>
+                </div>
+
+                {isSelected ? (
+                  <div className="size-5 rounded-full bg-uct-primary text-white flex items-center justify-center shrink-0">
+                    <MdCheck className="size-3.5" />
+                  </div>
+                ) : (
+                  <span className="text-[10px] font-semibold text-uct-text-muted uppercase">
+                    Libre
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Botón de acción con texto contextual dinámico */}
       <div className="pt-2">
         <button
           type="button"
@@ -157,13 +301,19 @@ export function ScheduleSlotPicker({
           onClick={() => {
             if (selectedBloque) onSelectSlot(selectedBloque);
           }}
-          className={`w-full h-11 rounded-xl font-medium text-sm flex items-center justify-center gap-2 transition-all shadow-sm ${
+          className={`w-full h-11 rounded-xl font-semibold text-xs flex items-center justify-center gap-2 transition-all shadow-sm ${
             selectedBloque
-              ? 'bg-uct-primary text-white hover:opacity-90 active:scale-98'
-              : 'bg-uct-border/60 text-uct-text-muted cursor-not-allowed'
+              ? 'bg-uct-primary text-white hover:opacity-95 active:scale-98'
+              : 'bg-uct-border/50 text-uct-text-muted cursor-not-allowed'
           }`}
         >
-          {selectedBloque ? 'Continuar: Ingresar Motivo →' : 'Selecciona un horario para continuar'}
+          {selectedBloque ? (
+            <span>
+              Continuar con {selectedBloque.fechaTexto} · {selectedBloque.inicio} hrs →
+            </span>
+          ) : (
+            <span>Selecciona un horario para continuar</span>
+          )}
         </button>
       </div>
     </div>

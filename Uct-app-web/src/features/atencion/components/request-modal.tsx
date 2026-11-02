@@ -1,21 +1,31 @@
 "use client";
 
 import { useState } from 'react';
-import { MdClose, MdCheckCircle, MdEdit, MdShield, MdAccessTime, MdPlace } from 'react-icons/md';
+import {
+  MdClose,
+  MdCheckCircle,
+  MdEdit,
+  MdAccessTime,
+  MdPlace,
+} from 'react-icons/md';
 import { sugerenciasMotivosUCT } from '@/mocks/atencion.mock';
-import { SimulationBadge } from './simulation-badge';
 import type { Docente, BloqueHorario } from '@/types/atencion';
+import type { ProfileUser } from '@/features/perfil/profile';
 
 interface RequestModalProps {
   docente: Docente;
   bloque: BloqueHorario;
-  onConfirm: (motivo: string) => void;
+  student?: ProfileUser;
+  isSubmitting?: boolean;
+  onConfirm: (motivo: string) => void | Promise<void>;
   onCancel: () => void;
 }
 
 export function RequestModal({
   docente,
   bloque,
+  student,
+  isSubmitting = false,
   onConfirm,
   onCancel,
 }: RequestModalProps) {
@@ -24,21 +34,22 @@ export function RequestModal({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
     if (motivo.trim().length < 8) {
       setError('Por favor describe el motivo de la atención (mínimo 8 caracteres).');
       return;
     }
     setError(null);
-    onConfirm(motivo);
+    void onConfirm(motivo);
   };
 
   return (
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-modal flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-xs"
     >
-      <div className="w-full max-w-lg bg-uct-card rounded-t-2xl sm:rounded-2xl border border-uct-border shadow-2xl max-h-9/10 overflow-y-auto flex flex-col">
+      <div className="w-full max-w-lg bg-uct-card rounded-t-2xl sm:rounded-2xl border border-uct-border shadow-2xl max-h-[90vh] overflow-y-auto flex flex-col">
         {/* Cabecera del modal */}
         <div className="sticky top-0 z-10 bg-uct-card/95 backdrop-blur-md px-5 py-4 border-b border-uct-border flex items-center justify-between">
           <div className="flex items-center gap-2">
@@ -66,12 +77,6 @@ export function RequestModal({
 
         {/* Formulario */}
         <form onSubmit={handleSubmit} className="p-5 space-y-4 flex-1">
-          {/* Badge de simulación visible obligatorio */}
-          <div className="flex items-center justify-between">
-            <SimulationBadge size="md" />
-            <span className="text-xs text-uct-text-muted">Prototipo local</span>
-          </div>
-
           {/* Resumen del bloque seleccionado */}
           <div className="p-3.5 rounded-xl bg-uct-bg border border-uct-border space-y-2 text-xs">
             <div className="flex items-center justify-between">
@@ -94,6 +99,22 @@ export function RequestModal({
               </span>
             </div>
           </div>
+
+          {/* Datos del estudiante solicitante */}
+          {student && (
+            <div className="p-3 rounded-xl bg-uct-bg border border-uct-border space-y-1 text-xs">
+              <span className="text-[10px] font-bold text-uct-primary uppercase tracking-wider block">
+                Estudiante Solicitante
+              </span>
+              <div className="flex items-center justify-between">
+                <span className="font-semibold text-uct-base-text">{student.name}</span>
+                <span className="text-uct-text-muted tabular-nums">{student.rut}</span>
+              </div>
+              <div className="text-uct-text-muted text-[11px] truncate">
+                {student.program} · {student.email}
+              </div>
+            </div>
+          )}
 
           {/* Input de motivo */}
           <div className="space-y-1.5">
@@ -149,29 +170,32 @@ export function RequestModal({
             </div>
           </div>
 
-          {/* Aviso normativo de simulación */}
-          <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 text-xs text-amber-800 dark:text-amber-300 flex items-start gap-2 leading-relaxed">
-            <MdShield className="size-4 shrink-0 mt-0.5" />
-            <p>
-              Esta solicitud se guarda localmente en este navegador. Al no contar con integración institucional activa, no se envía correo al profesor.
-            </p>
-          </div>
-
           {/* Botones de acción */}
           <div className="pt-2 flex gap-2">
             <button
               type="button"
+              disabled={isSubmitting}
               onClick={onCancel}
-              className="flex-1 h-11 rounded-xl border border-uct-border bg-uct-card text-uct-base-text font-medium text-xs hover:bg-uct-primary/5 active:scale-98 transition-all"
+              className="flex-1 h-11 rounded-xl border border-uct-border bg-uct-card text-uct-base-text font-medium text-xs hover:bg-uct-primary/5 active:scale-98 transition-all disabled:opacity-50"
             >
               Cancelar
             </button>
             <button
               type="submit"
-              className="flex-1 h-11 rounded-xl bg-uct-primary text-white font-medium text-xs hover:opacity-90 active:scale-98 transition-all flex items-center justify-center gap-1.5 shadow-sm"
+              disabled={isSubmitting}
+              className="flex-1 h-11 rounded-xl bg-uct-primary text-white font-medium text-xs hover:opacity-90 active:scale-98 transition-all flex items-center justify-center gap-1.5 shadow-sm disabled:opacity-80"
             >
-              <MdCheckCircle className="size-4" />
-              <span>Registrar Solicitud</span>
+              {isSubmitting ? (
+                <>
+                  <div className="size-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                  <span>Agendando en Google Calendar...</span>
+                </>
+              ) : (
+                <>
+                  <MdCheckCircle className="size-4" />
+                  <span>Confirmar y Agendar</span>
+                </>
+              )}
             </button>
           </div>
         </form>

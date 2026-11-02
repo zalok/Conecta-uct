@@ -1,8 +1,7 @@
 "use client";
 
 import Link from 'next/link';
-import { MdAccessTime, MdPerson, MdArrowForward } from 'react-icons/md';
-import { SimulationBadge } from '@/features/atencion/components/simulation-badge';
+import { MdAccessTime, MdPerson, MdArrowForward, MdCheckCircle } from 'react-icons/md';
 import { useAcademicAttention } from '@/features/atencion/hooks/use-academic-attention';
 
 export function UpcomingAppointment() {
@@ -18,7 +17,10 @@ export function UpcomingAppointment() {
         <h2 className="text-sm font-bold font-heading text-uct-base-text tracking-wide uppercase">
           Atención Académica Agendada
         </h2>
-        <SimulationBadge size="sm" />
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-semibold bg-emerald-500/15 text-emerald-800 dark:text-emerald-300">
+          <MdCheckCircle className="size-3.5 text-emerald-600" />
+          <span>Confirmada</span>
+        </span>
       </div>
 
       <div className="p-4 rounded-2xl bg-uct-card border border-uct-border shadow-xs hover:border-uct-primary/30 transition-all space-y-3">

@@ -1,7 +1,12 @@
 "use client";
 
 import Link from 'next/link';
-import { MdPlace, MdEventAvailable, MdEventBusy, MdArrowForward } from 'react-icons/md';
+import {
+  MdPlace,
+  MdEventAvailable,
+  MdEventBusy,
+  MdArrowForward,
+} from 'react-icons/md';
 import type { Docente, BloqueHorario } from '@/types/atencion';
 
 interface FacultyCardProps {
@@ -10,7 +15,11 @@ interface FacultyCardProps {
   onSelectDocente: (docente: Docente) => void;
 }
 
-export function FacultyCard({ docente, bloques, onSelectDocente }: FacultyCardProps) {
+export function FacultyCard({
+  docente,
+  bloques,
+  onSelectDocente,
+}: FacultyCardProps) {
   const isJefatura = docente.cargo === 'Jefatura de Carrera';
   const hasBloques = bloques.length > 0;
 
@@ -93,12 +102,18 @@ export function FacultyCard({ docente, bloques, onSelectDocente }: FacultyCardPr
       <div className="pt-2 border-t border-uct-border flex items-center justify-between gap-2">
         <div className="flex items-center gap-1 text-xs">
           {hasBloques ? (
-            <span className="text-emerald-700 dark:text-emerald-400 font-semibold flex items-center gap-1">
+            <span
+              suppressHydrationWarning
+              className="text-emerald-700 dark:text-emerald-400 font-semibold flex items-center gap-1"
+            >
               <MdEventAvailable className="size-3.5" />
               {bloques.length} {bloques.length === 1 ? 'bloque' : 'bloques'}
             </span>
           ) : (
-            <span className="text-amber-800 dark:text-amber-300 font-medium flex items-center gap-1">
+            <span
+              suppressHydrationWarning
+              className="text-amber-800 dark:text-amber-300 font-medium flex items-center gap-1"
+            >
               <MdEventBusy className="size-3.5" />
               Sin bloques activos
             </span>
