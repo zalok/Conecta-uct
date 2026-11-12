@@ -28,6 +28,13 @@ export function academicStore(config: BackendConfig) {
   }
   return {
     account,
+    async mallaPrerequisites() {
+      const { data, count, error } = await client.from('prerrequisitos_malla')
+        .select('asig_codigo,asig_codigo_prerrec,men_codigo', { count: 'exact' })
+        .eq('carr_codigo', 154).eq('plan_codigo', 3).eq('prea_vigente', 'S');
+      if (error || !data?.length || data.length !== count) throw new Error('Prerequisites unavailable');
+      return data;
+    },
     async accountByEmail(email: string): Promise<Account | null> {
       const { data, error } = await client.from('portal_accounts').select(fields).eq('email', email).maybeSingle();
       if (error) throw new Error('Storage unavailable');

@@ -54,6 +54,15 @@ function mockStore() {
       const account = session && session.expires_at > new Date().toISOString() ? accounts.find(account => account.id === session.account_id) : null;
       return Response.json(account ? [{ account }] : []);
     }
+    if (url.pathname === '/rest/v1/prerrequisitos_malla') {
+      expect(method).toBe('GET');
+      expect(url.searchParams.get('carr_codigo')).toBe('eq.154');
+      expect(url.searchParams.get('plan_codigo')).toBe('eq.3');
+      expect(url.searchParams.get('prea_vigente')).toBe('eq.S');
+      return Response.json([{ asig_codigo: 'INFO1184', asig_codigo_prerrec: 'INFO1165', men_codigo: 0 }], {
+        headers: { 'Content-Range': '0-0/1' },
+      });
+    }
     throw new Error('Unexpected storage request');
   }) as typeof fetch);
   return { accounts, sessions, requests, fail() { unavailable = true; } };
@@ -93,6 +102,18 @@ test('both registered accounts log in offline with isolated snapshots and unchan
   expect(JSON.stringify(mock.accounts)).toBe(previous);
   expect(JSON.stringify(log.mock.calls)).not.toMatch(/fixture-only|server-only-secret|demo/);
 });
+test('only a valid session can read the shared curriculum prerequisites', async () => {
+  const mock = mockStore();
+  const url = `${origin}/api/auth/malla`;
+  expect((await handleAuth(new Request(url))).status).toBe(401);
+  expect(mock.requests).toHaveLength(0);
+  const loginResponse = await handleAuth(login(mock.accounts[0].email));
+  const cookie = loginResponse.headers.getSetCookie()[0].split(';')[0];
+  const response = await handleAuth(new Request(url, { headers: { Cookie: cookie } }));
+  expect(response.status).toBe(200);
+  expect(await response.json()).toEqual([{ asig_codigo: 'INFO1184', asig_codigo_prerrec: 'INFO1165', men_codigo: 0 }]);
+});
+
 test('wrong passwords and unregistered UCT emails create no sessions and return the same error', async () => {
   const mock = mockStore();
   const wrong = await handleAuth(login(mock.accounts[0].email, { password: 'wrong' }));

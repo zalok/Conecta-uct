@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Dialog } from '@base-ui/react/dialog';
 import { MdCheckCircle, MdLockOutline, MdClose, MdSchool } from 'react-icons/md';
-import { mentionLabels, prerequisites } from '@/mocks/malla-prerequisites.mock';
+import { mentionLabels } from '@/mocks/malla-prerequisites.mock';
 import { semesters } from '@/mocks/malla.mock';
 import { demoStudent } from '@/mocks/malla-student.mock';
 import type { Course } from '@/types/malla';
@@ -28,9 +28,9 @@ export function CourseDetail({ course, planner, viewedSemester, onClose }: {
     return () => cancelAnimationFrame(frame);
   }, []);
   const { state, options } = planner;
-  const status = courseStatus(course.code, state, options, semesters, prerequisites);
-  const rule = prerequisites[course.code];
-  const dependents = courseRelations(course.code, state, options, semesters, prerequisites);
+  const status = courseStatus(course.code, state, options, semesters, planner.requirements);
+  const rule = planner.requirements[course.code];
+  const dependents = courseRelations(course.code, state, options, semesters, planner.requirements);
   const laterCount = laterDependentCodes(dependents, viewedSemester, semesters).length;
   const credits = planner.effectiveCatalog.find(({ code }) => code === course.code)!.credits;
   const progressLabels = { pending: 'Pendiente', approved: 'Aprobado', taking: 'En curso', failed: 'Reprobado' };

@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { MdCheckCircle, MdSchedule, MdCancel, MdLockOutline, MdLockOpen } from 'react-icons/md';
 import { demoStudent } from '@/mocks/malla-student.mock';
-import { prerequisites } from '@/mocks/malla-prerequisites.mock';
 import { semesters } from '@/mocks/malla.mock';
 import type { Course } from '@/types/malla';
 import { cn } from '@/lib/utils';
@@ -27,7 +26,7 @@ export function CourseCard({ course, planner, focused, relation, prerequisite, d
   const [holding, setHolding] = useState(false);
   const gesture = useMemo(() => createTapGesture(() => onDetail(course), setHolding), [course, onDetail]);
   const { state, options } = planner;
-  const status = courseStatus(course.code, state, options, semesters, prerequisites);
+  const status = courseStatus(course.code, state, options, semesters, planner.requirements);
   const dependent = Boolean(relation && !prerequisite && !focused);
   const available = planner.available.some(({ code }) => code === course.code);
   const credits = planner.effectiveCatalog.find(({ code }) => code === course.code)!.credits;
