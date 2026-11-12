@@ -33,12 +33,18 @@ function mockStore() {
     requests.push({ url, method });
     // Any request to UCT (or another host) fails this check.
     expect(url.origin).toBe('https://db.example.com');
-    expect(new Headers(init?.headers).get('apikey')).toBe('server-only-secret');
+    const headers = new Headers(init?.headers);
+    expect(headers.get('apikey')).toBe('server-only-secret');
+    expect(headers.get(method === 'GET' ? 'Accept-Profile' : 'Content-Profile'))
+      .toBe(url.pathname.endsWith('/prerrequisitos_malla') ? 'public' : 'synthetic');
     if (unavailable) return Response.json({ message: 'private-storage-error' }, { status: 403 });
     if (url.pathname === '/rest/v1/portal_accounts') {
       expect(method).toBe('GET');
       expect(url.searchParams.has('portal_subject')).toBe(false);
-      return Response.json(accounts.filter(account => `eq.${account.email}` === url.searchParams.get('email')));
+      const id = url.searchParams.get('id');
+      return Response.json(accounts.filter(account => id
+        ? `eq.${account.id}` === id
+        : `eq.${account.email}` === url.searchParams.get('email')));
     }
     if (url.pathname === '/rest/v1/portal_sessions') {
       if (method === 'POST') {
@@ -51,8 +57,10 @@ function mockStore() {
       const hash = url.searchParams.get('token_hash')?.replace(/^eq\./, '') ?? '';
       if (method === 'DELETE') { sessions.delete(hash); return new Response(null, { status: 204 }); }
       const session = sessions.get(hash);
-      const account = session && session.expires_at > new Date().toISOString() ? accounts.find(account => account.id === session.account_id) : null;
-      return Response.json(account ? [{ account }] : []);
+      expect(url.searchParams.get('select')).toBe('account_id');
+      return Response.json(session && session.expires_at > new Date().toISOString()
+        ? [{ account_id: session.account_id }]
+        : []);
     }
     if (url.pathname === '/rest/v1/prerrequisitos_malla') {
       expect(method).toBe('GET');

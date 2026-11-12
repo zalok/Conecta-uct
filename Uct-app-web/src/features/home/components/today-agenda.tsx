@@ -10,14 +10,22 @@ interface TodayAgendaProps {
 export function TodayAgenda({ blocks }: TodayAgendaProps) {
   if (blocks.length === 0) {
     return (
-      <section className="bg-uct-card border border-uct-border rounded-2xl p-6 text-center space-y-2 shadow-sm">
+      <section className="bg-uct-card border border-uct-border rounded-2xl p-6 text-center space-y-3 shadow-sm">
         <MdCheckCircleOutline className="w-8 h-8 text-uct-success-text mx-auto" />
-        <h3 className="font-heading font-bold text-base text-uct-base-text">
-          Sin clases programadas para hoy
-        </h3>
-        <p className="text-xs text-uct-text-secondary">
-          ¡Aprovecha el día para estudiar o descansar!
-        </p>
+        <div className="space-y-1">
+          <h3 className="font-heading font-bold text-base text-uct-base-text">
+            Sin clases programadas para hoy
+          </h3>
+          <p className="text-xs text-uct-text-secondary">
+            ¡Aprovecha el día para estudiar o descansar!
+          </p>
+        </div>
+        <Link
+          href="/horarios"
+          className="inline-flex items-center text-xs font-semibold text-uct-primary hover:underline pt-1"
+        >
+          Consultar horario semanal completo →
+        </Link>
       </section>
     );
   }

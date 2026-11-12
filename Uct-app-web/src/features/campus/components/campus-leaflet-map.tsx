@@ -10,12 +10,14 @@ interface CampusLeafletMapProps {
   initialBuildingId?: string | null;
   onSelectBuildingForRooms?: (buildingId: string) => void;
   className?: string;
+  buildings?: Edificio[];
 }
 
 export default function CampusLeafletMap({
   initialBuildingId,
   onSelectBuildingForRooms,
   className = 'h-112',
+  buildings = edificiosCampusNorte,
 }: CampusLeafletMapProps) {
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<L.Map | null>(null);
@@ -23,7 +25,7 @@ export default function CampusLeafletMap({
 
   const [selectedBuilding, setSelectedBuilding] = useState<Edificio | null>(() => {
     if (!initialBuildingId) return null;
-    return edificiosCampusNorte.find((e) => e.id === initialBuildingId) ?? null;
+    return buildings.find((e) => e.id === initialBuildingId) ?? null;
   });
 
   // Inicializar mapa de Leaflet
@@ -61,7 +63,7 @@ export default function CampusLeafletMap({
     L.control.zoom({ position: 'topright' }).addTo(map);
 
     // Marcadores de edificios
-    edificiosCampusNorte.forEach((bld) => {
+    buildings.forEach((bld) => {
       const isSelected = bld.id === initialBuildingId;
       const icon = L.divIcon({
         className: 'custom-div-icon',
@@ -82,7 +84,7 @@ export default function CampusLeafletMap({
 
     // Si viene con edificio inicial, centrarlo
     if (initialBuildingId) {
-      const target = edificiosCampusNorte.find((e) => e.id === initialBuildingId);
+      const target = buildings.find((e) => e.id === initialBuildingId);
       if (target) {
         map.setView([target.coordenadas.lat, target.coordenadas.lng], 18);
       }
@@ -95,12 +97,12 @@ export default function CampusLeafletMap({
       mapInstanceRef.current = null;
       markersMap.clear();
     };
-  }, [initialBuildingId]);
+  }, [initialBuildingId, buildings]);
 
   // Actualizar estilo activo del pin
   useEffect(() => {
     markersMapRef.current.forEach((marker, id) => {
-      const bld = edificiosCampusNorte.find((e) => e.id === id);
+      const bld = buildings.find((e) => e.id === id);
       if (!bld) return;
 
       const isSelected = selectedBuilding?.id === id;
@@ -112,7 +114,7 @@ export default function CampusLeafletMap({
       });
       marker.setIcon(icon);
     });
-  }, [selectedBuilding]);
+  }, [selectedBuilding, buildings]);
 
   const handleResetView = () => {
     if (!mapInstanceRef.current) return;

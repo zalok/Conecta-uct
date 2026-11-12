@@ -41,9 +41,12 @@ export interface Sala {
   pisoId: string;
   edificioId: string;
   campusId: string;
-  codigo: string; // ej: "S-204", "CT-101", "EB-105"
-  nombre: string; // ej: "Laboratorio de Computación 2"
-  referenciaAcceso?: string; // ej: "Acceso poniente, subir escalera al 2do piso, a la derecha"
+  codigo: string; // ej: "CJP10_125", "CJP12_250"
+  nombre: string; // ej: "CT+103 ANFIT", "CD-211"
+  nombreAntiguo?: string;
+  tipo?: string; // ej: "ANFIT", "SALA CATEDRA", "LAB COMPUTACION"
+  piso?: string; // ej: "1", "2", "3"
+  referenciaAcceso?: string;
   capacidad?: number;
   tienePlano: boolean;
   coordenadasPlano?: {

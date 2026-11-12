@@ -7,7 +7,16 @@ interface AcademicGlanceProps {
 }
 
 export function AcademicGlance({ grades }: AcademicGlanceProps) {
-  const average = grades.termAverage ?? 5.8;
+  const average = grades.termAverage;
+  const statusLabel = average !== undefined
+    ? average >= 6.0
+      ? "Rendimiento Sobresaliente"
+      : average >= 5.0
+        ? "Buen Rendimiento"
+        : average >= 4.0
+          ? "Rendimiento Regular"
+          : "En Riesgo Académico"
+    : "Sin calificaciones ingresadas";
 
   return (
     <section className="space-y-3">
@@ -29,14 +38,14 @@ export function AcademicGlance({ grades }: AcademicGlanceProps) {
         <div className="flex items-baseline justify-between">
           <div>
             <span className="text-xs font-medium text-uct-text-secondary">
-              Promedio General Acumulado
+              Promedio General Ponderado
             </span>
             <div className="flex items-baseline gap-2 mt-0.5">
               <span className="text-4xl font-extrabold tabular-nums text-uct-primary font-heading">
-                {average.toFixed(1)}
+                {average !== undefined ? average.toFixed(1) : "—"}
               </span>
-              <span className="text-xs font-semibold text-uct-success-text">
-                Rendimiento Sobresaliente
+              <span className={`text-xs font-semibold ${average !== undefined && average < 4.0 ? 'text-uct-error-text' : 'text-uct-success-text'}`}>
+                {statusLabel}
               </span>
             </div>
           </div>
@@ -56,21 +65,27 @@ export function AcademicGlance({ grades }: AcademicGlanceProps) {
           </div>
 
           {/* Mini chips con calificaciones parciales */}
-          <div className="grid grid-cols-1 gap-1.5 pt-1">
-            {grades.courses.map((course) => (
-              <div
-                key={course.courseCode}
-                className="flex items-center justify-between px-3 py-2 rounded-xl bg-uct-bg/60 border border-uct-border/50 text-xs"
-              >
-                <span className="font-medium text-uct-base-text truncate pr-2">
-                  {course.courseName}
-                </span>
-                <span className="font-bold tabular-nums text-uct-primary shrink-0">
-                  {course.average?.toFixed(1) ?? "—"}
-                </span>
-              </div>
-            ))}
-          </div>
+          {grades.courses.length === 0 ? (
+            <p className="text-xs text-uct-text-muted py-2 text-center">
+              Sin asignaturas registradas este período.
+            </p>
+          ) : (
+            <div className="grid grid-cols-1 gap-1.5 pt-1">
+              {grades.courses.map((course) => (
+                <div
+                  key={course.courseCode}
+                  className="flex items-center justify-between px-3 py-2 rounded-xl bg-uct-bg/60 border border-uct-border/50 text-xs"
+                >
+                  <span className="font-medium text-uct-base-text truncate pr-2">
+                    {course.courseName}
+                  </span>
+                  <span className="font-bold tabular-nums text-uct-primary shrink-0">
+                    {course.average !== undefined ? course.average.toFixed(1) : "—"}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       </div>
     </section>
