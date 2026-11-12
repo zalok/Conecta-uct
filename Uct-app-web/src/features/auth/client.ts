@@ -2,7 +2,37 @@ import type { WeeklySchedule } from '@/types/schedule';
 
 export type AttendanceTable = { columns: string[]; rows: string[][] };
 export type AcademicCourse = { code: string; name: string; semester: number; attendance: AttendanceTable[] };
-export type AcademicProgram = { registration: string; code: string; name: string; plan: string; admissionYear: number; status: string; courses: AcademicCourse[]; schedule?: WeeklySchedule };
+export type ProgramEvaluation = {
+  date: string;
+  type: string;
+  grade: number | null;
+  flagged?: boolean;
+  gradeText: string;
+  percentage: number;
+  description: string;
+};
+export type ProgramSection = {
+  section: string;
+  teachers?: { name: string; participation: string }[];
+  evaluations: ProgramEvaluation[];
+};
+export type ProgramCourseGrade = {
+  code: string;
+  name: string;
+  semester: number;
+  sections: ProgramSection[];
+};
+export type AcademicProgram = {
+  registration: string;
+  code: string;
+  name: string;
+  plan: string;
+  admissionYear: number;
+  status: string;
+  courses: AcademicCourse[];
+  grades?: ProgramCourseGrade[];
+  schedule?: WeeklySchedule;
+};
 export type PortalSession = { user: { id: string; email: string; rut?: string; fullName?: string }; syncedAt: string; academics: { schemaVersion: 1; academicYear: number | null; programs: AcademicProgram[]; student?: { rut: string; fullName: string } } };
 
 export class AuthRequestError extends Error {
@@ -28,7 +58,7 @@ export function validSession(value: unknown): value is PortalSession {
   if (!value || typeof value !== "object") return false;
   const data = value as PortalSession;
   const student = data.academics?.student;
-  const validRut = (value: unknown) => typeof value === "string" && /^\d{6,9}(?:-[\dK])?$/.test(value);
+  const validRut = (value: unknown) => typeof value === "string" && /^(?:\d{1,2}(?:\.\d{3}){2}|\d{6,9})(?:-[\dKk])?$/.test(value.trim());
   const validName = (value: unknown) => typeof value === "string" && value.trim().length > 0 && value.length <= 300;
   return typeof data.user?.id === "string" && typeof data.user.email === "string"
     && (data.user.rut === undefined || validRut(data.user.rut))

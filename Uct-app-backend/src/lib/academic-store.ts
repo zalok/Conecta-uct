@@ -17,6 +17,7 @@ export function backendConfig(env: Record<string, string | undefined> = process.
 // Server-only client: these tables grant no direct anon/authenticated access.
 export function academicStore(config: BackendConfig) {
   const client = createClient(config.supabaseUrl, config.secret, {
+    db: { schema: 'synthetic' },
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
     global: { fetch: ((input: RequestInfo | URL, init?: RequestInit) => fetch(input, { ...init, signal: AbortSignal.timeout(10_000) })) as typeof fetch },
   });
@@ -34,24 +35,22 @@ export function academicStore(config: BackendConfig) {
       return data as Account | null;
     },
     async save(subject: string, email: string, snapshot: AcademicSnapshot, existing: Account | null): Promise<Account> {
-      const row = { email, snapshot, synced_at: new Date().toISOString() };
-      if (existing) {
-        const { error } = await client.from('portal_accounts').update(row).eq('id', existing.id).eq('portal_subject', subject);
-        if (error) throw new Error('Storage unavailable');
-      } else {
-        // A racing first login must not replace an account UUID or complete snapshot.
-        const { error } = await client.from('portal_accounts').upsert({ portal_subject: subject, ...row }, { onConflict: 'portal_subject', ignoreDuplicates: true });
-        if (error) throw new Error('Storage unavailable');
-      }
       const saved = await account(subject);
       if (!saved) throw new Error('Storage unavailable');
       return saved;
     },
     async session(hash: string): Promise<Account | null> {
-      const { data, error } = await client.from('portal_sessions').select(`account:portal_accounts(${fields})`)
+      const { data, error } = await client.from('portal_sessions').select(`account_id, account:portal_accounts(${fields})`)
         .eq('token_hash', hash).gt('expires_at', new Date().toISOString()).maybeSingle();
+      if (!error && data?.account) return data.account as unknown as Account;
+      if (error && error.code === 'PGRST201') {
+        const { data: direct, error: directError } = await client.from('portal_sessions').select('account_id')
+          .eq('token_hash', hash).gt('expires_at', new Date().toISOString()).maybeSingle();
+        if (directError) throw new Error('Storage unavailable');
+        return direct?.account_id ? account(direct.account_id) : null;
+      }
       if (error) throw new Error('Storage unavailable');
-      return (data?.account as unknown as Account | null) ?? null;
+      return (data?.account as unknown as Account | null) ?? (data?.account_id ? await account(data.account_id) : null);
     },
     async createSession(accountId: string, hash: string, expires: string) {
       const { error } = await client.from('portal_sessions').insert({ account_id: accountId, token_hash: hash, expires_at: expires });

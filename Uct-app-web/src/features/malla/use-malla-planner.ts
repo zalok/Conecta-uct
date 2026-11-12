@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from 'react';
+import type { StudentRecord } from '@/types/malla';
 import { semesters } from '@/mocks/malla.mock';
 import { prerequisites } from '@/mocks/malla-prerequisites.mock';
 import { demoStudent } from '@/mocks/malla-student.mock';
@@ -29,10 +30,10 @@ function reconcileDraft(draft: Draft) {
   return [...assumptions.removed, ...removed, ...future.removed];
 }
 
-export function useMallaPlanner() {
+export function useMallaPlanner(initialStudent: StudentRecord = demoStudent) {
   const [draft, setDraft] = useState<Draft>(() => ({
-    state: { ...emptyState(), mention: demoStudent.mention, progress: { ...demoStudent.progress } },
-    options: defaultRouteOptions(demoStudent),
+    state: { ...emptyState(), mention: initialStudent.mention, progress: { ...initialStudent.progress } },
+    options: defaultRouteOptions(initialStudent),
   }));
   const [ready, setReady] = useState(false);
   const [feedback, setFeedback] = useState('');
@@ -42,11 +43,11 @@ export function useMallaPlanner() {
     queueMicrotask(() => {
       if (!active) return;
       let restored: Draft & { warning?: string | null };
-      try { restored = loadRouteDraft(window.localStorage, demoStudent, catalog, prerequisites); }
+      try { restored = loadRouteDraft(window.localStorage, initialStudent, catalog, prerequisites); }
       catch {
         restored = {
-          state: { ...emptyState(), mention: demoStudent.mention, progress: { ...demoStudent.progress } },
-          options: defaultRouteOptions(demoStudent),
+          state: { ...emptyState(), mention: initialStudent.mention, progress: { ...initialStudent.progress } },
+          options: defaultRouteOptions(initialStudent),
           warning: 'El navegador no permite almacenamiento local. Puedes planificar durante esta sesión.',
         };
       }
@@ -56,7 +57,7 @@ export function useMallaPlanner() {
       setReady(true);
     });
     return () => { active = false; };
-  }, []);
+  }, [initialStudent]);
 
   const { state, options } = draft;
   const planningState = assumedRouteState(state, prerequisites, options).state;

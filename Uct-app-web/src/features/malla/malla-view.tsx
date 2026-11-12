@@ -4,7 +4,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, MotionConfig } from 'motion/react';
 import { MdCheckCircle, MdLockOutline, MdSchedule, MdCancel, MdHelpOutline, MdChevronLeft, MdChevronRight, MdFullscreen } from 'react-icons/md';
 import { semesters } from '@/mocks/malla.mock';
-import { demoStudent } from '@/mocks/malla-student.mock';
+import { useSession } from '@/components/app/session-provider';
+import { getStudentRecordForSession } from './cohort-adapter';
 import { cn } from '@/lib/utils';
 import type { Course } from '@/types/malla';
 import { CourseCard } from './course-card';
@@ -26,12 +27,12 @@ const views: { id: PlanningView; label: string }[] = [
   { id: 'progress', label: 'Simular avance' },
 ];
 const control = 'min-h-11 rounded-xl px-3 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary';
-const initialSemester = semesters.find(({ courses }) => courses.some(({ code }) => demoStudent.progress[code] === 'taking'))?.semester ?? 1;
-
-
 export function MallaView() {
-  const planner = useMallaPlanner();
+  const session = useSession();
+  const student = getStudentRecordForSession(session);
+  const planner = useMallaPlanner(student);
   const { state, options } = planner;
+  const initialSemester = semesters.find(({ courses }) => courses.some(({ code }) => student.progress[code] === 'taking'))?.semester ?? 1;
   const [planning, setPlanning] = useState(false);
   const [panorama, setPanorama] = useState(false);
   const panoramaActive = useRef(false);
@@ -48,7 +49,7 @@ export function MallaView() {
     mapRef.current = element;
     if (element) element.scrollLeft = (element.children[visibleSemester.current - 1] as HTMLElement)?.offsetLeft ?? 0;
   }, []);
-  const recordPlanner = { ...planner, ...recordSnapshot(demoStudent, semesters, prerequisites) };
+  const recordPlanner = { ...planner, ...recordSnapshot(student, semesters, prerequisites) };
   const activePlanner = planning ? planner : recordPlanner;
   const capacity = semesterCapacity(state, prerequisites, semesters, options);
   const showMap = !planning || view === 'explore' || view === 'progress';

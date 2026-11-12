@@ -9,7 +9,8 @@
     "lint": "eslint",
     "check:auth": "bun src/features/auth/auth-proxy.check.ts",
     "check:auth:http": "bun src/features/auth/auth-http.check.ts",
-    "check:horarios": "bun src/features/horarios/schedule.check.ts"
+    "check:horarios": "bun src/features/horarios/schedule.check.ts",
+    "check:notas": "bun src/features/notas/grade-adapter.check.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
