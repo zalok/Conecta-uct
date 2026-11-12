@@ -20,8 +20,8 @@ export const edificiosCampusNorte: Edificio[] = [
     "nombre": "FAAD",
     "codigoCorto": "01",
     "coordenadas": {
-      "lat": -38.703775,
-      "lng": -72.54938
+      "lat": -38.70418843025205,
+      "lng": -72.54962785145568
     },
     "descripcion": "Facultad de Arquitectura, Artes y Diseño. Talleres de escultura, grabado, cerámica, pintura y madera.",
     "sector": "Sector Sur"
