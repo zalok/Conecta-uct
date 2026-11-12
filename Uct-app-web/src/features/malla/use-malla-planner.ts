@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { StudentRecord } from '@/types/malla';
 import { semesters } from '@/mocks/malla.mock';
 import { prerequisites } from '@/mocks/malla-prerequisites.mock';
@@ -38,33 +38,48 @@ export function useMallaPlanner(initialStudent: StudentRecord = demoStudent) {
   const [ready, setReady] = useState(false);
   const [feedback, setFeedback] = useState('');
 
+  const studentKey = `${initialStudent.id}-${initialStudent.academicYear}-${initialStudent.mention}`;
+
   useEffect(() => {
-    let active = true;
-    queueMicrotask(() => {
-      if (!active) return;
-      let restored: Draft & { warning?: string | null };
-      try { restored = loadRouteDraft(window.localStorage, initialStudent, catalog, prerequisites); }
-      catch {
-        restored = {
-          state: { ...emptyState(), mention: initialStudent.mention, progress: { ...initialStudent.progress } },
-          options: defaultRouteOptions(initialStudent),
-          warning: 'El navegador no permite almacenamiento local. Puedes planificar durante esta sesión.',
-        };
-      }
-      const removed = reconcileDraft(restored);
-      setDraft({ state: restored.state, options: restored.options });
-      setFeedback(removed.length ? `Se retiraron del borrador ramos sin requisitos u oferta válida: ${removed.join(', ')}.` : restored.warning ?? '');
-      setReady(true);
-    });
-    return () => { active = false; };
-  }, [initialStudent]);
+    let restored: Draft & { warning?: string | null };
+    try {
+      restored = loadRouteDraft(window.localStorage, initialStudent, catalog, prerequisites);
+    } catch {
+      restored = {
+        state: { ...emptyState(), mention: initialStudent.mention, progress: { ...initialStudent.progress } },
+        options: defaultRouteOptions(initialStudent),
+        warning: 'El navegador no permite almacenamiento local. Puedes planificar durante esta sesión.',
+      };
+    }
+    const removed = reconcileDraft(restored);
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setDraft({ state: restored.state, options: restored.options });
+    setFeedback(removed.length ? `Se retiraron del borrador ramos sin requisitos u oferta válida: ${removed.join(', ')}.` : restored.warning ?? '');
+    setReady(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [studentKey]);
 
   const { state, options } = draft;
-  const planningState = assumedRouteState(state, prerequisites, options).state;
-  const effectiveCatalog = routeCatalog(catalog, options);
-  const recommendations = rankCourses(planningState, prerequisites, semesters, options.startYear, options.startTerm);
-  const route = projectRoute(state, prerequisites, semesters, options);
-  const total = creditTotal(state.selected, effectiveCatalog);
+  const planningState = useMemo(
+    () => assumedRouteState(state, prerequisites, options).state,
+    [state, options]
+  );
+  const effectiveCatalog = useMemo(
+    () => routeCatalog(catalog, options),
+    [options]
+  );
+  const recommendations = useMemo(
+    () => rankCourses(planningState, prerequisites, semesters, options.startYear, options.startTerm),
+    [planningState, options.startYear, options.startTerm]
+  );
+  const route = useMemo(
+    () => projectRoute(state, prerequisites, semesters, options),
+    [state, options]
+  );
+  const total = useMemo(
+    () => creditTotal(state.selected, effectiveCatalog),
+    [state.selected, effectiveCatalog]
+  );
 
   function copy(): Draft {
     return { state: { ...state, progress: { ...state.progress }, selected: [...state.selected] }, options: { ...options, assumedPassed: [...(options.assumedPassed ?? [])], futureSelected: [...(options.futureSelected ?? [])], creditOverrides: { ...options.creditOverrides } } };

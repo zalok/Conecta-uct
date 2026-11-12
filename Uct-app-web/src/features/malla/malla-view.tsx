@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, MotionConfig } from 'motion/react';
 import { MdCheckCircle, MdLockOutline, MdSchedule, MdCancel, MdHelpOutline, MdChevronLeft, MdChevronRight, MdFullscreen } from 'react-icons/md';
 import { semesters } from '@/mocks/malla.mock';
@@ -29,10 +29,16 @@ const views: { id: PlanningView; label: string }[] = [
 const control = 'min-h-11 rounded-xl px-3 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary';
 export function MallaView() {
   const session = useSession();
-  const student = getStudentRecordForSession(session);
+  const student = useMemo(
+    () => getStudentRecordForSession(session),
+    [session]
+  );
   const planner = useMallaPlanner(student);
   const { state, options } = planner;
-  const initialSemester = semesters.find(({ courses }) => courses.some(({ code }) => student.progress[code] === 'taking'))?.semester ?? 1;
+  const initialSemester = useMemo(
+    () => semesters.find(({ courses }) => courses.some(({ code }) => student.progress[code] === 'taking'))?.semester ?? 1,
+    [student.progress]
+  );
   const [planning, setPlanning] = useState(false);
   const [panorama, setPanorama] = useState(false);
   const panoramaActive = useRef(false);
@@ -49,12 +55,25 @@ export function MallaView() {
     mapRef.current = element;
     if (element) element.scrollLeft = (element.children[visibleSemester.current - 1] as HTMLElement)?.offsetLeft ?? 0;
   }, []);
-  const recordPlanner = { ...planner, ...recordSnapshot(student, semesters, prerequisites) };
+  const recordPlanner = useMemo(
+    () => ({ ...planner, ...recordSnapshot(student, semesters, prerequisites) }),
+    [planner, student]
+  );
   const activePlanner = planning ? planner : recordPlanner;
   const capacity = semesterCapacity(state, prerequisites, semesters, options);
   const showMap = !planning || view === 'explore' || view === 'progress';
-  const selected = [...state.selected, ...(options.futureSelected ?? [])];
-  const list = view === 'selection' ? catalog.filter(({ code }) => selected.includes(code)) : planner.recommendations.map(({ code }) => catalog.find((course) => course.code === code)!);
+  const selected = useMemo(
+    () => [...state.selected, ...(options.futureSelected ?? [])],
+    [state.selected, options.futureSelected]
+  );
+  const list = useMemo(() => {
+    if (view === 'selection') {
+      return catalog.filter(({ code }) => selected.includes(code));
+    }
+    return planner.recommendations
+      .map(({ code }) => catalog.find((course) => course.code === code))
+      .filter((course): course is Course => Boolean(course));
+  }, [view, selected, planner.recommendations]);
 
   const closePanorama = useCallback(() => {
     panoramaActive.current = false;
