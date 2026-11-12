@@ -1,0 +1,1059 @@
+[
+  {
+    "codigo": "CJP01_115",
+    "piso": "1",
+    "edificioNombre": "FAAD",
+    "nombreAntiguo": "FAAD-115 TALLER ESCULTURA",
+    "tipo": "TALLER CERÁMICA"
+  },
+  {
+    "codigo": "CJP01_120",
+    "piso": "1",
+    "edificioNombre": "FAAD",
+    "nombreAntiguo": "FAAD-120 TALLER XELIGRAFIA",
+    "tipo": "TALLER XELIGRAFIA"
+  },
+  {
+    "codigo": "CJP01_125",
+    "piso": "1",
+    "edificioNombre": "FAAD",
+    "nombreAntiguo": "FAAD-125 TALLER GRABADO",
+    "tipo": "TALLER GRABADO"
+  },
+  {
+    "codigo": "CJP01_130",
+    "piso": "1",
+    "edificioNombre": "FAAD",
+    "nombreAntiguo": "FAAD-130 TALLER MADERA I",
+    "tipo": "LABORATORIO MADERA I"
+  },
+  {
+    "codigo": "CJP01_135",
+    "piso": "1",
+    "edificioNombre": "FAAD",
+    "nombreAntiguo": "FAAD-135 TALLER MADERA II",
+    "tipo": "LABORATORIO MADERA II"
+  },
+  {
+    "codigo": "CJP01_150",
+    "piso": "1",
+    "edificioNombre": "FAAD",
+    "nombreAntiguo": "FAAD-150 TALLER PINTURA",
+    "tipo": "TALLER PINTURA"
+  },
+  {
+    "codigo": "CJP01_310",
+    "piso": "3",
+    "edificioNombre": "FAAD",
+    "nombreAntiguo": "FAAD-310 TALLER ARQ I",
+    "tipo": ""
+  },
+  {
+    "codigo": "CJP01_330",
+    "piso": "3",
+    "edificioNombre": "FAAD",
+    "nombreAntiguo": "FAAD-330 TALLER ARQ III",
+    "tipo": "TALLER ARQ III"
+  },
+  {
+    "codigo": "CJP01_350",
+    "piso": "3",
+    "edificioNombre": "FAAD",
+    "nombreAntiguo": "FAAD-350 TALLER DIBUJO",
+    "tipo": "TALLER DIBUJO"
+  },
+  {
+    "codigo": "CJP01_410",
+    "piso": "4",
+    "edificioNombre": "FAAD",
+    "nombreAntiguo": "FAAD-410 TALLER ARQ IV",
+    "tipo": "TALLER ARQ IV"
+  },
+  {
+    "codigo": "CJP01_420",
+    "piso": "4",
+    "edificioNombre": "FAAD",
+    "nombreAntiguo": "FAAD-420 TALLER ARQ V - HIBRIDA MULTIDISP",
+    "tipo": "TALLER ARQ V - HIBRIDA MULTIDISP"
+  },
+  {
+    "codigo": "CJP01_430",
+    "piso": "4",
+    "edificioNombre": "FAAD",
+    "nombreAntiguo": "FAAD-430 TALLER ARQ VI",
+    "tipo": "TALLER ARQ VI"
+  },
+  {
+    "codigo": "CJP01_450",
+    "piso": "4",
+    "edificioNombre": "FAAD",
+    "nombreAntiguo": "FAAD-450 TALLER ARQ VII - HIBRIDA MULTIDISP",
+    "tipo": "TALLER ARQ VII - HIBRIDA MULTIDISP"
+  },
+  {
+    "codigo": "CJP01_510",
+    "piso": "5",
+    "edificioNombre": "FAAD",
+    "nombreAntiguo": "FAAD-510 LAB COMPUTACION",
+    "tipo": "LAB COMPUTACION"
+  },
+  {
+    "codigo": "CJP01_550",
+    "piso": "5",
+    "edificioNombre": "FAAD",
+    "nombreAntiguo": "FAAD-550 TALLER ARQ VIII",
+    "tipo": "TALLER ARQ VIII"
+  },
+  {
+    "codigo": "CJP02_105",
+    "piso": "1",
+    "edificioNombre": "Diseño",
+    "nombreAntiguo": "DIS-101 TALLER ESCULTURA",
+    "tipo": "LAB FABLAB"
+  },
+  {
+    "codigo": "CJP02_110",
+    "piso": "1",
+    "edificioNombre": "Diseño",
+    "nombreAntiguo": "DIS-102 TALLER FAB",
+    "tipo": "TALLER ESCULTURA"
+  },
+  {
+    "codigo": "CJP02_115",
+    "piso": "1",
+    "edificioNombre": "Diseño",
+    "nombreAntiguo": "DIS-103 TALLER PLASTICOS - AUDIOVISUAL",
+    "tipo": "LAB- AUDIOVISUAL"
+  },
+  {
+    "codigo": "CJP02_120",
+    "piso": "1",
+    "edificioNombre": "Diseño",
+    "nombreAntiguo": "DIS-104 TALLER ARQ I",
+    "tipo": "TALLER TEXTIL FIBRA"
+  },
+  {
+    "codigo": "CJP02_125",
+    "piso": "1",
+    "edificioNombre": "Diseño",
+    "nombreAntiguo": "DIS-105 TALLER DISEÑO I - HIBRIDA MULTIDISP",
+    "tipo": "TALLER DISEÑO I - HIBRIDA MULTIDISP"
+  },
+  {
+    "codigo": "CJP02_130",
+    "piso": "1",
+    "edificioNombre": "Diseño",
+    "nombreAntiguo": "DIS-106 TALLER METALES",
+    "tipo": "TALLER METALES"
+  },
+  {
+    "codigo": "CJP02_150",
+    "piso": "1",
+    "edificioNombre": "Diseño",
+    "nombreAntiguo": "ARQ-101 LAB COMPUTACION",
+    "tipo": "LAB COMPUTACION"
+  },
+  {
+    "codigo": "CJP02_210",
+    "piso": "2",
+    "edificioNombre": "Diseño",
+    "nombreAntiguo": "DIS-205 SALA GEOGRAFIA - HIBRIDA MULTIDISP",
+    "tipo": "TALLER DE OFICIO"
+  },
+  {
+    "codigo": "CJP02_212",
+    "piso": "2",
+    "edificioNombre": "Diseño",
+    "nombreAntiguo": "DIS-204 SALA TALLER",
+    "tipo": "SALA TALLER"
+  },
+  {
+    "codigo": "CJP02_214",
+    "piso": "2",
+    "edificioNombre": "Diseño",
+    "nombreAntiguo": "DIS-203 SALA TALLER",
+    "tipo": "SALA TALLER"
+  },
+  {
+    "codigo": "CJP02_216",
+    "piso": "2",
+    "edificioNombre": "Diseño",
+    "nombreAntiguo": "DIS-202 SALA TALLER - HIBRIDA MULTIDISP",
+    "tipo": "SALA TALLER - HIBRIDA MULTIDISP"
+  },
+  {
+    "codigo": "CJP02_218",
+    "piso": "2",
+    "edificioNombre": "Diseño",
+    "nombreAntiguo": "DIS-201 SALA TALLER",
+    "tipo": "SALA TALLER"
+  },
+  {
+    "codigo": "CJP03_103",
+    "piso": "1",
+    "edificioNombre": "AGUSTINA HIDALGO",
+    "nombreAntiguo": "EDU-101 - HIBRIDA FULL",
+    "tipo": "HIBRIDA FULL"
+  },
+  {
+    "codigo": "CJP03_105",
+    "piso": "1",
+    "edificioNombre": "AGUSTINA HIDALGO",
+    "nombreAntiguo": "EDU-102",
+    "tipo": "SALA CATEDRA"
+  },
+  {
+    "codigo": "CJP03_107",
+    "piso": "1",
+    "edificioNombre": "AGUSTINA HIDALGO",
+    "nombreAntiguo": "EDU-103",
+    "tipo": "SALA CATEDRA"
+  },
+  {
+    "codigo": "CJP03_109",
+    "piso": "1",
+    "edificioNombre": "AGUSTINA HIDALGO",
+    "nombreAntiguo": "EDU-104",
+    "tipo": "SALA CATEDRA"
+  },
+  {
+    "codigo": "CJP03_301",
+    "piso": "3",
+    "edificioNombre": "AGUSTINA HIDALGO",
+    "nombreAntiguo": "EDU-301",
+    "tipo": "SALA CATEDRA"
+  },
+  {
+    "codigo": "CJP03_302",
+    "piso": "3",
+    "edificioNombre": "AGUSTINA HIDALGO",
+    "nombreAntiguo": "EDU-302",
+    "tipo": "SALA CATEDRA"
+  },
+  {
+    "codigo": "CJP03_303",
+    "piso": "3",
+    "edificioNombre": "AGUSTINA HIDALGO",
+    "nombreAntiguo": "EDU-303",
+    "tipo": "SALA CATEDRA"
+  },
+  {
+    "codigo": "CJP03_304",
+    "piso": "3",
+    "edificioNombre": "AGUSTINA HIDALGO",
+    "nombreAntiguo": "EDU-304",
+    "tipo": "SALA CATEDRA"
+  },
+  {
+    "codigo": "CJP07_101",
+    "piso": "1",
+    "edificioNombre": "RICARDO FERRANDO",
+    "nombreAntiguo": "EB-COMPUTACION I",
+    "tipo": "COMPUTACION I"
+  },
+  {
+    "codigo": "CJP07_103",
+    "piso": "1",
+    "edificioNombre": "RICARDO FERRANDO",
+    "nombreAntiguo": "EB-COMPUTACION IV",
+    "tipo": "COMPUTACION IV"
+  },
+  {
+    "codigo": "CJP07_107",
+    "piso": "1",
+    "edificioNombre": "RICARDO FERRANDO",
+    "nombreAntiguo": "EB-COMPUTACION III",
+    "tipo": "COMPUTACION III"
+  },
+  {
+    "codigo": "CJP07_117",
+    "piso": "1",
+    "edificioNombre": "RICARDO FERRANDO",
+    "nombreAntiguo": "EB-COMPUTACION II",
+    "tipo": "COMPUTACION II"
+  },
+  {
+    "codigo": "CJP07_132",
+    "piso": "1",
+    "edificioNombre": "RICARDO FERRANDO",
+    "nombreAntiguo": "EB-102",
+    "tipo": "SALA CATEDRA"
+  },
+  {
+    "codigo": "CJP07_134",
+    "piso": "1",
+    "edificioNombre": "RICARDO FERRANDO",
+    "nombreAntiguo": "EB-103",
+    "tipo": "SALA CATEDRA"
+  },
+  {
+    "codigo": "CJP07_175",
+    "piso": "1",
+    "edificioNombre": "RICARDO FERRANDO",
+    "nombreAntiguo": "EB3-100 MULTITALLER EDUCACION",
+    "tipo": "MULTITALLER EDUCACION"
+  },
+  {
+    "codigo": "CJP07_201",
+    "piso": "2",
+    "edificioNombre": "RICARDO FERRANDO",
+    "nombreAntiguo": "EB1-202 DOCENCIA Y PRACTICA LAB COMP",
+    "tipo": "DOCENCIA Y PRACTICA LAB COMP"
+  },
+  {
+    "codigo": "CJP07_203",
+    "piso": "2",
+    "edificioNombre": "RICARDO FERRANDO",
+    "nombreAntiguo": "EB1-204 SALA ROBÓTICA",
+    "tipo": "SALA ROBÓTICA"
+  },
+  {
+    "codigo": "CJP07_215",
+    "piso": "2",
+    "edificioNombre": "RICARDO FERRANDO",
+    "nombreAntiguo": "EB1-203 LAB DE PROYECTOS",
+    "tipo": "LAB DE PROYECTOS"
+  },
+  {
+    "codigo": "CJP07_217",
+    "piso": "2",
+    "edificioNombre": "RICARDO FERRANDO",
+    "nombreAntiguo": "EB1-201 DOCENCIA Y PRACTICA LAB COMP",
+    "tipo": "DOCENCIA Y PRACTICA LAB COMP"
+  },
+  {
+    "codigo": "CJP07_232",
+    "piso": "2",
+    "edificioNombre": "RICARDO FERRANDO",
+    "nombreAntiguo": "EB-204",
+    "tipo": "SALA CATEDRA"
+  },
+  {
+    "codigo": "CJP07_234",
+    "piso": "2",
+    "edificioNombre": "RICARDO FERRANDO",
+    "nombreAntiguo": "EB-203",
+    "tipo": "SALA CATEDRA"
+  },
+  {
+    "codigo": "CJP07_236",
+    "piso": "2",
+    "edificioNombre": "RICARDO FERRANDO",
+    "nombreAntiguo": "EB-201",
+    "tipo": "SALA CATEDRA"
+  },
+  {
+    "codigo": "CJP07_238",
+    "piso": "2",
+    "edificioNombre": "RICARDO FERRANDO",
+    "nombreAntiguo": "EB-202",
+    "tipo": "SALA CATEDRA"
+  },
+  {
+    "codigo": "CJP07_261",
+    "piso": "2",
+    "edificioNombre": "RICARDO FERRANDO",
+    "nombreAntiguo": "EB3-201",
+    "tipo": "SALA CATEDRA"
+  },
+  {
+    "codigo": "CJP07_263",
+    "piso": "2",
+    "edificioNombre": "RICARDO FERRANDO",
+    "nombreAntiguo": "EB3-202",
+    "tipo": "SALA CATEDRA"
+  },
+  {
+    "codigo": "CJP07_265",
+    "piso": "2",
+    "edificioNombre": "RICARDO FERRANDO",
+    "nombreAntiguo": "EB3-203",
+    "tipo": "SALA CATEDRA"
+  },
+  {
+    "codigo": "CJP07_275",
+    "piso": "2",
+    "edificioNombre": "RICARDO FERRANDO",
+    "nombreAntiguo": "EB3-204 LAB DE SUELOS",
+    "tipo": "LAB DE SUELOS"
+  },
+  {
+    "codigo": "CJP07_301",
+    "piso": "3",
+    "edificioNombre": "RICARDO FERRANDO",
+    "nombreAntiguo": "EB-304",
+    "tipo": "SALA CATEDRA"
+  },
+  {
+    "codigo": "CJP07_317",
+    "piso": "3",
+    "edificioNombre": "RICARDO FERRANDO",
+    "nombreAntiguo": "EB-305",
+    "tipo": "SALA CATEDRA"
+  },
+  {
+    "codigo": "CJP07_325",
+    "piso": "3",
+    "edificioNombre": "RICARDO FERRANDO",
+    "nombreAntiguo": "EB AUDIT-NORT",
+    "tipo": "AUDITORIUM"
+  },
+  {
+    "codigo": "CJP07_332",
+    "piso": "3",
+    "edificioNombre": "RICARDO FERRANDO",
+    "nombreAntiguo": "EB-301 LAB COMPUTACION",
+    "tipo": "LAB COMPUTACION"
+  },
+  {
+    "codigo": "CJP07_334",
+    "piso": "3",
+    "edificioNombre": "RICARDO FERRANDO",
+    "nombreAntiguo": "EB-INGLES I",
+    "tipo": "INGLES I"
+  },
+  {
+    "codigo": "CJP07_350",
+    "piso": "3",
+    "edificioNombre": "RICARDO FERRANDO",
+    "nombreAntiguo": "EB-INGLES II",
+    "tipo": "INGLES II"
+  },
+  {
+    "codigo": "CJP07_361",
+    "piso": "3",
+    "edificioNombre": "RICARDO FERRANDO",
+    "nombreAntiguo": "EB3-301 SALA TECNOLOGICA",
+    "tipo": "SALA TECNOLOGICA"
+  },
+  {
+    "codigo": "CJP07_363",
+    "piso": "3",
+    "edificioNombre": "RICARDO FERRANDO",
+    "nombreAntiguo": "EB3-302 TALLER INGLÉS",
+    "tipo": "TALLER INGLÉS"
+  },
+  {
+    "codigo": "CJP07_365",
+    "piso": "3",
+    "edificioNombre": "RICARDO FERRANDO",
+    "nombreAntiguo": "EB3-303 TALLER DISEÑO TEMPORAL",
+    "tipo": "TALLER DISEÑO TEMPORAL"
+  },
+  {
+    "codigo": "CJP07_375",
+    "piso": "3",
+    "edificioNombre": "RICARDO FERRANDO",
+    "nombreAntiguo": "EB3-304 SALA TECNOLOGICA",
+    "tipo": "SALA TECNOLOGICA"
+  },
+  {
+    "codigo": "CJP07_432",
+    "piso": "4",
+    "edificioNombre": "RICARDO FERRANDO",
+    "nombreAntiguo": "EB-GEOMATICA",
+    "tipo": "GEOMATICA"
+  },
+  {
+    "codigo": "CJP07_461",
+    "piso": "4",
+    "edificioNombre": "RICARDO FERRANDO",
+    "nombreAntiguo": "EB3-401",
+    "tipo": "SALA CATEDRA"
+  },
+  {
+    "codigo": "CJP07_463",
+    "piso": "4",
+    "edificioNombre": "RICARDO FERRANDO",
+    "nombreAntiguo": "EB3-402 - HIBRIDA MULTIDISP",
+    "tipo": "HIBRIDA MULTIDISP"
+  },
+  {
+    "codigo": "CJP07_465",
+    "piso": "4",
+    "edificioNombre": "RICARDO FERRANDO",
+    "nombreAntiguo": "EB3-403 - HIBRIDA MULTIDISP",
+    "tipo": "HIBRIDA MULTIDISP"
+  },
+  {
+    "codigo": "CJP07_475",
+    "piso": "4",
+    "edificioNombre": "RICARDO FERRANDO",
+    "nombreAntiguo": "EB3-404 LAB GEOLOGIA - HIBRIDA MULTIDISP",
+    "tipo": "LAB GEOLOGIA - HIBRIDA MULTIDISP"
+  },
+  {
+    "codigo": "CJP07_590",
+    "piso": "5",
+    "edificioNombre": "RICARDO FERRANDO",
+    "nombreAntiguo": "EB3-504",
+    "tipo": "LAB QUIMICA BIOLOGIA"
+  },
+  {
+    "codigo": "CJP08_102",
+    "piso": "1",
+    "edificioNombre": "ADALBERTO SALAS",
+    "nombreAntiguo": "CT_109 - BIOLOGIA GENERAL",
+    "tipo": "BIOLOGIA GENERAL"
+  },
+  {
+    "codigo": "CJP08_105",
+    "piso": "1",
+    "edificioNombre": "ADALBERTO SALAS",
+    "nombreAntiguo": "CT-111 - ECOLOGIA Y BIODIVERSIDAD",
+    "tipo": "ECOLOGIA Y BIODIVERSIDAD"
+  },
+  {
+    "codigo": "CJP08_108",
+    "piso": "1",
+    "edificioNombre": "ADALBERTO SALAS",
+    "nombreAntiguo": "CT-113 LAB SANIDAD VEGETAL",
+    "tipo": "LAB SANIDAD VEGETAL"
+  },
+  {
+    "codigo": "CJP08_125",
+    "piso": "1",
+    "edificioNombre": "ADALBERTO SALAS",
+    "nombreAntiguo": "CT-105 - FERMENTACION",
+    "tipo": "LAB RILES - HIBRIDA MULTIDISP"
+  },
+  {
+    "codigo": "CJP08_135",
+    "piso": "1",
+    "edificioNombre": "ADALBERTO SALAS",
+    "nombreAntiguo": "CT-101 - BIOTRANSFERENCIA",
+    "tipo": ""
+  },
+  {
+    "codigo": "CJP08_136",
+    "piso": "1",
+    "edificioNombre": "ADALBERTO SALAS",
+    "nombreAntiguo": "CT-103 - BIOINGENERIA",
+    "tipo": ""
+  },
+  {
+    "codigo": "CJP08_139",
+    "piso": "1",
+    "edificioNombre": "ADALBERTO SALAS",
+    "nombreAntiguo": "CT-100 - BIORREMEDIACION",
+    "tipo": ""
+  },
+  {
+    "codigo": "CJP08_146",
+    "piso": "1",
+    "edificioNombre": "ADALBERTO SALAS",
+    "nombreAntiguo": "CT-118 - CS AMBIENTALES",
+    "tipo": "CS AMBIENTALES"
+  },
+  {
+    "codigo": "CJP08_162",
+    "piso": "1",
+    "edificioNombre": "ADALBERTO SALAS",
+    "nombreAntiguo": "CT-102 - OPERACIONES UNITARIAS",
+    "tipo": ""
+  },
+  {
+    "codigo": "CJP08_165",
+    "piso": "1",
+    "edificioNombre": "ADALBERTO SALAS",
+    "nombreAntiguo": "CT-104 - LAB QUIMICA I",
+    "tipo": "LAB QUIMICA I"
+  },
+  {
+    "codigo": "CJP08_170",
+    "piso": "1",
+    "edificioNombre": "ADALBERTO SALAS",
+    "nombreAntiguo": "CT-106 LAB QUIMICA II",
+    "tipo": "LAB QUIMICA II - HIBRIDA FULL"
+  },
+  {
+    "codigo": "CJP08_175",
+    "piso": "1",
+    "edificioNombre": "ADALBERTO SALAS",
+    "nombreAntiguo": "CT-110 LAB BIOLOGIA I",
+    "tipo": "LAB BIOLOGIA I"
+  },
+  {
+    "codigo": "CJP08_180",
+    "piso": "1",
+    "edificioNombre": "ADALBERTO SALAS",
+    "nombreAntiguo": "CT-112 LAB BIOLOGIA II - HIBRIDA FULL",
+    "tipo": "LAB BIOLOGIA II - HIBRIDA FULL"
+  },
+  {
+    "codigo": "CJP08_185",
+    "piso": "1",
+    "edificioNombre": "ADALBERTO SALAS",
+    "nombreAntiguo": "CT-114 LAB BROMATOLOGIA",
+    "tipo": "LAB BROMATOLOGIA"
+  },
+  {
+    "codigo": "CJP08_190",
+    "piso": "1",
+    "edificioNombre": "ADALBERTO SALAS",
+    "nombreAntiguo": "CT-115 LAB CULTIVO TEJIDOS VEGETALES",
+    "tipo": "LAB CULTIVO TEJIDOS VEGETALES"
+  },
+  {
+    "codigo": "CJP08_195",
+    "piso": "1",
+    "edificioNombre": "ADALBERTO SALAS",
+    "nombreAntiguo": "CT-116 - BIOLOGIA MOLECULAR Y MEJORAMIENTO VEGETAL",
+    "tipo": "LAB BIOLOGIA MOLECULAR VEGETAL"
+  },
+  {
+    "codigo": "CJP08_260",
+    "piso": "",
+    "edificioNombre": "ADALBERTO SALAS",
+    "nombreAntiguo": "AUDITORIUM",
+    "tipo": "AUDITORIUM OSCAR CARTAGENA"
+  },
+  {
+    "codigo": "CJP08_262",
+    "piso": "",
+    "edificioNombre": "ADALBERTO SALAS",
+    "nombreAntiguo": "CT-250 - HIBRIDA MULTIDISP",
+    "tipo": "HIBRIDA MULTIDISP"
+  },
+  {
+    "codigo": "CJP08_268",
+    "piso": "",
+    "edificioNombre": "ADALBERTO SALAS",
+    "nombreAntiguo": "CT-251 LAB FISICA III",
+    "tipo": "LAB FISICA III"
+  },
+  {
+    "codigo": "CJP08_270",
+    "piso": "",
+    "edificioNombre": "ADALBERTO SALAS",
+    "nombreAntiguo": "CT-252 - LIMNOLOGIA - PLANCTON",
+    "tipo": "LIMNOLOGIA - PLANCTON"
+  },
+  {
+    "codigo": "CJP08_275",
+    "piso": "",
+    "edificioNombre": "ADALBERTO SALAS",
+    "nombreAntiguo": "CT-253 LAB FISICA I - HIBRIDA MULTIDISP",
+    "tipo": "LAB FISICA I - HIBRIDA MULTIDISP"
+  },
+  {
+    "codigo": "CJP08_280",
+    "piso": "",
+    "edificioNombre": "ADALBERTO SALAS",
+    "nombreAntiguo": "CT-254 LAB FISICA II - HIBRIDA MULTIDISP",
+    "tipo": "LAB FISICA II - HIBRIDA MULTIDISP"
+  },
+  {
+    "codigo": "CJP08_285",
+    "piso": "",
+    "edificioNombre": "ADALBERTO SALAS",
+    "nombreAntiguo": "CT-255 LAB AUTOMATIZACION - HIBRIDA MULTIDISP",
+    "tipo": "LAB AUTOMATIZACION - HIBRIDA MULTIDISP"
+  },
+  {
+    "codigo": "CJP08_290",
+    "piso": "",
+    "edificioNombre": "ADALBERTO SALAS",
+    "nombreAntiguo": "CT-256 ANFIT",
+    "tipo": "ANFIT"
+  },
+  {
+    "codigo": "CJP08_362",
+    "piso": "3",
+    "edificioNombre": "ADALBERTO SALAS",
+    "nombreAntiguo": "CT-350 - HIBRIDA MULTIDISP",
+    "tipo": "HIBRIDA MULTIDISP"
+  },
+  {
+    "codigo": "CJP08_365",
+    "piso": "3",
+    "edificioNombre": "ADALBERTO SALAS",
+    "nombreAntiguo": "CT-351",
+    "tipo": "SALA CATEDRA"
+  },
+  {
+    "codigo": "CJP08_370",
+    "piso": "3",
+    "edificioNombre": "ADALBERTO SALAS",
+    "nombreAntiguo": "CT-352",
+    "tipo": "SALA CATEDRA"
+  },
+  {
+    "codigo": "CJP08_375",
+    "piso": "3",
+    "edificioNombre": "ADALBERTO SALAS",
+    "nombreAntiguo": "CT-353",
+    "tipo": "SALA CATEDRA"
+  },
+  {
+    "codigo": "CJP08_380",
+    "piso": "3",
+    "edificioNombre": "ADALBERTO SALAS",
+    "nombreAntiguo": "CT-354",
+    "tipo": "SALA CATEDRA"
+  },
+  {
+    "codigo": "CJP08_385",
+    "piso": "3",
+    "edificioNombre": "ADALBERTO SALAS",
+    "nombreAntiguo": "CT-355",
+    "tipo": "SALA CATEDRA"
+  },
+  {
+    "codigo": "CJP08_390",
+    "piso": "3",
+    "edificioNombre": "ADALBERTO SALAS",
+    "nombreAntiguo": "CT-356 ANFIT - HIBRIDA FULL",
+    "tipo": "ANFIT - HIBRIDA FULL"
+  },
+  {
+    "codigo": "CJP08_462",
+    "piso": "",
+    "edificioNombre": "ADALBERTO SALAS",
+    "nombreAntiguo": "CT_450",
+    "tipo": "SALA CATEDRA"
+  },
+  {
+    "codigo": "CJP08_465",
+    "piso": "",
+    "edificioNombre": "ADALBERTO SALAS",
+    "nombreAntiguo": "CT_451",
+    "tipo": "SALA CATEDRA"
+  },
+  {
+    "codigo": "CJP08_470",
+    "piso": "",
+    "edificioNombre": "ADALBERTO SALAS",
+    "nombreAntiguo": "CT_452",
+    "tipo": "SALA CATEDRA"
+  },
+  {
+    "codigo": "CJP08_475",
+    "piso": "",
+    "edificioNombre": "ADALBERTO SALAS",
+    "nombreAntiguo": "CT-453 - HIBRIDA MULTIDISP",
+    "tipo": "HIBRIDA MULTIDISP"
+  },
+  {
+    "codigo": "CJP08_480",
+    "piso": "",
+    "edificioNombre": "ADALBERTO SALAS",
+    "nombreAntiguo": "CT-454",
+    "tipo": "SALA CATEDRA"
+  },
+  {
+    "codigo": "CJP08_485",
+    "piso": "",
+    "edificioNombre": "ADALBERTO SALAS",
+    "nombreAntiguo": "CT-455",
+    "tipo": "SALA CATEDRA"
+  },
+  {
+    "codigo": "CJP08_490",
+    "piso": "",
+    "edificioNombre": "ADALBERTO SALAS",
+    "nombreAntiguo": "CT-456 ANFIT",
+    "tipo": "ANFIT"
+  },
+  {
+    "codigo": "CJP10_110",
+    "piso": "1",
+    "edificioNombre": "WALDO MARCHANT",
+    "nombreAntiguo": "CT+105 ANFIT - HIBRIDA FULL",
+    "tipo": "ANFIT - HIBRIDA FULL"
+  },
+  {
+    "codigo": "CJP10_120",
+    "piso": "1",
+    "edificioNombre": "WALDO MARCHANT",
+    "nombreAntiguo": "CT+104 ANFIT",
+    "tipo": "ANFIT"
+  },
+  {
+    "codigo": "CJP10_125",
+    "piso": "1",
+    "edificioNombre": "WALDO MARCHANT",
+    "nombreAntiguo": "CT+103 ANFIT",
+    "tipo": "ANFIT"
+  },
+  {
+    "codigo": "CJP10_155",
+    "piso": "1",
+    "edificioNombre": "WALDO MARCHANT",
+    "nombreAntiguo": "CT+102",
+    "tipo": "SALA"
+  },
+  {
+    "codigo": "CJP10_165",
+    "piso": "1",
+    "edificioNombre": "WALDO MARCHANT",
+    "nombreAntiguo": "CT+101",
+    "tipo": "SALA"
+  },
+  {
+    "codigo": "CJP10_203",
+    "piso": "2",
+    "edificioNombre": "WALDO MARCHANT",
+    "nombreAntiguo": "CT+206",
+    "tipo": "SALA"
+  },
+  {
+    "codigo": "CJP10_205",
+    "piso": "2",
+    "edificioNombre": "WALDO MARCHANT",
+    "nombreAntiguo": "CT+205",
+    "tipo": "SALA"
+  },
+  {
+    "codigo": "CJP10_210",
+    "piso": "2",
+    "edificioNombre": "WALDO MARCHANT",
+    "nombreAntiguo": "CT+204",
+    "tipo": "SALA"
+  },
+  {
+    "codigo": "CJP10_225",
+    "piso": "2",
+    "edificioNombre": "WALDO MARCHANT",
+    "nombreAntiguo": "CT+_202",
+    "tipo": "SALA"
+  },
+  {
+    "codigo": "CJP10_230",
+    "piso": "2",
+    "edificioNombre": "WALDO MARCHANT",
+    "nombreAntiguo": "CT+_201",
+    "tipo": "SALA"
+  },
+  {
+    "codigo": "CJP10_305",
+    "piso": "3",
+    "edificioNombre": "WALDO MARCHANT",
+    "nombreAntiguo": "CT+_307 - HIBRIDA MULTIDISP",
+    "tipo": "HIBRIDA MULTIDISP"
+  },
+  {
+    "codigo": "CJP10_307",
+    "piso": "3",
+    "edificioNombre": "WALDO MARCHANT",
+    "nombreAntiguo": "CT+_305",
+    "tipo": "SALA"
+  },
+  {
+    "codigo": "CJP10_310",
+    "piso": "3",
+    "edificioNombre": "WALDO MARCHANT",
+    "nombreAntiguo": "CT+_306",
+    "tipo": "SALA"
+  },
+  {
+    "codigo": "CJP10_315",
+    "piso": "3",
+    "edificioNombre": "WALDO MARCHANT",
+    "nombreAntiguo": "CT+_304",
+    "tipo": "SALA"
+  },
+  {
+    "codigo": "CJP10_320",
+    "piso": "3",
+    "edificioNombre": "WALDO MARCHANT",
+    "nombreAntiguo": "CT+_303",
+    "tipo": "SALA"
+  },
+  {
+    "codigo": "CJP10_325",
+    "piso": "3",
+    "edificioNombre": "WALDO MARCHANT",
+    "nombreAntiguo": "CT+_302",
+    "tipo": "SALA"
+  },
+  {
+    "codigo": "CJP10_330",
+    "piso": "3",
+    "edificioNombre": "WALDO MARCHANT",
+    "nombreAntiguo": "CT+301 SALA BIOLOGIA - HIBRIDA MULTIDISP",
+    "tipo": "SALA BIOLOGIA - HIBRIDA MULTIDISP"
+  },
+  {
+    "codigo": "CJP10_403",
+    "piso": "4",
+    "edificioNombre": "WALDO MARCHANT",
+    "nombreAntiguo": "CT+_407",
+    "tipo": "SALA"
+  },
+  {
+    "codigo": "CJP10_405",
+    "piso": "4",
+    "edificioNombre": "WALDO MARCHANT",
+    "nombreAntiguo": "CT+_408",
+    "tipo": "SALA"
+  },
+  {
+    "codigo": "CJP10_410",
+    "piso": "4",
+    "edificioNombre": "WALDO MARCHANT",
+    "nombreAntiguo": "CT+_406",
+    "tipo": "SALA"
+  },
+  {
+    "codigo": "CJP10_415",
+    "piso": "4",
+    "edificioNombre": "WALDO MARCHANT",
+    "nombreAntiguo": "CT+_404",
+    "tipo": "SALA"
+  },
+  {
+    "codigo": "CJP10_420",
+    "piso": "4",
+    "edificioNombre": "WALDO MARCHANT",
+    "nombreAntiguo": "CT+_405",
+    "tipo": "SALA"
+  },
+  {
+    "codigo": "CJP10_425",
+    "piso": "4",
+    "edificioNombre": "WALDO MARCHANT",
+    "nombreAntiguo": "CT+_403",
+    "tipo": "SALA"
+  },
+  {
+    "codigo": "CJP10_430",
+    "piso": "4",
+    "edificioNombre": "WALDO MARCHANT",
+    "nombreAntiguo": "CT+_401",
+    "tipo": "SALA"
+  },
+  {
+    "codigo": "CJP10_435",
+    "piso": "4",
+    "edificioNombre": "WALDO MARCHANT",
+    "nombreAntiguo": "CT+_402",
+    "tipo": "SALA"
+  },
+  {
+    "codigo": "CJP12_100",
+    "piso": "1",
+    "edificioNombre": "Complejo Deportivo",
+    "nombreAntiguo": "GIM1-GIMNASIO I - HIBRIDA MULTIDISP",
+    "tipo": "GIMNASIO I - HIBRIDA MULTIDISP"
+  },
+  {
+    "codigo": "CJP12_150",
+    "piso": "1",
+    "edificioNombre": "Complejo Deportivo",
+    "nombreAntiguo": "CD-111",
+    "tipo": "SALA CATEDRA"
+  },
+  {
+    "codigo": "CJP12_155",
+    "piso": "1",
+    "edificioNombre": "Complejo Deportivo",
+    "nombreAntiguo": "CD-112 - HIBRIDA MULTIDISP",
+    "tipo": "HIBRIDA MULTIDISP"
+  },
+  {
+    "codigo": "CJP12_160",
+    "piso": "1",
+    "edificioNombre": "Complejo Deportivo",
+    "nombreAntiguo": "CD-113",
+    "tipo": "SALA CATEDRA"
+  },
+  {
+    "codigo": "CJP12_165",
+    "piso": "1",
+    "edificioNombre": "Complejo Deportivo",
+    "nombreAntiguo": "CD-114 - HIBRIDA MULTIDISP",
+    "tipo": "HIBRIDA MULTIDISP"
+  },
+  {
+    "codigo": "CJP12_180",
+    "piso": "1",
+    "edificioNombre": "Complejo Deportivo",
+    "nombreAntiguo": "GIM1_111 SALA MULTIFUNCIONAL",
+    "tipo": "SALA MULTIFUNCIONAL"
+  },
+  {
+    "codigo": "CJP12_190",
+    "piso": "1",
+    "edificioNombre": "Complejo Deportivo",
+    "nombreAntiguo": "GIM1-110 SALA MUSCULACION",
+    "tipo": "SALA MUSCULACION"
+  },
+  {
+    "codigo": "CJP12_205",
+    "piso": "2",
+    "edificioNombre": "Complejo Deportivo",
+    "nombreAntiguo": "CD-205",
+    "tipo": "SALA CATEDRA"
+  },
+  {
+    "codigo": "CJP12_210",
+    "piso": "2",
+    "edificioNombre": "Complejo Deportivo",
+    "nombreAntiguo": "CD-202",
+    "tipo": "SALA CATEDRA"
+  },
+  {
+    "codigo": "CJP12_215",
+    "piso": "2",
+    "edificioNombre": "Complejo Deportivo",
+    "nombreAntiguo": "CD-203",
+    "tipo": "SALA CATEDRA"
+  },
+  {
+    "codigo": "CJP12_220",
+    "piso": "2",
+    "edificioNombre": "Complejo Deportivo",
+    "nombreAntiguo": "CD-204",
+    "tipo": "SALA CATEDRA"
+  },
+  {
+    "codigo": "CJP12_225",
+    "piso": "2",
+    "edificioNombre": "Complejo Deportivo",
+    "nombreAntiguo": "CD-205",
+    "tipo": "SALA CATEDRA"
+  },
+  {
+    "codigo": "CJP12_244",
+    "piso": "2",
+    "edificioNombre": "Complejo Deportivo",
+    "nombreAntiguo": "CD-206 - HIBRIDA MULTIDISP",
+    "tipo": "SALA CATEDRA"
+  },
+  {
+    "codigo": "CJP12_246",
+    "piso": "2",
+    "edificioNombre": "Complejo Deportivo",
+    "nombreAntiguo": "CD-207 - HIBRIDA MULTIDISP",
+    "tipo": "SALA CATEDRA"
+  },
+  {
+    "codigo": "CJP12_250",
+    "piso": "2",
+    "edificioNombre": "Complejo Deportivo",
+    "nombreAntiguo": "CD-211 - HIBRIDA MULTIDISP",
+    "tipo": "SALA CATEDRA"
+  },
+  {
+    "codigo": "CJP12_255",
+    "piso": "2",
+    "edificioNombre": "Complejo Deportivo",
+    "nombreAntiguo": "CD-212 - HIBRIDA MULTIDISP",
+    "tipo": "SALA CATEDRA"
+  },
+  {
+    "codigo": "CJP12_260",
+    "piso": "2",
+    "edificioNombre": "Complejo Deportivo",
+    "nombreAntiguo": "CD-213 - HIBRIDA MULTIDISP",
+    "tipo": "SALA CATEDRA"
+  },
+  {
+    "codigo": "CJP12_265",
+    "piso": "2",
+    "edificioNombre": "Complejo Deportivo",
+    "nombreAntiguo": "CD-214 - HIBRIDA MULTIDISP",
+    "tipo": "SALA CATEDRA"
+  }
+]

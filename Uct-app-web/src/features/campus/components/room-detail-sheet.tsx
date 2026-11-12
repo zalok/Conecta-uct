@@ -76,7 +76,7 @@ export function RoomDetailSheet({ sala, onClose, onLocateBuilding }: RoomDetailS
                 {sala.piso.nivel}
               </span>
               <span className="text-uct-text-muted text-xs mt-0.5 block">
-                {sala.capacidad ? `${sala.capacidad} asientos` : 'Aula general'}
+                {sala.tipo ? sala.tipo : sala.capacidad ? `${sala.capacidad} asientos` : 'Aula general'}
               </span>
             </div>
           </div>

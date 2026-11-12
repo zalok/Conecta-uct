@@ -27,7 +27,7 @@ export function ClassroomSearch({
           type="text"
           value={query}
           onChange={(e) => onQueryChange(e.target.value)}
-          placeholder="Buscar sala, código o edificio (ej: S-204, CT)..."
+          placeholder="Buscar sala, código o edificio (ej: CJP10_125, Waldo Marchant)..."
           className="w-full h-12 pl-10 pr-10 rounded-xl bg-uct-card border border-uct-border text-uct-base-text placeholder:text-uct-text-muted text-sm font-sans focus:outline-none focus:ring-2 focus:ring-uct-primary focus:border-transparent transition-all shadow-sm"
         />
         {query && (

@@ -86,6 +86,7 @@ function CampusContent() {
           <div className="space-y-4">
             <CampusMapWrapper
               initialBuildingId={selectedEdificioId}
+              buildings={edificios}
               onSelectBuildingForRooms={(bldId) => {
                 setSelectedEdificioId(bldId);
                 setUserViewMode('salas');

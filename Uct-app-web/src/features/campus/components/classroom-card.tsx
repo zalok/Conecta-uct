@@ -29,6 +29,11 @@ export function ClassroomCard({ sala, onSelect }: ClassroomCardProps) {
           <span className="text-xs px-2 py-0.5 rounded-md bg-uct-primary/10 text-uct-primary font-bold">
             {sala.edificio.codigoCorto}
           </span>
+          {sala.tipo && (
+            <span className="text-xs px-2 py-0.5 rounded-md bg-uct-primary/10 text-uct-base-text font-medium">
+              {sala.tipo}
+            </span>
+          )}
           <span className="text-xs px-2 py-0.5 rounded-md bg-uct-border/40 text-uct-text-secondary font-medium flex items-center gap-1">
             <MdLayers className="size-3 text-uct-primary" />
             {sala.piso.nivel}

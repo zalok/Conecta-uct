@@ -60,5 +60,21 @@ export function academicStore(config: BackendConfig) {
       const { error } = await client.from('portal_sessions').delete().eq('token_hash', hash);
       if (error) throw new Error('Storage unavailable');
     },
+    async campusBuildings() {
+      const { data, error } = await client
+        .from('campus_buildings')
+        .select('building_id,campus_name,name,short_code,latitude,longitude,description,sector')
+        .order('building_id', { ascending: true });
+      if (error) throw new Error('Storage unavailable');
+      return data ?? [];
+    },
+    async campusRooms() {
+      const { data, error } = await client
+        .from('campus_rooms')
+        .select('room_code,building_id,floor,name,room_type,capacity,has_map')
+        .order('room_code', { ascending: true });
+      if (error) throw new Error('Storage unavailable');
+      return data ?? [];
+    },
   };
 }

@@ -22,7 +22,7 @@ const diagnosticStages = [
 ] as const;
 export type DiagnosticStage = typeof diagnosticStages[number];
 // Static route labels only: never log URL paths, IDs or query strings.
-export type ApiRoute = '/api/health' | '/api/auth/*' | '/api/*';
+export type ApiRoute = '/api/health' | '/api/auth/*' | '/api/campus' | '/api/*';
 
 export function apiError(
   status: ApiErrorStatus,
