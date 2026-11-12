@@ -54,7 +54,7 @@ function result(account: Account) {
 export const handleAuth = withApiErrors('/api/auth/*', async (request) => {
   const path = new URL(request.url).pathname;
   const routes: Record<string, string> = {
-    '/api/auth/login': 'POST', '/api/auth/session': 'GET', '/api/auth/logout': 'POST',
+    '/api/auth/login': 'POST', '/api/auth/session': 'GET', '/api/auth/malla': 'GET', '/api/auth/logout': 'POST',
   };
   const method = routes[path];
   if (!method) return apiError(404, request, '/api/auth/*');
@@ -88,10 +88,13 @@ export const handleAuth = withApiErrors('/api/auth/*', async (request) => {
       if (token) await store.revoke(hash(token));
       return finish(new Response(null, { status: 204 }), { token: '', maxAge: 0 });
     }
-    if (path === '/api/auth/session') {
+    if (method === 'GET') {
       stage = 'session_read';
       const account = token ? await store.session(hash(token)) : null;
-      return account ? finish(Response.json(result(account))) : finish(apiError(401, request, '/api/auth/*'), { token: '', maxAge: 0 });
+      if (!account) return finish(apiError(401, request, '/api/auth/*'), { token: '', maxAge: 0 });
+      if (path === '/api/auth/session') return finish(Response.json(result(account)));
+      stage = 'cache_lookup';
+      return finish(Response.json(await store.mallaPrerequisites()));
     }
     let input: Awaited<ReturnType<typeof loginInput>>;
     try { input = await loginInput(request); } catch { return finish(apiError(400, request, '/api/auth/*')); }

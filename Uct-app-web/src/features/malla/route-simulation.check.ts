@@ -3,6 +3,7 @@ import type { Requirements } from '@/types/malla';
 import { emptyState } from './planner';
 import { courseRelations, courseStatus, laterDependentCodes, nextSemestersAvailability, prerequisiteCodes } from './next-semester';
 import { getMallaData } from './malla-data';
+import { mapPrerequisites } from './malla-prerequisites';
 
 import { demoStudent } from '@/mocks/malla-student.mock';
 import { prerequisites } from '@/mocks/malla-prerequisites.mock';
@@ -44,6 +45,20 @@ assert.deepEqual(prerequisiteCodes('D', state, blocks, byMention), ['A']);
 assert.equal(courseRelations('T', state, options, blocks, byMention).some(({ code }) => code === 'D'), false);
 // La fuente de consulta no expone edición ni carga elecciones o supuestos históricos.
 const data = getMallaData();
+const row = (asig_codigo: string, asig_codigo_prerrec: string, men_codigo = 0) => ({ asig_codigo, asig_codigo_prerrec, men_codigo });
+const remote = mapPrerequisites([
+  row('INFO1184', 'INFO1120'), row('INFO1184', 'INFO1120'),
+  row('INFO1197', 'INFO1120', 1), row('INFO1197', 'INFO1120', 2),
+  row('INFO1197', 'INFO1186', 1), row('INFO1197', 'INFO1188', 2),
+]);
+assert.ok(remote);
+assert.deepEqual(remote.INFO1184, { allOf: ['INFO1120'] });
+assert.deepEqual(remote.INFO1197, {
+  throughSemester: 9, allOf: ['INFO1120'], byMention: { information: ['INFO1186'], software: ['INFO1188'] },
+});
+assert.equal(remote.INFO1165, null);
+assert.equal(mapPrerequisites([null]), null);
+assert.equal(getMallaData(undefined, undefined, remote).availability[0].courses.find(({ course }) => course.code === 'INFO1184')?.conditional, false);
 assert.deepEqual(data.state.progress, demoStudent.progress);
 assert.deepEqual(data.state.selected, []);
 assert.equal(data.state.savedPlan, null);

@@ -41,7 +41,7 @@ async function boundedBody(request: Request) {
 // Browser -> same-origin frontend handler -> fixed backend. No portal/Supabase access here.
 export async function proxyAuth(request: Request): Promise<Response> {
   const path = new URL(request.url).pathname;
-  const method = ({ "/api/auth/login": "POST", "/api/auth/session": "GET", "/api/auth/logout": "POST" } as Record<string, string>)[path];
+  const method = ({ "/api/auth/login": "POST", "/api/auth/session": "GET", "/api/auth/malla": "GET", "/api/auth/logout": "POST" } as Record<string, string>)[path];
   if (!method) return failure(request, 404);
   if (request.method !== method) return failure(request, 405, method);
   const config = authProxyConfig();

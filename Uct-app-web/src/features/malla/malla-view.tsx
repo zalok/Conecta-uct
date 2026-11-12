@@ -4,8 +4,7 @@ import { useCallback, useMemo, useRef, useState } from 'react';
 import { MdHelpOutline } from 'react-icons/md';
 import { semesters } from '@/mocks/malla.mock';
 import { demoStudent } from '@/mocks/malla-student.mock';
-import { prerequisites } from '@/mocks/malla-prerequisites.mock';
-import type { Course } from '@/types/malla';
+import type { Course, Requirements } from '@/types/malla';
 import { CourseCard } from './course-card';
 
 import { AcademicSummary } from './academic-summary';
@@ -21,8 +20,8 @@ import './malla-motion.css';
 const semesterLabel = (number: number) => `Año ${Math.ceil(number / 2)} · Semestre ${number}`;
 const initialSemester = semesters.find(({ courses }) => courses.some(({ code }) => demoStudent.progress[code] === 'taking'))?.semester ?? 1;
 
-export function MallaView() {
-  const planner = useMemo(() => getMallaData(), []);
+export function MallaView({ requirements }: { requirements: Requirements | null }) {
+  const planner = useMemo(() => getMallaData(undefined, undefined, requirements ?? undefined), [requirements]);
   const [focused, setFocused] = useState<Course | null>(null);
   const [detail, setDetail] = useState<Course | null>(null);
   const [help, setHelp] = useState(false);
@@ -34,8 +33,8 @@ export function MallaView() {
     mapRef.current = element;
     if (element) element.scrollLeft = (element.children[initialSemester - 1] as HTMLElement)?.offsetLeft ?? 0;
   }, []);
-  const relations = useMemo(() => focused ? courseRelations(focused.code, planner.state, planner.options, semesters, prerequisites) : [], [focused, planner]);
-  const required = useMemo(() => focused ? prerequisiteCodes(focused.code, planner.state, semesters, prerequisites) : [], [focused, planner]);
+  const relations = useMemo(() => focused ? courseRelations(focused.code, planner.state, planner.options, semesters, planner.requirements) : [], [focused, planner]);
+  const required = useMemo(() => focused ? prerequisiteCodes(focused.code, planner.state, semesters, planner.requirements) : [], [focused, planner]);
 
   function goToSemester(number: number) {
     const column = columns.current[number - 1];
@@ -50,6 +49,7 @@ export function MallaView() {
       <div><h1 className="font-heading text-2xl font-bold text-uct-base-text">Mi malla</h1><p className="mt-1 text-sm text-uct-text-secondary">Ingeniería Civil Informática</p><p className="mt-1 text-xs text-uct-text-secondary">Notas ficticias · apruebas desde 4.0 · máximo 7.0</p></div>
       <button type="button" onClick={() => setHelp(true)} aria-label="Cómo funciona la malla" className="grid size-11 shrink-0 place-items-center rounded-xl bg-uct-primary-light text-uct-base-text focus-visible:outline-2 focus-visible:outline-uct-primary"><MdHelpOutline aria-hidden className="size-6" /></button>
     </header>
+      {!requirements && <p role="status" className="text-sm text-uct-text-secondary">No pudimos cargar los prerrequisitos. Estás viendo datos de demostración.</p>}
       <AcademicSummary planner={planner} />
       <section aria-label="Asignaturas" className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -69,7 +69,7 @@ export function MallaView() {
         }} className="relative flex snap-x snap-mandatory gap-2 overflow-x-auto px-1 pb-4 pt-1 focus-visible:outline-2 focus-visible:outline-uct-primary sm:gap-3 [scrollbar-color:var(--uct-text-secondary)_var(--uct-bg)]">
           {semesters.map((block, index) => <section key={block.semester} ref={(element) => { columns.current[index] = element; }} aria-label={semesterLabel(block.semester)} className="w-[calc(100%-2rem)] max-w-lg shrink-0 snap-start space-y-3">
             <h3 className="font-heading text-base font-bold">{semesterLabel(block.semester)}</h3>
-            <div className="grid grid-cols-2 items-stretch gap-2 sm:gap-3">{block.courses.filter(({ code }) => belongsToMention(code, planner.state, prerequisites)).map((course) => <CourseCard key={course.code} course={course} planner={planner} onDetail={setDetail} focused={focused?.code === course.code} relation={relations.find(({ code }) => code === course.code)} prerequisite={required.includes(course.code)} dimmed={Boolean(focused && focused.code !== course.code && !required.includes(course.code) && !relations.some(({ code }) => code === course.code))} onFocus={(next) => setFocused((current) => current?.code === next.code ? null : next)} />)}</div>
+            <div className="grid grid-cols-2 items-stretch gap-2 sm:gap-3">{block.courses.filter(({ code }) => belongsToMention(code, planner.state, planner.requirements)).map((course) => <CourseCard key={course.code} course={course} planner={planner} onDetail={setDetail} focused={focused?.code === course.code} relation={relations.find(({ code }) => code === course.code)} prerequisite={required.includes(course.code)} dimmed={Boolean(focused && focused.code !== course.code && !required.includes(course.code) && !relations.some(({ code }) => code === course.code))} onFocus={(next) => setFocused((current) => current?.code === next.code ? null : next)} />)}</div>
           </section>)}
         </div>
       </section>

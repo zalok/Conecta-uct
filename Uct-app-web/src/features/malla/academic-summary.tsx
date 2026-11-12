@@ -3,7 +3,6 @@
 import { Dialog } from '@base-ui/react/dialog';
 import { MdChevronRight, MdClose, MdMenuBook } from 'react-icons/md';
 import { semesters } from '@/mocks/malla.mock';
-import { prerequisites } from '@/mocks/malla-prerequisites.mock';
 import { demoStudent } from '@/mocks/malla-student.mock';
 import { creditTotal } from './planner';
 import { belongsToMention } from './route-planner';
@@ -12,14 +11,14 @@ import { cn } from '@/lib/utils';
 import { academicLoad, academicProgress, recordSnapshot } from './academic-progress';
 
 export function AcademicSummary({ planner }: { planner: MallaData }) {
-  const courses = semesters.flatMap(({ courses }) => courses).filter(({ code }) => belongsToMention(code, planner.state, prerequisites));
+  const courses = semesters.flatMap(({ courses }) => courses).filter(({ code }) => belongsToMention(code, planner.state, planner.requirements));
   const passed = courses.filter(({ code }) => planner.state.progress[code] === 'approved').length;
   const taking = courses.filter(({ code }) => planner.state.progress[code] === 'taking');
   const credits = creditTotal(taking.map(({ code }) => code), courses);
   const stats = { passed, total: courses.length, percent: courses.length ? Math.round(passed / courses.length * 100) : 0, load: credits };
   const load = academicLoad(stats.load.total);
-  const record = recordSnapshot(demoStudent, semesters, prerequisites);
-  const estimate = academicProgress(record.state, record.options, semesters, prerequisites, record.route);
+  const record = recordSnapshot(demoStudent, semesters, planner.requirements);
+  const estimate = academicProgress(record.state, record.options, semesters, planner.requirements, record.route);
   const years = estimate.remaining / 2;
   const metrics = [
     { label: 'Avance', value: `${stats.percent}%`, detail: `${stats.passed} de ${stats.total} ramos` },
