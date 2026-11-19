@@ -1,47 +1,58 @@
 "use client";
 
-import { useSession } from "@/components/app/session-provider";
-import { currentScheduleDay, classesForDay } from "@/features/horarios/schedule";
-import { getTermGradesFromProgram } from "@/features/notas/grade-adapter";
-import type { ScheduleBlock } from "@/types/schedule";
-import { TodayAgenda } from "./components/today-agenda";
-import { UpcomingAppointment } from "./components/upcoming-appointment";
-import { ActionGrid } from "./components/action-grid";
-import { AcademicGlance } from "./components/academic-glance";
-
-function formatSantiagoDate(date = new Date()): string {
-  const formatter = new Intl.DateTimeFormat("es-CL", {
-    timeZone: "America/Santiago",
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  });
-  const formatted = formatter.format(date);
-  return formatted.charAt(0).toUpperCase() + formatted.slice(1);
-}
+import { useSyncExternalStore } from 'react';
+import { useSession } from '@/components/app/session-provider';
+import {
+  classesForDay,
+  getSantiagoClockKey,
+  parseSantiagoClockKey,
+  subscribeSantiagoClock,
+} from '@/features/horarios/schedule';
+import { getTermGradesFromProgram } from '@/features/notas/grade-adapter';
+import type { ScheduleBlock } from '@/types/schedule';
+import { AcademicGlance } from './components/academic-glance';
+import { ActionGrid } from './components/action-grid';
+import { TodayAgenda } from './components/today-agenda';
+import { UpcomingAppointment } from './components/upcoming-appointment';
 
 export function HomeView() {
   const session = useSession();
-  const fullName = session.user.fullName || session.academics.student?.fullName || "";
-  const rawFirstName = fullName.trim().split(/\s+/)[0] || "Estudiante";
-  const firstName = rawFirstName.charAt(0).toUpperCase() + rawFirstName.slice(1).toLowerCase();
+  const fullName = session.user.fullName || session.academics.student?.fullName || '';
+  const rawFirstName = fullName.trim().split(/\s+/)[0] || 'Estudiante';
+  const firstName =
+    rawFirstName.charAt(0).toUpperCase() + rawFirstName.slice(1).toLowerCase();
+
+  const clockKey = useSyncExternalStore(
+    subscribeSantiagoClock,
+    getSantiagoClockKey,
+    () => null,
+  );
+  const clock = parseSantiagoClockKey(clockKey);
 
   const program = session.academics.programs[0];
-  const todayDay = currentScheduleDay();
-  const dayClasses = program?.schedule ? classesForDay(program.schedule, todayDay) : [];
+  const schedule = program?.schedule;
+  const dayClasses =
+    schedule && clock ? classesForDay(schedule, clock.dayOfWeek) : [];
 
   const todayBlocks: ScheduleBlock[] = dayClasses.map((cls, idx) => {
-    const teacher = program?.grades
-      ?.find((g) => g.code === cls.courseCode)
-      ?.sections?.[0]?.teachers?.[0]?.name;
+    const teacher =
+      program?.grades
+        ?.find(g => g.code === cls.courseCode)
+        ?.sections?.find(sec => !cls.section || sec.section === cls.section)
+        ?.teachers?.[0]?.name ??
+      program?.grades?.find(g => g.code === cls.courseCode)?.sections?.[0]
+        ?.teachers?.[0]?.name;
 
     return {
-      id: `${cls.courseCode}-${cls.dayOfWeek}-${cls.startTime}-${idx}`,
-      type: "clase",
+      id: `${cls.courseCode}-${cls.dayOfWeek}-${cls.startTime}-${cls.section}-${cls.group}-${idx}`,
+      type: 'clase',
       courseName: cls.courseName,
       courseCode: cls.courseCode,
       room: cls.room,
+      building: cls.building || undefined,
+      campus: cls.campus || undefined,
+      section: cls.section || undefined,
+      group: cls.group || undefined,
       professor: teacher,
       startTime: cls.startTime,
       endTime: cls.endTime,
@@ -54,16 +65,21 @@ export function HomeView() {
     <div className="space-y-6">
       {/* Saludo Contextual */}
       <section className="space-y-1">
-        <p className="text-xs font-semibold text-uct-text-secondary uppercase tracking-wider">
-          {formatSantiagoDate()}
+        <p className="min-h-4 text-xs font-semibold uppercase tracking-wider text-uct-text-secondary">
+          {clock?.dateLabel ?? '\u00A0'}
         </p>
-        <h1 className="text-2xl font-bold font-heading text-uct-base-text tracking-tight">
+        <h1 className="font-heading text-2xl font-bold tracking-tight text-uct-base-text">
           Hola, {firstName} 👋
         </h1>
       </section>
 
-      {/* 1. Tu Jornada Hoy (Hero + Cronograma con deep-link a campus) */}
-      <TodayAgenda blocks={todayBlocks} />
+      {/* 1. Tu Jornada Hoy (en vivo) */}
+      <TodayAgenda
+        blocks={todayBlocks}
+        nowMinutes={clock?.nowMinutes ?? null}
+        hasSchedule={Boolean(schedule)}
+        provisional={Boolean(schedule?.provisional)}
+      />
 
       {/* 2. Cita de Atención Docente Agendada (Simulación si existe) */}
       <UpcomingAppointment />

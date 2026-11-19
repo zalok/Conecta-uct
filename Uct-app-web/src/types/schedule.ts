@@ -6,6 +6,10 @@ export interface ScheduleBlock {
   courseName: string;
   courseCode: string;
   room: string;
+  building?: string;
+  campus?: string;
+  section?: string;
+  group?: string;
   professor?: string;
   startTime: string; // Formato HH:mm
   endTime: string;   // Formato HH:mm
