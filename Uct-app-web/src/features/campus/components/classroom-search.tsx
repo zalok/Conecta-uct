@@ -1,6 +1,7 @@
 "use client";
 
 import { MdSearch, MdClose } from 'react-icons/md';
+import { cn } from '@/lib/utils';
 import type { Edificio } from '@/types/campus';
 
 interface ClassroomSearchProps {
@@ -22,36 +23,46 @@ export function ClassroomSearch({
     <div className="space-y-3">
       {/* Input de búsqueda principal */}
       <div className="relative flex items-center">
-        <MdSearch className="absolute left-3.5 size-5 text-uct-text-muted pointer-events-none" />
+        <MdSearch
+          className="absolute left-3.5 size-5 text-uct-text-secondary pointer-events-none"
+          aria-hidden="true"
+        />
         <input
           type="text"
           value={query}
           onChange={(e) => onQueryChange(e.target.value)}
+          aria-label="Buscar sala, código o edificio"
           placeholder="Buscar sala, código o edificio (ej: CJP10_125, Waldo Marchant)..."
-          className="w-full h-12 pl-10 pr-10 rounded-xl bg-uct-card border border-uct-border text-uct-base-text placeholder:text-uct-text-muted text-sm font-sans focus:outline-none focus:ring-2 focus:ring-uct-primary focus:border-transparent transition-all shadow-sm"
+          className="w-full h-12 pl-10 pr-12 rounded-xl bg-uct-card border border-uct-border text-uct-base-text placeholder:text-uct-text-secondary text-sm font-sans focus:outline-none focus:ring-2 focus:ring-uct-primary focus:border-transparent transition-all shadow-sm"
         />
         {query && (
           <button
             type="button"
             onClick={() => onQueryChange('')}
-            className="absolute right-3 p-1 rounded-lg text-uct-text-muted hover:text-uct-base-text hover:bg-uct-primary/5 transition-colors"
+            className="absolute right-0.5 size-11 rounded-xl flex items-center justify-center text-uct-text-secondary hover:text-uct-base-text hover:bg-uct-primary/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary transition-colors"
             aria-label="Limpiar búsqueda"
           >
-            <MdClose className="size-4" />
+            <MdClose className="size-4" aria-hidden="true" />
           </button>
         )}
       </div>
 
       {/* Chips de filtro por edificio */}
-      <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none text-xs">
+      <div
+        role="group"
+        aria-label="Filtrar salas por edificio"
+        className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none text-xs"
+      >
         <button
           type="button"
           onClick={() => onSelectEdificio(null)}
-          className={`px-3 py-1.5 rounded-full font-medium whitespace-nowrap transition-all ${
+          aria-pressed={selectedEdificioId === null}
+          className={cn(
+            'min-h-11 px-3.5 rounded-full font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary',
             selectedEdificioId === null
               ? 'bg-uct-primary text-white shadow-xs'
-              : 'bg-uct-card text-uct-text-secondary border border-uct-border hover:bg-uct-primary/5'
-          }`}
+              : 'bg-uct-card text-uct-base-text border border-uct-border hover:bg-uct-primary/5'
+          )}
         >
           Todos los edificios
         </button>
@@ -62,11 +73,13 @@ export function ClassroomSearch({
               key={edificio.id}
               type="button"
               onClick={() => onSelectEdificio(isSelected ? null : edificio.id)}
-              className={`px-3 py-1.5 rounded-full font-medium whitespace-nowrap transition-all ${
+              aria-pressed={isSelected}
+              className={cn(
+                'min-h-11 px-3.5 rounded-full font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary',
                 isSelected
                   ? 'bg-uct-primary text-white shadow-xs'
-                  : 'bg-uct-card text-uct-text-secondary border border-uct-border hover:bg-uct-primary/5'
-              }`}
+                  : 'bg-uct-card text-uct-base-text border border-uct-border hover:bg-uct-primary/5'
+              )}
             >
               {edificio.codigoCorto} · {edificio.nombre.split('(')[0].replace('Edificio', '').trim()}
             </button>

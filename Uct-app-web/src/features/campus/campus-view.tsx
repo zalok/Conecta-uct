@@ -1,12 +1,13 @@
 "use client";
 
 import { useSearchParams } from 'next/navigation';
-import { useState, Suspense } from 'react';
-import { MdLocationOn, MdDomain, MdSearchOff, MdMeetingRoom, MdMap } from 'react-icons/md';
+import { useEffect, useRef, useState, Suspense } from 'react';
+import { MdSearchOff, MdMeetingRoom, MdMap } from 'react-icons/md';
+import { cn } from '@/lib/utils';
 import { useCampusSearch } from './hooks/use-campus-search';
 import { ClassroomSearch } from './components/classroom-search';
 import { ClassroomCard } from './components/classroom-card';
-import { BuildingCard } from './components/building-card';
+import { BuildingDetailCard, BuildingDirectory } from './components/building-card';
 import { RoomDetailSheet } from './components/room-detail-sheet';
 import { CampusMapWrapper } from './components/campus-map-wrapper';
 
@@ -15,9 +16,11 @@ function CampusContent() {
   const salaParam = searchParams.get('sala');
   const buildingParam = searchParams.get('building');
 
-  // Mapa del Campus es la opción principal por defecto
   const [userViewMode, setUserViewMode] = useState<'salas' | 'mapa' | null>(null);
   const viewMode = userViewMode ?? (salaParam ? 'salas' : 'mapa');
+  const [isDirectoryOpen, setIsDirectoryOpen] = useState(false);
+  const [statusMessage, setStatusMessage] = useState('');
+  const mapSectionRef = useRef<HTMLDivElement | null>(null);
 
   const {
     query,
@@ -29,182 +32,230 @@ function CampusContent() {
     salas,
     totalSalas,
     edificios,
+    roomCountByBuilding,
   } = useCampusSearch(
     '',
     salaParam ? `sala-${salaParam.replace('sala-', '')}` : undefined,
     buildingParam
   );
 
+  const selectedBuilding =
+    edificios.find((edificio) => edificio.id === selectedEdificioId) ?? null;
+
+  useEffect(() => {
+    if (viewMode !== 'mapa' || !selectedBuilding) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setSelectedEdificioId(null);
+        setStatusMessage('Detalle de edificio cerrado');
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [viewMode, selectedBuilding, setSelectedEdificioId]);
+
+  const handleSelectBuildingFromMap = (buildingId: string | null) => {
+    setSelectedEdificioId(buildingId);
+    if (buildingId) {
+      const building = edificios.find((item) => item.id === buildingId);
+      setStatusMessage(
+        building
+          ? `Edificio seleccionado: ${building.codigoCorto} ${building.nombre}`
+          : 'Edificio seleccionado'
+      );
+    } else {
+      setStatusMessage('Detalle de edificio cerrado');
+    }
+  };
+
+  const handleSelectBuildingFromDirectory = (buildingId: string) => {
+    setSelectedEdificioId(buildingId);
+    setIsDirectoryOpen(false);
+    const building = edificios.find((item) => item.id === buildingId);
+    setStatusMessage(
+      building
+        ? `Edificio seleccionado: ${building.codigoCorto} ${building.nombre}`
+        : 'Edificio seleccionado'
+    );
+
+    const reducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    mapSectionRef.current?.scrollIntoView({
+      behavior: reducedMotion ? 'auto' : 'smooth',
+      block: 'nearest',
+    });
+  };
+
   return (
-    <div className="min-h-screen bg-uct-bg text-uct-base-text pb-28">
-      <div className="max-w-md mx-auto px-4 pt-4 space-y-4">
-        {/* Encabezado del Módulo */}
-        <div>
-          <div className="flex items-center gap-1.5 text-xs text-uct-primary font-bold uppercase tracking-wider mb-1">
-            <MdLocationOn className="size-4" />
-            <span>Campus San Juan Pablo II</span>
-          </div>
-          <h1 className="font-heading font-extrabold text-2xl text-uct-base-text tracking-tight">
-            Orientación en Campus
-          </h1>
-          <p className="text-xs text-uct-text-muted mt-1 leading-relaxed">
-            Localiza edificios y salas de clases en el Campus Norte de la UCT.
-          </p>
-        </div>
+    <div className="space-y-4">
+      <header className="space-y-1">
+        <h1 className="font-heading text-2xl font-bold tracking-tight text-uct-base-text">
+          Campus
+        </h1>
+        <p className="text-xs font-medium text-uct-text-secondary">
+          Mapa de edificios y buscador de salas
+        </p>
+      </header>
 
-        {/* Selector de Modo: Mapa como opción primaria */}
-        <div className="grid grid-cols-2 p-1 rounded-xl bg-uct-card border border-uct-border text-xs font-semibold">
-          <button
-            type="button"
-            onClick={() => setUserViewMode('mapa')}
-            className={`py-2 rounded-lg flex items-center justify-center gap-1.5 transition-all ${
-              viewMode === 'mapa'
-                ? 'bg-uct-primary text-white shadow-xs'
-                : 'text-uct-text-secondary hover:text-uct-base-text'
-            }`}
-          >
-            <MdMap className="size-4" />
-            <span>Mapa del Campus</span>
-          </button>
+      {/* Selector de modo M3 Expressive: Connected Button Group */}
+      <div
+        role="tablist"
+        aria-label="Vistas del campus"
+        className="grid grid-cols-2"
+      >
+        <button
+          id="campus-tab-mapa"
+          type="button"
+          role="tab"
+          aria-selected={viewMode === 'mapa'}
+          aria-controls="campus-panel-mapa"
+          onClick={() => setUserViewMode('mapa')}
+          className={cn(
+            'min-h-11 px-3 rounded-l-xl border border-uct-border flex items-center justify-center gap-1.5 text-xs font-semibold transition-colors focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary',
+            viewMode === 'mapa'
+              ? 'bg-uct-primary border-uct-primary text-white shadow-xs'
+              : 'bg-uct-card text-uct-base-text hover:bg-uct-primary/5'
+          )}
+        >
+          <MdMap className="size-4" aria-hidden="true" />
+          <span>Mapa</span>
+        </button>
 
-          <button
-            type="button"
-            onClick={() => setUserViewMode('salas')}
-            className={`py-2 rounded-lg flex items-center justify-center gap-1.5 transition-all ${
-              viewMode === 'salas'
-                ? 'bg-uct-primary text-white shadow-xs'
-                : 'text-uct-text-secondary hover:text-uct-base-text'
-            }`}
-          >
-            <MdMeetingRoom className="size-4" />
-            <span>Buscador de Salas</span>
-          </button>
-        </div>
-
-        {/* Vista Principal: Mapa Geográfico Real Leaflet */}
-        {viewMode === 'mapa' ? (
-          <div className="space-y-4">
-            <CampusMapWrapper
-              initialBuildingId={selectedEdificioId}
-              buildings={edificios}
-              onSelectBuildingForRooms={(bldId) => {
-                setSelectedEdificioId(bldId);
-                setUserViewMode('salas');
-              }}
-            />
-
-            {/* Listado de edificios georreferenciados */}
-            <div>
-              <div className="flex items-center justify-between mb-2.5 text-xs text-uct-text-secondary font-semibold uppercase tracking-wider">
-                <span>Edificios del Campus Norte</span>
-                <span className="text-uct-text-muted">{edificios.length} ubicaciones</span>
-              </div>
-
-              <div className="grid grid-cols-1 gap-2.5">
-                {edificios.map((edificio) => (
-                  <BuildingCard
-                    key={edificio.id}
-                    edificio={edificio}
-                    onFilterByBuilding={(id) => {
-                      setSelectedEdificioId(id);
-                      setUserViewMode('salas');
-                    }}
-                  />
-                ))}
-              </div>
-            </div>
-          </div>
-        ) : (
-          /* Vista Secundaria: Buscador y Catálogo de Salas */
-          <div className="space-y-5">
-            {/* Buscador de salas y filtros */}
-            <ClassroomSearch
-              query={query}
-              onQueryChange={setQuery}
-              edificios={edificios}
-              selectedEdificioId={selectedEdificioId}
-              onSelectEdificio={setSelectedEdificioId}
-            />
-
-            {/* Resultados de Salas */}
-            <div>
-              <div className="flex items-center justify-between mb-3 text-xs">
-                <span className="font-semibold text-uct-text-secondary uppercase tracking-wider">
-                  {query || selectedEdificioId ? 'Salas Encontradas' : 'Catálogo de Recintos'}
-                </span>
-                <span className="text-uct-text-muted">
-                  {salas.length} de {totalSalas} recintos
-                </span>
-              </div>
-
-              {salas.length > 0 ? (
-                <div className="space-y-2.5">
-                  {salas.map((sala) => (
-                    <ClassroomCard
-                      key={sala.id}
-                      sala={sala}
-                      onSelect={(s) => setSelectedSalaId(s.id)}
-                    />
-                  ))}
-                </div>
-              ) : (
-                /* Caso sin coincidencias */
-                <div className="p-8 rounded-xl bg-uct-card border border-uct-border text-center flex flex-col items-center gap-3">
-                  <div className="size-12 rounded-full bg-uct-primary/10 text-uct-primary flex items-center justify-center">
-                    <MdSearchOff className="size-6" />
-                  </div>
-                  <div>
-                    <h3 className="font-heading font-bold text-base text-uct-base-text">
-                      Sin coincidencias
-                    </h3>
-                    <p className="text-xs text-uct-text-muted mt-1 max-w-xs">
-                      No se encontraron recintos para &ldquo;{query}&rdquo;.
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setQuery('');
-                      setSelectedEdificioId(null);
-                    }}
-                    className="px-4 py-2 rounded-lg bg-uct-primary text-white text-xs font-semibold hover:opacity-90 active:scale-95 transition-all"
-                  >
-                    Limpiar filtros
-                  </button>
-                </div>
-              )}
-            </div>
-
-            {/* Edificios institucionales */}
-            <div>
-              <div className="flex items-center gap-1.5 mb-3 text-xs text-uct-text-secondary font-semibold uppercase tracking-wider">
-                <MdDomain className="size-4 text-uct-primary" />
-                <span>Edificios del Campus Norte</span>
-              </div>
-
-              <div className="grid grid-cols-1 gap-2.5">
-                {edificios.map((edificio) => (
-                  <BuildingCard
-                    key={edificio.id}
-                    edificio={edificio}
-                    onFilterByBuilding={(id) => {
-                      setSelectedEdificioId(id);
-                      setQuery('');
-                    }}
-                  />
-                ))}
-              </div>
-            </div>
-          </div>
-        )}
+        <button
+          id="campus-tab-salas"
+          type="button"
+          role="tab"
+          aria-selected={viewMode === 'salas'}
+          aria-controls="campus-panel-salas"
+          onClick={() => setUserViewMode('salas')}
+          className={cn(
+            'min-h-11 px-3 rounded-r-xl border border-l-0 border-uct-border flex items-center justify-center gap-1.5 text-xs font-semibold transition-colors focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary',
+            viewMode === 'salas'
+              ? 'bg-uct-primary border-uct-primary text-white shadow-xs'
+              : 'bg-uct-card text-uct-base-text hover:bg-uct-primary/5'
+          )}
+        >
+          <MdMeetingRoom className="size-4" aria-hidden="true" />
+          <span>Salas</span>
+        </button>
       </div>
 
-      {/* Sheet de Detalle de Sala (Limpio y con CTA directo al mapa) */}
+      {viewMode === 'mapa' ? (
+        <div
+          id="campus-panel-mapa"
+          role="tabpanel"
+          aria-labelledby="campus-tab-mapa"
+          className="space-y-4"
+        >
+          <p role="status" aria-live="polite" className="sr-only">
+            {statusMessage}
+          </p>
+
+          <div ref={mapSectionRef} className="space-y-3">
+            <CampusMapWrapper
+              selectedBuildingId={selectedEdificioId}
+              buildings={edificios}
+              onSelectBuilding={handleSelectBuildingFromMap}
+            />
+
+            {selectedBuilding && (
+              <BuildingDetailCard
+                edificio={selectedBuilding}
+                roomCount={roomCountByBuilding[selectedBuilding.id] ?? 0}
+                onClose={() => handleSelectBuildingFromMap(null)}
+                onViewRooms={(buildingId) => {
+                  setSelectedEdificioId(buildingId);
+                  setQuery('');
+                  setUserViewMode('salas');
+                }}
+              />
+            )}
+          </div>
+
+          <BuildingDirectory
+            edificios={edificios}
+            selectedBuildingId={selectedEdificioId}
+            roomCountByBuilding={roomCountByBuilding}
+            isOpen={isDirectoryOpen}
+            onToggleOpen={() => setIsDirectoryOpen((prev) => !prev)}
+            onSelectBuilding={handleSelectBuildingFromDirectory}
+          />
+        </div>
+      ) : (
+        <div
+          id="campus-panel-salas"
+          role="tabpanel"
+          aria-labelledby="campus-tab-salas"
+          className="space-y-5"
+        >
+          <ClassroomSearch
+            query={query}
+            onQueryChange={setQuery}
+            edificios={edificios}
+            selectedEdificioId={selectedEdificioId}
+            onSelectEdificio={setSelectedEdificioId}
+          />
+
+          <div>
+            <div className="flex items-center justify-between mb-3 text-xs">
+              <span className="font-semibold text-uct-text-secondary uppercase tracking-wider">
+                {query || selectedEdificioId ? 'Salas encontradas' : 'Catálogo de recintos'}
+              </span>
+              <span className="text-uct-text-secondary font-medium tabular-nums">
+                {salas.length} de {totalSalas} recintos
+              </span>
+            </div>
+
+            {salas.length > 0 ? (
+              <div className="space-y-2.5">
+                {salas.map((sala) => (
+                  <ClassroomCard
+                    key={sala.id}
+                    sala={sala}
+                    onSelect={(s) => setSelectedSalaId(s.id)}
+                  />
+                ))}
+              </div>
+            ) : (
+              <div className="p-8 rounded-xl bg-uct-card border border-uct-border text-center flex flex-col items-center gap-3">
+                <div className="size-12 rounded-full bg-uct-primary-light text-uct-primary flex items-center justify-center">
+                  <MdSearchOff className="size-6" aria-hidden="true" />
+                </div>
+                <div>
+                  <h2 className="font-heading font-bold text-base text-uct-base-text">
+                    Sin coincidencias
+                  </h2>
+                  <p className="text-xs text-uct-text-secondary mt-1 max-w-xs">
+                    {query
+                      ? `No se encontraron recintos para “${query}”.`
+                      : 'No se encontraron recintos para el edificio seleccionado.'}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setQuery('');
+                    setSelectedEdificioId(null);
+                  }}
+                  className="min-h-11 px-4 rounded-xl bg-uct-primary text-white text-xs font-semibold hover:opacity-90 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary transition-all"
+                >
+                  Limpiar filtros
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
       <RoomDetailSheet
         sala={salaSeleccionada}
         onClose={() => setSelectedSalaId(null)}
-        onLocateBuilding={(bldId) => {
-          setSelectedEdificioId(bldId);
+        onLocateBuilding={(buildingId) => {
+          setSelectedEdificioId(buildingId);
           setUserViewMode('mapa');
         }}
       />
@@ -214,7 +265,19 @@ function CampusContent() {
 
 export function CampusView() {
   return (
-    <Suspense fallback={<div className="p-8 text-center text-xs text-uct-text-muted">Cargando orientación en campus...</div>}>
+    <Suspense
+      fallback={
+        <div className="space-y-4">
+          <div className="h-8 w-36 rounded-lg bg-uct-primary-light/60 animate-pulse" />
+          <div className="h-11 w-full rounded-xl bg-uct-primary-light/60 animate-pulse" />
+          <div className="h-80 sm:h-96 w-full rounded-2xl bg-uct-primary-light/60 animate-pulse flex items-center justify-center">
+            <span role="status" className="text-xs font-medium text-uct-text-secondary">
+              Cargando campus…
+            </span>
+          </div>
+        </div>
+      }
+    >
       <CampusContent />
     </Suspense>
   );

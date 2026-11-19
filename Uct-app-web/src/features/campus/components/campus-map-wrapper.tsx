@@ -8,31 +8,32 @@ const CampusLeafletMap = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="w-full h-80 rounded-2xl border border-uct-border bg-uct-card flex flex-col items-center justify-center gap-2 text-uct-text-muted">
-        <div className="size-8 rounded-full border-2 border-uct-primary border-t-transparent animate-spin" />
-        <span className="text-xs font-medium">Cargando mapa interactivo de Campus Norte...</span>
+      <div className="w-full h-80 sm:h-96 rounded-2xl border border-uct-border bg-uct-primary-light/60 animate-pulse flex items-center justify-center">
+        <span role="status" className="text-xs font-medium text-uct-text-secondary">
+          Cargando mapa del campus…
+        </span>
       </div>
     ),
   }
 );
 
 interface CampusMapWrapperProps {
-  initialBuildingId?: string | null;
-  onSelectBuildingForRooms?: (buildingId: string) => void;
+  selectedBuildingId?: string | null;
+  onSelectBuilding?: (buildingId: string | null) => void;
   className?: string;
   buildings?: Edificio[];
 }
 
 export function CampusMapWrapper({
-  initialBuildingId,
-  onSelectBuildingForRooms,
+  selectedBuildingId,
+  onSelectBuilding,
   className,
   buildings,
 }: CampusMapWrapperProps) {
   return (
     <CampusLeafletMap
-      initialBuildingId={initialBuildingId}
-      onSelectBuildingForRooms={onSelectBuildingForRooms}
+      selectedBuildingId={selectedBuildingId}
+      onSelectBuilding={onSelectBuilding}
       className={className}
       buildings={buildings}
     />

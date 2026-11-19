@@ -1,47 +1,197 @@
 "use client";
 
-import { MdLocationOn, MdPlace } from 'react-icons/md';
+import {
+  MdChevronRight,
+  MdClose,
+  MdDomain,
+  MdExpandMore,
+  MdMeetingRoom,
+  MdPlace,
+} from 'react-icons/md';
+import { cn } from '@/lib/utils';
 import type { Edificio } from '@/types/campus';
 
-interface BuildingCardProps {
-  edificio: Edificio;
-  onFilterByBuilding: (edificioId: string) => void;
+function formatRoomsLabel(count: number): string {
+  return `${count} ${count === 1 ? 'sala' : 'salas'}`;
 }
 
-export function BuildingCard({ edificio, onFilterByBuilding }: BuildingCardProps) {
-  return (
-    <div className="p-4 rounded-xl bg-uct-card border border-uct-border shadow-xs hover:border-uct-primary/30 transition-all flex flex-col justify-between gap-3">
-      <div>
-        <div className="flex items-center justify-between gap-2">
-          <span className="text-xs px-2 py-0.5 rounded-md bg-uct-primary/10 text-uct-primary font-bold">
-            {edificio.codigoCorto}
-          </span>
-          <span className="text-xs text-uct-text-muted flex items-center gap-1">
-            <MdPlace className="size-3 text-uct-primary" />
-            {edificio.sector}
-          </span>
-        </div>
-        <h4 className="font-heading font-bold text-sm text-uct-base-text mt-2">
-          {edificio.nombre}
-        </h4>
-        <p className="text-xs text-uct-text-muted mt-1 leading-relaxed line-clamp-2">
-          {edificio.descripcion}
-        </p>
-      </div>
+function hasInformativeDescription(edificio: Edificio): boolean {
+  const desc = edificio.descripcion.trim().toLowerCase();
+  if (!desc) return false;
+  const sector = edificio.sector.trim().toLowerCase();
+  return desc !== `edificio en ${sector}` && desc !== `edificio en campus ${sector}`;
+}
 
-      <div className="pt-2 border-t border-uct-border flex items-center justify-between">
-        <span className="text-xs text-uct-text-muted tabular-nums">
-          {edificio.coordenadas.lat.toFixed(4)}, {edificio.coordenadas.lng.toFixed(4)}
-        </span>
+interface BuildingDetailCardProps {
+  edificio: Edificio;
+  roomCount: number;
+  onClose: () => void;
+  onViewRooms: (edificioId: string) => void;
+}
+
+export function BuildingDetailCard({
+  edificio,
+  roomCount,
+  onClose,
+  onViewRooms,
+}: BuildingDetailCardProps) {
+  const showDescription = hasInformativeDescription(edificio);
+
+  return (
+    <section
+      role="region"
+      aria-label={`Detalle de ${edificio.nombre}`}
+      className="rounded-xl bg-uct-card border border-uct-primary/30 border-l-4 border-l-uct-primary shadow-sm p-4 space-y-3"
+    >
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0 space-y-1.5">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="px-2.5 py-0.5 rounded-full bg-uct-primary-light text-uct-navy dark:text-uct-base-text text-xs font-bold tabular-nums">
+              {edificio.codigoCorto}
+            </span>
+            <span className="text-xs font-medium text-uct-text-secondary flex items-center gap-1">
+              <MdPlace className="size-3.5 text-uct-primary shrink-0" aria-hidden="true" />
+              <span>{edificio.sector}</span>
+            </span>
+          </div>
+          <h2 className="font-heading font-bold text-base text-uct-base-text leading-snug">
+            {edificio.nombre}
+          </h2>
+        </div>
+
         <button
           type="button"
-          onClick={() => onFilterByBuilding(edificio.id)}
-          className="text-xs font-semibold text-uct-primary hover:underline flex items-center gap-1"
+          onClick={onClose}
+          className="size-11 -mr-2 -mt-2 shrink-0 rounded-xl flex items-center justify-center text-uct-text-secondary hover:text-uct-base-text hover:bg-uct-primary/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary transition-colors"
+          aria-label={`Cerrar detalle de ${edificio.nombre}`}
         >
-          <MdLocationOn className="size-3.5" />
-          Ver salas
+          <MdClose className="size-5" aria-hidden="true" />
         </button>
       </div>
+
+      {showDescription && (
+        <p className="text-sm text-uct-text-secondary leading-relaxed">
+          {edificio.descripcion}
+        </p>
+      )}
+
+      <div className="pt-3 border-t border-uct-border flex items-center justify-between gap-3">
+        <span className="text-xs font-medium text-uct-text-secondary tabular-nums flex items-center gap-1.5">
+          <MdMeetingRoom className="size-4 text-uct-primary shrink-0" aria-hidden="true" />
+          <span>{roomCount > 0 ? formatRoomsLabel(roomCount) : 'Sin salas registradas'}</span>
+        </span>
+
+        <button
+          type="button"
+          onClick={() => onViewRooms(edificio.id)}
+          className="min-h-11 px-4 rounded-xl bg-uct-primary text-white text-xs font-semibold hover:opacity-90 active:scale-98 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary transition-all inline-flex items-center gap-1.5"
+        >
+          <MdMeetingRoom className="size-4" aria-hidden="true" />
+          <span>Ver salas</span>
+        </button>
+      </div>
+    </section>
+  );
+}
+
+interface BuildingDirectoryProps {
+  edificios: Edificio[];
+  selectedBuildingId: string | null;
+  roomCountByBuilding: Record<string, number>;
+  isOpen: boolean;
+  onToggleOpen: () => void;
+  onSelectBuilding: (edificioId: string) => void;
+}
+
+export function BuildingDirectory({
+  edificios,
+  selectedBuildingId,
+  roomCountByBuilding,
+  isOpen,
+  onToggleOpen,
+  onSelectBuilding,
+}: BuildingDirectoryProps) {
+  return (
+    <div className="rounded-xl bg-uct-card border border-uct-border shadow-xs overflow-hidden">
+      <button
+        type="button"
+        onClick={onToggleOpen}
+        aria-expanded={isOpen}
+        aria-controls="campus-buildings-panel"
+        className="w-full min-h-12 px-4 py-3 flex items-center justify-between gap-3 text-left hover:bg-uct-primary/5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-uct-primary transition-colors"
+      >
+        <div className="flex items-center gap-2.5 min-w-0">
+          <MdDomain className="size-5 text-uct-primary shrink-0" aria-hidden="true" />
+          <span className="font-heading font-semibold text-sm text-uct-base-text">
+            Edificios
+          </span>
+          <span className="px-2.5 py-0.5 rounded-full bg-uct-primary-light text-uct-navy dark:text-uct-base-text text-xs font-bold tabular-nums">
+            {edificios.length}
+          </span>
+        </div>
+
+        <div className="flex items-center gap-1 shrink-0 text-xs font-medium text-uct-text-secondary">
+          <span>{isOpen ? 'Ocultar' : 'Ver lista'}</span>
+          <MdExpandMore
+            className={cn(
+              'size-5 transition-transform duration-200 motion-reduce:transition-none',
+              isOpen && 'rotate-180'
+            )}
+            aria-hidden="true"
+          />
+        </div>
+      </button>
+
+      {isOpen && (
+        <ul
+          id="campus-buildings-panel"
+          className="divide-y divide-uct-border border-t border-uct-border max-h-80 overflow-y-auto"
+        >
+          {edificios.map((edificio) => {
+            const isSelected = selectedBuildingId === edificio.id;
+            const count = roomCountByBuilding[edificio.id] ?? 0;
+
+            return (
+              <li key={edificio.id}>
+                <button
+                  type="button"
+                  onClick={() => onSelectBuilding(edificio.id)}
+                  aria-pressed={isSelected}
+                  className={cn(
+                    'w-full min-h-12 px-4 py-2.5 flex items-center gap-3 text-left transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-uct-primary',
+                    isSelected ? 'bg-uct-primary/10' : 'hover:bg-uct-primary/5'
+                  )}
+                >
+                  <span
+                    className={cn(
+                      'size-9 shrink-0 rounded-lg flex items-center justify-center text-xs font-bold tabular-nums',
+                      isSelected
+                        ? 'bg-uct-primary text-white'
+                        : 'bg-uct-primary-light text-uct-navy dark:text-uct-base-text'
+                    )}
+                  >
+                    {edificio.codigoCorto}
+                  </span>
+
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-semibold text-uct-base-text truncate">
+                      {edificio.nombre}
+                    </p>
+                    <p className="text-xs text-uct-text-secondary truncate tabular-nums">
+                      {edificio.sector} · {formatRoomsLabel(count)}
+                    </p>
+                  </div>
+
+                  <MdChevronRight
+                    className="size-5 shrink-0 text-uct-text-secondary"
+                    aria-hidden="true"
+                  />
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
     </div>
   );
 }
