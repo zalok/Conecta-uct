@@ -5,27 +5,34 @@ import { useSession } from '@/components/app/session-provider';
 import { sessionProfile } from '../profile';
 import { toast } from 'sonner';
 
-const emptySubscribe = () => () => {};
+const photoChangeEvent = 'uct.profile.photo.changed';
+
+function subscribePhotos(callback: () => void) {
+  window.addEventListener('storage', callback);
+  window.addEventListener(photoChangeEvent, callback);
+  return () => {
+    window.removeEventListener('storage', callback);
+    window.removeEventListener(photoChangeEvent, callback);
+  };
+}
 
 export function useProfile() {
-  const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
   const session = useSession();
   const user = sessionProfile(session);
   const photoStorageKey = `uct.user.photo.v1.${user.id}`;
-  const [customPhoto, setCustomPhoto] = useState<string | null>(() => {
-    if (typeof window === 'undefined') return null;
+  const activePhoto = useSyncExternalStore(subscribePhotos, () => {
     try {
       return localStorage.getItem(photoStorageKey);
     } catch {
       return null;
     }
-  });
+  }, () => null);
   const [copiedField, setCopiedField] = useState<string | null>(null);
 
   const setProfilePhoto = useCallback((photoData: string) => {
     try {
       localStorage.setItem(photoStorageKey, photoData);
-      setCustomPhoto(photoData);
+      window.dispatchEvent(new Event(photoChangeEvent));
     } catch {
       toast.error('No se pudo guardar la foto. Prueba con una imagen más pequeña.');
       return false;
@@ -36,9 +43,11 @@ export function useProfile() {
   const removeProfilePhoto = useCallback(() => {
     try {
       localStorage.removeItem(photoStorageKey);
-      setCustomPhoto(null);
+      window.dispatchEvent(new Event(photoChangeEvent));
+      return true;
     } catch {
       toast.error('No se pudo quitar la foto del dispositivo.');
+      return false;
     }
   }, [photoStorageKey]);
 
@@ -50,9 +59,6 @@ export function useProfile() {
       }).catch(() => toast.error('No se pudo copiar. Revisa los permisos del navegador.'));
     }
   }, []);
-
-  // Foto efectiva (prioridad a la personalizada)
-  const activePhoto = mounted ? customPhoto : null;
 
   // Iniciales del estudiante
   const initials = 'UCT';

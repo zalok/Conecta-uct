@@ -1,12 +1,8 @@
-"use client";
-
 import Image from "next/image";
 import Link from "next/link";
-import { useSession } from './session-provider';
+import { MdSettings } from "react-icons/md";
 
 export function AppHeader() {
-  const { user } = useSession();
-
   return (
     <header className="sticky top-0 z-40 bg-uct-navy text-white pt-safe shadow-sm border-b border-white/10">
       <div className="max-w-lg mx-auto w-full px-5 py-3 flex items-center justify-between">
@@ -21,19 +17,14 @@ export function AppHeader() {
           />
         </div>
 
-        <div className="flex items-center gap-2">
-          <Link href="/login" className="inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-foreground">
-            Acceso UCT
-          </Link>
-          <Link
-            href="/perfil"
-            title={`Mi perfil · ${user.email}`}
-            aria-label="Abrir mi perfil"
-            className="size-9 rounded-full bg-white/10 border border-white/20 flex items-center justify-center text-xs font-bold text-white tracking-wider hover:bg-white/20 transition-colors"
-          >
-            UCT
-          </Link>
-        </div>
+        <Link
+          href="/configuracion"
+          aria-label="Configuración"
+          title="Configuración"
+          className="inline-flex size-11 items-center justify-center rounded-xl transition-colors hover:bg-white/10 active:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-reduce:transition-none"
+        >
+          <MdSettings aria-hidden="true" className="size-6" />
+        </Link>
       </div>
     </header>
   );

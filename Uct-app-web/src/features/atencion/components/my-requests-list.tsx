@@ -79,7 +79,7 @@ export function MyRequestsList({
             <span className="font-semibold text-uct-base-text block truncate">
               Sincronización en vivo con Google Calendar
             </span>
-            <span className="text-[11px] text-uct-text-muted block truncate">
+            <span className="text-(length:--uct-font-size-11) text-uct-text-muted block truncate">
               {lastGoogleSync
                 ? `Última verificación: ${lastGoogleSync} (auto cada 15s)`
                 : 'Verificando disponibilidad del docente...'}
@@ -202,7 +202,7 @@ export function MyRequestsList({
             )}
 
             {isPendingGoogle && (
-              <div className="p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/25 text-[11px] text-amber-900 dark:text-amber-200 flex items-start gap-2 leading-relaxed">
+              <div className="p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/25 text-(length:--uct-font-size-11) text-amber-900 dark:text-amber-200 flex items-start gap-2 leading-relaxed">
                 <MdInfoOutline className="size-4 text-amber-600 shrink-0 mt-0.5" />
                 <span>
                   Sincronizando con el Google Calendar del docente.
@@ -211,7 +211,7 @@ export function MyRequestsList({
             )}
 
             {isConfirmed && (
-              <div className="p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/25 text-[11px] text-emerald-900 dark:text-emerald-200 flex items-center gap-2 leading-relaxed">
+              <div className="p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/25 text-(length:--uct-font-size-11) text-emerald-900 dark:text-emerald-200 flex items-center gap-2 leading-relaxed">
                 <MdCheckCircle className="size-4 text-emerald-600 shrink-0" />
                 <span>
                   Bloque reservado y sincronizado automáticamente en Google

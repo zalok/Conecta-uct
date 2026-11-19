@@ -103,14 +103,14 @@ export function RequestModal({
           {/* Datos del estudiante solicitante */}
           {student && (
             <div className="p-3 rounded-xl bg-uct-bg border border-uct-border space-y-1 text-xs">
-              <span className="text-[10px] font-bold text-uct-primary uppercase tracking-wider block">
+              <span className="text-(length:--uct-font-size-10) font-bold text-uct-primary uppercase tracking-wider block">
                 Estudiante Solicitante
               </span>
               <div className="flex items-center justify-between">
                 <span className="font-semibold text-uct-base-text">{student.name}</span>
                 <span className="text-uct-text-muted tabular-nums">{student.rut}</span>
               </div>
-              <div className="text-uct-text-muted text-[11px] truncate">
+              <div className="text-uct-text-muted text-(length:--uct-font-size-11) truncate">
                 {student.program} · {student.email}
               </div>
             </div>
