@@ -126,6 +126,14 @@ export function useCampusSearch(
     );
   }, [salasEnriquecidas, selectedSalaId]);
 
+  const roomCountByBuilding = useMemo<Record<string, number>>(() => {
+    const counts: Record<string, number> = {};
+    for (const sala of salasEnriquecidas) {
+      counts[sala.edificioId] = (counts[sala.edificioId] ?? 0) + 1;
+    }
+    return counts;
+  }, [salasEnriquecidas]);
+
   return {
     query,
     setQuery,
@@ -137,5 +145,6 @@ export function useCampusSearch(
     salas: salasFiltradas,
     totalSalas: salasEnriquecidas.length,
     edificios: buildings,
+    roomCountByBuilding,
   };
 }
