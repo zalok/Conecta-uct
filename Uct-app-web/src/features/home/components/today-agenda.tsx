@@ -4,12 +4,13 @@ import {
   MdArrowForward,
   MdCheckCircleOutline,
   MdEventNote,
-  MdMeetingRoom,
   MdOpenInNew,
   MdPersonOutline,
+  MdPlace,
 } from 'react-icons/md';
 import { Chip } from '@/components/ui/chip';
 import { Skeleton } from '@/components/ui/skeleton';
+import { courseTone } from '@/features/horarios/course-palette';
 import {
   formatRelativeDuration,
   resolveLiveDayAgenda,
@@ -32,10 +33,10 @@ export function TodayAgenda({
 }: TodayAgendaProps) {
   if (nowMinutes === null) {
     return (
-      <section aria-label="Tu jornada hoy" className="space-y-3">
+      <section aria-label="Horario de hoy" className="space-y-3">
         <div className="flex items-center justify-between">
-          <h2 className="font-heading text-sm font-bold uppercase tracking-wide text-uct-base-text">
-            Tu Jornada Hoy
+          <h2 className="font-heading text-sm font-bold text-uct-base-text">
+            Horario de hoy
           </h2>
           <Link
             href="/horarios"
@@ -52,21 +53,23 @@ export function TodayAgenda({
 
   if (!hasSchedule) {
     return (
-      <section className="space-y-3 rounded-2xl border border-uct-border bg-uct-card p-6 text-center shadow-sm">
-        <MdEventNote aria-hidden="true" className="mx-auto size-8 text-uct-primary" />
+      <section className="space-y-3 rounded-2xl border border-uct-border bg-uct-card p-6 text-center shadow-xs">
+        <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-uct-bg text-uct-primary">
+          <MdEventNote aria-hidden="true" className="size-6" />
+        </div>
         <div className="space-y-1">
-          <h2 className="font-heading text-base font-bold text-uct-base-text">
-            Horario aún no disponible
+          <h2 className="font-heading text-base font-semibold text-uct-base-text">
+            Horario no disponible
           </h2>
           <p className="text-xs text-uct-text-secondary">
-            Tu sesión todavía no incluye un horario semanal cargado.
+            Aún no hay asignaturas registradas para este período.
           </p>
         </div>
         <Link
           href="/horarios"
           className="inline-flex min-h-11 items-center gap-1 text-xs font-semibold text-uct-primary hover:underline focus-visible:outline-2 focus-visible:outline-uct-primary"
         >
-          <span>Ir a Mis horarios</span>
+          <span>Ver horarios</span>
           <MdArrowForward aria-hidden="true" className="size-3.5" />
         </Link>
       </section>
@@ -77,24 +80,23 @@ export function TodayAgenda({
 
   if (agenda.status === 'empty') {
     return (
-      <section className="space-y-3 rounded-2xl border border-uct-border bg-uct-card p-6 text-center shadow-sm">
-        <MdCheckCircleOutline
-          aria-hidden="true"
-          className="mx-auto size-8 text-uct-success-text"
-        />
+      <section className="space-y-3 rounded-2xl border border-uct-border bg-uct-card p-6 text-center shadow-xs">
+        <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-uct-bg text-uct-primary">
+          <MdCheckCircleOutline aria-hidden="true" className="size-6" />
+        </div>
         <div className="space-y-1">
-          <h2 className="font-heading text-base font-bold text-uct-base-text">
-            Sin clases programadas para hoy
+          <h2 className="font-heading text-base font-semibold text-uct-base-text">
+            Sin clases programadas hoy
           </h2>
           <p className="text-xs text-uct-text-secondary">
-            ¡Aprovecha el día para estudiar o descansar!
+            No tienes bloques académicos registrados para esta jornada.
           </p>
         </div>
         <Link
           href="/horarios"
           className="inline-flex min-h-11 items-center gap-1 text-xs font-semibold text-uct-primary hover:underline focus-visible:outline-2 focus-visible:outline-uct-primary"
         >
-          <span>Consultar horario semanal completo</span>
+          <span>Ver horario semanal</span>
           <MdArrowForward aria-hidden="true" className="size-3.5" />
         </Link>
       </section>
@@ -105,18 +107,17 @@ export function TodayAgenda({
     return (
       <section className="space-y-3">
         <AgendaSectionHeader count={blocks.length} />
-        <div className="space-y-4 rounded-2xl border border-uct-border bg-uct-card p-5 shadow-sm">
-          <div className="flex items-start gap-3">
-            <MdCheckCircleOutline
-              aria-hidden="true"
-              className="mt-0.5 size-6 shrink-0 text-uct-success-text"
-            />
+        <div className="space-y-4 rounded-2xl border border-uct-border bg-uct-card p-5 shadow-xs">
+          <div className="flex items-center gap-3">
+            <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-uct-bg text-uct-success-text">
+              <MdCheckCircleOutline aria-hidden="true" className="size-5" />
+            </div>
             <div className="space-y-0.5">
-              <h3 className="font-heading text-base font-bold text-uct-base-text">
-                Jornada de hoy finalizada
+              <h3 className="font-heading text-sm font-bold text-uct-base-text">
+                Jornada finalizada
               </h3>
               <p className="text-xs text-uct-text-secondary">
-                Ya terminaron tus bloques programados para hoy.
+                Completaste tus clases de hoy.
               </p>
             </div>
           </div>
@@ -134,6 +135,7 @@ export function TodayAgenda({
     isLive ? 'until-end' : 'until-start',
   );
   const room = activeBlock.room.trim();
+  const tone = courseTone(activeBlock.courseCode);
   const metaParts = [
     activeBlock.courseCode,
     activeBlock.section && `Sección ${activeBlock.section}`,
@@ -144,105 +146,87 @@ export function TodayAgenda({
     <section className="space-y-3">
       <AgendaSectionHeader count={blocks.length} />
 
-      <div
-        className={cn(
-          'space-y-4 rounded-2xl border border-uct-border bg-uct-card p-5 shadow-sm',
-          isLive && 'border-l-4 border-l-uct-accent',
-        )}
-      >
-        <div className="space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="relative overflow-hidden rounded-2xl border border-uct-border bg-uct-card p-5 shadow-xs transition-shadow hover:shadow-sm space-y-3.5">
+        {/* Franja de acento lateral idéntica a la paleta del calendario */}
+        <span
+          aria-hidden="true"
+          className={cn('absolute inset-y-0 left-0 w-1.5', tone.accent)}
+        />
+
+        {/* Estado en vivo / tiempo relativo */}
+        <div className="flex flex-wrap items-center justify-between gap-2 pl-1">
+          <span
+            className={cn(
+              'flex items-center gap-1.5 text-xs font-semibold',
+              isLive ? 'text-uct-accent-text' : 'text-uct-primary',
+            )}
+          >
             <span
+              aria-hidden="true"
               className={cn(
-                'flex items-center gap-1.5 text-xs font-semibold',
-                isLive ? 'text-uct-accent-text' : 'text-uct-primary',
+                'size-2 rounded-full',
+                isLive ? 'animate-pulse bg-uct-accent' : 'bg-uct-primary',
               )}
-            >
-              <span
-                aria-hidden="true"
-                className={cn(
-                  'size-2 rounded-full',
-                  isLive ? 'animate-pulse bg-uct-accent' : 'bg-uct-primary',
-                )}
-              />
-              {isLive ? 'En curso' : 'Próxima clase'}
-            </span>
+            />
+            {isLive ? 'En curso' : 'Próxima clase'}
+          </span>
 
-            <div className="flex items-center gap-1.5">
-              {provisional && <Chip variant="default">Provisional</Chip>}
-              <Chip variant={isLive ? 'gold' : 'blue'}>{badgeText}</Chip>
-            </div>
+          <div className="flex items-center gap-1.5">
+            {provisional && <Chip variant="gold">Provisional</Chip>}
+            <Chip variant={isLive ? 'gold' : 'blue'}>{badgeText}</Chip>
           </div>
+        </div>
 
-          <div>
-            <h3 className="font-heading text-lg font-bold tracking-tight text-uct-base-text">
-              {activeBlock.courseName}
-            </h3>
-            <p className="mt-0.5 text-xs text-uct-text-secondary">
-              {metaParts.join(' · ')}
-            </p>
-          </div>
+        {/* Asignatura y código */}
+        <div className="pl-1">
+          <h3 className="font-heading text-lg font-bold tracking-tight text-uct-base-text">
+            {activeBlock.courseName}
+          </h3>
+          <p className="mt-0.5 text-xs font-medium text-uct-text-secondary">
+            {metaParts.join(' · ')}
+          </p>
+        </div>
 
-          <div className="grid grid-cols-2 gap-3 border-t border-uct-border pt-2.5">
-            <div className="flex items-start gap-2">
+        {/* Fila de metadatos: Horario, Sala y Docente */}
+        <div className="space-y-2 border-t border-uct-border pt-3 pl-1">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
+            {/* Horario */}
+            <div className="flex items-center gap-1.5 font-semibold text-uct-base-text tabular-nums">
               <MdAccessTime
                 aria-hidden="true"
-                className="mt-0.5 size-4 shrink-0 text-uct-text-secondary"
+                className="size-4 shrink-0 text-uct-primary"
               />
-              <div>
-                <p className="text-xs uppercase text-uct-text-muted">Horario</p>
-                <p className="text-xs font-semibold tabular-nums text-uct-base-text">
-                  {activeBlock.startTime} – {activeBlock.endTime}
-                </p>
-              </div>
+              <span>
+                {activeBlock.startTime} – {activeBlock.endTime}
+              </span>
             </div>
 
+            {/* Sala con enlace a Campus */}
             {room ? (
               <Link
                 href={`/campus?sala=${encodeURIComponent(room.toLowerCase())}`}
-                className="-m-1 flex items-start gap-2 rounded-lg p-1 transition-colors hover:bg-uct-primary/5 focus-visible:outline-2 focus-visible:outline-uct-primary"
-                title="Localizar sala en Campus"
+                className="inline-flex min-h-8 items-center gap-1 rounded-md px-1.5 py-0.5 font-semibold text-uct-primary hover:bg-uct-primary/10 hover:underline focus-visible:outline-2 focus-visible:outline-uct-primary"
+                title="Ver sala en Campus"
               >
-                <MdMeetingRoom
-                  aria-hidden="true"
-                  className="mt-0.5 size-4 shrink-0 text-uct-primary"
-                />
-                <div className="min-w-0">
-                  <p className="text-xs uppercase text-uct-text-muted">Ubicación</p>
-                  <p className="flex items-center gap-1 text-xs font-semibold text-uct-primary hover:underline">
-                    <span className="truncate">Sala {room}</span>
-                    <MdOpenInNew aria-hidden="true" className="size-3 shrink-0" />
-                  </p>
-                  {activeBlock.building && (
-                    <p className="truncate text-xs text-uct-text-secondary">
-                      {activeBlock.building}
-                    </p>
-                  )}
-                </div>
+                <MdPlace aria-hidden="true" className="size-4 shrink-0 text-uct-primary" />
+                <span>Sala {room}</span>
+                {activeBlock.building && (
+                  <span className="font-normal text-uct-text-secondary">
+                    · {activeBlock.building}
+                  </span>
+                )}
+                <MdOpenInNew aria-hidden="true" className="size-3 opacity-70" />
               </Link>
             ) : (
-              <div className="flex items-start gap-2">
-                <MdMeetingRoom
-                  aria-hidden="true"
-                  className="mt-0.5 size-4 shrink-0 text-uct-text-secondary"
-                />
-                <div className="min-w-0">
-                  <p className="text-xs uppercase text-uct-text-muted">Ubicación</p>
-                  <p className="text-xs font-medium text-uct-text-secondary">
-                    Sala no informada
-                  </p>
-                  {activeBlock.building && (
-                    <p className="truncate text-xs text-uct-text-secondary">
-                      {activeBlock.building}
-                    </p>
-                  )}
-                </div>
+              <div className="flex items-center gap-1 text-uct-text-muted">
+                <MdPlace aria-hidden="true" className="size-4 shrink-0" />
+                <span>Sala no informada</span>
               </div>
             )}
           </div>
 
           {activeBlock.professor && (
-            <div className="flex items-center gap-2 text-xs text-uct-text-secondary">
+            <div className="flex items-center gap-1.5 text-xs text-uct-text-secondary">
               <MdPersonOutline
                 aria-hidden="true"
                 className="size-4 shrink-0 text-uct-text-muted"
@@ -257,20 +241,26 @@ export function TodayAgenda({
           )}
         </div>
 
+        {/* Más tarde hoy */}
         {agenda.upcomingBlocks.length > 0 && (
-          <div className="space-y-2.5 border-t border-uct-border pt-3">
-            <p className="text-xs font-bold uppercase tracking-wider text-uct-text-secondary">
+          <div className="space-y-2 border-t border-uct-border pt-3 pl-1">
+            <p className="text-xs font-semibold uppercase tracking-wider text-uct-text-secondary">
               Más tarde hoy
             </p>
             <div className="space-y-2">
               {agenda.upcomingBlocks.map(block => {
+                const blockTone = courseTone(block.courseCode);
                 const blockRoom = block.room.trim();
                 return (
                   <div
                     key={block.id}
-                    className="flex items-center justify-between gap-2 rounded-xl border border-uct-border/60 bg-uct-bg/80 p-2.5 text-xs"
+                    className="flex items-center justify-between gap-2.5 rounded-xl border border-uct-border bg-uct-bg/70 p-2.5 text-xs"
                   >
-                    <div className="flex min-w-0 items-center gap-2.5">
+                    <div className="flex min-w-0 items-center gap-2">
+                      <span
+                        aria-hidden="true"
+                        className={cn('size-2 shrink-0 rounded-full', blockTone.accent)}
+                      />
                       <span className="shrink-0 font-semibold tabular-nums text-uct-text-secondary">
                         {block.startTime}
                       </span>
@@ -281,9 +271,9 @@ export function TodayAgenda({
                     {blockRoom ? (
                       <Link
                         href={`/campus?sala=${encodeURIComponent(blockRoom.toLowerCase())}`}
-                        className="-my-1 inline-flex min-h-9 shrink-0 items-center rounded-md px-1.5 font-medium text-uct-primary hover:underline focus-visible:outline-2 focus-visible:outline-uct-primary"
+                        className="inline-flex min-h-8 shrink-0 items-center rounded-md px-1.5 font-medium text-uct-primary hover:bg-uct-primary/10 hover:underline focus-visible:outline-2 focus-visible:outline-uct-primary"
                       >
-                        {blockRoom}
+                        Sala {blockRoom}
                       </Link>
                     ) : (
                       <span className="shrink-0 text-uct-text-muted">Sin sala</span>
@@ -295,8 +285,9 @@ export function TodayAgenda({
           </div>
         )}
 
+        {/* Clases anteriores colapsables */}
         {agenda.completedBlocks.length > 0 && (
-          <details className="border-t border-uct-border pt-2">
+          <details className="border-t border-uct-border pt-2 pl-1">
             <summary className="flex min-h-11 cursor-pointer items-center text-xs font-semibold text-uct-text-secondary hover:text-uct-base-text focus-visible:outline-2 focus-visible:outline-uct-primary">
               Clases anteriores ({agenda.completedBlocks.length})
             </summary>
@@ -314,8 +305,8 @@ function AgendaSectionHeader({ count }: { count: number }) {
   return (
     <div className="flex items-center justify-between gap-2">
       <div className="flex items-center gap-2">
-        <h2 className="font-heading text-sm font-bold uppercase tracking-wide text-uct-base-text">
-          Tu Jornada Hoy
+        <h2 className="font-heading text-sm font-bold text-uct-base-text">
+          Horario de hoy
         </h2>
         <Chip variant="blue">
           {count} {count === 1 ? 'clase' : 'clases'}
@@ -337,12 +328,17 @@ function CompletedBlocksList({ blocks }: { blocks: ScheduleBlock[] }) {
     <ul className="space-y-1.5">
       {blocks.map(block => {
         const room = block.room.trim();
+        const blockTone = courseTone(block.courseCode);
         return (
           <li
             key={block.id}
             className="flex items-center justify-between gap-2 rounded-lg bg-uct-bg/60 px-2.5 py-2 text-xs text-uct-text-secondary"
           >
             <div className="flex min-w-0 items-center gap-2">
+              <span
+                aria-hidden="true"
+                className={cn('size-1.5 shrink-0 rounded-full', blockTone.accent)}
+              />
               <span className="shrink-0 tabular-nums">
                 {block.startTime}–{block.endTime}
               </span>
