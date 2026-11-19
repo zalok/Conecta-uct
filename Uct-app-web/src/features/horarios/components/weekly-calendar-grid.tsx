@@ -47,7 +47,7 @@ export function WeeklyCalendarGrid({
       className="horarios-surface overflow-hidden rounded-2xl border border-uct-border bg-uct-card shadow-sm"
     >
       <div className="overflow-x-auto">
-        <div className={cn('min-w-0', days.length >= 7 && 'min-w-92')}>
+        <div className={cn('min-w-0', days.length >= 6 && 'min-w-[480px] sm:min-w-0')}>
           {/* Cabecera fija de días */}
           <div className="flex border-b border-uct-border bg-uct-bg/60">
             <div

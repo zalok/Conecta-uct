@@ -142,11 +142,8 @@ export function classesForDay(schedule: WeeklySchedule, day: number): WeeklySche
 }
 
 export function visibleWeekdays(schedule: WeeklySchedule): WeekdayItem[] {
-  const hasSaturday = schedule.classes.some(block => block.dayOfWeek === 6);
   const hasSunday = schedule.classes.some(block => block.dayOfWeek === 7);
-  return WEEKDAYS.filter(
-    day => day.value <= 5 || (day.value === 6 && hasSaturday) || (day.value === 7 && hasSunday),
-  );
+  return WEEKDAYS.filter(day => day.value <= 6 || (day.value === 7 && hasSunday));
 }
 
 export function scheduleHourBounds(schedule: WeeklySchedule): { startHour: number; endHour: number } {

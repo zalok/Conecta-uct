@@ -63,17 +63,18 @@ assert.deepEqual(classesForDay(schedule, 7), []);
 // visibleWeekdays
 assert.deepEqual(
   visibleWeekdays({ ...schedule, classes: [block] }).map(d => d.value),
-  [1, 2, 3, 4, 5],
-  'Mostrar solo Lun–Vie cuando no hay clases en fin de semana',
+  [1, 2, 3, 4, 5, 6],
+  'Incluir siempre Lun–Sáb por defecto aunque sábado no tenga clases',
 );
 assert.deepEqual(
   visibleWeekdays(schedule).map(d => d.value),
   [1, 2, 3, 4, 5, 6],
-  'Incluir Sábado cuando tiene clases y omitir Domingo vacío',
+  'Incluir Lun–Sáb y omitir Domingo vacío',
 );
 assert.deepEqual(
   visibleWeekdays({ ...schedule, classes: [...schedule.classes, { ...block, dayOfWeek: 7 }] }).map(d => d.value),
   [1, 2, 3, 4, 5, 6, 7],
+  'Incluir Domingo solo cuando tiene clases',
 );
 
 // scheduleHourBounds
