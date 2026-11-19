@@ -153,7 +153,7 @@ export function ClassDetailDialog({
               {room && (
                 <Link
                   href={`/campus?sala=${encodeURIComponent(room.toLowerCase())}`}
-                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-uct-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-uct-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary"
+                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-uct-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-uct-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary"
                 >
                   <MdMap aria-hidden="true" className="size-4" />
                   <span>Ver sala en el mapa</span>
