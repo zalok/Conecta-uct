@@ -1,13 +1,12 @@
 "use client";
 
 import { useState, useSyncExternalStore } from 'react';
-import { MdEventNote, MdShare } from 'react-icons/md';
+import { MdEventNote } from 'react-icons/md';
 import { useSession } from '@/components/app/session-provider';
-import { Button } from '@/components/ui/button';
 import { Chip } from '@/components/ui/chip';
 import type { WeeklyScheduleClass } from '@/types/schedule';
 import { ClassDetailDialog } from './components/class-detail-dialog';
-import { ShareScheduleDialog } from './components/share-schedule-dialog';
+import { ScheduleSpeedDial } from './components/schedule-speed-dial';
 import { WeeklyCalendarGrid } from './components/weekly-calendar-grid';
 import {
   getSantiagoClockKey,
@@ -19,7 +18,6 @@ export function HorariosView() {
   const { academics, syncedAt } = useSession();
   const [registration, setRegistration] = useState('');
   const [selectedClass, setSelectedClass] = useState<WeeklyScheduleClass | null>(null);
-  const [shareOpen, setShareOpen] = useState(false);
 
   const clockKey = useSyncExternalStore(
     subscribeSantiagoClock,
@@ -67,7 +65,6 @@ export function HorariosView() {
               value={program?.registration}
               onChange={event => {
                 setSelectedClass(null);
-                setShareOpen(false);
                 setRegistration(event.target.value);
               }}
               className="min-h-9 rounded-lg border border-uct-border bg-uct-card px-2.5 text-xs font-medium text-uct-base-text focus-visible:outline-2 focus-visible:outline-uct-primary"
@@ -135,20 +132,6 @@ export function HorariosView() {
         </footer>
       )}
 
-      {/* Botón flotante (FAB) para compartir abajo a la derecha */}
-      {schedule && schedule.classes.length > 0 && (
-        <Button
-          type="button"
-          size="icon"
-          onClick={() => setShareOpen(true)}
-          aria-label="Compartir horario semanal"
-          title="Compartir horario semanal"
-          className="fixed bottom-[calc(6.25rem+var(--uct-tab-bar-extra-height)+env(safe-area-inset-bottom))] right-5 z-30 size-12 rounded-full bg-uct-primary text-primary-foreground shadow-lg transition-transform hover:scale-105 hover:bg-uct-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary active:scale-95 sm:right-8 sm:size-14"
-        >
-          <MdShare aria-hidden="true" className="size-5 sm:size-6" />
-        </Button>
-      )}
-
       <ClassDetailDialog
         block={selectedClass}
         teacher={selectedTeacher}
@@ -156,10 +139,9 @@ export function HorariosView() {
         onClose={() => setSelectedClass(null)}
       />
 
+      {/* Speed Dial FAB para compartir abajo a la derecha */}
       {schedule && schedule.classes.length > 0 && (
-        <ShareScheduleDialog
-          open={shareOpen}
-          onOpenChange={setShareOpen}
+        <ScheduleSpeedDial
           schedule={schedule}
           programName={program?.name}
         />
