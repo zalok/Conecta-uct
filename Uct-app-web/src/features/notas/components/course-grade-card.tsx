@@ -30,7 +30,7 @@ export function CourseGradeCard({ course }: CourseGradeCardProps) {
               {course.courseCode}
             </span>
             {course.section && (
-              <span className="text-[11px] text-uct-text-muted">
+              <span className="text-(length:--uct-font-size-11) text-uct-text-muted">
                 · Sec. {course.section}
               </span>
             )}
@@ -42,7 +42,7 @@ export function CourseGradeCard({ course }: CourseGradeCardProps) {
                     ? "danger"
                     : "blue"
               }
-              className="text-[10px] py-0"
+              className="text-(length:--uct-font-size-10) py-0"
             >
               {course.status === "aprobado"
                 ? "Aprobado"
@@ -70,7 +70,7 @@ export function CourseGradeCard({ course }: CourseGradeCardProps) {
                 <MdCheckCircleOutline className="w-3.5 h-3.5 text-uct-success-text shrink-0" />
                 <span className="tabular-nums">{course.currentAttendance}% asist.</span>
                 {course.totalClasses ? (
-                  <span className="text-uct-text-muted text-[11px]">
+                  <span className="text-uct-text-muted text-(length:--uct-font-size-11)">
                     ({course.attendedClasses}/{course.totalClasses})
                   </span>
                 ) : null}
@@ -82,7 +82,7 @@ export function CourseGradeCard({ course }: CourseGradeCardProps) {
         {/* Promedio del Curso + Flecha */}
         <div className="flex items-center gap-3 shrink-0 self-center">
           <div className="text-right">
-            <span className="block text-[10px] text-uct-text-muted uppercase tracking-wider">
+            <span className="block text-(length:--uct-font-size-10) text-uct-text-muted uppercase tracking-wider">
               Nota
             </span>
             <span
@@ -106,7 +106,7 @@ export function CourseGradeCard({ course }: CourseGradeCardProps) {
       {/* Detalle de Evaluaciones desplegable */}
       {isOpen && (
         <div className="px-4 pb-4 pt-1 border-t border-uct-border/60 space-y-2">
-          <p className="text-[11px] font-bold text-uct-text-secondary uppercase tracking-wider pt-2">
+          <p className="text-(length:--uct-font-size-11) font-bold text-uct-text-secondary uppercase tracking-wider pt-2">
             Desglose de Calificaciones
           </p>
 
@@ -129,13 +129,13 @@ export function CourseGradeCard({ course }: CourseGradeCardProps) {
                           {ev.description || ev.type || `Evaluación ${idx + 1}`}
                         </span>
                         {ev.type && ev.description !== ev.type && (
-                          <span className="text-[10px] text-uct-text-muted uppercase">
+                          <span className="text-(length:--uct-font-size-10) text-uct-text-muted uppercase">
                             · {ev.type}
                           </span>
                         )}
                       </div>
                       {ev.date && (
-                        <div className="flex items-center gap-1 text-[11px] text-uct-text-muted">
+                        <div className="flex items-center gap-1 text-(length:--uct-font-size-11) text-uct-text-muted">
                           <MdDateRange className="w-3 h-3 shrink-0" />
                           <span>{ev.date}</span>
                         </div>
@@ -144,7 +144,7 @@ export function CourseGradeCard({ course }: CourseGradeCardProps) {
 
                     <div className="flex items-center gap-2.5 shrink-0">
                       {ev.percentage ? (
-                        <Chip variant="gold" className="text-[10px] px-1.5 py-0 font-mono">
+                        <Chip variant="gold" className="text-(length:--uct-font-size-10) px-1.5 py-0 font-mono">
                           {ev.percentage}%
                         </Chip>
                       ) : null}

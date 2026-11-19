@@ -28,10 +28,10 @@ export function TabBar() {
   return (
     <nav
       aria-label="Navegación principal"
-      className="fixed bottom-[calc(1.5rem+env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 w-11/12 max-w-md h-16 rounded-3xl bg-uct-card border border-uct-border shadow-md px-2 grid grid-cols-5 items-center z-40 select-none"
+      className="fixed bottom-[calc(1.5rem+env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 w-11/12 max-w-md h-[calc(4rem+var(--uct-tab-bar-extra-height))] rounded-3xl bg-uct-card border border-uct-border shadow-md p-2 grid grid-cols-5 items-center z-40 select-none"
     >
       {activeIndex >= 0 && (
-        <div aria-hidden="true" className="pointer-events-none absolute inset-x-2 top-1/2 h-12 -translate-y-1/2">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-2">
           <motion.div
             initial={false}
             animate={{ x: `${activeIndex * 100}%` }}
@@ -51,17 +51,17 @@ export function TabBar() {
             prefetch
             aria-current={isActive ? 'page' : undefined}
             className={cn(
-              "relative h-12 flex flex-col items-center justify-center rounded-2xl transition-colors cursor-pointer active:scale-95 duration-100",
+              "relative h-full min-w-0 flex flex-col items-center justify-center rounded-2xl transition-colors cursor-pointer active:scale-95 duration-100",
               isActive
                 ? "text-white"
                 : "text-uct-text-secondary hover:text-uct-base-text"
             )}
           >
-            <span className="relative z-10 flex flex-col items-center">
+            <span className="relative z-10 flex w-full flex-col items-center">
               <Icon className="w-5 h-5" />
               <span
                 className={cn(
-                  "text-xs mt-0.5 tracking-tight",
+                  "px-0.5 text-center text-xs mt-0.5 leading-tight tracking-tight wrap-anywhere",
                   isActive ? "font-bold text-white" : "font-semibold text-uct-text-secondary"
                 )}
               >

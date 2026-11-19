@@ -68,7 +68,6 @@ export function HomeView() {
       {/* 2. Cita de Atención Docente Agendada (Simulación si existe) */}
       <UpcomingAppointment />
 
-      {/* 3. Servicios Frecuentes (Buscar Sala, Atención, Malla, Pagos) */}
       <ActionGrid />
 
       {/* 4. Salud Académica Consolidada */}

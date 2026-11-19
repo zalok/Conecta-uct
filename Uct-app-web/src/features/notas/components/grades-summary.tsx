@@ -49,7 +49,7 @@ export function GradesSummary({ termGrades, courses }: GradesSummaryProps) {
               <span className={`block text-xs font-bold ${average !== undefined && average < 4.0 ? 'text-uct-danger-text' : 'text-uct-success-text'}`}>
                 {statusLabel}
               </span>
-              <span className="block text-[11px] text-uct-text-muted">
+              <span className="block text-(length:--uct-font-size-11) text-uct-text-muted">
                 Promedio ponderado semestral
               </span>
             </div>
@@ -67,36 +67,36 @@ export function GradesSummary({ termGrades, courses }: GradesSummaryProps) {
         <div className="p-2.5 rounded-xl bg-uct-bg/60 border border-uct-border/50">
           <div className="flex items-center justify-center gap-1 text-uct-text-muted mb-0.5">
             <MdOutlineClass className="w-3.5 h-3.5 text-uct-primary" />
-            <span className="text-[10px] font-semibold uppercase tracking-wider">Ramos</span>
+            <span className="text-(length:--uct-font-size-10) font-semibold uppercase tracking-wider">Ramos</span>
           </div>
           <span className="text-base font-bold tabular-nums text-uct-base-text font-heading">
             {courses.length}
           </span>
-          <span className="block text-[10px] text-uct-text-muted">inscritos</span>
+          <span className="block text-(length:--uct-font-size-10) text-uct-text-muted">inscritos</span>
         </div>
 
         {/* Asistencia */}
         <div className="p-2.5 rounded-xl bg-uct-bg/60 border border-uct-border/50">
           <div className="flex items-center justify-center gap-1 text-uct-text-muted mb-0.5">
             <MdCheckCircleOutline className="w-3.5 h-3.5 text-uct-success-text" />
-            <span className="text-[10px] font-semibold uppercase tracking-wider">Asistencia</span>
+            <span className="text-(length:--uct-font-size-10) font-semibold uppercase tracking-wider">Asistencia</span>
           </div>
           <span className="text-base font-bold tabular-nums text-uct-base-text font-heading">
             {avgAttendance !== undefined ? `${avgAttendance}%` : "—"}
           </span>
-          <span className="block text-[10px] text-uct-text-muted">global</span>
+          <span className="block text-(length:--uct-font-size-10) text-uct-text-muted">global</span>
         </div>
 
         {/* Evaluaciones */}
         <div className="p-2.5 rounded-xl bg-uct-bg/60 border border-uct-border/50">
           <div className="flex items-center justify-center gap-1 text-uct-text-muted mb-0.5">
             <MdAssignmentTurnedIn className="w-3.5 h-3.5 text-uct-accent-text" />
-            <span className="text-[10px] font-semibold uppercase tracking-wider">Avance</span>
+            <span className="text-(length:--uct-font-size-10) font-semibold uppercase tracking-wider">Avance</span>
           </div>
           <span className="text-base font-bold tabular-nums text-uct-base-text font-heading">
             {gradedEvaluations}/{totalEvaluations}
           </span>
-          <span className="block text-[10px] text-uct-text-muted">evaluaciones</span>
+          <span className="block text-(length:--uct-font-size-10) text-uct-text-muted">evaluaciones</span>
         </div>
       </div>
     </section>

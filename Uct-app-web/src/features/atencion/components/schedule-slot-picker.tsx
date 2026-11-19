@@ -158,7 +158,7 @@ export function ScheduleSlotPicker({
           <MdArrowBack className="size-4" />
           <span>Volver a búsqueda</span>
         </button>
-        <span className="text-[11px] font-semibold text-uct-primary bg-uct-primary/10 px-2 py-0.5 rounded-full">
+        <span className="text-(length:--uct-font-size-11) font-semibold text-uct-primary bg-uct-primary/10 px-2 py-0.5 rounded-full">
           Paso 1 de 2: Elegir Bloque
         </span>
       </div>
@@ -174,7 +174,7 @@ export function ScheduleSlotPicker({
               {docente.nombre}
             </h3>
             {docente.googleCalendarUrl && (
-              <span className="text-[10px] font-semibold px-1.5 py-0.2 rounded-md bg-blue-500/10 text-blue-700 dark:text-blue-300 flex items-center gap-1 shrink-0">
+              <span className="text-(length:--uct-font-size-10) font-semibold px-1.5 py-0.2 rounded-md bg-blue-500/10 text-blue-700 dark:text-blue-300 flex items-center gap-1 shrink-0">
                 <MdCalendarMonth className="size-3" />
                 Google Calendar
               </span>
@@ -189,10 +189,10 @@ export function ScheduleSlotPicker({
       {/* Selector de Fechas Horizontal (Pills) */}
       <div className="space-y-2">
         <div className="flex items-center justify-between text-xs">
-          <span className="font-bold text-uct-text-secondary uppercase tracking-wider text-[11px]">
+          <span className="font-bold text-uct-text-secondary uppercase tracking-wider text-(length:--uct-font-size-11)">
             1. Selecciona la Fecha
           </span>
-          <span className="text-uct-text-muted text-[11px]">
+          <span className="text-uct-text-muted text-(length:--uct-font-size-11)">
             {fechasDisponibles.length} {fechasDisponibles.length === 1 ? 'día disponible' : 'días disponibles'}
           </span>
         </div>
@@ -220,7 +220,7 @@ export function ScheduleSlotPicker({
                   {fecha}
                 </span>
                 <span
-                  className={`text-[10px] font-medium mt-0.5 ${
+                  className={`text-(length:--uct-font-size-10) font-medium mt-0.5 ${
                     isSelected ? 'text-white/80' : 'text-uct-text-muted'
                   }`}
                 >
@@ -235,10 +235,10 @@ export function ScheduleSlotPicker({
       {/* Selector de Horarios en Matriz Compacta de 2 Columnas */}
       <div className="space-y-2.5">
         <div className="flex items-center justify-between text-xs pt-1 border-t border-uct-border/60">
-          <span className="font-bold text-uct-text-secondary uppercase tracking-wider text-[11px]">
+          <span className="font-bold text-uct-text-secondary uppercase tracking-wider text-(length:--uct-font-size-11)">
             2. Horas para {activeFecha}
           </span>
-          <div className="flex items-center gap-1.5 text-[11px] text-uct-text-muted font-medium">
+          <div className="flex items-center gap-1.5 text-(length:--uct-font-size-11) text-uct-text-muted font-medium">
             <span className="flex items-center gap-1">
               {modalidadGlobal === 'Presencial' ? (
                 <MdPlace className="size-3 text-uct-primary" />
@@ -283,7 +283,7 @@ export function ScheduleSlotPicker({
                     <MdCheck className="size-3.5" />
                   </div>
                 ) : (
-                  <span className="text-[10px] font-semibold text-uct-text-muted uppercase">
+                  <span className="text-(length:--uct-font-size-10) font-semibold text-uct-text-muted uppercase">
                     Libre
                   </span>
                 )}
