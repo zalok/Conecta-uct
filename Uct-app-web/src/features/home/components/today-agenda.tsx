@@ -1,13 +1,16 @@
+"use client";
+
+import { useState } from 'react';
 import Link from 'next/link';
 import {
   MdAccessTime,
   MdArrowForward,
   MdCheckCircleOutline,
   MdEventNote,
-  MdOpenInNew,
   MdPersonOutline,
   MdPlace,
 } from 'react-icons/md';
+import { RoomDetailDialog } from '@/components/campus/room-detail-dialog';
 import { Chip } from '@/components/ui/chip';
 import { Skeleton } from '@/components/ui/skeleton';
 import { courseTone } from '@/features/horarios/course-palette';
@@ -15,6 +18,10 @@ import {
   formatRelativeDuration,
   resolveLiveDayAgenda,
 } from '@/features/horarios/schedule';
+import {
+  resolveCampusRoom,
+  type ResolvedRoomLocation,
+} from '@/lib/campus-room';
 import { cn } from '@/lib/utils';
 import type { ScheduleBlock } from '@/types/schedule';
 
@@ -31,6 +38,9 @@ export function TodayAgenda({
   hasSchedule = true,
   provisional = false,
 }: TodayAgendaProps) {
+  const [selectedLocation, setSelectedLocation] =
+    useState<ResolvedRoomLocation | null>(null);
+
   if (nowMinutes === null) {
     return (
       <section aria-label="Horario de hoy" className="space-y-3">
@@ -135,6 +145,13 @@ export function TodayAgenda({
     isLive ? 'until-end' : 'until-start',
   );
   const room = activeBlock.room.trim();
+  const activeLocation = room
+    ? resolveCampusRoom({
+        rawRoom: room,
+        fallbackBuilding: activeBlock.building,
+        fallbackCampus: activeBlock.campus,
+      })
+    : null;
   const tone = courseTone(activeBlock.courseCode);
   const metaParts = [
     activeBlock.courseCode,
@@ -201,24 +218,23 @@ export function TodayAgenda({
               </span>
             </div>
 
-            {/* Sala con enlace a Campus */}
-            {room ? (
-              <Link
-                href={`/campus?sala=${encodeURIComponent(room.toLowerCase())}`}
-                className="inline-flex min-h-8 items-center gap-1 rounded-md px-1.5 py-0.5 font-semibold text-uct-primary hover:bg-uct-primary/10 hover:underline focus-visible:outline-2 focus-visible:outline-uct-primary"
-                title="Ver sala en Campus"
+            {/* Sala con detalle directo */}
+            {activeLocation ? (
+              <button
+                type="button"
+                onClick={() => setSelectedLocation(activeLocation)}
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 py-1 font-semibold text-uct-primary hover:bg-uct-primary/10 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary"
               >
                 <MdPlace aria-hidden="true" className="size-4 shrink-0 text-uct-primary" />
-                <span>Sala {room}</span>
-                {activeBlock.building && (
+                <span className="tabular-nums">Sala {activeLocation.displayCode}</span>
+                {activeLocation.buildingName && (
                   <span className="font-normal text-uct-text-secondary">
-                    · {activeBlock.building}
+                    · {activeLocation.buildingName}
                   </span>
                 )}
-                <MdOpenInNew aria-hidden="true" className="size-3 opacity-70" />
-              </Link>
+              </button>
             ) : (
-              <div className="flex items-center gap-1 text-uct-text-muted">
+              <div className="flex min-h-11 items-center gap-1 text-uct-text-secondary">
                 <MdPlace aria-hidden="true" className="size-4 shrink-0" />
                 <span>Sala no informada</span>
               </div>
@@ -229,7 +245,7 @@ export function TodayAgenda({
             <div className="flex items-center gap-1.5 text-xs text-uct-text-secondary">
               <MdPersonOutline
                 aria-hidden="true"
-                className="size-4 shrink-0 text-uct-text-muted"
+                className="size-4 shrink-0 text-uct-text-secondary"
               />
               <span>
                 Docente:{' '}
@@ -251,6 +267,13 @@ export function TodayAgenda({
               {agenda.upcomingBlocks.map(block => {
                 const blockTone = courseTone(block.courseCode);
                 const blockRoom = block.room.trim();
+                const blockLocation = blockRoom
+                  ? resolveCampusRoom({
+                      rawRoom: blockRoom,
+                      fallbackBuilding: block.building,
+                      fallbackCampus: block.campus,
+                    })
+                  : null;
                 return (
                   <div
                     key={block.id}
@@ -268,15 +291,16 @@ export function TodayAgenda({
                         {block.courseName}
                       </span>
                     </div>
-                    {blockRoom ? (
-                      <Link
-                        href={`/campus?sala=${encodeURIComponent(blockRoom.toLowerCase())}`}
-                        className="inline-flex min-h-8 shrink-0 items-center rounded-md px-1.5 font-medium text-uct-primary hover:bg-uct-primary/10 hover:underline focus-visible:outline-2 focus-visible:outline-uct-primary"
+                    {blockLocation ? (
+                      <button
+                        type="button"
+                        onClick={() => setSelectedLocation(blockLocation)}
+                        className="inline-flex min-h-11 shrink-0 items-center rounded-lg px-2.5 font-medium text-uct-primary hover:bg-uct-primary/10 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary tabular-nums"
                       >
-                        Sala {blockRoom}
-                      </Link>
+                        Sala {blockLocation.displayCode}
+                      </button>
                     ) : (
-                      <span className="shrink-0 text-uct-text-muted">Sin sala</span>
+                      <span className="shrink-0 text-uct-text-secondary">Sin sala</span>
                     )}
                   </div>
                 );
@@ -297,6 +321,11 @@ export function TodayAgenda({
           </details>
         )}
       </div>
+
+      <RoomDetailDialog
+        location={selectedLocation}
+        onClose={() => setSelectedLocation(null)}
+      />
     </section>
   );
 }
@@ -346,7 +375,7 @@ function CompletedBlocksList({ blocks }: { blocks: ScheduleBlock[] }) {
                 {block.courseName}
               </span>
             </div>
-            <span className="shrink-0 text-uct-text-muted">
+            <span className="shrink-0 text-uct-text-secondary">
               {room ? `Sala ${room}` : 'Sin sala'}
             </span>
           </li>

@@ -1,16 +1,11 @@
 "use client";
 
 import { useState, useMemo, useEffect } from 'react';
+import { matchCampusRoom, normalizeCampusText } from '@/lib/campus-room';
 import { salasCampusNorte, edificiosCampusNorte, pisosCampusNorte } from '@/mocks/campus.mock';
 import type { Sala, Edificio, Piso } from '@/types/campus';
 
-export function normalizeText(text: string): string {
-  return text
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .trim();
-}
+export const normalizeText = normalizeCampusText;
 
 export interface SalaEnriquecida extends Omit<Sala, 'piso'> {
   edificio: Edificio;
@@ -26,14 +21,9 @@ export function useCampusSearch(
   const [selectedEdificioId, setSelectedEdificioId] = useState<string | null>(
     initialEdificioId ?? null
   );
-
-  const cleanInitialSalaId = useMemo(() => {
-    if (!initialSalaId) return null;
-    const match = initialSalaId.match(/(cjp\d{2}_\d+)/i);
-    return match ? `sala-${match[1].toLowerCase()}` : initialSalaId.toLowerCase();
-  }, [initialSalaId]);
-
-  const [selectedSalaId, setSelectedSalaId] = useState<string | null>(cleanInitialSalaId);
+  const [selectedSalaId, setSelectedSalaId] = useState<string | null>(
+    initialSalaId?.trim() || null
+  );
   const [buildings, setBuildings] = useState<Edificio[]>(edificiosCampusNorte);
   const [rooms, setRooms] = useState<Sala[]>(salasCampusNorte);
 
@@ -116,15 +106,12 @@ export function useCampusSearch(
     });
   }, [salasEnriquecidas, query, selectedEdificioId]);
 
-  const salaSeleccionada = useMemo(() => {
+  const salaSeleccionada = useMemo<SalaEnriquecida | null>(() => {
     if (!selectedSalaId) return null;
-    const clean = selectedSalaId.toLowerCase();
-    return (
-      salasEnriquecidas.find(
-        (s) => s.id === clean || s.codigo.toLowerCase() === clean.replace('sala-', '')
-      ) ?? null
-    );
-  }, [salasEnriquecidas, selectedSalaId]);
+    const matched = matchCampusRoom(selectedSalaId, rooms);
+    if (!matched) return null;
+    return salasEnriquecidas.find((s) => s.id === matched.id) ?? null;
+  }, [rooms, salasEnriquecidas, selectedSalaId]);
 
   const roomCountByBuilding = useMemo<Record<string, number>>(() => {
     const counts: Record<string, number> = {};
