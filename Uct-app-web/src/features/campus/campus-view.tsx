@@ -3,12 +3,13 @@
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState, Suspense } from 'react';
 import { MdSearchOff, MdMeetingRoom, MdMap } from 'react-icons/md';
+import { RoomDetailDialog } from '@/components/campus/room-detail-dialog';
+import { fromCampusSala } from '@/lib/campus-room';
 import { cn } from '@/lib/utils';
 import { useCampusSearch } from './hooks/use-campus-search';
 import { ClassroomSearch } from './components/classroom-search';
 import { ClassroomCard } from './components/classroom-card';
 import { BuildingDetailCard, BuildingDirectory } from './components/building-card';
-import { RoomDetailSheet } from './components/room-detail-sheet';
 import { CampusMapWrapper } from './components/campus-map-wrapper';
 
 function CampusContent() {
@@ -17,6 +18,20 @@ function CampusContent() {
   const buildingParam = searchParams.get('building');
 
   const [userViewMode, setUserViewMode] = useState<'salas' | 'mapa' | null>(null);
+  const [prevBuildingParam, setPrevBuildingParam] = useState(buildingParam);
+  if (buildingParam !== prevBuildingParam) {
+    setPrevBuildingParam(buildingParam);
+    if (buildingParam) {
+      setUserViewMode('mapa');
+    }
+  }
+  const [prevSalaParam, setPrevSalaParam] = useState(salaParam);
+  if (salaParam !== prevSalaParam) {
+    setPrevSalaParam(salaParam);
+    if (salaParam) {
+      setUserViewMode('salas');
+    }
+  }
   const viewMode = userViewMode ?? (salaParam ? 'salas' : 'mapa');
   const [isDirectoryOpen, setIsDirectoryOpen] = useState(false);
   const [statusMessage, setStatusMessage] = useState('');
@@ -35,12 +50,23 @@ function CampusContent() {
     roomCountByBuilding,
   } = useCampusSearch(
     '',
-    salaParam ? `sala-${salaParam.replace('sala-', '')}` : undefined,
+    salaParam ?? undefined,
     buildingParam
   );
 
   const selectedBuilding =
     edificios.find((edificio) => edificio.id === selectedEdificioId) ?? null;
+
+  useEffect(() => {
+    if (!buildingParam) return;
+    const reducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    mapSectionRef.current?.scrollIntoView({
+      behavior: reducedMotion ? 'auto' : 'smooth',
+      block: 'nearest',
+    });
+  }, [buildingParam]);
 
   useEffect(() => {
     if (viewMode !== 'mapa' || !selectedBuilding) return;
@@ -63,7 +89,7 @@ function CampusContent() {
       const building = edificios.find((item) => item.id === buildingId);
       setStatusMessage(
         building
-          ? `Edificio seleccionado: ${building.codigoCorto} ${building.nombre}`
+          ? `Edificio seleccionado: ${building.id} · ${building.nombre}`
           : 'Edificio seleccionado'
       );
     } else {
@@ -77,7 +103,7 @@ function CampusContent() {
     const building = edificios.find((item) => item.id === buildingId);
     setStatusMessage(
       building
-        ? `Edificio seleccionado: ${building.codigoCorto} ${building.nombre}`
+        ? `Edificio seleccionado: ${building.id} · ${building.nombre}`
         : 'Edificio seleccionado'
     );
 
@@ -251,8 +277,8 @@ function CampusContent() {
         </div>
       )}
 
-      <RoomDetailSheet
-        sala={salaSeleccionada}
+      <RoomDetailDialog
+        location={salaSeleccionada ? fromCampusSala(salaSeleccionada) : null}
         onClose={() => setSelectedSalaId(null)}
         onLocateBuilding={(buildingId) => {
           setSelectedEdificioId(buildingId);

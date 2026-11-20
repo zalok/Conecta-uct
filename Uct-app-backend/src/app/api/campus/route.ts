@@ -28,24 +28,24 @@ export const GET = withApiErrors('/api/campus', async (request) => {
   };
 
   const buildings = rawBuildings
-    .filter((b) => b.building_id.startsWith('CJP'))
+    .filter((b) => b.building_id.startsWith('CJP') || b.building_id.startsWith('CRC'))
     .map((b) => ({
       id: b.building_id,
-      campusId: campus.id,
+      campusId: b.building_id.startsWith('CRC') ? 'clrc' : campus.id,
       nombre: b.name,
-      codigoCorto: b.short_code,
+      codigoCorto: b.building_id,
       coordenadas: { lat: Number(b.latitude), lng: Number(b.longitude) },
       descripcion: b.description ?? '',
-      sector: b.sector ?? 'Campus San Juan Pablo II',
+      sector: b.sector ?? (b.building_id.startsWith('CRC') ? 'Campus Dr. Luis Rivas del Canto' : 'Campus San Juan Pablo II'),
     }));
 
   const rooms = rawRooms
-    .filter((r) => r.building_id.startsWith('CJP'))
+    .filter((r) => r.building_id.startsWith('CJP') || r.building_id.startsWith('CRC'))
     .map((r) => ({
       id: `sala-${r.room_code.toLowerCase()}`,
       pisoId: `piso-${r.building_id.toLowerCase()}-${r.floor}`,
       edificioId: r.building_id,
-      campusId: campus.id,
+      campusId: r.building_id.startsWith('CRC') ? 'clrc' : campus.id,
       codigo: r.room_code,
       nombre: r.name,
       piso: r.floor,

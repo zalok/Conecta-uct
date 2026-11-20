@@ -30,12 +30,12 @@ function escapeHtml(value: string): string {
     .replace(/'/g, '&#39;');
 }
 
-function createBuildingPinIcon(codigoCorto: string, isSelected: boolean): L.DivIcon {
+function createBuildingPinIcon(label: string, isSelected: boolean): L.DivIcon {
   return L.divIcon({
     className: 'custom-div-icon',
-    html: `<div class="uct-marker-pin${isSelected ? ' is-active' : ''}">${escapeHtml(codigoCorto)}</div>`,
-    iconSize: [44, 44],
-    iconAnchor: [22, 22],
+    html: `<div class="uct-marker-pin${isSelected ? ' is-active' : ''}">${escapeHtml(label)}</div>`,
+    iconSize: [52, 34],
+    iconAnchor: [26, 17],
   });
 }
 
@@ -111,9 +111,9 @@ export default function CampusLeafletMap({
       bounds.extend([bld.coordenadas.lat, bld.coordenadas.lng]);
 
       const marker = L.marker([bld.coordenadas.lat, bld.coordenadas.lng], {
-        icon: createBuildingPinIcon(bld.codigoCorto, false),
-        title: `${bld.codigoCorto} · ${bld.nombre}`,
-        alt: `Edificio ${bld.codigoCorto}, ${bld.nombre}`,
+        icon: createBuildingPinIcon(bld.id, false),
+        title: `${bld.id} · ${bld.nombre}`,
+        alt: `Edificio ${bld.id}, ${bld.nombre}`,
         keyboard: true,
       }).addTo(map);
 
@@ -140,13 +140,14 @@ export default function CampusLeafletMap({
       if (!bld) return;
 
       const isSelected = selectedBuildingId === id;
-      marker.setIcon(createBuildingPinIcon(bld.codigoCorto, isSelected));
+      marker.setIcon(createBuildingPinIcon(bld.id, isSelected));
       marker.setZIndexOffset(isSelected ? 500 : 0);
     });
 
     if (selectedBuildingId) {
       const target = buildings.find((item) => item.id === selectedBuildingId);
       if (target) {
+        map.invalidateSize();
         map.setView([target.coordenadas.lat, target.coordenadas.lng], 18, {
           animate: !prefersReducedMotion(),
         });

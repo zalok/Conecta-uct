@@ -360,6 +360,18 @@ export const edificiosCampusNorte: Edificio[] = [
     "sector": "Dr. Luis Rivas del Canto"
   },
   {
+    "id": "CRC10",
+    "campusId": "clrc",
+    "nombre": "CRC10",
+    "codigoCorto": "10",
+    "coordenadas": {
+      "lat": -38.7511,
+      "lng": -72.6022
+    },
+    "descripcion": "Edificio en Dr. Luis Rivas del Canto",
+    "sector": "Dr. Luis Rivas del Canto"
+  },
+  {
     "id": "CRC13",
     "campusId": "clrc",
     "nombre": "Villa Contenedores",
@@ -4330,6 +4342,19 @@ export const salasCampusNorte: Sala[] = [
     "capacidad": 40,
     "tienePlano": false,
     "referenciaAcceso": "Edificio CRC09, Piso 1."
+  },
+  {
+    "id": "sala-crc10_260",
+    "pisoId": "piso-crc10-2",
+    "edificioId": "CRC10",
+    "campusId": "clrc",
+    "codigo": "CRC10_260",
+    "nombre": "CRC10_260 LABORATORIO DE COMPUTACION",
+    "piso": "2",
+    "tipo": "LABORATORIO DE COMPUTACION",
+    "capacidad": 40,
+    "tienePlano": false,
+    "referenciaAcceso": "Edificio CRC10, Piso 2."
   },
   {
     "id": "sala-crc13",

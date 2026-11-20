@@ -81,7 +81,7 @@ export function ClassroomSearch({
                   : 'bg-uct-card text-uct-base-text border border-uct-border hover:bg-uct-primary/5'
               )}
             >
-              {edificio.codigoCorto} · {edificio.nombre.split('(')[0].replace('Edificio', '').trim()}
+              {edificio.id} · {edificio.nombre.split('(')[0].replace('Edificio', '').trim()}
             </button>
           );
         })}
