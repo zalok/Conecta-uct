@@ -51,17 +51,17 @@ export function ScheduleSlotPicker({
 
   if (isLoadingGoogleSlots && bloques.length === 0) {
     return (
-      <div className="space-y-4 animate-in fade-in duration-150">
+      <div className="space-y-4 animate-in fade-in duration-150" aria-busy="true" aria-label="Cargando horarios disponibles">
         {/* Cabecera Volver Skeleton */}
         <div className="flex items-center justify-between">
-          <div className="h-4 w-28 rounded-md bg-uct-border/40 animate-pulse" />
-          <div className="h-5 w-36 rounded-full bg-uct-border/40 animate-pulse" />
+          <div className="h-9 w-32 rounded-xl bg-uct-border/40 animate-pulse" />
+          <div className="h-6 w-36 rounded-full bg-uct-border/40 animate-pulse" />
         </div>
 
         {/* Cabecera Docente Skeleton */}
-        <div className="p-3.5 rounded-xl bg-uct-card border border-uct-border flex items-center gap-3">
-          <div className="size-10 rounded-xl bg-uct-border/40 animate-pulse shrink-0" />
-          <div className="flex-1 space-y-1.5 min-w-0">
+        <div className="p-4 rounded-2xl bg-uct-card border border-uct-border flex items-center gap-3">
+          <div className="size-11 rounded-2xl bg-uct-border/40 animate-pulse shrink-0" />
+          <div className="flex-1 space-y-2 min-w-0">
             <div className="h-4 w-44 rounded-md bg-uct-border/40 animate-pulse" />
             <div className="h-3 w-56 rounded-md bg-uct-border/30 animate-pulse" />
           </div>
@@ -70,20 +70,20 @@ export function ScheduleSlotPicker({
         {/* Píldoras de Fecha Skeleton */}
         <div className="space-y-2">
           <div className="flex items-center justify-between">
-            <div className="h-3 w-32 rounded-md bg-uct-border/40 animate-pulse" />
+            <div className="h-4 w-32 rounded-md bg-uct-border/40 animate-pulse" />
             <div className="h-3 w-20 rounded-md bg-uct-border/30 animate-pulse" />
           </div>
           <div className="flex gap-2 overflow-x-hidden">
-            <div className="h-12 w-28 rounded-xl bg-uct-border/40 animate-pulse shrink-0" />
-            <div className="h-12 w-28 rounded-xl bg-uct-border/30 animate-pulse shrink-0" />
-            <div className="h-12 w-28 rounded-xl bg-uct-border/20 animate-pulse shrink-0" />
+            <div className="h-14 w-32 rounded-xl bg-uct-border/40 animate-pulse shrink-0" />
+            <div className="h-14 w-32 rounded-xl bg-uct-border/30 animate-pulse shrink-0" />
+            <div className="h-14 w-32 rounded-xl bg-uct-border/20 animate-pulse shrink-0" />
           </div>
         </div>
 
         {/* Matriz 2x2 de Horas Skeleton */}
         <div className="space-y-2.5 pt-1 border-t border-uct-border/60">
           <div className="flex items-center justify-between">
-            <div className="h-3 w-36 rounded-md bg-uct-border/40 animate-pulse" />
+            <div className="h-4 w-36 rounded-md bg-uct-border/40 animate-pulse" />
             <div className="h-3 w-28 rounded-md bg-uct-border/30 animate-pulse" />
           </div>
           <div className="grid grid-cols-2 gap-2">
@@ -96,7 +96,7 @@ export function ScheduleSlotPicker({
 
         {/* Botón Acción Skeleton */}
         <div className="pt-2">
-          <div className="h-11 w-full rounded-xl bg-uct-border/30 animate-pulse" />
+          <div className="h-12 w-full rounded-xl bg-uct-border/30 animate-pulse" />
         </div>
       </div>
     );
@@ -107,7 +107,7 @@ export function ScheduleSlotPicker({
     return (
       <div className="p-6 rounded-2xl bg-uct-card border border-uct-border text-center flex flex-col items-center gap-4 animate-in fade-in">
         <div className="size-12 rounded-full bg-amber-500/10 text-amber-800 dark:text-amber-300 flex items-center justify-center">
-          <MdEventBusy className="size-6" />
+          <MdEventBusy className="size-6" aria-hidden="true" />
         </div>
 
         <div className="space-y-1">
@@ -122,9 +122,9 @@ export function ScheduleSlotPicker({
         <button
           type="button"
           onClick={onBack}
-          className="h-10 px-4 rounded-xl bg-uct-primary text-white text-xs font-semibold hover:opacity-90 active:scale-95 transition-all flex items-center gap-2"
+          className="h-11 px-4 rounded-xl bg-uct-primary text-white text-xs font-semibold hover:opacity-90 active:scale-95 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-uct-primary focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900 transition-all flex items-center gap-2"
         >
-          <MdArrowBack className="size-4" />
+          <MdArrowBack className="size-4" aria-hidden="true" />
           <span>Volver al directorio</span>
         </button>
       </div>
@@ -149,23 +149,27 @@ export function ScheduleSlotPicker({
   return (
     <div className="space-y-4 animate-in fade-in duration-200">
       {/* Botón Volver y Paso */}
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-2">
         <button
           type="button"
           onClick={onBack}
-          className="text-xs font-semibold text-uct-text-secondary hover:text-uct-primary flex items-center gap-1 transition-colors"
+          aria-label="Volver al directorio de docentes"
+          className="h-11 px-3 -ml-2 rounded-xl text-xs font-semibold text-uct-text-secondary hover:text-uct-primary hover:bg-uct-primary/5 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-uct-primary transition-colors flex items-center gap-1.5"
         >
-          <MdArrowBack className="size-4" />
+          <MdArrowBack className="size-4" aria-hidden="true" />
           <span>Volver a búsqueda</span>
         </button>
-        <span className="text-(length:--uct-font-size-11) font-semibold text-uct-primary bg-uct-primary/10 px-2 py-0.5 rounded-full">
+        <span className="text-[11px] font-semibold text-uct-primary bg-uct-primary/10 px-2.5 py-1 rounded-full">
           Paso 1 de 2: Elegir Bloque
         </span>
       </div>
 
-      {/* Cabecera Docente Compacta (Impeccable Minimal) */}
-      <div className="p-3 rounded-xl bg-uct-card border border-uct-border flex items-center gap-3 shadow-xs">
-        <div className="size-10 rounded-xl bg-uct-primary/10 text-uct-primary font-bold text-xs flex items-center justify-center shrink-0">
+      {/* Cabecera Docente M3 Card */}
+      <div className="p-3.5 rounded-2xl bg-uct-card border border-uct-border flex items-center gap-3 shadow-xs">
+        <div
+          aria-hidden="true"
+          className="size-11 rounded-2xl bg-uct-primary/10 text-uct-primary font-bold text-xs flex items-center justify-center shrink-0 select-none"
+        >
           {iniciales}
         </div>
         <div className="flex-1 min-w-0">
@@ -174,8 +178,8 @@ export function ScheduleSlotPicker({
               {docente.nombre}
             </h3>
             {docente.googleCalendarUrl && (
-              <span className="text-(length:--uct-font-size-10) font-semibold px-1.5 py-0.2 rounded-md bg-blue-500/10 text-blue-700 dark:text-blue-300 flex items-center gap-1 shrink-0">
-                <MdCalendarMonth className="size-3" />
+              <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-blue-500/10 text-blue-700 dark:text-blue-300 flex items-center gap-1 shrink-0">
+                <MdCalendarMonth className="size-3" aria-hidden="true" />
                 Google Calendar
               </span>
             )}
@@ -186,18 +190,22 @@ export function ScheduleSlotPicker({
         </div>
       </div>
 
-      {/* Selector de Fechas Horizontal (Pills) */}
+      {/* Selector de Fechas Horizontal (M3 Radio Group) */}
       <div className="space-y-2">
         <div className="flex items-center justify-between text-xs">
-          <span className="font-bold text-uct-text-secondary uppercase tracking-wider text-(length:--uct-font-size-11)">
+          <span className="font-bold text-uct-text-secondary uppercase tracking-wider text-[11px]">
             1. Selecciona la Fecha
           </span>
-          <span className="text-uct-text-muted text-(length:--uct-font-size-11)">
+          <span className="text-uct-text-muted text-[11px]">
             {fechasDisponibles.length} {fechasDisponibles.length === 1 ? 'día disponible' : 'días disponibles'}
           </span>
         </div>
 
-        <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1 snap-x scrollbar-none">
+        <div
+          role="radiogroup"
+          aria-label="Seleccionar fecha de atención"
+          className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1 snap-x scrollbar-none"
+        >
           {fechasDisponibles.map((fecha) => {
             const count = bloquesPorFecha[fecha]?.length || 0;
             const isSelected = activeFecha === fecha;
@@ -206,11 +214,14 @@ export function ScheduleSlotPicker({
               <button
                 key={fecha}
                 type="button"
+                role="radio"
+                aria-checked={isSelected}
+                aria-label={`${fecha}, ${count} ${count === 1 ? 'horario disponible' : 'horarios disponibles'}`}
                 onClick={() => {
                   setSelectedFecha(fecha);
                   setSelectedBloqueId(null);
                 }}
-                className={`py-2.5 px-3.5 rounded-xl border text-left shrink-0 transition-all snap-start flex flex-col min-w-[115px] ${
+                className={`min-h-[50px] py-2 px-3.5 rounded-xl border text-left shrink-0 transition-all snap-start flex flex-col justify-center min-w-[120px] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-uct-primary focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900 ${
                   isSelected
                     ? 'bg-uct-primary text-white border-uct-primary shadow-xs'
                     : 'bg-uct-card text-uct-base-text border-uct-border hover:border-uct-primary/40'
@@ -220,7 +231,7 @@ export function ScheduleSlotPicker({
                   {fecha}
                 </span>
                 <span
-                  className={`text-(length:--uct-font-size-10) font-medium mt-0.5 ${
+                  className={`text-[10px] font-medium mt-0.5 ${
                     isSelected ? 'text-white/80' : 'text-uct-text-muted'
                   }`}
                 >
@@ -232,27 +243,31 @@ export function ScheduleSlotPicker({
         </div>
       </div>
 
-      {/* Selector de Horarios en Matriz Compacta de 2 Columnas */}
+      {/* Selector de Horarios en Matriz de 2 Columnas */}
       <div className="space-y-2.5">
         <div className="flex items-center justify-between text-xs pt-1 border-t border-uct-border/60">
-          <span className="font-bold text-uct-text-secondary uppercase tracking-wider text-(length:--uct-font-size-11)">
+          <span className="font-bold text-uct-text-secondary uppercase tracking-wider text-[11px]">
             2. Horas para {activeFecha}
           </span>
-          <div className="flex items-center gap-1.5 text-(length:--uct-font-size-11) text-uct-text-muted font-medium">
+          <div className="flex items-center gap-1.5 text-[11px] text-uct-text-muted font-medium">
             <span className="flex items-center gap-1">
               {modalidadGlobal === 'Presencial' ? (
-                <MdPlace className="size-3 text-uct-primary" />
+                <MdPlace className="size-3 text-uct-primary" aria-hidden="true" />
               ) : (
-                <MdVideocam className="size-3 text-emerald-600" />
+                <MdVideocam className="size-3 text-emerald-600" aria-hidden="true" />
               )}
               {modalidadGlobal}
             </span>
-            <span>·</span>
+            <span aria-hidden="true">·</span>
             <span>{duracionGlobal} min</span>
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-2">
+        <div
+          role="group"
+          aria-label={`Horarios disponibles para ${activeFecha}`}
+          className="grid grid-cols-2 gap-2"
+        >
           {slotsDeFechaActiva.map((bloque) => {
             const isSelected = selectedBloqueId === bloque.id;
 
@@ -260,8 +275,10 @@ export function ScheduleSlotPicker({
               <button
                 key={bloque.id}
                 type="button"
+                aria-pressed={isSelected}
+                aria-label={`Horario de ${bloque.inicio} a ${bloque.fin} horas, ${isSelected ? 'seleccionado' : 'disponible'}`}
                 onClick={() => setSelectedBloqueId(bloque.id)}
-                className={`h-12 px-3 rounded-xl border text-left transition-all flex items-center justify-between ${
+                className={`h-12 px-3.5 rounded-xl border text-left transition-all flex items-center justify-between focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-uct-primary focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900 ${
                   isSelected
                     ? 'border-uct-primary bg-uct-primary/10 ring-2 ring-uct-primary/30 shadow-xs'
                     : 'border-uct-border bg-uct-card hover:border-uct-primary/40'
@@ -272,6 +289,7 @@ export function ScheduleSlotPicker({
                     className={`size-4 shrink-0 ${
                       isSelected ? 'text-uct-primary' : 'text-uct-text-muted'
                     }`}
+                    aria-hidden="true"
                   />
                   <span>
                     {bloque.inicio} - {bloque.fin}
@@ -279,11 +297,11 @@ export function ScheduleSlotPicker({
                 </div>
 
                 {isSelected ? (
-                  <div className="size-5 rounded-full bg-uct-primary text-white flex items-center justify-center shrink-0">
+                  <div className="size-5 rounded-full bg-uct-primary text-white flex items-center justify-center shrink-0" aria-hidden="true">
                     <MdCheck className="size-3.5" />
                   </div>
                 ) : (
-                  <span className="text-(length:--uct-font-size-10) font-semibold text-uct-text-muted uppercase">
+                  <span className="text-[10px] font-semibold text-uct-text-muted uppercase">
                     Libre
                   </span>
                 )}
@@ -301,7 +319,7 @@ export function ScheduleSlotPicker({
           onClick={() => {
             if (selectedBloque) onSelectSlot(selectedBloque);
           }}
-          className={`w-full h-11 rounded-xl font-semibold text-xs flex items-center justify-center gap-2 transition-all shadow-sm ${
+          className={`w-full h-12 rounded-xl font-semibold text-xs flex items-center justify-center gap-2 transition-all shadow-sm focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-uct-primary focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900 ${
             selectedBloque
               ? 'bg-uct-primary text-white hover:opacity-95 active:scale-98'
               : 'bg-uct-border/50 text-uct-text-muted cursor-not-allowed'
