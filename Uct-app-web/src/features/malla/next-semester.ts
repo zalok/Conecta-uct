@@ -4,12 +4,6 @@ import { assumedRouteState, belongsToMention, canTake, nextPlanningPeriods, offe
 
 export type CourseRelation = { code: string; kind: 'unlocked' | 'blocked' | 'other-term'; label: string };
 
-/** Indica dependientes en semestres posteriores al que se está consultando. */
-export function laterDependentCodes(relations: CourseRelation[], semester: number, blocks: SemesterCatalog[]) {
-  const later = new Set(blocks.filter((block) => block.semester > semester).flatMap(({ courses }) => courses.map(({ code }) => code)));
-  return [...new Set(relations.filter(({ code }) => later.has(code)).map(({ code }) => code))];
-}
-
 /** Incluye solo los requisitos confirmados de la mención del alumno. */
 export function prerequisiteCodes(code: string, state: PlannerState, blocks: SemesterCatalog[], rules: Requirements) {
   const rule = rules[code];

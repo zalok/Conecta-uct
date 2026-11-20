@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useMemo, useState } from 'react';
-import { MdCheckCircle, MdSchedule, MdCancel, MdLockOutline, MdLockOpen } from 'react-icons/md';
 import { demoStudent } from '@/mocks/malla-student.mock';
 import { semesters } from '@/mocks/malla.mock';
 import type { Course } from '@/types/malla';
@@ -28,11 +27,9 @@ export function CourseCard({ course, planner, focused, relation, prerequisite, d
   const { state, options } = planner;
   const status = courseStatus(course.code, state, options, semesters, planner.requirements);
   const dependent = Boolean(relation && !prerequisite && !focused);
-  const available = planner.available.some(({ code }) => code === course.code);
+  const available = status.kind !== 'failed' && planner.available.some(({ code }) => code === course.code);
   const credits = planner.effectiveCatalog.find(({ code }) => code === course.code)!.credits;
   const grade = demoStudent.finalGrades?.[course.code];
-  const Icon = status.kind === 'passed' ? MdCheckCircle : status.kind === 'failed' ? MdCancel : status.kind === 'blocked' ? MdLockOutline : MdSchedule;
-  const RelationIcon = relation?.kind === 'blocked' ? MdLockOutline : relation?.kind === 'other-term' ? MdSchedule : MdLockOpen;
 
   useEffect(() => {
     const cancel = () => gesture.cancel();
@@ -76,12 +73,14 @@ export function CourseCard({ course, planner, focused, relation, prerequisite, d
       prerequisite && 'outline-2 -outline-offset-6 outline-uct-primary')}
   >
     <span className="absolute inset-0 flex min-h-0 flex-col gap-1.5 p-3 sm:p-4">
-      <span className="flex shrink-0 items-center justify-between gap-1 text-xs font-medium"><span className="flex items-center gap-1">{course.code}{relation && <RelationIcon aria-hidden title={relation.label} className="size-4 shrink-0" />}</span><span className="tabular-nums font-bold">{credits ?? '—'} cr{course.credits === null && credits !== null ? '*' : ''}</span></span>
+      <span className="flex shrink-0 items-center justify-between gap-1 text-xs font-medium"><span>{course.code}</span><span className="tabular-nums font-bold">{credits ?? '—'} cr{course.credits === null && credits !== null ? '*' : ''}</span></span>
       <span className="min-h-0 line-clamp-5 font-heading text-sm font-bold leading-snug wrap-break-word">{course.name}</span>
       <span className="mt-auto flex shrink-0 flex-col gap-1 text-xs font-semibold">
-        <span className="flex flex-wrap items-center justify-between gap-1"><span className="flex items-center gap-1"><Icon aria-hidden className="size-4 shrink-0" />{status.label}</span>{grade !== undefined && <span className="font-bold tabular-nums">{grade.toFixed(1)}</span>}</span>
+        <span className="flex flex-wrap items-center justify-between gap-1">
+          <span>{status.label}</span>
+          {grade !== undefined && <span className="font-bold tabular-nums">{grade.toFixed(1)}</span>}
+        </span>
         {prerequisite && <span className="flex items-center gap-1">Prerrequisito</span>}
-        {available && status.kind === 'failed' && <span>Disponible</span>}
       </span>
     </span>
     <span aria-hidden="true" className="malla-hold-progress pointer-events-none absolute inset-x-0 bottom-0 z-10 h-1 origin-left bg-current" style={{ animationDuration: `${HOLD_MS}ms` }} />

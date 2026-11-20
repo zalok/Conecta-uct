@@ -1,7 +1,7 @@
 import { strict as assert } from 'node:assert';
 import type { Requirements } from '@/types/malla';
 import { emptyState } from './planner';
-import { courseRelations, courseStatus, laterDependentCodes, nextSemestersAvailability, prerequisiteCodes } from './next-semester';
+import { courseRelations, courseStatus, nextSemestersAvailability, prerequisiteCodes } from './next-semester';
 import { getMallaData } from './malla-data';
 import { mapPrerequisites } from './malla-prerequisites';
 
@@ -70,12 +70,6 @@ assert.equal('creditOverrides' in data.options, false);
 assert.equal(data.availability.length, 2);
 assert.deepEqual(getMallaData(demoStudent, { year: 2027, term: 1 }).availability.map(({ year, term }) => ({ year, term })), [{ year: 2027, term: 2 }, { year: 2028, term: 1 }]);
 console.log('Malla de consulta: dos períodos consecutivos, condiciones, requisitos y registro sin edición verificados.');
-
-const downstream = courseRelations('A', state, options, blocks, rules);
-assert.deepEqual(laterDependentCodes(downstream, 1, blocks), ['C']);
-assert.deepEqual(laterDependentCodes(downstream, 2, blocks), []);
-assert.deepEqual(laterDependentCodes([...downstream, ...downstream], 1, blocks), ['C']);
-assert.deepEqual(laterDependentCodes([], 1, blocks), []);
 
 // Los requisitos acumulativos siguen vigentes, pero no son dependencias directas.
 for (const mention of ['software', 'information'] as const) {
