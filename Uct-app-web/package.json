@@ -9,6 +9,7 @@
     "lint": "eslint",
     "check:auth": "bun src/features/auth/auth-proxy.check.ts",
     "check:auth:http": "bun src/features/auth/auth-http.check.ts",
+    "check:campus": "bun src/features/campus/room-pagination.check.ts",
     "check:horarios": "bun src/features/horarios/schedule.check.ts",
     "check:notas": "bun src/features/notas/grade-adapter.check.ts"
   },

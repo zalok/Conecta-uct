@@ -13,6 +13,12 @@ interface RoomLocationCardProps {
   showRoomHeader?: boolean;
 }
 
+const rowClass = 'py-3 first:pt-0 last:pb-0 flex items-start gap-3';
+const rowIconClass = 'mt-0.5 size-4 shrink-0 text-uct-primary';
+
+/**
+ * Detalle plano de ubicación de una sala (edificio, piso/tipo y acceso) para modales y sheets.
+ */
 export function RoomLocationCard({
   location,
   showRoomHeader = false,
@@ -36,62 +42,62 @@ export function RoomLocationCard({
             )}
           </div>
           {location.displayName && (
-            <p className="pl-5.5 text-xs text-uct-text-secondary">
+            <p className="pl-5.5 text-xs text-uct-text-secondary wrap-anywhere">
               {location.displayName}
             </p>
           )}
         </div>
       )}
 
-      <dl className="grid grid-cols-2 gap-2.5">
-        <div className="rounded-xl border border-uct-border bg-uct-bg p-3 space-y-1">
-          <dt className="text-xs font-medium text-uct-text-secondary">
-            Edificio
-          </dt>
-          <dd className="font-heading text-sm font-bold leading-snug text-uct-base-text">
-            {location.buildingName ?? 'Por confirmar'}
-          </dd>
-          {location.campusLabel && (
-            <dd className="flex items-center gap-1 text-xs font-medium text-uct-text-secondary">
-              <MdPlace
-                aria-hidden="true"
-                className="size-3.5 shrink-0 text-uct-primary"
-              />
-              <span className="truncate">{location.campusLabel}</span>
+      <dl className="divide-y divide-uct-border">
+        <div className={rowClass}>
+          <MdPlace aria-hidden="true" className={rowIconClass} />
+          <div className="min-w-0 flex-1 space-y-0.5">
+            <dt className="text-xs font-medium text-uct-text-secondary">
+              Edificio
+            </dt>
+            <dd className="font-heading text-sm font-bold leading-snug text-uct-base-text wrap-anywhere">
+              {location.buildingName ?? 'Por confirmar'}
             </dd>
-          )}
-        </div>
-
-        <div className="rounded-xl border border-uct-border bg-uct-bg p-3 space-y-1">
-          <dt className="text-xs font-medium text-uct-text-secondary">
-            Piso
-          </dt>
-          <dd className="flex items-center gap-1 font-heading text-sm font-bold text-uct-base-text tabular-nums">
-            <MdLayers
-              aria-hidden="true"
-              className="size-4 shrink-0 text-uct-primary"
-            />
-            <span>{location.floorLabel ?? 'Por confirmar'}</span>
-          </dd>
-          {location.roomType && (
-            <dd className="truncate text-xs text-uct-text-secondary">
-              {location.roomType}
-            </dd>
-          )}
-        </div>
-      </dl>
-
-      {location.accessNote && (
-        <div className="rounded-xl border border-uct-primary/20 bg-uct-primary-light/60 p-3 space-y-1">
-          <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-uct-navy dark:text-uct-base-text">
-            <MdDirectionsWalk aria-hidden="true" className="size-4 shrink-0 text-uct-primary" />
-            <span>Acceso</span>
+            {location.campusLabel && (
+              <dd className="text-xs text-uct-text-secondary">
+                {location.campusLabel}
+              </dd>
+            )}
           </div>
-          <p className="text-xs leading-relaxed text-uct-base-text">
-            {location.accessNote}
-          </p>
         </div>
-      )}
+
+        <div className={rowClass}>
+          <MdLayers aria-hidden="true" className={rowIconClass} />
+          <div className="min-w-0 flex-1 space-y-0.5">
+            <dt className="text-xs font-medium text-uct-text-secondary">
+              {location.roomType ? 'Piso y tipo' : 'Piso'}
+            </dt>
+            <dd className="font-heading text-sm font-bold leading-snug text-uct-base-text tabular-nums">
+              {location.floorLabel ?? 'Por confirmar'}
+            </dd>
+            {location.roomType && (
+              <dd className="text-xs text-uct-text-secondary wrap-anywhere">
+                {location.roomType}
+              </dd>
+            )}
+          </div>
+        </div>
+
+        {location.accessNote && (
+          <div className={rowClass}>
+            <MdDirectionsWalk aria-hidden="true" className={rowIconClass} />
+            <div className="min-w-0 flex-1 space-y-0.5">
+              <dt className="text-xs font-medium text-uct-text-secondary">
+                Acceso
+              </dt>
+              <dd className="text-sm leading-relaxed text-uct-base-text">
+                {location.accessNote}
+              </dd>
+            </div>
+          </div>
+        )}
+      </dl>
     </div>
   );
 }

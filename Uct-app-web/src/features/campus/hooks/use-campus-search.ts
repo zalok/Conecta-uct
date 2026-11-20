@@ -4,6 +4,7 @@ import { useState, useMemo, useEffect } from 'react';
 import { matchCampusRoom, normalizeCampusText } from '@/lib/campus-room';
 import { salasCampusNorte, edificiosCampusNorte, pisosCampusNorte } from '@/mocks/campus.mock';
 import type { Sala, Edificio, Piso } from '@/types/campus';
+import { paginateRooms } from '../room-pagination';
 
 export const normalizeText = normalizeCampusText;
 
@@ -21,11 +22,24 @@ export function useCampusSearch(
   const [selectedEdificioId, setSelectedEdificioId] = useState<string | null>(
     initialEdificioId ?? null
   );
+  const [rawPage, setRawPage] = useState(1);
+
   const [prevEdificioId, setPrevEdificioId] = useState(initialEdificioId);
   if (initialEdificioId !== prevEdificioId) {
     setPrevEdificioId(initialEdificioId);
     setSelectedEdificioId(initialEdificioId ?? null);
+    setRawPage(1);
   }
+
+  const updateQuery = (nextQuery: string) => {
+    setQuery(nextQuery);
+    setRawPage(1);
+  };
+
+  const updateSelectedEdificioId = (nextEdificioId: string | null) => {
+    setSelectedEdificioId(nextEdificioId);
+    setRawPage(1);
+  };
 
   const [selectedSalaId, setSelectedSalaId] = useState<string | null>(
     initialSalaId?.trim() || null
@@ -118,6 +132,11 @@ export function useCampusSearch(
     });
   }, [salasEnriquecidas, query, selectedEdificioId]);
 
+  const pagination = useMemo(
+    () => paginateRooms(salasFiltradas, rawPage),
+    [salasFiltradas, rawPage]
+  );
+
   const salaSeleccionada = useMemo<SalaEnriquecida | null>(() => {
     if (!selectedSalaId) return null;
     const matched = matchCampusRoom(selectedSalaId, rooms);
@@ -135,14 +154,22 @@ export function useCampusSearch(
 
   return {
     query,
-    setQuery,
+    setQuery: updateQuery,
     selectedEdificioId,
-    setSelectedEdificioId,
+    setSelectedEdificioId: updateSelectedEdificioId,
     selectedSalaId,
     setSelectedSalaId,
     salaSeleccionada,
-    salas: salasFiltradas,
+    salas: pagination.items,
+    totalFilteredSalas: salasFiltradas.length,
     totalSalas: salasEnriquecidas.length,
+    page: pagination.page,
+    totalPages: pagination.totalPages,
+    rangeStart: pagination.rangeStart,
+    rangeEnd: pagination.rangeEnd,
+    hasPrev: pagination.hasPrev,
+    hasNext: pagination.hasNext,
+    setPage: setRawPage,
     edificios: buildings,
     roomCountByBuilding,
   };

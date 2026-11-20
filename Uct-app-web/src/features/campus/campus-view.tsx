@@ -9,8 +9,17 @@ import { cn } from '@/lib/utils';
 import { useCampusSearch } from './hooks/use-campus-search';
 import { ClassroomSearch } from './components/classroom-search';
 import { ClassroomCard } from './components/classroom-card';
+import { ClassroomPagination } from './components/classroom-pagination';
 import { BuildingDetailCard, BuildingDirectory } from './components/building-card';
 import { CampusMapWrapper } from './components/campus-map-wrapper';
+import { ROOMS_PER_PAGE } from './room-pagination';
+
+function prefersReducedMotion(): boolean {
+  return (
+    typeof window !== 'undefined' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
+}
 
 function CampusContent() {
   const searchParams = useSearchParams();
@@ -35,7 +44,10 @@ function CampusContent() {
   const viewMode = userViewMode ?? (salaParam ? 'salas' : 'mapa');
   const [isDirectoryOpen, setIsDirectoryOpen] = useState(false);
   const [statusMessage, setStatusMessage] = useState('');
+  const [paginationAnnouncement, setPaginationAnnouncement] = useState('');
   const mapSectionRef = useRef<HTMLDivElement | null>(null);
+  const resultsSectionRef = useRef<HTMLDivElement | null>(null);
+  const resultsHeadingRef = useRef<HTMLSpanElement | null>(null);
 
   const {
     query,
@@ -45,7 +57,15 @@ function CampusContent() {
     setSelectedSalaId,
     salaSeleccionada,
     salas,
+    totalFilteredSalas,
     totalSalas,
+    page,
+    totalPages,
+    rangeStart,
+    rangeEnd,
+    hasPrev,
+    hasNext,
+    setPage,
     edificios,
     roomCountByBuilding,
   } = useCampusSearch(
@@ -59,11 +79,8 @@ function CampusContent() {
 
   useEffect(() => {
     if (!buildingParam) return;
-    const reducedMotion =
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     mapSectionRef.current?.scrollIntoView({
-      behavior: reducedMotion ? 'auto' : 'smooth',
+      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
       block: 'nearest',
     });
   }, [buildingParam]);
@@ -107,14 +124,39 @@ function CampusContent() {
         : 'Edificio seleccionado'
     );
 
-    const reducedMotion =
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     mapSectionRef.current?.scrollIntoView({
-      behavior: reducedMotion ? 'auto' : 'smooth',
+      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
       block: 'nearest',
     });
   };
+
+  const handlePageChange = (nextPage: number, source: 'prev' | 'next' | 'page') => {
+    const clamped = Math.min(Math.max(1, nextPage), totalPages);
+    if (clamped === page) return;
+
+    setPage(clamped);
+    const nextStart = (clamped - 1) * ROOMS_PER_PAGE + 1;
+    const nextEnd = Math.min(clamped * ROOMS_PER_PAGE, totalFilteredSalas);
+    setPaginationAnnouncement(
+      `Página ${clamped} de ${totalPages}, mostrando salas ${nextStart} a ${nextEnd} de ${totalFilteredSalas}.`
+    );
+
+    resultsSectionRef.current?.scrollIntoView({
+      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+      block: 'start',
+    });
+
+    if ((source === 'prev' && clamped === 1) || (source === 'next' && clamped === totalPages)) {
+      resultsHeadingRef.current?.focus({ preventScroll: true });
+    }
+  };
+
+  const resultsCounterText =
+    totalFilteredSalas === 0
+      ? `0 de ${totalSalas} ${totalSalas === 1 ? 'sala' : 'salas'}`
+      : totalPages > 1
+        ? `${rangeStart}–${rangeEnd} de ${totalFilteredSalas} salas`
+        : `${totalFilteredSalas} de ${totalSalas} ${totalSalas === 1 ? 'sala' : 'salas'}`;
 
   return (
     <div className="space-y-4">
@@ -218,6 +260,10 @@ function CampusContent() {
           aria-labelledby="campus-tab-salas"
           className="space-y-5"
         >
+          <p role="status" aria-live="polite" className="sr-only">
+            {paginationAnnouncement}
+          </p>
+
           <ClassroomSearch
             query={query}
             onQueryChange={setQuery}
@@ -226,25 +272,39 @@ function CampusContent() {
             onSelectEdificio={setSelectedEdificioId}
           />
 
-          <div>
-            <div className="flex items-center justify-between mb-3 text-xs">
-              <span className="font-semibold text-uct-text-secondary uppercase tracking-wider">
-                {query || selectedEdificioId ? 'Salas encontradas' : 'Catálogo de recintos'}
+          <div ref={resultsSectionRef} className="scroll-mt-20">
+            <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 mb-3 text-xs">
+              <span
+                ref={resultsHeadingRef}
+                tabIndex={-1}
+                className="font-semibold text-uct-text-secondary uppercase tracking-wider focus:outline-none"
+              >
+                {query || selectedEdificioId ? 'Salas encontradas' : 'Catálogo de salas'}
               </span>
-              <span className="text-uct-text-secondary font-medium tabular-nums">
-                {salas.length} de {totalSalas} recintos
+              <span className="text-uct-text-secondary font-medium tabular-nums shrink-0">
+                {resultsCounterText}
               </span>
             </div>
 
             {salas.length > 0 ? (
-              <div className="space-y-2.5">
-                {salas.map((sala) => (
-                  <ClassroomCard
-                    key={sala.id}
-                    sala={sala}
-                    onSelect={(s) => setSelectedSalaId(s.id)}
-                  />
-                ))}
+              <div className="space-y-4">
+                <div className="space-y-3">
+                  {salas.map((sala) => (
+                    <ClassroomCard
+                      key={sala.id}
+                      sala={sala}
+                      onSelect={(s) => setSelectedSalaId(s.id)}
+                    />
+                  ))}
+                </div>
+
+                <ClassroomPagination
+                  page={page}
+                  totalPages={totalPages}
+                  hasPrev={hasPrev}
+                  hasNext={hasNext}
+                  onPageChange={handlePageChange}
+                />
               </div>
             ) : (
               <div className="p-8 rounded-xl bg-uct-card border border-uct-border text-center flex flex-col items-center gap-3">
@@ -257,8 +317,8 @@ function CampusContent() {
                   </h2>
                   <p className="text-xs text-uct-text-secondary mt-1 max-w-xs">
                     {query
-                      ? `No se encontraron recintos para “${query}”.`
-                      : 'No se encontraron recintos para el edificio seleccionado.'}
+                      ? `No se encontraron salas para “${query}”.`
+                      : 'No se encontraron salas para el edificio seleccionado.'}
                   </p>
                 </div>
                 <button
@@ -267,7 +327,7 @@ function CampusContent() {
                     setQuery('');
                     setSelectedEdificioId(null);
                   }}
-                  className="min-h-11 px-4 rounded-xl bg-uct-primary text-white text-xs font-semibold hover:opacity-90 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary transition-all"
+                  className="min-h-11 px-4 rounded-xl bg-uct-primary text-white text-xs font-semibold hover:opacity-90 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary transition-all cursor-pointer"
                 >
                   Limpiar filtros
                 </button>

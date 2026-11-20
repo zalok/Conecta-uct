@@ -1,6 +1,6 @@
 "use client";
 
-import { MdMeetingRoom, MdLayers, MdChevronRight } from 'react-icons/md';
+import { MdPlace, MdLayers, MdChevronRight } from 'react-icons/md';
 import type { SalaEnriquecida } from '../hooks/use-campus-search';
 
 interface ClassroomCardProps {
@@ -8,50 +8,46 @@ interface ClassroomCardProps {
   onSelect: (sala: SalaEnriquecida) => void;
 }
 
+/**
+ * Tarjeta resumida de sala en el buscador de Campus con jerarquía aireada M3 y contraste WCAG AA.
+ */
 export function ClassroomCard({ sala, onSelect }: ClassroomCardProps) {
   return (
     <button
       type="button"
       onClick={() => onSelect(sala)}
-      className="w-full text-left p-4 rounded-xl bg-uct-card border border-uct-border hover:border-uct-primary/40 hover:shadow-xs transition-all group flex items-start gap-3.5"
+      className="w-full min-h-11 text-left p-4 rounded-2xl bg-uct-card border border-uct-border hover:border-uct-primary/40 hover:bg-uct-primary-light/25 hover:shadow-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary transition-colors motion-reduce:transition-none group flex items-center justify-between gap-3 cursor-pointer"
     >
-      {/* Icono de sala / Recinto */}
-      <div className="size-11 rounded-xl bg-uct-primary/10 text-uct-primary flex items-center justify-center shrink-0 group-hover:bg-uct-primary group-hover:text-white transition-colors">
-        <MdMeetingRoom className="size-5" />
-      </div>
-
-      {/* Información principal */}
-      <div className="flex-1 min-w-0">
-        <div className="flex items-center gap-2 flex-wrap">
-          <span className="font-heading font-bold text-base text-uct-base-text tracking-tight">
+      <div className="flex-1 min-w-0 space-y-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="font-heading font-bold text-base text-uct-base-text tracking-tight tabular-nums">
             {sala.codigo}
           </span>
-          <span className="text-xs px-2 py-0.5 rounded-md bg-uct-primary/10 text-uct-primary font-bold">
+          <span className="px-2.5 py-0.5 rounded-full bg-uct-primary-light text-uct-navy dark:text-uct-base-text text-xs font-bold tabular-nums shrink-0">
             {sala.edificio.id}
-          </span>
-          {sala.tipo && (
-            <span className="text-xs px-2 py-0.5 rounded-md bg-uct-primary/10 text-uct-base-text font-medium">
-              {sala.tipo}
-            </span>
-          )}
-          <span className="text-xs px-2 py-0.5 rounded-md bg-uct-border/40 text-uct-text-secondary font-medium flex items-center gap-1">
-            <MdLayers className="size-3 text-uct-primary" />
-            {sala.piso.nivel}
           </span>
         </div>
 
-        <p className="text-sm font-medium text-uct-base-text mt-1 truncate">
+        <p className="text-sm font-medium text-uct-base-text leading-snug line-clamp-2">
           {sala.nombre}
         </p>
 
-        <p className="text-xs text-uct-text-muted mt-0.5 truncate">
-          {sala.edificio.nombre}
-        </p>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-uct-text-secondary">
+          <span className="inline-flex items-center gap-1 min-w-0">
+            <MdPlace aria-hidden="true" className="size-3.5 shrink-0 text-uct-primary" />
+            <span className="truncate">{sala.edificio.nombre}</span>
+          </span>
+          <span className="inline-flex items-center gap-1 shrink-0 tabular-nums">
+            <MdLayers aria-hidden="true" className="size-3.5 shrink-0 text-uct-primary" />
+            <span>{sala.piso.nivel}</span>
+          </span>
+        </div>
       </div>
 
-      <div className="self-center text-uct-text-muted group-hover:text-uct-primary transition-colors">
-        <MdChevronRight className="size-5" />
-      </div>
+      <MdChevronRight
+        aria-hidden="true"
+        className="size-5 shrink-0 text-uct-text-secondary group-hover:text-uct-primary transition-colors motion-reduce:transition-none"
+      />
     </button>
   );
 }
