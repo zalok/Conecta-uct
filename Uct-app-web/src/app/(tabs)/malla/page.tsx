@@ -1,14 +1,9 @@
-import { Suspense } from 'react';
 import { cookies } from 'next/headers';
 import { authProxyConfig, proxyAuth } from '@/features/auth/server';
 import { mapPrerequisites } from '@/features/malla/malla-prerequisites';
 import { MallaView } from '@/features/malla/malla-view';
 
-export default function MallaPage() {
-  return <Suspense fallback={<p role="status">Cargando la malla…</p>}><MallaContent /></Suspense>;
-}
-
-async function MallaContent() {
+export default async function MallaPage() {
   const token = (await cookies()).get('uct-session')?.value;
   const config = authProxyConfig();
   let requirements = null;

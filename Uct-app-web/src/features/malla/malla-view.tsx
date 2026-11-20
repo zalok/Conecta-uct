@@ -75,7 +75,7 @@ export function MallaView({ requirements }: { requirements: Requirements | null 
       </section>
       <AnnualAvailability planner={planner} onDetail={setDetail} />
 
-    {detail && <CourseDetail key={detail.code} course={detail} planner={planner} viewedSemester={semester} onClose={() => setDetail(null)} />}
+    {detail && <CourseDetail key={detail.code} course={detail} planner={planner} onClose={() => setDetail(null)} />}
     <MallaHelp open={help} onOpenChange={setHelp} />
   </div>;
 }

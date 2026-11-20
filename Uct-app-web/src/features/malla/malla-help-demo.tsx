@@ -55,6 +55,6 @@ export function MallaHelpDemo() {
       <div className="flex items-start gap-3"><MdTouchApp aria-hidden className="mt-0.5 size-7 shrink-0 text-uct-primary" /><div><p className="text-sm font-semibold">Un toque: ver relaciones</p><p className="mt-1 text-sm text-uct-text-secondary">Se destaca el ramo y se oscurecen los que no están relacionados.</p><p className="mt-2 text-xs text-uct-text-secondary">Teclado: Enter o Espacio.</p></div></div>
       <div className="flex items-start gap-3"><MdTimer aria-hidden className="mt-0.5 size-7 shrink-0 text-uct-primary" /><div><p className="text-sm font-semibold">Mantén: abrir detalle</p><p className="mt-1 text-sm text-uct-text-secondary">Espera a que se llene la barra: 0,6 segundos. También puedes probarlo aquí.</p><p className="mt-2 text-xs text-uct-text-secondary">Teclado: F2.</p></div></div>
     </div>
-    {detail && <CourseDetail course={detail} planner={planner} viewedSemester={6} onClose={() => setDetail(null)} />}
+    {detail && <CourseDetail course={detail} planner={planner} onClose={() => setDetail(null)} />}
   </section>;
 }

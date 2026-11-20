@@ -170,24 +170,16 @@
 }
 
 .malla-course-dialog {
-  --malla-slide-distance: calc(100% + 1rem);
+  max-height: 90dvh;
   animation: none;
-  transform: translateY(0);
-  transition: transform 320ms var(--malla-ease), opacity 240ms ease-out;
+  transition: opacity 200ms ease-out, scale 200ms var(--malla-ease),
+    max-height 240ms var(--malla-ease);
 }
 
-.malla-course-dialog[data-starting-style],
-.malla-course-dialog[data-ending-style] {
-  opacity: 0;
-  scale: 1;
-  transform: translateY(var(--malla-slide-distance));
+.malla-course-dialog:has(.malla-long-dependents:not([data-open])) {
+  max-height: 75dvh;
 }
 
-.malla-course-dialog[data-ending-style] { transition-duration: 240ms; }
-
-@media (min-width: 640px) {
-  .malla-course-dialog { --malla-slide-distance: calc(50dvh + 50% + 1rem); }
-}
 @keyframes malla-arrive {
   from { opacity: 0.65; transform: translateY(4px); }
   to { opacity: 1; transform: translateY(0); }
@@ -210,10 +202,4 @@
   .malla-dialog { transition: opacity 150ms ease-out; }
   .malla-dialog[data-starting-style],
   .malla-dialog[data-ending-style] { scale: 1; }
-  .malla-course-dialog,
-  .malla-course-dialog[data-starting-style],
-  .malla-course-dialog[data-ending-style] {
-    transform: none;
-    transition: opacity 120ms ease-out;
-  }
 }
