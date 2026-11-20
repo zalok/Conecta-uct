@@ -21,9 +21,21 @@ export function useCampusSearch(
   const [selectedEdificioId, setSelectedEdificioId] = useState<string | null>(
     initialEdificioId ?? null
   );
+  const [prevEdificioId, setPrevEdificioId] = useState(initialEdificioId);
+  if (initialEdificioId !== prevEdificioId) {
+    setPrevEdificioId(initialEdificioId);
+    setSelectedEdificioId(initialEdificioId ?? null);
+  }
+
   const [selectedSalaId, setSelectedSalaId] = useState<string | null>(
     initialSalaId?.trim() || null
   );
+  const [prevSalaId, setPrevSalaId] = useState(initialSalaId);
+  if (initialSalaId !== prevSalaId) {
+    setPrevSalaId(initialSalaId);
+    setSelectedSalaId(initialSalaId?.trim() || null);
+  }
+
   const [buildings, setBuildings] = useState<Edificio[]>(edificiosCampusNorte);
   const [rooms, setRooms] = useState<Sala[]>(salasCampusNorte);
 

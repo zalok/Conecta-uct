@@ -27,7 +27,7 @@ export function ClassroomCard({ sala, onSelect }: ClassroomCardProps) {
             {sala.codigo}
           </span>
           <span className="text-xs px-2 py-0.5 rounded-md bg-uct-primary/10 text-uct-primary font-bold">
-            {sala.edificio.codigoCorto}
+            {sala.edificio.id}
           </span>
           {sala.tipo && (
             <span className="text-xs px-2 py-0.5 rounded-md bg-uct-primary/10 text-uct-base-text font-medium">

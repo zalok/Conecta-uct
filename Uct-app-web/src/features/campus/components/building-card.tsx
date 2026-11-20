@@ -47,7 +47,7 @@ export function BuildingDetailCard({
         <div className="min-w-0 space-y-1.5">
           <div className="flex flex-wrap items-center gap-2">
             <span className="px-2.5 py-0.5 rounded-full bg-uct-primary-light text-uct-navy dark:text-uct-base-text text-xs font-bold tabular-nums">
-              {edificio.codigoCorto}
+              {edificio.id}
             </span>
             <span className="text-xs font-medium text-uct-text-secondary flex items-center gap-1">
               <MdPlace className="size-3.5 text-uct-primary shrink-0" aria-hidden="true" />
@@ -164,13 +164,13 @@ export function BuildingDirectory({
                 >
                   <span
                     className={cn(
-                      'size-9 shrink-0 rounded-lg flex items-center justify-center text-xs font-bold tabular-nums',
+                      'min-w-10 px-2 h-8 shrink-0 rounded-lg flex items-center justify-center text-xs font-bold tabular-nums',
                       isSelected
                         ? 'bg-uct-primary text-white'
                         : 'bg-uct-primary-light text-uct-navy dark:text-uct-base-text'
                     )}
                   >
-                    {edificio.codigoCorto}
+                    {edificio.id}
                   </span>
 
                   <div className="min-w-0 flex-1">

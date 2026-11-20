@@ -173,7 +173,7 @@ function buildResolvedLocation(params: {
     displayCode,
     displayName,
     buildingName,
-    buildingShortCode: edificio?.codigoCorto ?? null,
+    buildingShortCode: edificio?.id ?? null,
     floorLabel: formatFloorLabel(piso, sala),
     campusLabel: edificio?.sector ?? (fallbackCampus?.trim() || null),
     roomType,

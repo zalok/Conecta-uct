@@ -18,6 +18,20 @@ function CampusContent() {
   const buildingParam = searchParams.get('building');
 
   const [userViewMode, setUserViewMode] = useState<'salas' | 'mapa' | null>(null);
+  const [prevBuildingParam, setPrevBuildingParam] = useState(buildingParam);
+  if (buildingParam !== prevBuildingParam) {
+    setPrevBuildingParam(buildingParam);
+    if (buildingParam) {
+      setUserViewMode('mapa');
+    }
+  }
+  const [prevSalaParam, setPrevSalaParam] = useState(salaParam);
+  if (salaParam !== prevSalaParam) {
+    setPrevSalaParam(salaParam);
+    if (salaParam) {
+      setUserViewMode('salas');
+    }
+  }
   const viewMode = userViewMode ?? (salaParam ? 'salas' : 'mapa');
   const [isDirectoryOpen, setIsDirectoryOpen] = useState(false);
   const [statusMessage, setStatusMessage] = useState('');
@@ -44,6 +58,17 @@ function CampusContent() {
     edificios.find((edificio) => edificio.id === selectedEdificioId) ?? null;
 
   useEffect(() => {
+    if (!buildingParam) return;
+    const reducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    mapSectionRef.current?.scrollIntoView({
+      behavior: reducedMotion ? 'auto' : 'smooth',
+      block: 'nearest',
+    });
+  }, [buildingParam]);
+
+  useEffect(() => {
     if (viewMode !== 'mapa' || !selectedBuilding) return;
 
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -64,7 +89,7 @@ function CampusContent() {
       const building = edificios.find((item) => item.id === buildingId);
       setStatusMessage(
         building
-          ? `Edificio seleccionado: ${building.codigoCorto} ${building.nombre}`
+          ? `Edificio seleccionado: ${building.id} · ${building.nombre}`
           : 'Edificio seleccionado'
       );
     } else {
@@ -78,7 +103,7 @@ function CampusContent() {
     const building = edificios.find((item) => item.id === buildingId);
     setStatusMessage(
       building
-        ? `Edificio seleccionado: ${building.codigoCorto} ${building.nombre}`
+        ? `Edificio seleccionado: ${building.id} · ${building.nombre}`
         : 'Edificio seleccionado'
     );
 
