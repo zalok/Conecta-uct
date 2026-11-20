@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from 'react';
-import { MdCheckCircle, MdLockOutline, MdTouchApp, MdTimer } from 'react-icons/md';
+import { MdTouchApp, MdTimer } from 'react-icons/md';
 import { cn } from '@/lib/utils';
 import { semesters } from '@/mocks/malla.mock';
 import { prerequisites } from '@/mocks/malla-prerequisites.mock';
@@ -40,13 +40,13 @@ export function MallaHelpDemo() {
           <p className="text-xs font-semibold">Necesitas aprobar</p>
           <p className="mt-2 font-heading text-sm font-bold wrap-break-word">{before.name}</p>
           <p className="mt-1 text-xs">{before.code}</p>
-          <p className="mt-3 flex items-center gap-1 text-xs font-semibold"><MdCheckCircle aria-hidden className="size-4 shrink-0" />Ya aprobado</p>
+          <p className="mt-3 text-xs font-semibold">Ya aprobado</p>
         </div>
         <div className={cn('min-w-0 rounded-xl border-2 border-dashed p-3', selected ? 'border-uct-malla-desbloqueo-border bg-uct-malla-desbloqueo-bg text-uct-malla-desbloqueo-text' : 'border-uct-text-secondary/60 bg-uct-border/70 text-uct-text-secondary dark:bg-uct-bg')}>
           <p className="text-xs font-semibold">Depende de este ramo</p>
           <p className="mt-2 font-heading text-sm font-bold wrap-break-word">{after.name}</p>
           <p className="mt-1 text-xs">{after.code}</p>
-          <p className="mt-3 flex items-start gap-1 text-xs font-semibold"><MdLockOutline aria-hidden className="size-4 shrink-0" /><span className="min-w-0 wrap-break-word">Faltan prerrequisitos</span></p>
+          <p className="mt-3 text-xs font-semibold">Faltan prerrequisitos</p>
         </div>
       </div>
       <p role="status" className="text-sm text-uct-text-secondary">{selected ? 'Contorno azul: prerrequisito. Dorado: dependiente directo. Toca de nuevo para quitar el destaque.' : 'Toca la tarjeta de arriba para destacar sus relaciones.'}</p>

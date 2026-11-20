@@ -1,5 +1,5 @@
 import { strict as assert } from 'node:assert';
-import { academicLoad, academicProgress, recordSnapshot } from './academic-progress';
+import { academicLoad, academicProgress, recordSnapshot, weightedFinalAverage } from './academic-progress';
 import { canSelect, emptyState } from './planner';
 import { assumedRouteState, assumeTakingCourses, belongsToMention, canAssumePassed, canTake, defaultRouteOptions, loadRouteDraft, nextPlanningPeriods, persistRouteDraft, projectRoute, toggleAssumedPassed, type RouteOptions } from './route-planner';
 import type { Requirements } from '@/types/malla';
@@ -76,6 +76,8 @@ assert.deepEqual(Object.keys(demoStudent.progress).filter((code) => demoStudent.
 assert.ok(Object.keys(demoStudent.progress).every((code) => semesters.some(({ courses }) => courses.some((course) => course.code === code))));
 const demoRecord = recordSnapshot(demoStudent, semesters, prerequisites);
 assert.equal(academicProgress(demoRecord.state, demoRecord.options, semesters, prerequisites, demoRecord.route).load.total, 13);
+const demoCourses = demoRecord.effectiveCatalog.filter(({ code }) => belongsToMention(code, demoRecord.state, prerequisites));
+assert.equal(weightedFinalAverage(demoCourses, demoRecord.state.progress, demoStudent.finalGrades)?.toFixed(2), '5.31');
 // La selección de Robótica no satisface Aseguramiento dentro del mismo período.
 const roboticsState = emptyState();
 roboticsState.mention = 'software';

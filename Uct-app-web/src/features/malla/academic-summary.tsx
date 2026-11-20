@@ -8,7 +8,7 @@ import { creditTotal } from './planner';
 import { belongsToMention } from './route-planner';
 import type { MallaData } from './malla-data';
 import { cn } from '@/lib/utils';
-import { academicLoad, academicProgress, recordSnapshot } from './academic-progress';
+import { academicLoad, weightedFinalAverage } from './academic-progress';
 
 export function AcademicSummary({ planner }: { planner: MallaData }) {
   const courses = semesters.flatMap(({ courses }) => courses).filter(({ code }) => belongsToMention(code, planner.state, planner.requirements));
@@ -17,12 +17,10 @@ export function AcademicSummary({ planner }: { planner: MallaData }) {
   const credits = creditTotal(taking.map(({ code }) => code), courses);
   const stats = { passed, total: courses.length, percent: courses.length ? Math.round(passed / courses.length * 100) : 0, load: credits };
   const load = academicLoad(stats.load.total);
-  const record = recordSnapshot(demoStudent, semesters, planner.requirements);
-  const estimate = academicProgress(record.state, record.options, semesters, planner.requirements, record.route);
-  const years = estimate.remaining / 2;
+  const average = weightedFinalAverage(courses, planner.state.progress, demoStudent.finalGrades);
   const metrics = [
     { label: 'Avance', value: `${stats.percent}%`, detail: `${stats.passed} de ${stats.total} ramos` },
-    { label: 'Egreso', value: `${estimate.partial ? '≥' : ''}${years.toLocaleString('es-CL', { maximumFractionDigits: 1 })}`, detail: `${years === 1 ? 'año' : 'años'}${estimate.partial ? ' · parcial' : ' restantes'}` },
+    { label: 'PPA', value: average?.toFixed(2) ?? '—', detail: average === null ? 'Sin notas' : 'Ponderado por SCT' },
     { label: 'Carga académica', value: `${stats.load.total}/30`, unit: 'SCT', detail: stats.load.partial ? 'Créditos conocidos' : null, badge: true },
   ];
 
