@@ -10,7 +10,6 @@ import { useTheme } from "next-themes";
 import { useRef, useState, useSyncExternalStore, type KeyboardEvent } from "react";
 import {
   MdAdd,
-  MdArrowBack,
   MdCheck,
   MdDarkMode,
   MdLightMode,
@@ -89,7 +88,7 @@ function AppearanceSettings() {
       <div
         role="radiogroup"
         aria-labelledby="settings-theme-legend"
-        className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,calc(5.5rem*var(--uct-text-scale,1))),1fr))] gap-1 rounded-xl border border-uct-border bg-uct-bg p-1"
+        className="grid grid-cols-3 gap-1 rounded-xl border border-uct-border bg-uct-bg p-1"
       >
         {themes.map(({ id, label, icon: Icon }, index) => {
           const selected = mounted && theme === id;
@@ -121,10 +120,13 @@ function AppearanceSettings() {
                   className="absolute inset-0 rounded-lg border border-uct-primary/40 bg-uct-primary-light"
                 />
               )}
-              <span className="relative flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1">
-                <Icon aria-hidden="true" className="size-4 shrink-0" />
-                <span className="min-w-0 wrap-anywhere">{label}</span>
-                {selected && <MdCheck aria-hidden="true" className="size-3.5 shrink-0 text-uct-primary dark:text-uct-base-text" />}
+              <span className="relative flex items-center justify-center gap-1.5 whitespace-nowrap">
+                {selected ? (
+                  <MdCheck aria-hidden="true" className="size-4 shrink-0 text-uct-primary dark:text-uct-base-text" />
+                ) : (
+                  <Icon aria-hidden="true" className="size-4 shrink-0" />
+                )}
+                <span className="truncate">{label}</span>
               </span>
             </button>
           );
@@ -455,13 +457,6 @@ export function SettingsView({ section }: { section: SettingsSection }) {
 
   return (
     <div className="space-y-4">
-      <Link
-        href="/configuracion"
-        className="inline-flex min-h-11 items-center gap-2 rounded-lg px-1 text-sm font-medium text-uct-text-secondary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary"
-      >
-        <MdArrowBack aria-hidden="true" className="size-5 shrink-0" />
-        Volver a Configuración
-      </Link>
       <h1 className="font-heading text-2xl font-bold tracking-tight wrap-anywhere">
         {settingsSections[section].title}
       </h1>

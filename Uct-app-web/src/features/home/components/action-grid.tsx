@@ -146,6 +146,7 @@ export function ActionGrid() {
                   value={id}
                   keepMounted
                   hidden={false}
+                  inert={!active}
                   aria-hidden={!active}
                   ref={active ? activePanelRef : undefined}
                   className={cn("w-full flex-none p-1 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-uct-primary", !active && "h-0")}

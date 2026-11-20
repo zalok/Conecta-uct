@@ -69,7 +69,7 @@ export function HomeView() {
           {clock?.dateLabel ?? '\u00A0'}
         </p>
         <h1 className="font-heading text-2xl font-bold tracking-tight text-uct-base-text">
-          Hola, {firstName} 👋
+          Hola, {firstName} <span aria-hidden="true">👋</span>
         </h1>
       </section>
 

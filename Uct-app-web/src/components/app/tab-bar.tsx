@@ -5,19 +5,24 @@ import { usePathname } from "next/navigation";
 import { motion, useReducedMotion } from "motion/react";
 import {
   MdHome,
+  MdOutlineHome,
   MdEvent,
+  MdOutlineEvent,
   MdLocationOn,
+  MdOutlineLocationOn,
   MdGridView,
+  MdOutlineGridView,
   MdPerson,
+  MdOutlinePerson,
 } from "react-icons/md";
 import { cn } from "@/lib/utils";
 
 const tabs = [
-  { href: "/", label: "Inicio", icon: MdHome },
-  { href: "/horarios", label: "Horarios", icon: MdEvent },
-  { href: "/campus", label: "Campus", icon: MdLocationOn },
-  { href: "/malla", label: "Malla", icon: MdGridView },
-  { href: "/perfil", label: "Perfil", icon: MdPerson },
+  { href: "/", label: "Inicio", icon: MdOutlineHome, activeIcon: MdHome },
+  { href: "/horarios", label: "Horarios", icon: MdOutlineEvent, activeIcon: MdEvent },
+  { href: "/campus", label: "Campus", icon: MdOutlineLocationOn, activeIcon: MdLocationOn },
+  { href: "/malla", label: "Malla", icon: MdOutlineGridView, activeIcon: MdGridView },
+  { href: "/perfil", label: "Perfil", icon: MdOutlinePerson, activeIcon: MdPerson },
 ];
 
 export function TabBar() {
@@ -28,7 +33,7 @@ export function TabBar() {
   return (
     <nav
       aria-label="Navegación principal"
-      className="fixed bottom-[calc(1.5rem+env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 w-11/12 max-w-md h-[calc(4rem+var(--uct-tab-bar-extra-height))] rounded-3xl bg-uct-card border border-uct-border shadow-md p-2 grid grid-cols-5 items-center z-40 select-none"
+      className="fixed bottom-[calc(1.5rem+env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 w-11/12 max-w-md min-h-[calc(4rem+var(--uct-tab-bar-extra-height))] rounded-3xl bg-uct-card border border-uct-border shadow-md p-2 grid grid-cols-5 items-center z-40 select-none"
     >
       {activeIndex >= 0 && (
         <div aria-hidden="true" className="pointer-events-none absolute inset-2">
@@ -36,13 +41,13 @@ export function TabBar() {
             initial={false}
             animate={{ x: `${activeIndex * 100}%` }}
             transition={reducedMotion ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 32 }}
-            className="h-full w-1/5 bg-uct-primary rounded-2xl shadow-sm"
+            className="h-full w-1/5 rounded-2xl bg-uct-primary-light ring-1 ring-uct-primary/25"
           />
         </div>
       )}
       {tabs.map((tab, index) => {
         const isActive = index === activeIndex;
-        const Icon = tab.icon;
+        const Icon = isActive ? tab.activeIcon : tab.icon;
 
         return (
           <Link
@@ -51,18 +56,20 @@ export function TabBar() {
             prefetch
             aria-current={isActive ? 'page' : undefined}
             className={cn(
-              "relative h-full min-w-0 flex flex-col items-center justify-center rounded-2xl transition-colors cursor-pointer active:scale-95 duration-100",
+              "relative h-full min-h-12 py-1 min-w-0 flex flex-col items-center justify-center rounded-2xl transition-colors cursor-pointer active:scale-95 duration-100 focus-visible:z-20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary motion-reduce:transition-none motion-reduce:active:scale-100",
               isActive
-                ? "text-white"
+                ? "text-uct-navy dark:text-uct-base-text"
                 : "text-uct-text-secondary hover:text-uct-base-text"
             )}
           >
             <span className="relative z-10 flex w-full flex-col items-center">
-              <Icon className="w-5 h-5" />
+              <Icon aria-hidden="true" className="size-5 shrink-0" />
               <span
                 className={cn(
                   "px-0.5 text-center text-xs mt-0.5 leading-tight tracking-tight wrap-anywhere",
-                  isActive ? "font-bold text-white" : "font-semibold text-uct-text-secondary"
+                  isActive
+                    ? "font-bold text-uct-navy dark:text-uct-base-text"
+                    : "font-semibold text-uct-text-secondary"
                 )}
               >
                 {tab.label}

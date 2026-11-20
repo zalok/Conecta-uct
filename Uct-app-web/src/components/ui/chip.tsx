@@ -9,10 +9,10 @@ export interface ChipProps extends React.HTMLAttributes<HTMLDivElement> {
 
 const variantStyles: Record<NonNullable<ChipProps["variant"]>, string> = {
   default: "bg-uct-border/60 text-uct-base-text",
-  blue: "bg-uct-primary-light text-uct-primary",
+  blue: "bg-uct-primary-light text-uct-navy dark:text-uct-base-text",
   gold: "bg-uct-accent/20 text-uct-accent-text",
-  success: "bg-green-500/15 text-uct-success-text",
-  danger: "bg-red-500/15 text-uct-danger-text",
+  success: "bg-uct-success-text/15 text-uct-success-text",
+  danger: "bg-uct-danger-text/15 text-uct-danger-text",
 };
 
 export function Chip({

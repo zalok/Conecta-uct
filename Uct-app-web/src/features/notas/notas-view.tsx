@@ -1,16 +1,27 @@
 "use client";
 
-import { useState } from "react";
-import { MdGrade, MdFilterList, MdOutlineClass } from "react-icons/md";
+import { useRef, useState, type KeyboardEvent } from "react";
+import { MdFilterList, MdOutlineClass } from "react-icons/md";
 import { useSession } from "@/components/app/session-provider";
+import { cn } from "@/lib/utils";
 import { getEnrichedGradesFromProgram, getTermGradesFromProgram } from "./grade-adapter";
 import { GradesSummary } from "./components/grades-summary";
 import { CourseGradeCard } from "./components/course-grade-card";
 
+const semesterOptions = [
+  { value: "all", label: "Todos" },
+  { value: 1, label: "Sem. 1" },
+  { value: 2, label: "Sem. 2" },
+] as const;
+
+type SemesterValue = (typeof semesterOptions)[number]["value"];
+
 export function NotasView() {
   const { academics } = useSession();
   const [selectedRegistration, setSelectedRegistration] = useState("");
-  const [semesterFilter, setSemesterFilter] = useState<number | "all">("all");
+  const [semesterFilter, setSemesterFilter] = useState<SemesterValue>("all");
+  const [filterAnnouncement, setFilterAnnouncement] = useState("");
+  const radioRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   const program =
     academics.programs.find((p) => p.registration === selectedRegistration) ??
@@ -19,6 +30,40 @@ export function NotasView() {
   const enrichedCourses = getEnrichedGradesFromProgram(program);
   const termGrades = getTermGradesFromProgram(program);
 
+  function countForFilter(value: SemesterValue) {
+    return enrichedCourses.filter((course) => {
+      if (value === "all") return true;
+      const rawMatch = program?.grades?.find((g) => g.code === course.courseCode);
+      return rawMatch?.semester === value;
+    }).length;
+  }
+
+  function selectSemester(value: SemesterValue, label: string) {
+    setSemesterFilter(value);
+    const count = countForFilter(value);
+    setFilterAnnouncement(
+      `Filtro ${label}: ${count} ${count === 1 ? "asignatura encontrada" : "asignaturas encontradas"}.`,
+    );
+  }
+
+  function handleRadioKeyDown(event: KeyboardEvent<HTMLButtonElement>, index: number) {
+    let nextIndex: number | null = null;
+    if (event.key === "ArrowRight" || event.key === "ArrowDown") {
+      nextIndex = (index + 1) % semesterOptions.length;
+    } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
+      nextIndex = (index - 1 + semesterOptions.length) % semesterOptions.length;
+    } else if (event.key === "Home") {
+      nextIndex = 0;
+    } else if (event.key === "End") {
+      nextIndex = semesterOptions.length - 1;
+    }
+    if (nextIndex === null) return;
+    event.preventDefault();
+    const target = semesterOptions[nextIndex];
+    radioRefs.current[nextIndex]?.focus();
+    selectSemester(target.value, target.label);
+  }
+
   // Filtro por semestre
   const filteredCourses = enrichedCourses.filter((course) => {
     if (semesterFilter === "all") return true;
@@ -26,18 +71,16 @@ export function NotasView() {
     return rawMatch?.semester === semesterFilter;
   });
 
+  const activeIndex = semesterOptions.findIndex((o) => o.value === semesterFilter);
+
   return (
     <div className="space-y-5 pb-28">
-      {/* Cabecera de Página */}
+      {/* Cabecera de Página (sin eyebrow/kicker sobre el H1) */}
       <div>
-        <div className="flex items-center gap-1.5 text-xs text-uct-primary font-bold uppercase tracking-wider mb-1">
-          <MdGrade className="w-4 h-4" />
-          <span>Rendimiento Curricular</span>
-        </div>
-        <h1 className="font-heading font-extrabold text-2xl text-uct-base-text tracking-tight">
+        <h1 className="font-heading font-extrabold text-2xl text-uct-base-text tracking-tight wrap-anywhere">
           Mis Notas
         </h1>
-        <p className="text-xs text-uct-text-muted mt-0.5 leading-relaxed">
+        <p className="text-xs text-uct-text-secondary mt-1 leading-relaxed">
           Consulta tus calificaciones parciales, ponderaciones y asistencia del período académico.
         </p>
       </div>
@@ -63,9 +106,9 @@ export function NotasView() {
         </div>
       ) : (
         program && (
-          <div className="px-3 py-2 rounded-xl bg-uct-card border border-uct-border flex items-center justify-between text-xs">
-            <span className="font-semibold text-uct-base-text">{program.name}</span>
-            <span className="text-uct-text-muted font-mono">Plan {program.plan}</span>
+          <div className="px-3.5 py-2.5 rounded-xl bg-uct-card border border-uct-border flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span className="font-semibold text-uct-base-text wrap-anywhere">{program.name}</span>
+            <span className="text-uct-text-secondary font-mono tabular-nums">Plan {program.plan}</span>
           </div>
         )
       )}
@@ -73,66 +116,68 @@ export function NotasView() {
       {/* Resumen de Calificaciones y Métricas */}
       <GradesSummary termGrades={termGrades} courses={enrichedCourses} />
 
-      {/* Barra de Filtros por Semestre */}
-      <div className="flex items-center justify-between gap-2 pt-2">
+      {/* Barra de Filtros por Semestre (M3 Connected Button Group) */}
+      <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
         <div className="flex items-center gap-1.5 text-xs font-semibold text-uct-text-secondary">
-          <MdFilterList className="w-4 h-4 text-uct-primary" />
-          <span>Filtrar período:</span>
+          <MdFilterList aria-hidden="true" className="size-4 text-uct-primary" />
+          <span id="notas-filter-label">Filtrar período:</span>
         </div>
 
-        <div className="flex items-center gap-1 bg-uct-card border border-uct-border rounded-xl p-1">
-          <button
-            type="button"
-            onClick={() => setSemesterFilter("all")}
-            className={`px-3 py-1 rounded-lg text-xs font-medium transition-colors ${
-              semesterFilter === "all"
-                ? "bg-uct-primary text-white font-semibold shadow-xs"
-                : "text-uct-text-secondary hover:text-uct-base-text"
-            }`}
-          >
-            Todos
-          </button>
-          <button
-            type="button"
-            onClick={() => setSemesterFilter(1)}
-            className={`px-3 py-1 rounded-lg text-xs font-medium transition-colors ${
-              semesterFilter === 1
-                ? "bg-uct-primary text-white font-semibold shadow-xs"
-                : "text-uct-text-secondary hover:text-uct-base-text"
-            }`}
-          >
-            Sem. 1
-          </button>
-          <button
-            type="button"
-            onClick={() => setSemesterFilter(2)}
-            className={`px-3 py-1 rounded-lg text-xs font-medium transition-colors ${
-              semesterFilter === 2
-                ? "bg-uct-primary text-white font-semibold shadow-xs"
-                : "text-uct-text-secondary hover:text-uct-base-text"
-            }`}
-          >
-            Sem. 2
-          </button>
+        <div
+          role="radiogroup"
+          aria-labelledby="notas-filter-label"
+          className="flex items-center gap-1 bg-uct-card border border-uct-border rounded-xl p-1"
+        >
+          {semesterOptions.map(({ value, label }, index) => {
+            const selected = semesterFilter === value;
+            return (
+              <button
+                key={String(value)}
+                ref={(el) => {
+                  radioRefs.current[index] = el;
+                }}
+                type="button"
+                role="radio"
+                aria-checked={selected}
+                tabIndex={index === activeIndex ? 0 : -1}
+                onClick={() => selectSemester(value, label)}
+                onKeyDown={(e) => handleRadioKeyDown(e, index)}
+                className={cn(
+                  "min-h-11 px-3.5 rounded-lg text-xs transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary motion-reduce:transition-none",
+                  selected
+                    ? "bg-uct-primary text-white font-semibold shadow-xs"
+                    : "font-medium text-uct-text-secondary hover:text-uct-base-text hover:bg-uct-primary/5",
+                )}
+              >
+                {label}
+              </button>
+            );
+          })}
         </div>
       </div>
+
+      <p role="status" aria-live="polite" className="sr-only">
+        {filterAnnouncement}
+      </p>
 
       {/* Lista de Asignaturas con Calificaciones */}
       {filteredCourses.length === 0 ? (
         <section className="bg-uct-card border border-uct-border rounded-2xl p-8 text-center space-y-2 shadow-sm">
-          <MdOutlineClass className="w-8 h-8 text-uct-text-muted mx-auto" />
-          <h3 className="font-heading font-bold text-base text-uct-base-text">
+          <MdOutlineClass aria-hidden="true" className="size-8 text-uct-text-secondary mx-auto" />
+          <h2 className="font-heading font-bold text-base text-uct-base-text">
             Sin asignaturas encontradas
-          </h3>
+          </h2>
           <p className="text-xs text-uct-text-secondary">
             No hay calificaciones registradas para el filtro seleccionado.
           </p>
         </section>
       ) : (
         <section className="space-y-3">
-          <div className="flex items-center justify-between text-xs text-uct-text-secondary px-1">
-            <span>Asignaturas registradas ({filteredCourses.length})</span>
-            <span>Toca para expandir detalle</span>
+          <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+            <h2 className="font-heading text-sm font-semibold text-uct-base-text">
+              Asignaturas registradas ({filteredCourses.length})
+            </h2>
+            <span className="text-xs text-uct-text-secondary">Toca para expandir detalle</span>
           </div>
 
           <div className="space-y-3">

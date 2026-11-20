@@ -91,10 +91,10 @@ export function LoginView() {
     <div aria-hidden="true" className="absolute inset-0 -z-10 bg-uct-navy/35" />
     <main className="mx-auto flex min-h-dvh w-full max-w-xl flex-col justify-center px-5 py-10">
       <Image src="/images/logouct_blanco.png" alt="Universidad Católica de Temuco" width={180} height={52} priority className="mx-auto mb-8 h-auto w-44" />
-      {session && <Link href="/" className="mb-4 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-uct-base-text underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-uct-primary"><ArrowLeft className="size-4" aria-hidden="true" />Entrar al portal</Link>}
+      {session && <Link href="/" className="mb-4 inline-flex min-h-11 w-fit items-center gap-2 rounded-xl bg-uct-navy/85 px-3 text-sm font-semibold text-white underline-offset-4 hover:bg-uct-navy hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"><ArrowLeft className="size-4" aria-hidden="true" />Entrar al portal</Link>}
       <div className="rounded-xl bg-uct-card p-5 shadow-sm sm:p-7">
         {error && <div ref={errorBox} role="alert" tabIndex={-1} className="mb-6 flex gap-3 rounded-xl border border-destructive p-4 text-base leading-relaxed outline-none focus-visible:ring-2 focus-visible:ring-uct-primary">
-          <CircleAlert className="mt-0.5 size-5 shrink-0 text-destructive" aria-hidden="true" /><div><p>{error.message}</p>{error.reference && <p className="mt-2 break-all text-xs text-uct-text-secondary">Referencia: {error.reference}</p>}</div>
+          <CircleAlert className="mt-0.5 size-5 shrink-0 text-uct-danger-text" aria-hidden="true" /><div><p>{error.message}</p>{error.reference && <p className="mt-2 break-all text-xs text-uct-text-secondary">Referencia: {error.reference}</p>}</div>
         </div>}
         {phase === "checking" ? <div role="status" aria-label="Comprobando tu sesión" className="space-y-5"><Skeleton className="h-8 w-3/4 motion-reduce:animate-none" /><Skeleton className="h-4 w-full motion-reduce:animate-none" /><Skeleton className="h-12 w-full motion-reduce:animate-none" /><Skeleton className="h-12 w-full motion-reduce:animate-none" /><p className="text-sm text-uct-text-secondary">Comprobando tu sesión…</p></div>
           : session ? <><AcademicResult session={session} headingRef={resultHeading} /><Button onClick={logout} disabled={busy} variant="outline" className="mt-6 min-h-12 w-full text-base"><LogOut aria-hidden="true" />{phase === "logout" ? "Cerrando sesión…" : "Cerrar sesión"}</Button></>

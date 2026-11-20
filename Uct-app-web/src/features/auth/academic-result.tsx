@@ -36,7 +36,7 @@ export function AcademicResult({ session, headingRef }: { session: PortalSession
                     {course.attendance.length === 0 && <p className="pb-3 text-sm text-uct-text-secondary">Sin información de asistencia.</p>}
                     {course.attendance.map((table, index) => table.rows.length === 0
                       ? <p key={index} className="pb-3 text-sm text-uct-text-secondary">Sin registros en la tabla de asistencia {index + 1}.</p>
-                      : <div key={index} className="mb-4 max-w-full overflow-x-auto rounded-lg border border-uct-border" role="region" aria-label={`Asistencia de ${course.name}, tabla ${index + 1}`} tabIndex={0}>
+                      : <div key={index} className="mb-4 max-w-full overflow-x-auto rounded-lg border border-uct-border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary" role="region" aria-label={`Asistencia de ${course.name}, tabla ${index + 1}`} tabIndex={0}>
                         <table className="w-full text-left text-sm"><caption className="px-3 py-2 text-left font-semibold text-uct-base-text">Asistencia · {course.code}{course.attendance.length > 1 ? ` · Tabla ${index + 1}` : ""}</caption>
                           <thead className="bg-uct-primary-light text-uct-base-text"><tr>{table.columns.map((column, cell) => <th key={cell} scope="col" className="whitespace-nowrap px-3 py-2 font-semibold">{column}</th>)}</tr></thead>
                           <tbody>{table.rows.map((row, rowIndex) => <tr key={rowIndex} className="border-t border-uct-border">{row.map((cell, cellIndex) => <td key={cellIndex} className="px-3 py-2 tabular-nums text-uct-base-text">{cell}</td>)}</tr>)}</tbody>
