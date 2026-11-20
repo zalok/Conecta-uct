@@ -37,6 +37,8 @@ export const viewport: Viewport = {
   ],
 };
 
+const accessibilityInitScript = `try{var s=localStorage.getItem("uct.text-size"),v=s===null?(localStorage.getItem("uct.large-text")==="true"?112.5:100):Number(s);if(!Number.isFinite(v)||v<100||v>200||(v-100)%12.5!==0)v=100;document.documentElement.style.setProperty("--uct-text-scale",String(v/100));if(localStorage.getItem("uct.underline-links")==="true")document.documentElement.setAttribute("data-underline-links","");}catch{}`;
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -48,6 +50,9 @@ export default function RootLayout({
       suppressHydrationWarning
       className={`${roboto.variable} ${workSans.variable} h-full antialiased`}
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: accessibilityInitScript }} />
+      </head>
       <body className="min-h-full flex flex-col font-sans bg-background text-foreground">
         <ThemeProvider
           attribute="class"

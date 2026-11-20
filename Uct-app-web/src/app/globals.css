@@ -82,8 +82,8 @@
   --uct-text-muted: #adb5bd;
   --uct-accent-text: #725900;
   --uct-primary-light: #ebf5fa;
-  --uct-success-text: #28a745;
-  --uct-danger-text: #dc3545;
+  --uct-success-text: #157347;
+  --uct-danger-text: #b02a37;
 
   --uct-malla-aprobado-bg: #c6dfce;
   --uct-malla-aprobado-border: #86efac;
@@ -131,7 +131,7 @@
   --uct-accent-text: #fec601;
   --uct-primary-light: #003855;
   --uct-success-text: #2fb95b;
-  --uct-danger-text: #e4545a;
+  --uct-danger-text: #f27479;
 
   --uct-malla-aprobado-bg: #052e16;
   --uct-malla-aprobado-border: #166534;
@@ -192,6 +192,8 @@
   }
   html {
     @apply font-sans;
+    scroll-padding-top: 5rem;
+    scroll-padding-bottom: calc(7rem + var(--uct-tab-bar-extra-height) + env(safe-area-inset-bottom));
     --uct-font-size-10: calc(0.625rem * var(--uct-text-scale, 1));
     --uct-font-size-11: calc(0.6875rem * var(--uct-text-scale, 1));
     --uct-font-size-button-sm: calc(0.8rem * var(--uct-text-scale, 1));
@@ -202,9 +204,10 @@
   }
 }
 
-html[data-underline-links] main a[href] {
+html[data-underline-links] :is(main, [role="dialog"], [role="alertdialog"]) a[href]:not([data-no-underline]) {
   text-decoration-line: underline;
   text-underline-offset: 0.15em;
+  text-decoration-thickness: max(1px, 0.08em);
 }
 
 /* Leaflet UCT Pin Styles */

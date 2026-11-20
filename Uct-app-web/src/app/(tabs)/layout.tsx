@@ -31,8 +31,18 @@ async function AuthenticatedShell({ children }: { children: React.ReactNode }) {
   return (
     <SessionProvider session={session}>
     <div className="min-h-dvh flex flex-col bg-uct-bg text-uct-base-text">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:inline-flex focus:min-h-11 focus:items-center focus:rounded-xl focus:bg-uct-navy focus:px-4 focus:text-sm focus:font-semibold focus:text-white focus:outline-2 focus:outline-offset-2 focus:outline-uct-accent"
+      >
+        Ir al contenido principal
+      </a>
       <AppHeader />
-      <main className="flex-1 w-full max-w-lg mx-auto px-5 pt-5 pb-[calc(7rem+var(--uct-tab-bar-extra-height)+env(safe-area-inset-bottom))] has-[.malla-surface]:md:max-w-5xl has-[.malla-surface]:xl:max-w-7xl has-[.horarios-surface]:md:max-w-4xl has-[.horarios-surface]:xl:max-w-5xl">
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="flex-1 w-full max-w-lg mx-auto px-5 pt-5 pb-[calc(7rem+var(--uct-tab-bar-extra-height)+env(safe-area-inset-bottom))] focus:outline-none has-[.malla-surface]:md:max-w-5xl has-[.malla-surface]:xl:max-w-7xl has-[.horarios-surface]:md:max-w-4xl has-[.horarios-surface]:xl:max-w-5xl"
+      >
         {children}
       </main>
       <TabBar />
