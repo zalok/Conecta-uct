@@ -2,6 +2,7 @@
 
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { MdChevronLeft, MdChevronRight, MdHelpOutline } from 'react-icons/md';
+import { ShareSpeedDial } from '@/components/app/share-speed-dial';
 import { semesters } from '@/mocks/malla.mock';
 import { demoStudent } from '@/mocks/malla-student.mock';
 import type { Course, Requirements } from '@/types/malla';
@@ -10,6 +11,7 @@ import { CourseCard } from './course-card';
 import { AcademicSummary } from './academic-summary';
 
 import { CourseDetail } from './course-detail';
+import { renderMallaToPngBlob } from './export-malla-image';
 import { MallaHelp } from './malla-help';
 import { getMallaData } from './malla-data';
 import { belongsToMention } from './route-planner';
@@ -73,7 +75,7 @@ export function MallaView({ requirements }: { requirements: Requirements | null 
     map.scrollTo({ left: semesterScrollLeft(column), behavior: reducedMotion ? 'instant' : 'smooth' });
     setSemester(number);
   }
-  return <div className="malla-surface space-y-5">
+  return <><div className="malla-surface space-y-5">
     <header className="flex items-start justify-between gap-3">
       <div><h1 className="font-heading text-2xl font-bold text-uct-base-text">Mi malla</h1><p className="mt-1 text-sm text-uct-text-secondary">Ingeniería Civil Informática</p><p className="mt-1 text-xs text-uct-text-secondary">Notas ficticias · apruebas desde 4.0 · máximo 7.0</p></div>
       <button type="button" onClick={() => setHelp(true)} aria-label="Cómo funciona la malla" className="grid size-11 shrink-0 place-items-center rounded-xl bg-uct-primary-light text-uct-base-text focus-visible:outline-2 focus-visible:outline-uct-primary"><MdHelpOutline aria-hidden className="size-6" /></button>
@@ -112,5 +114,12 @@ export function MallaView({ requirements }: { requirements: Requirements | null 
 
     {detail && <CourseDetail key={detail.code} course={detail} planner={planner} onClose={() => setDetail(null)} />}
     <MallaHelp open={help} onOpenChange={setHelp} />
-  </div>;
+  </div>
+    <ShareSpeedDial
+      label="Compartir malla curricular"
+      title="Malla curricular · Ingeniería Civil Informática"
+      filename="malla-curricular-uct.png"
+      renderImage={() => renderMallaToPngBlob(planner)}
+    />
+  </>;
 }
