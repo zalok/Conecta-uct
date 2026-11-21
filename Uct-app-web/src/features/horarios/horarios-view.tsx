@@ -3,12 +3,14 @@
 import { useState, useSyncExternalStore } from 'react';
 import { MdEventNote } from 'react-icons/md';
 import { useSession } from '@/components/app/session-provider';
+import { ShareSpeedDial } from '@/components/app/share-speed-dial';
 import { Chip } from '@/components/ui/chip';
 import type { WeeklyScheduleClass } from '@/types/schedule';
 import { ClassDetailDialog } from './components/class-detail-dialog';
-import { ScheduleSpeedDial } from './components/schedule-speed-dial';
 import { WeeklyCalendarGrid } from './components/weekly-calendar-grid';
+import { renderScheduleToPngBlob } from './export-schedule-image';
 import {
+  formatScheduleAsText,
   getSantiagoClockKey,
   parseSantiagoClockKey,
   subscribeSantiagoClock,
@@ -141,9 +143,12 @@ export function HorariosView() {
 
       {/* Speed Dial FAB para compartir abajo a la derecha */}
       {schedule && schedule.classes.length > 0 && (
-        <ScheduleSpeedDial
-          schedule={schedule}
-          programName={program?.name}
+        <ShareSpeedDial
+          label="Compartir horario semanal"
+          title="Horario semanal UCT"
+          filename={`horario-uct-${schedule.academicYear}-s${schedule.semester}.png`}
+          renderImage={() => renderScheduleToPngBlob(schedule, program?.name)}
+          formatText={() => formatScheduleAsText(schedule, program?.name)}
         />
       )}
     </div>

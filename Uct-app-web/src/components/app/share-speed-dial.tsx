@@ -1,28 +1,27 @@
 "use client";
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { MdClose, MdContentCopy, MdDownload, MdShare } from 'react-icons/md';
 import { cn } from '@/lib/utils';
-import type { WeeklySchedule } from '@/types/schedule';
-import {
-  downloadSchedulePng,
-  renderScheduleToPngBlob,
-} from '../export-schedule-image';
-import { formatScheduleAsText } from '../schedule';
+import { downloadPng } from '@/lib/png-export';
 
-interface ScheduleSpeedDialProps {
-  schedule: WeeklySchedule;
-  programName?: string;
+interface ShareSpeedDialProps {
+  label: string;
+  title: string;
+  filename: string;
+  renderImage: () => Promise<Blob>;
+  formatText?: () => string;
 }
 
 interface SpeedDialAction {
   id: string;
   label: string;
   icon: typeof MdShare;
-  onClick: () => Promise<void> | void;
+  onClick: () => Promise<void>;
 }
 
-export function ScheduleSpeedDial({ schedule, programName }: ScheduleSpeedDialProps) {
+export function ShareSpeedDial({ label, title, filename, renderImage, formatText }: ShareSpeedDialProps) {
+  const id = useId();
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
@@ -30,10 +29,9 @@ export function ScheduleSpeedDial({ schedule, programName }: ScheduleSpeedDialPr
 
   const fabRef = useRef<HTMLButtonElement | null>(null);
   const itemRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const actionInProgress = useRef(false);
 
-  const filename = `horario-uct-${schedule.academicYear}-s${schedule.semester}.png`;
-
-  // Auto-dismiss feedback toast
+  // Ocultar el aviso después de anunciar el resultado.
   useEffect(() => {
     if (!feedback) return;
     const timer = setTimeout(() => setFeedback(null), 2400);
@@ -64,86 +62,66 @@ export function ScheduleSpeedDial({ schedule, programName }: ScheduleSpeedDialPr
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [open]);
 
-  async function handleShareImage() {
+  function closeMenu() {
+    setOpen(false);
+    fabRef.current?.focus();
+  }
+
+  async function runAction(action: SpeedDialAction['onClick']) {
+    // Bloquea la siguiente activación antes de que React deshabilite los botones.
+    if (actionInProgress.current) return;
+    actionInProgress.current = true;
     setLoading(true);
     try {
-      const blob = await renderScheduleToPngBlob(schedule, programName);
-      const file = new File([blob], filename, { type: 'image/png' });
-
-      if (
-        typeof navigator !== 'undefined' &&
-        typeof navigator.share === 'function' &&
-        typeof navigator.canShare === 'function' &&
-        navigator.canShare({ files: [file] })
-      ) {
-        await navigator.share({
-          title: 'Horario semanal UCT',
-          files: [file],
-        });
-        setFeedback('Horario compartido');
-      } else {
-        downloadSchedulePng(blob, filename);
-        setFeedback('Imagen descargada');
-      }
-    } catch (err) {
-      if (!(err instanceof DOMException && err.name === 'AbortError')) {
-        setFeedback('No se pudo compartir la imagen');
-      }
+      await action();
     } finally {
+      closeMenu();
+      actionInProgress.current = false;
       setLoading(false);
-      setOpen(false);
-      fabRef.current?.focus();
     }
   }
 
-  async function handleDownloadImage() {
-    setLoading(true);
+  async function handleImage(share: boolean) {
     try {
-      const blob = await renderScheduleToPngBlob(schedule, programName);
-      downloadSchedulePng(blob, filename);
+      const blob = await renderImage();
+      if (share && typeof navigator.share === 'function') {
+        const files = [new File([blob], filename, { type: 'image/png' })];
+        if (navigator.canShare?.({ files })) {
+          await navigator.share({ title, files });
+          setFeedback('Imagen compartida');
+          return;
+        }
+      }
+
+      downloadPng(blob, filename);
       setFeedback('Imagen PNG descargada');
-    } catch {
-      setFeedback('No se pudo generar la imagen');
-    } finally {
-      setLoading(false);
-      setOpen(false);
-      fabRef.current?.focus();
-    }
-  }
-
-  async function handleCopyText() {
-    try {
-      const text = formatScheduleAsText(schedule, programName);
-      await navigator.clipboard.writeText(text);
-      setFeedback('Horario copiado en texto');
-    } catch {
-      setFeedback('No se pudo copiar el texto');
-    } finally {
-      setOpen(false);
-      fabRef.current?.focus();
+    } catch (error) {
+      if (!(error instanceof DOMException && error.name === 'AbortError')) {
+        setFeedback(share ? 'No se pudo compartir la imagen' : 'No se pudo generar la imagen');
+      }
     }
   }
 
   const actions: SpeedDialAction[] = [
-    {
-      id: 'share-image',
-      label: 'Compartir imagen',
-      icon: MdShare,
-      onClick: handleShareImage,
-    },
-    {
-      id: 'download-image',
-      label: 'Descargar imagen',
-      icon: MdDownload,
-      onClick: handleDownloadImage,
-    },
-    {
+    { id: 'share-image', label: 'Compartir imagen', icon: MdShare, onClick: () => handleImage(true) },
+    { id: 'download-image', label: 'Descargar imagen', icon: MdDownload, onClick: () => handleImage(false) },
+  ];
+
+  if (formatText) {
+    actions.push({
       id: 'copy-text',
       label: 'Copiar texto',
       icon: MdContentCopy,
-      onClick: handleCopyText,
-    },
-  ];
+      onClick: async () => {
+        try {
+          await navigator.clipboard.writeText(formatText());
+          setFeedback('Texto copiado');
+        } catch {
+          setFeedback('No se pudo copiar el texto');
+        }
+      },
+    });
+  }
 
   function handleItemKeyDown(event: React.KeyboardEvent, index: number) {
     if (event.key === 'ArrowDown') {
@@ -181,11 +159,8 @@ export function ScheduleSpeedDial({ schedule, programName }: ScheduleSpeedDialPr
         <div
           role="presentation"
           aria-hidden="true"
-          onClick={() => {
-            setOpen(false);
-            fabRef.current?.focus();
-          }}
-          className="fixed inset-0 z-30 bg-black/30 backdrop-blur-xs transition-opacity animate-in fade-in duration-150"
+          onClick={closeMenu}
+          className="fixed inset-0 z-30 bg-black/30 backdrop-blur-xs transition-opacity animate-in fade-in duration-150 motion-reduce:animate-none"
         />
       )}
 
@@ -196,10 +171,10 @@ export function ScheduleSpeedDial({ schedule, programName }: ScheduleSpeedDialPr
         {/* Opciones desplegadas hacia arriba con ítems unificados squircle M3 */}
         {open && (
           <div
-            id="schedule-fab-menu"
+            id={`${id}-menu`}
             role="menu"
             aria-orientation="vertical"
-            aria-labelledby="schedule-fab-trigger"
+            aria-labelledby={id}
             className="mb-3 flex flex-col items-end gap-2 animate-in fade-in slide-in-from-bottom-2 duration-150 motion-reduce:animate-none"
           >
             {actions.map((action, idx) => {
@@ -216,7 +191,7 @@ export function ScheduleSpeedDial({ schedule, programName }: ScheduleSpeedDialPr
                   role="menuitem"
                   tabIndex={isFocused ? 0 : -1}
                   disabled={loading}
-                  onClick={action.onClick}
+                  onClick={() => runAction(action.onClick)}
                   onKeyDown={e => handleItemKeyDown(e, idx)}
                   className={cn(
                     'flex min-h-12 cursor-pointer items-center gap-3 rounded-2xl border border-uct-border bg-uct-card px-4 py-2.5 text-sm font-semibold text-uct-base-text shadow-lg transition-all hover:border-uct-primary/60 hover:bg-uct-primary/5 focus-visible:outline-2 focus-visible:outline-uct-primary active:scale-98 disabled:pointer-events-none disabled:opacity-50 motion-reduce:transition-none',
@@ -232,21 +207,19 @@ export function ScheduleSpeedDial({ schedule, programName }: ScheduleSpeedDialPr
 
         {/* FAB Principal squircle M3 */}
         <button
-          id="schedule-fab-trigger"
+          id={id}
           ref={fabRef}
           type="button"
           aria-haspopup="menu"
           aria-expanded={open}
-          aria-controls="schedule-fab-menu"
-          aria-label={open ? 'Cerrar opciones de compartir' : 'Compartir horario semanal'}
-          title={open ? 'Cerrar' : 'Compartir horario semanal'}
-          disabled={loading}
+          aria-controls={open ? `${id}-menu` : undefined}
+          aria-label={open ? 'Cerrar opciones de compartir' : label}
+          title={open ? 'Cerrar' : label}
+          aria-disabled={loading}
           onClick={() => {
-            setOpen(prev => {
-              const next = !prev;
-              if (next) setFocusedIndex(0);
-              return next;
-            });
+            if (loading) return;
+            if (!open) setFocusedIndex(0);
+            setOpen(!open);
           }}
           className={cn(
             'flex size-14 cursor-pointer items-center justify-center rounded-2xl bg-uct-primary text-primary-foreground shadow-lg transition-all hover:scale-105 hover:bg-uct-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary active:scale-95 motion-reduce:transition-none',
@@ -261,16 +234,15 @@ export function ScheduleSpeedDial({ schedule, programName }: ScheduleSpeedDialPr
         </button>
       </div>
 
-      {/* Región de estado accesible para lectores de pantalla */}
-      {feedback && (
-        <aside
-          role="status"
-          aria-live="polite"
-          className="fixed bottom-[calc(10.5rem+var(--uct-tab-bar-extra-height)+env(safe-area-inset-bottom))] right-5 z-50 rounded-2xl border border-uct-border bg-uct-card px-4 py-2 text-xs font-semibold text-uct-base-text shadow-lg animate-in fade-in slide-in-from-bottom-2 duration-150 sm:right-8 motion-reduce:animate-none"
-        >
-          {feedback}
-        </aside>
-      )}
+      <div role="status">
+        {feedback && (
+          <div
+            className="fixed bottom-[calc(10.5rem+var(--uct-tab-bar-extra-height)+env(safe-area-inset-bottom))] right-5 z-50 rounded-2xl border border-uct-border bg-uct-card px-4 py-2 text-xs font-semibold text-uct-base-text shadow-lg animate-in fade-in slide-in-from-bottom-2 duration-150 sm:right-8 motion-reduce:animate-none"
+          >
+            {feedback}
+          </div>
+        )}
+      </div>
     </>
   );
 }
