@@ -25,6 +25,7 @@ function mockStore() {
     snapshot: { schemaVersion: 1, academicYear: null, programs: [], student: { rut: `1234567${i}-K`, fullName: `Estudiante ficticio ${i}` } },
   }));
   const sessions = new Map<string, { account_id: string; expires_at: string }>();
+  const publicPrograms = new Map<string, Account['snapshot']['programs']>();
   const requests: { url: URL; method: string }[] = [];
   let unavailable = false;
   fetchSpy = spyOn(globalThis, 'fetch').mockImplementation((async (input: RequestInfo | URL, init?: RequestInit) => {
@@ -35,11 +36,16 @@ function mockStore() {
     expect(url.origin).toBe('https://db.example.com');
     const headers = new Headers(init?.headers);
     expect(headers.get('apikey')).toBe('server-only-secret');
+    const isMentionLookup = url.searchParams.get('select') === 'programs:snapshot->programs';
     expect(headers.get(method === 'GET' ? 'Accept-Profile' : 'Content-Profile'))
-      .toBe(url.pathname.endsWith('/prerrequisitos_malla') ? 'public' : 'synthetic');
+      .toBe(url.pathname.endsWith('/prerrequisitos_malla') || isMentionLookup ? 'public' : 'synthetic');
     if (unavailable) return Response.json({ message: 'private-storage-error' }, { status: 403 });
     if (url.pathname === '/rest/v1/portal_accounts') {
       expect(method).toBe('GET');
+      if (isMentionLookup) {
+        const ruts = url.searchParams.get('snapshot->student->>rut')?.slice(4, -1).split(',') ?? [];
+        return Response.json(ruts.flatMap(rut => publicPrograms.has(rut) ? [{ programs: publicPrograms.get(rut) }] : []));
+      }
       expect(url.searchParams.has('portal_subject')).toBe(false);
       const id = url.searchParams.get('id');
       return Response.json(accounts.filter(account => id
@@ -71,9 +77,17 @@ function mockStore() {
         headers: { 'Content-Range': '0-0/1' },
       });
     }
+    if (url.pathname === '/rest/v1/malla_plan_courses') {
+      expect(method).toBe('GET');
+      expect(url.searchParams.get('courses.program_id')).toBe('eq.154');
+      expect(url.searchParams.get('courses.curriculum_plan')).toBe('eq.3');
+      return Response.json([{ semester: 7, display_row: null, requirement: {}, courses: { course_code: 'INFO1184', name: 'Inteligencia de negocios', credits: 5 } }], {
+        headers: { 'Content-Range': '0-0/1' },
+      });
+    }
     throw new Error('Unexpected storage request');
   }) as typeof fetch);
-  return { accounts, sessions, requests, fail() { unavailable = true; } };
+  return { accounts, sessions, publicPrograms, requests, fail() { unavailable = true; } };
 }
 afterEach(() => {
   for (const key of ['PROTOTYPE_PASSWORD', 'AUTH_ORIGIN', 'SUPABASE_URL', 'SUPABASE_SECRET_KEY']) {
@@ -110,16 +124,44 @@ test('both registered accounts log in offline with isolated snapshots and unchan
   expect(JSON.stringify(mock.accounts)).toBe(previous);
   expect(JSON.stringify(log.mock.calls)).not.toMatch(/fixture-only|server-only-secret|demo/);
 });
-test('only a valid session can read the shared curriculum prerequisites', async () => {
+test('the curriculum returns the signed-in account’s schedule and final grades for the supported plan', async () => {
   const mock = mockStore();
   const url = `${origin}/api/auth/malla`;
   expect((await handleAuth(new Request(url))).status).toBe(401);
   expect(mock.requests).toHaveLength(0);
-  const loginResponse = await handleAuth(login(mock.accounts[0].email));
-  const cookie = loginResponse.headers.getSetCookie()[0].split(';')[0];
-  const response = await handleAuth(new Request(url, { headers: { Cookie: cookie } }));
-  expect(response.status).toBe(200);
-  expect(await response.json()).toEqual([{ asig_codigo: 'INFO1184', asig_codigo_prerrec: 'INFO1165', men_codigo: 0 }]);
+  const program = { registration: '123456', code: '154', plan: '3', name: 'Ingeniería Civil Informática', admissionYear: 2025, status: '', courses: [] };
+  const cookies: string[] = [];
+  for (const [i, account] of mock.accounts.entries()) {
+    const course = { courseCode: `COURSE${i}`, courseName: `Asignatura ${i}`, section: '1', group: '1',
+      dayOfWeek: 1, startTime: '09:00', endTime: '10:00', periodStart: '1', periodEnd: '1', room: '', building: '', campus: '' };
+    const schedule = { academicYear: 2026, semester: i + 1, mention: i === 0 ? '0' : '2', module: '', provisional: false,
+      timeZone: 'America/Santiago' as const, classes: [course, { ...course, dayOfWeek: 2 }] };
+    account.snapshot.programs.push({ ...program, plan: '4', schedule: { ...schedule, classes: [{ ...course, courseCode: 'OTHER_PLAN' }] } },
+      { ...program, schedule, ...(i === 0 ? { finalGrades: { INFO1184: 5.4, OTHER_PLAN: 7 } } : {}) });
+    if (i === 0) mock.publicPrograms.set('12.345.670-k', [{ ...program, schedule: { ...schedule, mention: '1', classes: [] } }]);
+    const loginResponse = await handleAuth(login(account.email));
+    cookies.push(loginResponse.headers.getSetCookie()[0].split(';')[0]);
+  }
+  for (const [i, cookie] of cookies.entries()) {
+    const response = await handleAuth(new Request(`${url}?accountId=${mock.accounts[1 - i].id}`, { headers: { Cookie: cookie } }));
+    expect(response.status).toBe(200);
+    expect(response.headers.get('cache-control')).toBe('no-store');
+    expect(await response.json()).toEqual({
+      prerequisites: [{ asig_codigo: 'INFO1184', asig_codigo_prerrec: 'INFO1165', men_codigo: 0 }],
+      catalog: [{ code: 'INFO1184', name: 'Inteligencia de negocios', credits: 5, semester: 7, requirement: {} }],
+      mention: i === 0 ? 'information' : 'software',
+      period: { year: 2026, term: i + 1 },
+      scheduledCourses: [{ code: `COURSE${i}`, name: `Asignatura ${i}` }],
+      ...(i === 0 ? { finalGrades: { INFO1184: 5.4 } } : {}),
+    });
+  }
+  expect(mock.requests.filter(({ url }) => url.searchParams.has('snapshot->student->>rut')).map(({ url }) => url.searchParams.get('snapshot->student->>rut')))
+    .toEqual(['in.(12345670-K,12345670-k,12.345.670-K,12.345.670-k)']);
+  const readCurriculum = async () => (await handleAuth(new Request(url, { headers: { Cookie: cookies[0] } }))).json();
+  delete mock.accounts[0].snapshot.programs[1].schedule;
+  expect(await readCurriculum()).toMatchObject({ mention: null, period: null, scheduledCourses: null });
+  mock.accounts[0].snapshot.programs.pop();
+  expect(await readCurriculum()).toBeNull();
 });
 
 test('wrong passwords and unregistered UCT emails create no sessions and return the same error', async () => {

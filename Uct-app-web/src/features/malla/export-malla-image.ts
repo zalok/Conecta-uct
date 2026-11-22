@@ -1,6 +1,4 @@
 import { canvasToPng, drawRoundedRect, wrapTextLines } from '@/lib/png-export';
-import { semesters } from '@/mocks/malla.mock';
-import { demoStudent } from '@/mocks/malla-student.mock';
 import type { Progress } from '@/types/malla';
 import type { MallaData } from './malla-data';
 import { belongsToMention } from './route-planner';
@@ -13,7 +11,7 @@ const courseTones: Record<Progress, { fill: string; label: string }> = {
   pending: { fill: '#ffffff', label: 'Pendiente' },
 };
 
-export async function renderMallaToPngBlob({ state, requirements }: MallaData): Promise<Blob> {
+export async function renderMallaToPngBlob({ state, requirements, semesters, finalGrades, options }: MallaData): Promise<Blob> {
   const columns = semesters.map(({ semester, courses }) => ({
     semester,
     courses: courses
@@ -73,7 +71,7 @@ export async function renderMallaToPngBlob({ state, requirements }: MallaData): 
       for (const { code, name, credits, row } of courses) {
         const y = gridTop + (row - 1) * (cardHeight + rowGap);
         const tone = courseTones[state.progress[code] ?? 'pending'];
-        const grade = demoStudent.finalGrades?.[code];
+        const grade = finalGrades?.[code];
 
         drawRoundedRect(ctx, x, y, cardWidth, cardHeight, 6);
         ctx.fillStyle = tone.fill;
@@ -91,7 +89,7 @@ export async function renderMallaToPngBlob({ state, requirements }: MallaData): 
 
         ctx.font = 'bold 12px Arial, sans-serif';
         ctx.textAlign = 'left';
-        ctx.fillText(tone.label, x + 6, y + 72);
+        ctx.fillText(state.progress[code] || options.hasHistory ? tone.label : 'Por confirmar', x + 6, y + 72);
         if (grade !== undefined) ctx.fillText(`Nota final: ${grade.toFixed(1)}`, x + 6, y + 87);
         ctx.textAlign = 'right';
         ctx.fillText(`Créditos: ${credits ?? '—'}`, x + cardWidth - 6, y + 72);
@@ -106,6 +104,6 @@ export async function renderMallaToPngBlob({ state, requirements }: MallaData): 
   ctx.textAlign = 'left';
   ctx.fillStyle = '#303e4e';
   ctx.font = '14px Arial, sans-serif';
-  ctx.fillText('Ingeniería Civil Informática · Conecta UCT · Datos de demostración', padding, footerTop);
+  ctx.fillText('Ingeniería Civil Informática · Conecta UCT', padding, footerTop);
   return canvasToPng(canvas);
 }

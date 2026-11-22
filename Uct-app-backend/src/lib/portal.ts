@@ -16,6 +16,7 @@ export type AcademicProgram = {
   courses: { code: string; name: string; semester: number; attendance: AttendanceTable[] }[];
   schedule?: WeeklySchedule;
   grades?: CourseGrades[];
+  finalGrades?: Record<string, number>;
 };
 export type StudentIdentity = { rut: string; fullName: string };
 export type AcademicSnapshot = { schemaVersion: 1; academicYear: number | null; programs: AcademicProgram[]; student?: StudentIdentity };

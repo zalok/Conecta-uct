@@ -94,7 +94,7 @@ export const handleAuth = withApiErrors('/api/auth/*', async (request) => {
       if (!account) return finish(apiError(401, request, '/api/auth/*'), { token: '', maxAge: 0 });
       if (path === '/api/auth/session') return finish(Response.json(result(account)));
       stage = 'cache_lookup';
-      return finish(Response.json(await store.mallaPrerequisites()));
+      return finish(Response.json(await store.malla(account)));
     }
     let input: Awaited<ReturnType<typeof loginInput>>;
     try { input = await loginInput(request); } catch { return finish(apiError(400, request, '/api/auth/*')); }

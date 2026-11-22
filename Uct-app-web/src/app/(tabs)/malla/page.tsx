@@ -1,21 +1,32 @@
 import { cookies } from 'next/headers';
 import { authProxyConfig, proxyAuth } from '@/features/auth/server';
-import { mapPrerequisites } from '@/features/malla/malla-prerequisites';
+import { mapCurriculum, type MallaData, type MallaResponse } from '@/features/malla/malla-data';
 import { MallaView } from '@/features/malla/malla-view';
 
 export default async function MallaPage() {
   const token = (await cookies()).get('uct-session')?.value;
   const config = authProxyConfig();
-  let requirements = null;
+  let planner: MallaData | undefined;
+  let unavailable = false;
   if (token && config) {
     try {
       const response = await proxyAuth(new Request(`${config.frontend}/api/auth/malla`, {
         headers: { cookie: `uct-session=${token}` },
       }));
-      if (response.ok) requirements = mapPrerequisites(await response.json());
+      if (response.ok) {
+        const data: MallaResponse | null = await response.json();
+        unavailable = data === null;
+        if (data) planner = mapCurriculum(data);
+      }
     } catch {
-      // La malla puede mostrar el catálogo de demostración si falla la consulta.
+      // La vista muestra el mismo aviso si la consulta o la respuesta falla.
     }
   }
-  return <MallaView requirements={requirements} />;
+  if (planner) return <MallaView planner={planner} />;
+  return <section className="space-y-2">
+    <h1 className="font-heading text-2xl font-bold">Mi malla</h1>
+    <p role="status" className="text-sm text-uct-text-secondary">{unavailable
+      ? 'Aún no hay una malla disponible para tu carrera y plan.'
+      : 'No pudimos cargar la malla. Vuelve a intentarlo en unos minutos.'}</p>
+  </section>;
 }

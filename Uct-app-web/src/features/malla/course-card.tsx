@@ -1,8 +1,6 @@
 "use client";
 
 import { useEffect, useMemo, useState } from 'react';
-import { demoStudent } from '@/mocks/malla-student.mock';
-import { semesters } from '@/mocks/malla.mock';
 import type { Course } from '@/types/malla';
 import { cn } from '@/lib/utils';
 import { courseStatus, type CourseRelation } from './next-semester';
@@ -14,22 +12,21 @@ type Props = {
   planner: MallaData;
   focused: boolean;
   relation?: CourseRelation;
-  prerequisite: boolean;
   dimmed: boolean;
   onFocus: (course: Course) => void;
   onDetail: (course: Course) => void;
   ref?: React.Ref<HTMLButtonElement>;
 };
 
-export function CourseCard({ course, planner, focused, relation, prerequisite, dimmed, onFocus, onDetail, ref }: Props) {
+export function CourseCard({ course, planner, focused, relation, dimmed, onFocus, onDetail, ref }: Props) {
   const [holding, setHolding] = useState(false);
   const gesture = useMemo(() => createTapGesture(() => onDetail(course), setHolding), [course, onDetail]);
   const { state, options } = planner;
-  const status = courseStatus(course.code, state, options, semesters, planner.requirements);
-  const dependent = Boolean(relation && !prerequisite && !focused);
+  const status = courseStatus(course.code, state, options, planner.semesters, planner.requirements);
+  const dependent = Boolean(relation && !focused);
   const available = status.kind !== 'failed' && planner.available.some(({ code }) => code === course.code);
   const credits = planner.effectiveCatalog.find(({ code }) => code === course.code)!.credits;
-  const grade = demoStudent.finalGrades?.[course.code];
+  const grade = planner.finalGrades?.[course.code];
 
   useEffect(() => {
     const cancel = () => gesture.cancel();
@@ -46,7 +43,7 @@ export function CourseCard({ course, planner, focused, relation, prerequisite, d
     data-holding={holding || undefined}
     data-dimmed={dimmed || undefined}
     data-dependent={dependent ? relation?.kind : undefined}
-    aria-label={`${course.code} · ${course.name} · ${status.label}${grade !== undefined ? ` · Nota ficticia ${grade.toFixed(1)}` : ''}${available ? ' · Disponible para el próximo semestre' : ''}${prerequisite ? ' · Prerrequisito del ramo seleccionado' : relation ? ` · Dependiente del ramo seleccionado · ${relation.label}` : ''}`}
+    aria-label={`${course.code} · ${course.name} · ${status.label}${grade !== undefined ? ` · Nota final ${grade.toFixed(1)}` : ''}${available ? ' · Disponible para el próximo semestre' : ''}${relation ? ` · Dependiente del ramo seleccionado · ${relation.label}` : ''}`}
     onPointerDown={(event) => {
       if (!event.isPrimary || event.button !== 0) { gesture.cancel(); return; }
       gesture.start(event.clientX, event.clientY);
@@ -69,8 +66,7 @@ export function CourseCard({ course, planner, focused, relation, prerequisite, d
       'bg-uct-card border-uct-text-secondary/60 text-uct-text-secondary',
       !dependent && status.kind === 'blocked' && 'border-dashed bg-uct-border/70 dark:bg-uct-bg',
       dependent && relation?.kind === 'blocked' && 'border-dashed',
-      focused && 'outline-2 outline-offset-2 outline-uct-primary',
-      prerequisite && 'outline-2 -outline-offset-6 outline-uct-primary')}
+      focused && 'outline-2 outline-offset-2 outline-uct-primary')}
   >
     <span className="absolute inset-0 flex min-h-0 flex-col gap-1.5 p-3 sm:p-4">
       <span className="flex shrink-0 items-center justify-between gap-1 text-xs font-medium"><span>{course.code}</span><span className="tabular-nums font-bold">{credits ?? '—'} cr{course.credits === null && credits !== null ? '*' : ''}</span></span>
@@ -80,7 +76,6 @@ export function CourseCard({ course, planner, focused, relation, prerequisite, d
           <span>{status.label}</span>
           {grade !== undefined && <span className="font-bold tabular-nums">{grade.toFixed(1)}</span>}
         </span>
-        {prerequisite && <span className="flex items-center gap-1">Prerrequisito</span>}
       </span>
     </span>
     <span aria-hidden="true" className="malla-hold-progress pointer-events-none absolute inset-x-0 bottom-0 z-10 h-1 origin-left bg-current" style={{ animationDuration: `${HOLD_MS}ms` }} />

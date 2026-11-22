@@ -22,7 +22,7 @@ for (const method of ['POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS']) {
 const head = await fetch(`${base}/api/health`, { method: 'HEAD' });
 assert.equal(head.status, 200);
 assert.equal(await head.text(), '');
-for (const path of ['/api/auth/session']) {
+for (const path of ['/api/auth/session', '/api/auth/malla']) {
   const response = await fetch(`${base}${path}`, { method: 'POST' });
   assert.equal(response.status, 405);
   assert.equal(response.headers.get('allow'), 'GET');
@@ -39,9 +39,11 @@ for (const path of ['/api/auth/google', '/api/auth/callback?code=secret']) {
   assert.equal(response.status, 404);
   await checkError(response, 'GET');
 }
-const missingSession = await fetch(`${base}/api/auth/session`);
-assert.ok([401, 503].includes(missingSession.status));
-await checkError(missingSession, 'GET');
+for (const path of ['/api/auth/session', '/api/auth/malla']) {
+  const missingSession = await fetch(`${base}${path}`);
+  assert.ok([401, 503].includes(missingSession.status));
+  await checkError(missingSession, 'GET');
+}
 const invalidLogin = await fetch(`${base}/api/auth/login`, {
   method: 'POST', headers: { Origin: process.env.AUTH_ORIGIN ?? new URL(base).origin, 'Content-Type': 'application/json' }, body: '{}',
 });
