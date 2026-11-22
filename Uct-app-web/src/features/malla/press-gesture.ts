@@ -11,7 +11,12 @@ export function createTapGesture(onHold?: () => void, onHolding: (holding: boole
   let cancelled = true;
   let completed = false;
   let stopTimer: (() => void) | null = null;
-  const stop = () => { stopTimer?.(); stopTimer = null; onHolding(false); };
+  const stop = () => {
+    if (stopTimer === null) return;
+    stopTimer();
+    stopTimer = null;
+    onHolding(false);
+  };
   const cancel = () => { stop(); cancelled = true; completed = false; origin = null; };
   return {
     start(x: number, y: number) {

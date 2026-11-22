@@ -32,12 +32,24 @@ console.log('Toque: activación única, arrastre, desplazamiento y cancelación 
 let pending: (() => void) | null = null;
 let holds = 0;
 let holding = false;
-const press = createTapGesture(() => { holds++; }, (value) => { holding = value; }, (callback, duration) => {
+const holdingChanges: boolean[] = [];
+const press = createTapGesture(() => { holds++; }, (value) => {
+  holding = value;
+  holdingChanges.push(value);
+}, (callback, duration) => {
   assert.equal(duration, 600);
   pending = callback;
   return () => { pending = null; };
 });
 const finishHold = () => { const callback = pending; callback?.(); };
+press.cancel();
+press.cancel();
+assert.deepEqual(holdingChanges, []);
+press.start(0, 0);
+press.cancel();
+press.cancel();
+assert.deepEqual(holdingChanges, [true, false]);
+assert.equal(pending, null);
 press.start(0, 0);
 assert.equal(holding, true);
 finishHold();
