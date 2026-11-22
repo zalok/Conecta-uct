@@ -1,7 +1,13 @@
-import { prerequisites as demoRequirements } from '@/mocks/malla-prerequisites.mock';
-import type { Requirements } from '@/types/malla';
+import type { Mention, Requirements } from '@/types/malla';
 
-export function mapPrerequisites(rows: unknown): Requirements | null {
+export const mentionLabels: Record<Mention, string> = {
+  information: 'Tecnologías de la información',
+  software: 'Desarrollo de software',
+};
+
+export type RequirementShape = { mention?: Mention; throughSemester?: number; byMention?: boolean; none?: boolean };
+
+export function mapPrerequisites(rows: unknown, shapes: Record<string, RequirementShape>): Requirements | null {
   if (!Array.isArray(rows) || rows.length === 0) return null;
   const groups = new Map<string, Set<string>>();
   for (const row of rows) {
@@ -14,7 +20,7 @@ export function mapPrerequisites(rows: unknown): Requirements | null {
     groups.get(key)!.add(required);
   }
 
-  return Object.fromEntries(Object.entries(demoRequirements).map(([code, rule]) => {
+  return Object.fromEntries(Object.entries(shapes).map(([code, rule]) => {
     const common = groups.get(`0:${code}`);
     const information = groups.get(`1:${code}`);
     const software = groups.get(`2:${code}`);
@@ -28,6 +34,6 @@ export function mapPrerequisites(rows: unknown): Requirements | null {
     if (direct && !rule?.byMention) {
       return [code, { ...through, allOf: [...new Set([...(common ?? []), ...direct])], ...(rule?.mention ? { mention: rule.mention } : {}) }];
     }
-    return [code, rule?.allOf.length === 0 ? rule : null];
+    return [code, rule.none ? { allOf: [] } : null];
   }));
 }

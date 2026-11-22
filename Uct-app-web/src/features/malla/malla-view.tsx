@@ -3,9 +3,7 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { MdChevronLeft, MdChevronRight, MdHelpOutline } from 'react-icons/md';
 import { ShareSpeedDial } from '@/components/app/share-speed-dial';
-import { semesters } from '@/mocks/malla.mock';
-import { demoStudent } from '@/mocks/malla-student.mock';
-import type { Course, Requirements } from '@/types/malla';
+import type { Course } from '@/types/malla';
 import { CourseCard } from './course-card';
 
 import { AcademicSummary } from './academic-summary';
@@ -13,14 +11,13 @@ import { AcademicSummary } from './academic-summary';
 import { CourseDetail } from './course-detail';
 import { renderMallaToPngBlob } from './export-malla-image';
 import { MallaHelp } from './malla-help';
-import { getMallaData } from './malla-data';
+import type { MallaData } from './malla-data';
 import { belongsToMention } from './route-planner';
-import { courseRelations, prerequisiteCodes } from './next-semester';
+import { courseRelations } from './next-semester';
 import { AnnualAvailability } from './next-semester-controls';
 import './malla-motion.css';
 
 const semesterLabel = (number: number) => `Año ${Math.ceil(number / 2)} · Semestre ${number}`;
-const initialSemester = semesters.find(({ courses }) => courses.some(({ code }) => demoStudent.progress[code] === 'taking'))?.semester ?? 1;
 const semesterArrowClass = 'grid size-11 shrink-0 place-items-center rounded-xl border border-uct-border bg-uct-card text-uct-base-text hover:bg-uct-primary-light focus-visible:outline-2 focus-visible:outline-uct-primary aria-disabled:opacity-50 aria-disabled:hover:bg-uct-card';
 
 function semesterScrollLeft(column: HTMLElement) {
@@ -28,8 +25,9 @@ function semesterScrollLeft(column: HTMLElement) {
   return column.offsetLeft - (firstColumn?.offsetLeft ?? 0);
 }
 
-export function MallaView({ requirements }: { requirements: Requirements | null }) {
-  const planner = useMemo(() => getMallaData(undefined, undefined, requirements ?? undefined), [requirements]);
+export function MallaView({ planner }: { planner: MallaData }) {
+  const { semesters } = planner;
+  const initialSemester = semesters.find(({ courses }) => courses.some(({ code }) => planner.state.progress[code] === 'taking'))?.semester ?? 1;
   const [focused, setFocused] = useState<Course | null>(null);
   const [detail, setDetail] = useState<Course | null>(null);
   const [help, setHelp] = useState(false);
@@ -44,9 +42,8 @@ export function MallaView({ requirements }: { requirements: Requirements | null 
     mapRef.current = element;
     const initialColumn = element?.children[initialSemester - 1];
     if (element && initialColumn instanceof HTMLElement) element.scrollLeft = semesterScrollLeft(initialColumn);
-  }, []);
-  const relations = useMemo(() => focused ? courseRelations(focused.code, planner.state, planner.options, semesters, planner.requirements) : [], [focused, planner]);
-  const required = useMemo(() => focused ? prerequisiteCodes(focused.code, planner.state, semesters, planner.requirements) : [], [focused, planner]);
+  }, [initialSemester]);
+  const relations = useMemo(() => focused ? courseRelations(focused.code, planner.state, planner.options, semesters, planner.requirements) : [], [focused, planner, semesters]);
 
   function syncVisibleSemester(map: HTMLDivElement) {
     const maxScroll = map.scrollWidth - map.clientWidth;
@@ -77,10 +74,9 @@ export function MallaView({ requirements }: { requirements: Requirements | null 
   }
   return <><div className="malla-surface space-y-5">
     <header className="flex items-start justify-between gap-3">
-      <div><h1 className="font-heading text-2xl font-bold text-uct-base-text">Mi malla</h1><p className="mt-1 text-sm text-uct-text-secondary">Ingeniería Civil Informática</p><p className="mt-1 text-xs text-uct-text-secondary">Notas ficticias · apruebas desde 4.0 · máximo 7.0</p></div>
+      <div><h1 className="font-heading text-2xl font-bold text-uct-base-text">Mi malla</h1><p className="mt-1 text-sm text-uct-text-secondary">Ingeniería Civil Informática</p></div>
       <button type="button" onClick={() => setHelp(true)} aria-label="Cómo funciona la malla" className="grid size-11 shrink-0 place-items-center rounded-xl bg-uct-primary-light text-uct-base-text focus-visible:outline-2 focus-visible:outline-uct-primary"><MdHelpOutline aria-hidden className="size-6" /></button>
     </header>
-      {!requirements && <p role="status" className="text-sm text-uct-text-secondary">No pudimos cargar los prerrequisitos. Estás viendo datos de demostración.</p>}
       <AcademicSummary planner={planner} />
       <section aria-label="Asignaturas" className="space-y-3">
         <div className="flex items-center justify-between gap-2">
@@ -104,7 +100,13 @@ export function MallaView({ requirements }: { requirements: Requirements | null 
         }} className="relative flex snap-x snap-mandatory gap-2 overflow-x-auto px-1.5 scroll-px-1.5 pb-4 pt-1 focus-visible:outline-2 focus-visible:outline-uct-primary sm:gap-3 [scrollbar-color:var(--uct-text-secondary)_var(--uct-bg)]">
           {semesters.map((block, index) => <section key={block.semester} ref={(element) => { columns.current[index] = element; }} aria-label={semesterLabel(block.semester)} className="w-[calc(100%-2rem)] max-w-lg shrink-0 snap-start space-y-3">
             <h3 className="font-heading text-base font-bold">{semesterLabel(block.semester)}</h3>
-            <div className="grid grid-cols-2 items-stretch gap-2 sm:gap-3">{block.courses.filter(({ code }) => belongsToMention(code, planner.state, planner.requirements)).map((course) => <CourseCard key={course.code} course={course} planner={planner} onDetail={setDetail} focused={focused?.code === course.code} relation={relations.find(({ code }) => code === course.code)} prerequisite={required.includes(course.code)} dimmed={Boolean(focused && focused.code !== course.code && !required.includes(course.code) && !relations.some(({ code }) => code === course.code))} onFocus={(next) => setFocused((current) => current?.code === next.code ? null : next)} />)}</div>
+            <div className="grid grid-cols-2 items-stretch gap-2 sm:gap-3">
+              {block.courses.filter(({ code }) => belongsToMention(code, planner.state, planner.requirements)).map((course) => {
+                const selected = focused?.code === course.code;
+                const relation = relations.find(({ code }) => code === course.code);
+                return <CourseCard key={course.code} course={course} planner={planner} onDetail={setDetail} focused={selected} relation={relation} dimmed={Boolean(focused && !selected && !relation)} onFocus={(next) => setFocused((current) => current?.code === next.code ? null : next)} />;
+              })}
+            </div>
           </section>)}
           {/* Deja que el último semestre se alinee al inicio incluso en pantallas anchas. */}
           <div aria-hidden className="w-[max(2rem,calc(100%-var(--container-lg)))] shrink-0" />
@@ -113,7 +115,7 @@ export function MallaView({ requirements }: { requirements: Requirements | null 
       <AnnualAvailability planner={planner} onDetail={setDetail} />
 
     {detail && <CourseDetail key={detail.code} course={detail} planner={planner} onClose={() => setDetail(null)} />}
-    <MallaHelp open={help} onOpenChange={setHelp} />
+    <MallaHelp open={help} onOpenChange={setHelp} planner={planner} />
   </div>
     <ShareSpeedDial
       label="Compartir malla curricular"

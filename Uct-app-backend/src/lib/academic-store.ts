@@ -23,12 +23,60 @@ export function academicStore(config: BackendConfig) {
   });
   const fields = 'id,portal_subject,email,snapshot,synced_at';
   return {
-    async mallaPrerequisites() {
-      const { data, count, error } = await client.schema('public').from('prerrequisitos_malla')
-        .select('asig_codigo,asig_codigo_prerrec,men_codigo', { count: 'exact' })
-        .eq('carr_codigo', 154).eq('plan_codigo', 3).eq('prea_vigente', 'S');
-      if (error || !data?.length || data.length !== count) throw new Error('Prerequisites unavailable');
-      return data;
+    async malla(account: Account) {
+      const program = account.snapshot.programs.find(({ code, plan }) => code === '154' && plan === '3');
+      if (!program) return null;
+      const [prerequisites, catalog] = await Promise.all([
+        client.schema('public').from('prerrequisitos_malla')
+          .select('asig_codigo,asig_codigo_prerrec,men_codigo', { count: 'exact' })
+          .eq('carr_codigo', 154).eq('plan_codigo', 3).eq('prea_vigente', 'S'),
+        client.from('malla_plan_courses')
+          .select('semester,position,display_row,requirement,courses!inner(course_code,name,credits)', { count: 'exact' })
+          .eq('courses.program_id', '154').eq('courses.curriculum_plan', '3')
+          .order('semester').order('position')
+          .returns<{ semester: number; display_row: number | null; requirement: unknown; courses: { course_code: string; name: string; credits: number } }[]>(),
+      ]);
+      if (prerequisites.error || !prerequisites.data.length || prerequisites.data.length !== prerequisites.count ||
+          catalog.error || !catalog.data.length || catalog.data.length !== catalog.count) {
+        throw new Error('Curriculum unavailable');
+      }
+      const schedule = program.schedule;
+      let mentionCode = schedule?.mention;
+      const rut = account.snapshot.student?.rut.replace(/[.\s]/g, '');
+      if (schedule && mentionCode !== '1' && mentionCode !== '2' && rut && /^\d{6,9}-[\dK]$/i.test(rut)) {
+        const dottedRut = rut.replace(/\B(?=(\d{3})+-)/g, '.');
+        const { data } = await client.schema('public').from('portal_accounts')
+          .select('programs:snapshot->programs')
+          .in('snapshot->student->>rut', [rut.toUpperCase(), rut.toLowerCase(), dottedRut.toUpperCase(), dottedRut.toLowerCase()])
+          .maybeSingle<{ programs: AcademicSnapshot['programs'] }>();
+        mentionCode = data?.programs?.find(({ code, plan }) => code === '154' && plan === '3')?.schedule?.mention;
+      }
+      const mention = mentionCode === '1' ? 'information' : mentionCode === '2' ? 'software' : null;
+      const period = schedule && (schedule.semester === 1 || schedule.semester === 2)
+        ? { year: schedule.academicYear, term: schedule.semester }
+        : null;
+      const scheduledCourses = schedule ? [...new Map(schedule.classes.map(({ courseCode, courseName }) => [
+        courseCode, { code: courseCode, name: courseName },
+      ])).values()] : null;
+      const grades = program.finalGrades;
+      const finalGrades = grades && typeof grades === 'object' && !Array.isArray(grades)
+        ? Object.fromEntries(catalog.data.flatMap(({ courses }) => {
+          const grade = grades[courses.course_code];
+          return typeof grade === 'number' && Number.isFinite(grade) && grade >= 1 && grade <= 7
+            ? [[courses.course_code, grade] as const] : [];
+        }))
+        : undefined;
+      return {
+        prerequisites: prerequisites.data,
+        catalog: catalog.data.map(({ courses, semester, display_row, requirement }) => ({
+          code: courses.course_code, name: courses.name, credits: courses.credits,
+          semester, row: display_row ?? undefined, requirement,
+        })),
+        mention,
+        period,
+        scheduledCourses,
+        ...(finalGrades && Object.keys(finalGrades).length ? { finalGrades } : {}),
+      };
     },
     async accountByEmail(email: string): Promise<Account | null> {
       const { data, error } = await client.from('portal_accounts').select(fields).eq('email', email).maybeSingle();

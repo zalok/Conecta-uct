@@ -17,7 +17,7 @@ export type Requirement = {
 } | null;
 export type Requirements = Record<string, Requirement>;
 
-/** Expediente ficticio; el planificador nunca modifica estos datos. */
+/** Registro que el planificador consulta sin modificarlo. */
 export interface StudentRecord {
   id: string;
   mention: Mention;
