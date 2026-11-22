@@ -97,7 +97,7 @@ export function MallaView({ planner }: { planner: MallaData }) {
           // Al animar, el selector conserva el destino hasta que termina el desplazamiento.
           if (scrollSettleTimer.current !== undefined) syncWhenScrollSettles(currentTarget);
           else syncVisibleSemester(currentTarget);
-        }} className="relative flex snap-x snap-mandatory gap-2 overflow-x-auto px-1.5 scroll-px-1.5 pb-4 pt-1 focus-visible:outline-2 focus-visible:outline-uct-primary sm:gap-3 [scrollbar-color:var(--uct-text-secondary)_var(--uct-bg)]">
+        }} className="relative flex snap-x snap-proximity gap-2 overflow-x-auto px-1.5 scroll-px-1.5 pb-4 pt-1 focus-visible:outline-2 focus-visible:outline-uct-primary sm:gap-3 [scrollbar-color:var(--uct-text-secondary)_var(--uct-bg)]">
           {semesters.map((block, index) => <section key={block.semester} ref={(element) => { columns.current[index] = element; }} aria-label={semesterLabel(block.semester)} className="w-[calc(100%-2rem)] max-w-lg shrink-0 snap-start space-y-3">
             <h3 className="font-heading text-base font-bold">{semesterLabel(block.semester)}</h3>
             <div className="grid grid-cols-2 items-stretch gap-2 sm:gap-3">
