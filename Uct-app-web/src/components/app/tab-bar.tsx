@@ -17,7 +17,7 @@ import {
 } from "react-icons/md";
 import { cn } from "@/lib/utils";
 
-const tabs = [
+export const primaryNavItems = [
   { href: "/", label: "Inicio", icon: MdOutlineHome, activeIcon: MdHome },
   { href: "/horarios", label: "Horarios", icon: MdOutlineEvent, activeIcon: MdEvent },
   { href: "/campus", label: "Campus", icon: MdOutlineLocationOn, activeIcon: MdLocationOn },
@@ -25,15 +25,22 @@ const tabs = [
   { href: "/perfil", label: "Perfil", icon: MdOutlinePerson, activeIcon: MdPerson },
 ];
 
+/**
+ * Determina si un destino de navegación principal coincide con la ruta activa.
+ */
+export function isNavItemActive(pathname: string, href: string): boolean {
+  return href === "/" ? pathname === "/" : pathname.startsWith(href);
+}
+
 export function TabBar() {
   const pathname = usePathname();
   const reducedMotion = useReducedMotion();
-  const activeIndex = tabs.findIndex(tab => tab.href === '/' ? pathname === '/' : pathname.startsWith(tab.href));
+  const activeIndex = primaryNavItems.findIndex((tab) => isNavItemActive(pathname, tab.href));
 
   return (
     <nav
       aria-label="Navegación principal"
-      className="fixed bottom-[calc(1.5rem+env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 w-11/12 max-w-md min-h-[calc(4rem+var(--uct-tab-bar-extra-height))] rounded-3xl bg-uct-card border border-uct-border shadow-md p-2 grid grid-cols-5 items-center z-40 select-none"
+      className="fixed bottom-[calc(1.5rem+env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 w-11/12 max-w-md min-h-[calc(4rem+var(--uct-tab-bar-extra-height))] rounded-3xl bg-uct-card border border-uct-border shadow-md p-2 grid grid-cols-5 items-center z-40 select-none md:hidden"
     >
       {activeIndex >= 0 && (
         <div aria-hidden="true" className="pointer-events-none absolute inset-2">
@@ -45,7 +52,7 @@ export function TabBar() {
           />
         </div>
       )}
-      {tabs.map((tab, index) => {
+      {primaryNavItems.map((tab, index) => {
         const isActive = index === activeIndex;
         const Icon = isActive ? tab.activeIcon : tab.icon;
 

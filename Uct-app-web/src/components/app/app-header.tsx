@@ -74,12 +74,13 @@ export function AppHeader() {
     ? "max-w-lg md:max-w-5xl xl:max-w-7xl"
     : pathname.startsWith("/horarios")
       ? "max-w-lg md:max-w-4xl xl:max-w-5xl"
-      : "max-w-lg";
+      : "max-w-lg md:max-w-3xl lg:max-w-5xl xl:max-w-6xl";
 
   return (
     <header
       className={cn(
         "sticky top-0 z-40 border-b pt-safe transition-colors duration-200 motion-reduce:transition-none",
+        !meta.backHref && "md:hidden",
         scrolled
           ? "border-uct-border bg-uct-card/95 backdrop-blur-md"
           : "border-transparent bg-uct-bg/90",
@@ -87,7 +88,7 @@ export function AppHeader() {
     >
       <div
         className={cn(
-          "mx-auto flex min-h-16 w-full items-center justify-between gap-3 px-5 py-2",
+          "mx-auto flex min-h-16 w-full items-center justify-between gap-3 px-5 py-2 md:px-8",
           containerWidth,
         )}
       >
@@ -97,9 +98,12 @@ export function AppHeader() {
               href={meta.backHref}
               aria-label={meta.backLabel}
               title={meta.backLabel}
-              className="-ml-1.5 inline-flex size-11 shrink-0 items-center justify-center rounded-full text-uct-base-text transition-colors hover:bg-uct-primary-light/70 active:bg-uct-primary-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary motion-reduce:transition-none"
+              className="-ml-1.5 inline-flex size-11 shrink-0 items-center justify-center gap-2 rounded-full text-uct-base-text transition-colors hover:bg-uct-primary-light/70 active:bg-uct-primary-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary motion-reduce:transition-none md:w-auto md:px-3"
             >
-              <MdArrowBack aria-hidden="true" className="size-6" />
+              <MdArrowBack aria-hidden="true" className="size-6 shrink-0" />
+              <span className="hidden text-sm font-medium md:inline">
+                {meta.backLabel}
+              </span>
             </Link>
           ) : (
             <Link
@@ -138,7 +142,7 @@ export function AppHeader() {
           title="Configuración"
           aria-current={isSettings ? "page" : undefined}
           className={cn(
-            "inline-flex size-11 shrink-0 items-center justify-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary motion-reduce:transition-none",
+            "inline-flex size-11 shrink-0 items-center justify-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary motion-reduce:transition-none md:hidden",
             isSettings
               ? "bg-uct-primary-light text-uct-navy ring-1 ring-uct-primary/30 dark:text-uct-base-text"
               : "text-uct-text-secondary hover:bg-uct-primary-light/70 hover:text-uct-base-text active:bg-uct-primary-light",

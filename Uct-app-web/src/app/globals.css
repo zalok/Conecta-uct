@@ -202,6 +202,11 @@
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-heading), var(--font-sans);
   }
+  @media (min-width: 768px) {
+    html {
+      scroll-padding-bottom: 2rem;
+    }
+  }
 }
 
 html[data-underline-links] :is(main, [role="dialog"], [role="alertdialog"]) a[href]:not([data-no-underline]) {
