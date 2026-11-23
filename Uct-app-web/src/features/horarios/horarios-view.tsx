@@ -45,7 +45,7 @@ export function HorariosView() {
   return (
     <div className="space-y-4">
       {/* Cabecera unificada y asertiva */}
-      <header className="space-y-1">
+      <header className="flex flex-col gap-1.5 md:flex-row md:items-end md:justify-between md:gap-4">
         <div className="flex items-center gap-2">
           <h1 className="font-heading text-2xl font-bold tracking-tight text-uct-base-text">
             Horario
@@ -58,7 +58,7 @@ export function HorariosView() {
         </div>
 
         {academics.programs.length > 1 ? (
-          <div className="flex flex-wrap items-center gap-2 text-xs text-uct-text-secondary">
+          <div className="flex flex-wrap items-center gap-2 text-xs text-uct-text-secondary md:justify-end">
             <label htmlFor="schedule-program" className="sr-only">
               Carrera
             </label>
@@ -69,7 +69,7 @@ export function HorariosView() {
                 setSelectedClass(null);
                 setRegistration(event.target.value);
               }}
-              className="min-h-9 rounded-lg border border-uct-border bg-uct-card px-2.5 text-xs font-medium text-uct-base-text focus-visible:outline-2 focus-visible:outline-uct-primary"
+              className="min-h-11 rounded-lg border border-uct-border bg-uct-card px-2.5 text-xs font-medium text-uct-base-text focus-visible:outline-2 focus-visible:outline-uct-primary"
             >
               {academics.programs.map(item => (
                 <option key={item.registration} value={item.registration}>
@@ -85,7 +85,7 @@ export function HorariosView() {
           </div>
         ) : (
           program && (
-            <p className="text-xs font-medium text-uct-text-secondary">
+            <p className="text-xs font-medium text-uct-text-secondary md:text-right">
               {program.name}
               {schedule
                 ? ` · ${schedule.semester}° semestre ${schedule.academicYear}`
@@ -122,7 +122,7 @@ export function HorariosView() {
 
       {/* Pie minimalista */}
       {syncedAt && (
-        <footer className="pt-1 text-center text-xs text-uct-text-secondary/70">
+        <footer className="pt-1 text-center text-xs text-uct-text-secondary md:text-right">
           <time dateTime={syncedAt}>
             Actualizado{' '}
             {new Intl.DateTimeFormat('es-CL', {
