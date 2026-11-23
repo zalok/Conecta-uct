@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   MdPersonSearch,
   MdCalendarMonth,
@@ -8,6 +9,7 @@ import {
   MdClose,
   MdCheckCircle,
 } from 'react-icons/md';
+import { cn } from '@/lib/utils';
 import { useAcademicAttention } from './hooks/use-academic-attention';
 import { useCurrentStudent } from './hooks/use-current-student';
 import { FacultyCard } from './components/faculty-card';
@@ -18,11 +20,13 @@ import type { Docente, BloqueHorario } from '@/types/atencion';
 
 export function AtencionView() {
   const student = useCurrentStudent();
+  const reducedMotion = useReducedMotion();
   const [activeTab, setActiveTab] = useState<'directorio' | 'solicitudes'>('directorio');
   const [selectedDocente, setSelectedDocente] = useState<Docente | null>(null);
   const [selectedBloque, setSelectedBloque] = useState<BloqueHorario | null>(null);
   const [isSubmittingBooking, setIsSubmittingBooking] = useState(false);
   const [successToast, setSuccessToast] = useState<string | null>(null);
+  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   const {
     query,
@@ -43,14 +47,43 @@ export function AtencionView() {
     cancelarSolicitud,
   } = useAcademicAttention();
 
-  const handleRescheduleDocente = (docenteId: string) => {
-    const doc = allDocentes.find((d) => d.id === docenteId);
-    if (!doc) return;
-    if (doc.googleCalendarUrl) {
+  const handleSelectDocente = (doc: Docente) => {
+    if (doc.googleCalendarUrl && selectedDocente?.id !== doc.id) {
       void refreshGoogleSlots(doc);
     }
     setSelectedDocente(doc);
+    setSelectedBloque(null);
+  };
+
+  const handleRescheduleDocente = (docenteId: string) => {
+    const doc = allDocentes.find((d) => d.id === docenteId);
+    if (!doc) return;
+    handleSelectDocente(doc);
     setActiveTab('directorio');
+  };
+
+  useEffect(() => {
+    if (!selectedDocente || selectedBloque || activeTab !== 'directorio') return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      event.preventDefault();
+      setSelectedDocente(null);
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [activeTab, selectedBloque, selectedDocente]);
+
+  const handleTabKeyDown = (event: ReactKeyboardEvent<HTMLButtonElement>, index: number) => {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    event.preventDefault();
+    const nextIndex = index === 0 ? 1 : 0;
+    const nextTab = nextIndex === 0 ? 'directorio' : 'solicitudes';
+    setActiveTab(nextTab);
+    setSelectedDocente(null);
+    setSelectedBloque(null);
+    tabRefs.current[nextIndex]?.focus();
   };
 
   const handleConfirmRequest = async (motivo: string) => {
@@ -122,37 +155,28 @@ export function AtencionView() {
   };
 
   return (
-    <div className="min-h-screen bg-uct-bg text-uct-base-text pb-28">
-      <div className="max-w-md mx-auto px-4 pt-4 space-y-4">
-        {/* Encabezado M3 sin kicker/eyebrow (regla craft floor) */}
-        <header className="space-y-1">
+    <div className="space-y-5">
+      <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+        {/* Encabezado M3 sin kicker/eyebrow */}
+        <header className="min-w-0 space-y-1">
           <h1 className="font-heading font-extrabold text-2xl text-uct-base-text tracking-tight">
             Agenda con Docentes
           </h1>
-          <p className="text-xs text-uct-text-muted leading-relaxed">
+          <p className="text-xs text-uct-text-secondary leading-relaxed">
             Reserva horas de consulta con tus profesores y jefaturas de carrera.
           </p>
         </header>
-
-        {/* Mensaje de estado temporal accesible */}
-        {successToast && (
-          <div
-            role="status"
-            aria-live="polite"
-            className="p-3.5 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-800 dark:text-emerald-300 text-xs font-semibold flex items-center gap-2.5 animate-in fade-in"
-          >
-            <MdCheckCircle className="size-5 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
-            <span>{successToast}</span>
-          </div>
-        )}
 
         {/* Connected Button Group M3 - Selector de Pestañas accesible */}
         <div
           role="tablist"
           aria-label="Secciones de atención académica"
-          className="grid grid-cols-2 p-1 rounded-2xl bg-uct-card border border-uct-border text-xs font-semibold shadow-2xs"
+          className="grid grid-cols-2 p-1 rounded-2xl bg-uct-card border border-uct-border text-xs font-semibold shadow-2xs md:w-96 md:shrink-0"
         >
           <button
+            ref={(el) => {
+              tabRefs.current[0] = el;
+            }}
             type="button"
             role="tab"
             id="tab-directorio"
@@ -162,18 +186,24 @@ export function AtencionView() {
             onClick={() => {
               setActiveTab('directorio');
               setSelectedDocente(null);
+              setSelectedBloque(null);
             }}
-            className={`h-11 rounded-xl flex items-center justify-center gap-2 transition-all focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-uct-primary ${
+            onKeyDown={(e) => handleTabKeyDown(e, 0)}
+            className={cn(
+              'min-h-11 rounded-xl flex items-center justify-center gap-2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary cursor-pointer',
               activeTab === 'directorio'
                 ? 'bg-uct-primary text-white shadow-xs'
                 : 'text-uct-text-secondary hover:text-uct-base-text hover:bg-uct-primary/5'
-            }`}
+            )}
           >
             <MdPersonSearch className="size-4 shrink-0" aria-hidden="true" />
             <span>Directorio Docente</span>
           </button>
 
           <button
+            ref={(el) => {
+              tabRefs.current[1] = el;
+            }}
             type="button"
             role="tab"
             id="tab-solicitudes"
@@ -183,168 +213,231 @@ export function AtencionView() {
             onClick={() => {
               setActiveTab('solicitudes');
               setSelectedDocente(null);
+              setSelectedBloque(null);
             }}
-            className={`h-11 rounded-xl flex items-center justify-center gap-2 transition-all focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-uct-primary ${
+            onKeyDown={(e) => handleTabKeyDown(e, 1)}
+            className={cn(
+              'min-h-11 rounded-xl flex items-center justify-center gap-2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary cursor-pointer',
               activeTab === 'solicitudes'
                 ? 'bg-uct-primary text-white shadow-xs'
                 : 'text-uct-text-secondary hover:text-uct-base-text hover:bg-uct-primary/5'
-            }`}
+            )}
           >
             <MdCalendarMonth className="size-4 shrink-0" aria-hidden="true" />
             <span>Mis Solicitudes</span>
             {solicitudes.length > 0 && (
               <span
                 suppressHydrationWarning
-                className={`text-[11px] px-2 py-0.5 rounded-full font-bold tabular-nums ${
+                className={cn(
+                  'text-xs px-2 py-0.5 rounded-full font-bold tabular-nums',
                   activeTab === 'solicitudes'
                     ? 'bg-white/20 text-white'
                     : 'bg-uct-primary/10 text-uct-primary'
-                }`}
+                )}
               >
                 {solicitudes.length}
               </span>
             )}
           </button>
         </div>
+      </div>
 
-        {/* Panel Mis Solicitudes */}
-        {activeTab === 'solicitudes' ? (
-          <section
-            role="tabpanel"
-            id="panel-solicitudes"
-            aria-labelledby="tab-solicitudes"
-          >
-            <MyRequestsList
-              solicitudes={solicitudes}
-              isSyncingGoogle={isSyncingGoogle}
-              lastGoogleSync={lastGoogleSync}
-              onSyncGoogle={() => void syncAllGoogleSlots()}
-              onRescheduleDocente={handleRescheduleDocente}
-              onCancelRequest={cancelarSolicitud}
-              onGoToDirectory={() => setActiveTab('directorio')}
-            />
-          </section>
-        ) : selectedDocente ? (
-          /* Paso de selección de horario del docente */
-          <ScheduleSlotPicker
-            docente={selectedDocente}
-            bloques={getBloquesDocente(selectedDocente.id)}
-            isLoadingGoogleSlots={Boolean(loadingGoogleDocentes[selectedDocente.id])}
-            onSelectSlot={(bloque) => setSelectedBloque(bloque)}
-            onBack={() => setSelectedDocente(null)}
+      {/* Mensaje de estado temporal accesible */}
+      {successToast && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="p-3.5 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-800 dark:text-emerald-300 text-xs font-semibold flex items-center gap-2.5 animate-in fade-in"
+        >
+          <MdCheckCircle className="size-5 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+          <span>{successToast}</span>
+        </div>
+      )}
+
+      {/* Panel Mis Solicitudes */}
+      {activeTab === 'solicitudes' ? (
+        <section
+          role="tabpanel"
+          id="panel-solicitudes"
+          aria-labelledby="tab-solicitudes"
+        >
+          <MyRequestsList
+            solicitudes={solicitudes}
+            isSyncingGoogle={isSyncingGoogle}
+            lastGoogleSync={lastGoogleSync}
+            onSyncGoogle={() => void syncAllGoogleSlots()}
+            onRescheduleDocente={handleRescheduleDocente}
+            onCancelRequest={cancelarSolicitud}
+            onGoToDirectory={() => setActiveTab('directorio')}
           />
-        ) : (
-          /* Panel Directorio general de docentes */
-          <section
-            role="tabpanel"
-            id="panel-directorio"
-            aria-labelledby="tab-directorio"
-            className="space-y-4"
+        </section>
+      ) : (
+        /* Panel Directorio general de docentes (Master-Detail en lg+) */
+        <section
+          role="tabpanel"
+          id="panel-directorio"
+          aria-labelledby="tab-directorio"
+        >
+          <div
+            className={cn(
+              'space-y-5',
+              selectedDocente && 'lg:grid lg:grid-cols-12 lg:items-start lg:gap-6 lg:space-y-0'
+            )}
           >
-            {/* Buscador de docentes M3 Contained Search Bar */}
-            <div className="space-y-2.5">
-              <div className="relative flex items-center">
-                <MdSearch className="absolute left-3.5 size-5 text-uct-text-muted pointer-events-none" aria-hidden="true" />
-                <input
-                  type="text"
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Buscar profesor, jefatura o área..."
-                  aria-label="Buscar profesor, jefatura o área"
-                  className="w-full h-12 pl-10 pr-11 rounded-2xl bg-uct-card border border-uct-border text-uct-base-text placeholder:text-uct-text-muted text-sm font-sans focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-uct-primary transition-all shadow-2xs"
-                />
-                {query && (
-                  <button
-                    type="button"
-                    onClick={() => setQuery('')}
-                    className="absolute right-2 size-8 rounded-xl flex items-center justify-center text-uct-text-muted hover:text-uct-base-text hover:bg-uct-primary/10 transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-uct-primary"
-                    aria-label="Limpiar búsqueda de docentes"
+            {/* Columna lista de docentes */}
+            <div
+              className={cn(
+                'min-w-0 space-y-4',
+                selectedDocente && 'hidden lg:block lg:col-span-6 xl:col-span-7'
+              )}
+            >
+              {/* Buscador y Chips M3 */}
+              <div
+                className={cn(
+                  'flex flex-col gap-2.5',
+                  !selectedDocente && 'md:flex-row md:items-center md:justify-between md:gap-3'
+                )}
+              >
+                <div className={cn('relative flex items-center', !selectedDocente && 'md:flex-1')}>
+                  <MdSearch className="absolute left-3.5 size-5 text-uct-text-secondary pointer-events-none" aria-hidden="true" />
+                  <input
+                    type="text"
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                    placeholder="Buscar profesor, jefatura o área..."
+                    aria-label="Buscar profesor, jefatura o área"
+                    className="w-full h-12 pl-10 pr-12 rounded-2xl bg-uct-card border border-uct-border text-uct-base-text placeholder:text-uct-text-secondary text-sm font-sans focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary transition-colors shadow-2xs"
+                  />
+                  {query && (
+                    <button
+                      type="button"
+                      onClick={() => setQuery('')}
+                      className="absolute right-0.5 size-11 rounded-xl flex items-center justify-center text-uct-text-secondary hover:text-uct-base-text hover:bg-uct-primary/10 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary cursor-pointer"
+                      aria-label="Limpiar búsqueda de docentes"
+                    >
+                      <MdClose className="size-4" aria-hidden="true" />
+                    </button>
+                  )}
+                </div>
+
+                {/* M3 Filter Chips */}
+                <div
+                  role="radiogroup"
+                  aria-label="Filtrar docentes por rol"
+                  className="flex items-center gap-2 overflow-x-auto pb-0.5 scrollbar-none shrink-0"
+                >
+                  {(['Todos', 'Jefatura de Carrera', 'Profesor'] as const).map((filtro) => {
+                    const isSelected = cargoFilter === filtro;
+                    return (
+                      <button
+                        key={filtro}
+                        type="button"
+                        role="radio"
+                        aria-checked={isSelected}
+                        onClick={() => setCargoFilter(filtro)}
+                        className={cn(
+                          'min-h-11 px-3.5 rounded-full text-xs font-semibold shrink-0 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary cursor-pointer',
+                          isSelected
+                            ? 'bg-uct-primary text-white shadow-xs'
+                            : 'bg-uct-card text-uct-text-secondary border border-uct-border hover:bg-uct-primary/5 hover:text-uct-base-text'
+                        )}
+                      >
+                        {filtro === 'Todos' ? 'Todos los docentes' : filtro}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Listado de docentes */}
+              <div>
+                <div className="flex items-center justify-between mb-3 text-xs">
+                  <span className="font-bold text-uct-text-secondary uppercase tracking-wider">
+                    {query || cargoFilter !== 'Todos' ? 'Docentes Encontrados' : 'Docentes y Jefaturas'}
+                  </span>
+                  <span className="text-uct-text-secondary tabular-nums font-medium">
+                    {docentes.length} de {totalDocentes}
+                  </span>
+                </div>
+
+                {docentes.length > 0 ? (
+                  <div
+                    className={cn(
+                      'grid grid-cols-1 gap-4',
+                      !selectedDocente && 'md:grid-cols-2'
+                    )}
                   >
-                    <MdClose className="size-4" aria-hidden="true" />
-                  </button>
+                    {docentes.map((docente) => (
+                      <FacultyCard
+                        key={docente.id}
+                        docente={docente}
+                        bloques={getBloquesDocente(docente.id)}
+                        isLoadingSlots={Boolean(loadingGoogleDocentes[docente.id])}
+                        isSelected={selectedDocente?.id === docente.id}
+                        onSelectDocente={handleSelectDocente}
+                      />
+                    ))}
+                  </div>
+                ) : (
+                  <div className="p-8 rounded-2xl bg-uct-card border border-uct-border text-center flex flex-col items-center gap-3.5">
+                    <div className="size-12 rounded-2xl bg-uct-primary/10 text-uct-primary flex items-center justify-center">
+                      <MdSearch className="size-6" aria-hidden="true" />
+                    </div>
+                    <div>
+                      <h2 className="font-heading font-bold text-base text-uct-base-text">
+                        Sin coincidencias
+                      </h2>
+                      <p className="text-xs text-uct-text-secondary mt-1 max-w-xs">
+                        No encontramos docentes para &ldquo;{query}&rdquo;.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setQuery('');
+                        setCargoFilter('Todos');
+                      }}
+                      className="min-h-11 px-4 rounded-xl bg-uct-primary text-white text-xs font-semibold hover:opacity-90 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary transition-colors shadow-xs cursor-pointer"
+                    >
+                      Restablecer filtros
+                    </button>
+                  </div>
                 )}
               </div>
-
-              {/* M3 Filter Chips */}
-              <div
-                role="radiogroup"
-                aria-label="Filtrar docentes por rol"
-                className="flex items-center gap-2 overflow-x-auto pb-0.5 scrollbar-none"
-              >
-                {(['Todos', 'Jefatura de Carrera', 'Profesor'] as const).map((filtro) => {
-                  const isSelected = cargoFilter === filtro;
-                  return (
-                    <button
-                      key={filtro}
-                      type="button"
-                      role="radio"
-                      aria-checked={isSelected}
-                      onClick={() => setCargoFilter(filtro)}
-                      className={`h-9 px-3.5 rounded-full text-xs font-semibold shrink-0 transition-all focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-uct-primary focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900 ${
-                        isSelected
-                          ? 'bg-uct-primary text-white shadow-xs'
-                          : 'bg-uct-card text-uct-text-secondary border border-uct-border hover:bg-uct-primary/5 hover:text-uct-base-text'
-                      }`}
-                    >
-                      {filtro === 'Todos' ? 'Todos los docentes' : filtro}
-                    </button>
-                  );
-                })}
-              </div>
             </div>
 
-            {/* Listado de docentes */}
-            <div>
-              <div className="flex items-center justify-between mb-3 text-xs">
-                <span className="font-bold text-uct-text-secondary uppercase tracking-wider text-[11px]">
-                  {query || cargoFilter !== 'Todos' ? 'Docentes Encontrados' : 'Docentes y Jefaturas'}
-                </span>
-                <span className="text-uct-text-muted text-[11px]">
-                  {docentes.length} de {totalDocentes}
-                </span>
-              </div>
-
-              {docentes.length > 0 ? (
-                <div className="space-y-3">
-                  {docentes.map((docente) => (
-                    <FacultyCard
-                      key={docente.id}
-                      docente={docente}
-                      bloques={getBloquesDocente(docente.id)}
-                      isLoadingSlots={Boolean(loadingGoogleDocentes[docente.id])}
-                      onSelectDocente={(d) => setSelectedDocente(d)}
-                    />
-                  ))}
-                </div>
-              ) : (
-                <div className="p-8 rounded-2xl bg-uct-card border border-uct-border text-center flex flex-col items-center gap-3.5">
-                  <div className="size-12 rounded-2xl bg-uct-primary/10 text-uct-primary flex items-center justify-center">
-                    <MdSearch className="size-6" aria-hidden="true" />
-                  </div>
-                  <div>
-                    <h3 className="font-heading font-bold text-base text-uct-base-text">
-                      Sin coincidencias
-                    </h3>
-                    <p className="text-xs text-uct-text-muted mt-1 max-w-xs">
-                      No encontramos docentes para &ldquo;{query}&rdquo;.
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setQuery('');
-                      setCargoFilter('Todos');
+            {/* Columna detalle de horarios (móvil/tablet fullscreen, escritorio Master-Detail sticky) */}
+            <AnimatePresence mode="wait">
+              {selectedDocente && (
+                <motion.div
+                  key={selectedDocente.id}
+                  initial={reducedMotion ? false : { opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={reducedMotion ? undefined : { opacity: 0, y: 10 }}
+                  transition={
+                    reducedMotion
+                      ? { duration: 0 }
+                      : { duration: 0.2, ease: [0.22, 1, 0.36, 1] }
+                  }
+                  className="min-w-0 lg:col-span-6 xl:col-span-5 lg:sticky lg:top-20 lg:rounded-2xl lg:border lg:border-uct-border lg:bg-uct-card lg:p-5 lg:shadow-sm lg:max-h-[calc(100dvh-6.5rem)] lg:overflow-y-auto"
+                >
+                  <ScheduleSlotPicker
+                    key={selectedDocente.id}
+                    docente={selectedDocente}
+                    bloques={getBloquesDocente(selectedDocente.id)}
+                    isLoadingGoogleSlots={Boolean(loadingGoogleDocentes[selectedDocente.id])}
+                    onSelectSlot={(bloque) => setSelectedBloque(bloque)}
+                    onBack={() => {
+                      setSelectedDocente(null);
+                      setSelectedBloque(null);
                     }}
-                    className="h-11 px-4 rounded-xl bg-uct-primary text-white text-xs font-semibold hover:opacity-90 active:scale-95 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-uct-primary transition-all shadow-xs"
-                  >
-                    Restablecer filtros
-                  </button>
-                </div>
+                  />
+                </motion.div>
               )}
-            </div>
-          </section>
-        )}
-      </div>
+            </AnimatePresence>
+          </div>
+        </section>
+      )}
 
       {/* Modal / Bottom Sheet M3 de confirmación de motivo */}
       {selectedDocente && selectedBloque && (

@@ -7,12 +7,14 @@ import {
   MdEventBusy,
   MdArrowForward,
 } from 'react-icons/md';
+import { cn } from '@/lib/utils';
 import type { Docente, BloqueHorario } from '@/types/atencion';
 
 interface FacultyCardProps {
   docente: Docente;
   bloques: BloqueHorario[];
   isLoadingSlots?: boolean;
+  isSelected?: boolean;
   onSelectDocente: (docente: Docente) => void;
 }
 
@@ -20,6 +22,7 @@ export function FacultyCard({
   docente,
   bloques,
   isLoadingSlots = false,
+  isSelected = false,
   onSelectDocente,
 }: FacultyCardProps) {
   const isJefatura = docente.cargo === 'Jefatura de Carrera';
@@ -36,36 +39,45 @@ export function FacultyCard({
     .join('');
 
   return (
-    <article className="p-4 rounded-2xl bg-uct-card border border-uct-border shadow-xs hover:border-uct-primary/40 hover:shadow-sm transition-all flex flex-col justify-between gap-3.5">
+    <article
+      className={cn(
+        'p-4 rounded-2xl border shadow-xs hover:border-uct-primary/40 hover:shadow-sm transition-colors motion-reduce:transition-none flex flex-col justify-between gap-3.5',
+        isSelected
+          ? 'border-uct-primary bg-uct-primary-light/25 ring-1 ring-uct-primary/25'
+          : 'bg-uct-card border-uct-border'
+      )}
+    >
       {/* Cabecera con Avatar Monograma M3 */}
       <div className="flex items-start gap-3">
         <div
           aria-hidden="true"
-          className={`size-11 rounded-2xl flex items-center justify-center font-bold text-sm shrink-0 select-none ${
+          className={cn(
+            'size-11 rounded-2xl flex items-center justify-center font-bold text-sm shrink-0 select-none',
             isJefatura
               ? 'bg-uct-primary text-white shadow-xs'
               : 'bg-uct-primary/10 text-uct-primary'
-          }`}
+          )}
         >
           {iniciales}
         </div>
 
         <div className="flex-1 min-w-0">
           <span
-            className={`inline-block text-[11px] px-2 py-0.5 rounded-md font-bold uppercase tracking-wider ${
+            className={cn(
+              'inline-block text-xs px-2 py-0.5 rounded-md font-bold uppercase tracking-wider',
               isJefatura
                 ? 'bg-uct-primary/10 text-uct-primary'
                 : 'bg-uct-border/40 text-uct-text-secondary'
-            }`}
+            )}
           >
             {docente.cargo}
           </span>
 
-          <h3 className="font-heading font-bold text-base text-uct-base-text mt-1 leading-snug">
+          <h2 className="font-heading font-bold text-base text-uct-base-text mt-1 leading-snug">
             {docente.nombre}
-          </h3>
+          </h2>
 
-          <p className="text-xs text-uct-text-muted mt-0.5 truncate">
+          <p className="text-xs text-uct-text-secondary mt-0.5 truncate">
             {docente.unidadAcademica}
           </p>
         </div>
@@ -80,7 +92,7 @@ export function FacultyCard({
         {docente.buildingId && (
           <Link
             href={`/campus?building=${docente.buildingId}`}
-            className="min-h-[36px] inline-flex items-center px-2 py-1 rounded-lg text-xs text-uct-primary font-semibold hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-uct-primary shrink-0"
+            className="min-h-11 inline-flex items-center px-2 py-1 rounded-lg text-xs text-uct-primary font-semibold hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary shrink-0"
             aria-label={`Ver ubicación de ${docente.nombre} en el mapa del campus`}
           >
             Ver en mapa ↗
@@ -94,7 +106,7 @@ export function FacultyCard({
           {docente.areas.map((area) => (
             <span
               key={area}
-              className="text-[11px] px-2.5 py-1 rounded-lg bg-uct-border/30 text-uct-text-muted font-medium"
+              className="text-xs px-2.5 py-1 rounded-lg bg-uct-border/30 text-uct-text-secondary font-medium"
             >
               {area}
             </span>
@@ -109,7 +121,7 @@ export function FacultyCard({
             <div
               role="status"
               aria-label="Verificando disponibilidad de horarios"
-              className="flex items-center gap-1.5 text-xs text-uct-text-muted"
+              className="flex items-center gap-1.5 text-xs text-uct-text-secondary"
               suppressHydrationWarning
             >
               <div className="size-4 rounded-full bg-uct-border/50 animate-pulse shrink-0" aria-hidden="true" />
@@ -140,8 +152,9 @@ export function FacultyCard({
         <button
           type="button"
           onClick={() => onSelectDocente(docente)}
+          aria-pressed={isSelected}
           aria-label={`Agendar consulta con ${docente.nombre}`}
-          className="h-11 px-4 rounded-xl bg-uct-primary text-white text-xs font-semibold hover:opacity-90 active:scale-95 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-uct-primary focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900 transition-all flex items-center gap-1.5 shadow-xs shrink-0"
+          className="min-h-11 px-4 rounded-xl bg-uct-primary text-white text-xs font-semibold hover:opacity-90 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary transition-colors flex items-center gap-1.5 shadow-xs shrink-0 cursor-pointer"
         >
           <span>Agendar hora</span>
           <MdArrowForward className="size-4" aria-hidden="true" />
