@@ -115,7 +115,7 @@ export function NotasView() {
       </header>
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-start lg:gap-6">
-        <div className="min-w-0 lg:col-span-4 lg:sticky lg:top-6">
+        <div className="min-w-0 lg:col-span-4 lg:sticky lg:top-20">
           <GradesSummary termGrades={termGrades} courses={enrichedCourses} />
         </div>
 
