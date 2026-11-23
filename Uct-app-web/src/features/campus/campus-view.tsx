@@ -86,7 +86,7 @@ function CampusContent() {
   }, [buildingParam]);
 
   useEffect(() => {
-    if (viewMode !== 'mapa' || !selectedBuilding) return;
+    if (!selectedBuilding || salaSeleccionada) return;
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
@@ -98,7 +98,7 @@ function CampusContent() {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [viewMode, selectedBuilding, setSelectedEdificioId]);
+  }, [selectedBuilding, salaSeleccionada, setSelectedEdificioId]);
 
   const handleSelectBuildingFromMap = (buildingId: string | null) => {
     setSelectedEdificioId(buildingId);
@@ -169,11 +169,11 @@ function CampusContent() {
         </p>
       </header>
 
-      {/* Selector de modo M3 Expressive: Connected Button Group */}
+      {/* Selector de modo M3 Expressive: Connected Button Group (< lg) */}
       <div
         role="tablist"
         aria-label="Vistas del campus"
-        className="grid grid-cols-2"
+        className="grid grid-cols-2 lg:hidden"
       >
         <button
           id="campus-tab-mapa"
@@ -212,53 +212,15 @@ function CampusContent() {
         </button>
       </div>
 
-      {viewMode === 'mapa' ? (
-        <div
-          id="campus-panel-mapa"
-          role="tabpanel"
-          aria-labelledby="campus-tab-mapa"
-          className="space-y-4"
-        >
-          <p role="status" aria-live="polite" className="sr-only">
-            {statusMessage}
-          </p>
-
-          <div ref={mapSectionRef} className="space-y-3">
-            <CampusMapWrapper
-              selectedBuildingId={selectedEdificioId}
-              buildings={edificios}
-              onSelectBuilding={handleSelectBuildingFromMap}
-            />
-
-            {selectedBuilding && (
-              <BuildingDetailCard
-                edificio={selectedBuilding}
-                roomCount={roomCountByBuilding[selectedBuilding.id] ?? 0}
-                onClose={() => handleSelectBuildingFromMap(null)}
-                onViewRooms={(buildingId) => {
-                  setSelectedEdificioId(buildingId);
-                  setQuery('');
-                  setUserViewMode('salas');
-                }}
-              />
-            )}
-          </div>
-
-          <BuildingDirectory
-            edificios={edificios}
-            selectedBuildingId={selectedEdificioId}
-            roomCountByBuilding={roomCountByBuilding}
-            isOpen={isDirectoryOpen}
-            onToggleOpen={() => setIsDirectoryOpen((prev) => !prev)}
-            onSelectBuilding={handleSelectBuildingFromDirectory}
-          />
-        </div>
-      ) : (
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-start lg:gap-6">
         <div
           id="campus-panel-salas"
           role="tabpanel"
           aria-labelledby="campus-tab-salas"
-          className="space-y-5"
+          className={cn(
+            'min-w-0 space-y-5 lg:col-span-5',
+            viewMode === 'salas' ? 'block' : 'hidden lg:block'
+          )}
         >
           <p role="status" aria-live="polite" className="sr-only">
             {paginationAnnouncement}
@@ -335,7 +297,55 @@ function CampusContent() {
             )}
           </div>
         </div>
-      )}
+
+        <div
+          id="campus-panel-mapa"
+          role="tabpanel"
+          aria-labelledby="campus-tab-mapa"
+          className={cn(
+            'min-w-0 space-y-4 lg:col-span-7 lg:sticky lg:top-6',
+            viewMode === 'mapa' ? 'block' : 'hidden lg:block'
+          )}
+        >
+          <p role="status" aria-live="polite" className="sr-only">
+            {statusMessage}
+          </p>
+
+          <div ref={mapSectionRef} className="space-y-3">
+            <CampusMapWrapper
+              selectedBuildingId={selectedEdificioId}
+              buildings={edificios}
+              onSelectBuilding={handleSelectBuildingFromMap}
+              className="h-80 sm:h-96 lg:h-[500px] xl:h-[540px]"
+            />
+
+            {selectedBuilding && (
+              <BuildingDetailCard
+                edificio={selectedBuilding}
+                roomCount={roomCountByBuilding[selectedBuilding.id] ?? 0}
+                onClose={() => handleSelectBuildingFromMap(null)}
+                onViewRooms={(buildingId) => {
+                  setSelectedEdificioId(buildingId);
+                  setQuery('');
+                  setUserViewMode('salas');
+                  if (resultsHeadingRef.current && resultsHeadingRef.current.offsetParent !== null) {
+                    resultsHeadingRef.current.focus({ preventScroll: true });
+                  }
+                }}
+              />
+            )}
+          </div>
+
+          <BuildingDirectory
+            edificios={edificios}
+            selectedBuildingId={selectedEdificioId}
+            roomCountByBuilding={roomCountByBuilding}
+            isOpen={isDirectoryOpen}
+            onToggleOpen={() => setIsDirectoryOpen((prev) => !prev)}
+            onSelectBuilding={handleSelectBuildingFromDirectory}
+          />
+        </div>
+      </div>
 
       <RoomDetailDialog
         location={salaSeleccionada ? fromCampusSala(salaSeleccionada) : null}
@@ -355,11 +365,18 @@ export function CampusView() {
       fallback={
         <div className="space-y-4">
           <div className="h-8 w-36 rounded-lg bg-uct-primary-light/60 animate-pulse" />
-          <div className="h-11 w-full rounded-xl bg-uct-primary-light/60 animate-pulse" />
-          <div className="h-80 sm:h-96 w-full rounded-2xl bg-uct-primary-light/60 animate-pulse flex items-center justify-center">
-            <span role="status" className="text-xs font-medium text-uct-text-secondary">
-              Cargando campus…
-            </span>
+          <div className="h-11 w-full rounded-xl bg-uct-primary-light/60 animate-pulse lg:hidden" />
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:gap-6">
+            <div className="hidden lg:block lg:col-span-5 space-y-3">
+              <div className="h-12 w-full rounded-xl bg-uct-primary-light/60 animate-pulse" />
+              <div className="h-24 w-full rounded-2xl bg-uct-primary-light/60 animate-pulse" />
+              <div className="h-24 w-full rounded-2xl bg-uct-primary-light/60 animate-pulse" />
+            </div>
+            <div className="lg:col-span-7 h-80 sm:h-96 lg:h-[500px] xl:h-[540px] w-full rounded-2xl bg-uct-primary-light/60 animate-pulse flex items-center justify-center">
+              <span role="status" className="text-xs font-medium text-uct-text-secondary">
+                Cargando campus…
+              </span>
+            </div>
           </div>
         </div>
       }

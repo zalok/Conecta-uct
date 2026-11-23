@@ -72,6 +72,18 @@ export default function CampusLeafletMap({
       map.invalidateSize();
     }, 150);
 
+    const container = mapContainerRef.current;
+    const resizeObserver =
+      typeof ResizeObserver !== 'undefined'
+        ? new ResizeObserver((entries) => {
+            const rect = entries[0]?.contentRect;
+            if (rect && rect.width > 0 && rect.height > 0) {
+              map.invalidateSize({ animate: false });
+            }
+          })
+        : null;
+    resizeObserver?.observe(container);
+
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
       attribution: '&copy; OpenStreetMap',
@@ -87,6 +99,7 @@ export default function CampusLeafletMap({
 
     return () => {
       window.clearTimeout(resizeTimer);
+      resizeObserver?.disconnect();
       markersMap.clear();
       map.remove();
       mapInstanceRef.current = null;
