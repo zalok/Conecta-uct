@@ -1,8 +1,10 @@
 "use client";
 
 import { useId, useState } from "react";
-import { MdPersonOutline, MdCheckCircleOutline, MdExpandMore, MdExpandLess, MdDateRange } from "react-icons/md";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { MdPersonOutline, MdCheckCircleOutline, MdExpandMore, MdDateRange } from "react-icons/md";
 import { Chip } from "@/components/ui/chip";
+import { cn } from "@/lib/utils";
 import type { EnrichedCourseGrade } from "../grade-adapter";
 
 interface CourseGradeCardProps {
@@ -12,6 +14,7 @@ interface CourseGradeCardProps {
 export function CourseGradeCard({ course }: CourseGradeCardProps) {
   const [isOpen, setIsOpen] = useState(true);
   const panelId = useId();
+  const reducedMotion = useReducedMotion();
 
   const average = course.average;
   const hasEvaluations = course.rawEvaluations.length > 0;
@@ -60,7 +63,7 @@ export function CourseGradeCard({ course }: CourseGradeCardProps) {
           {/* Docente y Asistencia */}
           <div className="flex items-center gap-3 pt-1 text-xs text-uct-text-secondary flex-wrap">
             {course.teacherName && (
-              <span className="inline-flex items-center gap-1 truncate max-w-60">
+              <span className="inline-flex items-center gap-1 truncate max-w-full sm:max-w-xs">
                 <MdPersonOutline aria-hidden="true" className="size-3.5 text-uct-text-secondary shrink-0" />
                 <span className="truncate">{course.teacherName}</span>
               </span>
@@ -104,81 +107,101 @@ export function CourseGradeCard({ course }: CourseGradeCardProps) {
             </span>
           </div>
           <div aria-hidden="true" className="text-uct-text-secondary">
-            {isOpen ? <MdExpandLess className="size-5" /> : <MdExpandMore className="size-5" />}
+            <MdExpandMore
+              className={cn(
+                "size-5 transition-transform duration-200 motion-reduce:transition-none",
+                isOpen && "rotate-180",
+              )}
+            />
           </div>
         </div>
       </button>
 
       {/* Detalle de Evaluaciones desplegable */}
-      {isOpen && (
-        <div id={panelId} className="px-4 pb-4 pt-1 border-t border-uct-border/60 space-y-2">
-          <p className="text-xs font-bold text-uct-text-secondary uppercase tracking-wider pt-2">
-            Desglose de Calificaciones
-          </p>
+      <AnimatePresence initial={false}>
+        {isOpen && (
+          <motion.div
+            key="evaluations"
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={
+              reducedMotion
+                ? { duration: 0 }
+                : { duration: 0.22, ease: [0.22, 1, 0.36, 1] }
+            }
+            className="overflow-hidden"
+          >
+            <div id={panelId} className="px-4 pb-4 pt-1 border-t border-uct-border/60 space-y-2">
+              <p className="text-xs font-bold text-uct-text-secondary uppercase tracking-wider pt-2">
+                Desglose de Calificaciones
+              </p>
 
-          {!hasEvaluations ? (
-            <p className="text-xs text-uct-text-secondary py-2 italic text-center">
-              No hay evaluaciones calendarizadas para este curso aún.
-            </p>
-          ) : (
-            <div className="space-y-1.5">
-              {course.rawEvaluations.map((ev, idx) => {
-                const hasGrade = typeof ev.grade === "number";
-                return (
-                  <div
-                    key={`${course.courseCode}-ev-${idx}`}
-                    className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-uct-bg/60 border border-uct-border/50 text-xs"
-                  >
-                    <div className="space-y-0.5 min-w-0 pr-2">
-                      <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className="font-semibold text-uct-base-text truncate">
-                          {ev.description || ev.type || `Evaluación ${idx + 1}`}
-                        </span>
-                        {ev.type && ev.description !== ev.type && (
-                          <span className="text-xs text-uct-text-secondary uppercase">
-                            · {ev.type}
-                          </span>
-                        )}
-                      </div>
-                      {ev.date && (
-                        <div className="flex items-center gap-1 text-xs text-uct-text-secondary">
-                          <MdDateRange aria-hidden="true" className="size-3.5 shrink-0" />
-                          <span>{ev.date}</span>
-                        </div>
-                      )}
-                    </div>
-
-                    <div className="flex items-center gap-2.5 shrink-0">
-                      {ev.percentage ? (
-                        <Chip variant="gold" className="px-2 font-mono tabular-nums">
-                          {ev.percentage}%
-                        </Chip>
-                      ) : null}
-
+              {!hasEvaluations ? (
+                <p className="text-xs text-uct-text-secondary py-2 italic text-center">
+                  No hay evaluaciones calendarizadas para este curso aún.
+                </p>
+              ) : (
+                <div className="space-y-1.5">
+                  {course.rawEvaluations.map((ev, idx) => {
+                    const hasGrade = typeof ev.grade === "number";
+                    return (
                       <div
-                        className={`min-w-11 px-1.5 text-center font-heading font-bold text-sm tabular-nums py-1 rounded-lg ${
-                          hasGrade
-                            ? ev.grade! >= 4.0
-                              ? "bg-uct-primary-light text-uct-navy dark:text-uct-base-text"
-                              : "bg-uct-danger-text/15 text-uct-danger-text"
-                            : "bg-uct-border/50 text-uct-text-secondary"
-                        }`}
+                        key={`${course.courseCode}-ev-${idx}`}
+                        className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-uct-bg/60 border border-uct-border/50 text-xs"
                       >
-                        {hasGrade ? (ev.gradeText || ev.grade!.toFixed(1)) : (
-                          <>
-                            <span aria-hidden="true">—</span>
-                            <span className="sr-only">Sin nota</span>
-                          </>
-                        )}
+                        <div className="space-y-0.5 min-w-0 pr-2">
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <span className="font-semibold text-uct-base-text truncate">
+                              {ev.description || ev.type || `Evaluación ${idx + 1}`}
+                            </span>
+                            {ev.type && ev.description !== ev.type && (
+                              <span className="text-xs text-uct-text-secondary uppercase">
+                                · {ev.type}
+                              </span>
+                            )}
+                          </div>
+                          {ev.date && (
+                            <div className="flex items-center gap-1 text-xs text-uct-text-secondary">
+                              <MdDateRange aria-hidden="true" className="size-3.5 shrink-0" />
+                              <span>{ev.date}</span>
+                            </div>
+                          )}
+                        </div>
+
+                        <div className="flex items-center gap-2.5 shrink-0">
+                          {ev.percentage ? (
+                            <Chip variant="gold" className="px-2 font-mono tabular-nums">
+                              {ev.percentage}%
+                            </Chip>
+                          ) : null}
+
+                          <div
+                            className={`min-w-11 px-1.5 text-center font-heading font-bold text-sm tabular-nums py-1 rounded-lg ${
+                              hasGrade
+                                ? ev.grade! >= 4.0
+                                  ? "bg-uct-primary-light text-uct-navy dark:text-uct-base-text"
+                                  : "bg-uct-danger-text/15 text-uct-danger-text"
+                                : "bg-uct-border/50 text-uct-text-secondary"
+                            }`}
+                          >
+                            {hasGrade ? (ev.gradeText || ev.grade!.toFixed(1)) : (
+                              <>
+                                <span aria-hidden="true">—</span>
+                                <span className="sr-only">Sin nota</span>
+                              </>
+                            )}
+                          </div>
+                        </div>
                       </div>
-                    </div>
-                  </div>
-                );
-              })}
+                    );
+                  })}
+                </div>
+              )}
             </div>
-          )}
-        </div>
-      )}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </article>
   );
 }
