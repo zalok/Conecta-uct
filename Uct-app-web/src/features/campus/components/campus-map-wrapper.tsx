@@ -8,7 +8,7 @@ const CampusLeafletMap = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="w-full h-80 sm:h-96 lg:h-full rounded-2xl lg:rounded-none border border-uct-border lg:border-0 bg-uct-primary-light/60 animate-pulse flex items-center justify-center">
+      <div className="w-full h-full bg-uct-primary-light/60 animate-pulse flex items-center justify-center">
         <span role="status" className="text-xs font-medium text-uct-text-secondary">
           Cargando mapa del campus…
         </span>
@@ -23,6 +23,7 @@ interface CampusMapWrapperProps {
   className?: string;
   buildings?: Edificio[];
   desktopLeftInsetPx?: number;
+  bottomInsetPx?: number;
 }
 
 export function CampusMapWrapper({
@@ -31,6 +32,7 @@ export function CampusMapWrapper({
   className,
   buildings,
   desktopLeftInsetPx,
+  bottomInsetPx,
 }: CampusMapWrapperProps) {
   return (
     <CampusLeafletMap
@@ -39,6 +41,7 @@ export function CampusMapWrapper({
       className={className}
       buildings={buildings}
       desktopLeftInsetPx={desktopLeftInsetPx}
+      bottomInsetPx={bottomInsetPx}
     />
   );
 }

@@ -13,6 +13,7 @@ interface CampusLeafletMapProps {
   className?: string;
   buildings?: Edificio[];
   desktopLeftInsetPx?: number;
+  bottomInsetPx?: number;
 }
 
 function prefersReducedMotion(): boolean {
@@ -26,24 +27,24 @@ function setViewWithInset(
   map: L.Map,
   latlng: L.LatLngExpression,
   zoom: number,
-  leftInsetPx: number
+  leftInsetPx: number,
+  bottomInsetPx: number
 ) {
   const animate = !prefersReducedMotion();
-  if (leftInsetPx <= 0) {
-    map.setView(latlng, zoom, { animate });
-    return;
-  }
+  const size = map.getSize();
+  const clampedLeft =
+    leftInsetPx > 0 ? Math.min(leftInsetPx, Math.max(0, size.x - 160)) : 0;
+  const clampedBottom =
+    bottomInsetPx > 0 ? Math.min(bottomInsetPx, Math.max(0, size.y - 220)) : 0;
 
-  const mapWidth = map.getSize().x;
-  const clampedInset = Math.min(leftInsetPx, Math.max(0, mapWidth - 160));
-  if (clampedInset <= 0) {
+  if (clampedLeft <= 0 && clampedBottom <= 0) {
     map.setView(latlng, zoom, { animate });
     return;
   }
 
   const targetPoint = map.project(latlng, zoom);
   const offsetCenter = map.unproject(
-    L.point(targetPoint.x - clampedInset / 2, targetPoint.y),
+    L.point(targetPoint.x - clampedLeft / 2, targetPoint.y + clampedBottom / 2),
     zoom
   );
   map.setView(offsetCenter, zoom, { animate });
@@ -70,15 +71,17 @@ function createBuildingPinIcon(label: string, isSelected: boolean): L.DivIcon {
 export default function CampusLeafletMap({
   selectedBuildingId = null,
   onSelectBuilding,
-  className = 'h-80 sm:h-96',
+  className,
   buildings = edificiosCampusNorte,
   desktopLeftInsetPx = 0,
+  bottomInsetPx = 0,
 }: CampusLeafletMapProps) {
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<L.Map | null>(null);
   const markersMapRef = useRef<Map<string, L.Marker>>(new Map());
   const onSelectBuildingRef = useRef(onSelectBuilding);
   const desktopLeftInsetPxRef = useRef(desktopLeftInsetPx);
+  const bottomInsetPxRef = useRef(bottomInsetPx);
 
   useEffect(() => {
     onSelectBuildingRef.current = onSelectBuilding;
@@ -87,6 +90,10 @@ export default function CampusLeafletMap({
   useEffect(() => {
     desktopLeftInsetPxRef.current = desktopLeftInsetPx;
   }, [desktopLeftInsetPx]);
+
+  useEffect(() => {
+    bottomInsetPxRef.current = bottomInsetPx;
+  }, [bottomInsetPx]);
 
   // Montaje único del mapa Leaflet
   useEffect(() => {
@@ -106,14 +113,18 @@ export default function CampusLeafletMap({
       map.invalidateSize();
     }, 150);
 
+    let rafId: number | null = null;
     const container = mapContainerRef.current;
     const resizeObserver =
       typeof ResizeObserver !== 'undefined'
         ? new ResizeObserver((entries) => {
             const rect = entries[0]?.contentRect;
-            if (rect && rect.width > 0 && rect.height > 0) {
+            if (!rect || rect.width <= 0 || rect.height <= 0) return;
+            if (rafId !== null) window.cancelAnimationFrame(rafId);
+            rafId = window.requestAnimationFrame(() => {
+              rafId = null;
               map.invalidateSize({ animate: false });
-            }
+            });
           })
         : null;
     resizeObserver?.observe(container);
@@ -133,6 +144,7 @@ export default function CampusLeafletMap({
 
     return () => {
       window.clearTimeout(resizeTimer);
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
       resizeObserver?.disconnect();
       markersMap.clear();
       map.remove();
@@ -170,7 +182,8 @@ export default function CampusLeafletMap({
           map,
           [bld.coordenadas.lat, bld.coordenadas.lng],
           18,
-          desktopLeftInsetPxRef.current
+          desktopLeftInsetPxRef.current,
+          bottomInsetPxRef.current
         );
       });
 
@@ -202,7 +215,8 @@ export default function CampusLeafletMap({
           map,
           [target.coordenadas.lat, target.coordenadas.lng],
           18,
-          desktopLeftInsetPxRef.current
+          desktopLeftInsetPxRef.current,
+          bottomInsetPxRef.current
         );
       }
     }
@@ -216,7 +230,8 @@ export default function CampusLeafletMap({
       map,
       [campusNorte.center.lat, campusNorte.center.lng],
       campusNorte.zoom,
-      desktopLeftInsetPxRef.current
+      desktopLeftInsetPxRef.current,
+      bottomInsetPxRef.current
     );
     onSelectBuilding?.(null);
   };
@@ -226,7 +241,7 @@ export default function CampusLeafletMap({
       role="region"
       aria-label="Mapa interactivo del campus"
       className={cn(
-        'relative isolate w-full rounded-2xl overflow-hidden border border-uct-border bg-uct-card shadow-sm',
+        'relative isolate w-full h-full overflow-hidden bg-uct-card',
         className
       )}
     >
@@ -235,10 +250,12 @@ export default function CampusLeafletMap({
       <button
         type="button"
         onClick={handleResetView}
-        className="absolute top-3 left-3 lg:left-auto lg:right-14 lg:top-2.5 z-10 min-h-11 px-3.5 rounded-xl bg-uct-card/95 backdrop-blur-md border border-uct-border text-uct-base-text text-xs font-semibold shadow-sm flex items-center gap-1.5 hover:bg-uct-primary-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary transition-colors active:scale-95 cursor-pointer"
+        aria-label="Centrar mapa en el campus"
+        title="Centrar Campus"
+        className="absolute top-19 right-14 md:top-2.5 z-10 min-h-11 min-w-11 px-3 md:px-3.5 rounded-xl bg-uct-card/95 backdrop-blur-md border border-uct-border text-uct-base-text text-xs font-semibold shadow-sm flex items-center justify-center gap-1.5 hover:bg-uct-primary-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary transition-colors active:scale-95 cursor-pointer"
       >
-        <MdMyLocation className="size-4 text-uct-primary" aria-hidden="true" />
-        <span>Centrar Campus</span>
+        <MdMyLocation className="size-4 text-uct-primary shrink-0" aria-hidden="true" />
+        <span className="hidden sm:inline">Centrar Campus</span>
       </button>
     </div>
   );

@@ -1,6 +1,7 @@
 "use client";
 
 import { useId } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   MdChevronRight,
   MdClose,
@@ -28,6 +29,7 @@ interface BuildingDetailCardProps {
   roomCount: number;
   onClose: () => void;
   onViewRooms: (edificioId: string) => void;
+  showViewRooms?: boolean;
   className?: string;
 }
 
@@ -36,6 +38,7 @@ export function BuildingDetailCard({
   roomCount,
   onClose,
   onViewRooms,
+  showViewRooms = true,
   className,
 }: BuildingDetailCardProps) {
   const showDescription = hasInformativeDescription(edificio);
@@ -87,14 +90,16 @@ export function BuildingDetailCard({
           <span>{roomCount > 0 ? formatRoomsLabel(roomCount) : 'Sin salas registradas'}</span>
         </span>
 
-        <button
-          type="button"
-          onClick={() => onViewRooms(edificio.id)}
-          className="lg:hidden min-h-11 px-4 rounded-xl bg-uct-primary text-white text-xs font-semibold hover:opacity-90 active:scale-98 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary transition-all inline-flex items-center gap-1.5"
-        >
-          <MdMeetingRoom className="size-4" aria-hidden="true" />
-          <span>Ver salas</span>
-        </button>
+        {showViewRooms && (
+          <button
+            type="button"
+            onClick={() => onViewRooms(edificio.id)}
+            className="min-h-11 px-4 rounded-xl bg-uct-primary text-white text-xs font-semibold hover:opacity-90 active:scale-98 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary transition-colors inline-flex items-center gap-1.5 cursor-pointer"
+          >
+            <MdMeetingRoom className="size-4" aria-hidden="true" />
+            <span>Ver salas</span>
+          </button>
+        )}
       </div>
     </section>
   );
@@ -118,6 +123,7 @@ export function BuildingDirectory({
   onSelectBuilding,
 }: BuildingDirectoryProps) {
   const panelId = useId();
+  const reducedMotion = useReducedMotion();
 
   return (
     <div className="rounded-xl bg-uct-card border border-uct-border shadow-xs overflow-hidden">
@@ -150,56 +156,71 @@ export function BuildingDirectory({
         </div>
       </button>
 
-      {isOpen && (
-        <ul
-          id={panelId}
-          className="divide-y divide-uct-border border-t border-uct-border max-h-80 overflow-y-auto"
-        >
-          {edificios.map((edificio) => {
-            const isSelected = selectedBuildingId === edificio.id;
-            const count = roomCountByBuilding[edificio.id] ?? 0;
+      <AnimatePresence initial={false}>
+        {isOpen && (
+          <motion.div
+            key="buildings-list"
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={
+              reducedMotion
+                ? { duration: 0 }
+                : { duration: 0.22, ease: [0.22, 1, 0.36, 1] }
+            }
+            className="overflow-hidden"
+          >
+            <ul
+              id={panelId}
+              className="divide-y divide-uct-border border-t border-uct-border max-h-80 overflow-y-auto"
+            >
+              {edificios.map((edificio) => {
+                const isSelected = selectedBuildingId === edificio.id;
+                const count = roomCountByBuilding[edificio.id] ?? 0;
 
-            return (
-              <li key={edificio.id}>
-                <button
-                  type="button"
-                  onClick={() => onSelectBuilding(edificio.id)}
-                  aria-pressed={isSelected}
-                  className={cn(
-                    'w-full min-h-12 px-4 py-2.5 flex items-center gap-3 text-left transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-uct-primary',
-                    isSelected ? 'bg-uct-primary/10' : 'hover:bg-uct-primary/5'
-                  )}
-                >
-                  <span
-                    className={cn(
-                      'min-w-10 px-2 h-8 shrink-0 rounded-lg flex items-center justify-center text-xs font-bold tabular-nums',
-                      isSelected
-                        ? 'bg-uct-primary text-white'
-                        : 'bg-uct-primary-light text-uct-navy dark:text-uct-base-text'
-                    )}
-                  >
-                    {edificio.id}
-                  </span>
+                return (
+                  <li key={edificio.id}>
+                    <button
+                      type="button"
+                      onClick={() => onSelectBuilding(edificio.id)}
+                      aria-pressed={isSelected}
+                      className={cn(
+                        'w-full min-h-12 px-4 py-2.5 flex items-center gap-3 text-left transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-uct-primary cursor-pointer',
+                        isSelected ? 'bg-uct-primary/10' : 'hover:bg-uct-primary/5'
+                      )}
+                    >
+                      <span
+                        className={cn(
+                          'min-w-10 px-2 h-8 shrink-0 rounded-lg flex items-center justify-center text-xs font-bold tabular-nums',
+                          isSelected
+                            ? 'bg-uct-primary text-white'
+                            : 'bg-uct-primary-light text-uct-navy dark:text-uct-base-text'
+                        )}
+                      >
+                        {edificio.id}
+                      </span>
 
-                  <div className="min-w-0 flex-1">
-                    <p className="text-sm font-semibold text-uct-base-text truncate">
-                      {edificio.nombre}
-                    </p>
-                    <p className="text-xs text-uct-text-secondary truncate tabular-nums">
-                      {edificio.sector} · {formatRoomsLabel(count)}
-                    </p>
-                  </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="text-sm font-semibold text-uct-base-text truncate">
+                          {edificio.nombre}
+                        </p>
+                        <p className="text-xs text-uct-text-secondary truncate tabular-nums">
+                          {edificio.sector} · {formatRoomsLabel(count)}
+                        </p>
+                      </div>
 
-                  <MdChevronRight
-                    className="size-5 shrink-0 text-uct-text-secondary"
-                    aria-hidden="true"
-                  />
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-      )}
+                      <MdChevronRight
+                        className="size-5 shrink-0 text-uct-text-secondary"
+                        aria-hidden="true"
+                      />
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

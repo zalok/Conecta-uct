@@ -43,7 +43,7 @@ export function NavigationRail() {
     <nav
       aria-label="Navegación principal"
       className={cn(
-        "hidden md:flex sticky top-0 z-20 h-dvh w-24 shrink-0 flex-col justify-between border-r border-uct-border bg-uct-card px-2 py-4 select-none",
+        "hidden md:flex sticky top-0 z-20 h-dvh w-24 shrink-0 flex-col justify-between overflow-hidden border-r border-uct-border bg-uct-card px-2 py-4 transition-[width] duration-250 ease-out motion-reduce:transition-none select-none",
         !isCollapsed && "lg:w-60 lg:px-3",
       )}
     >
