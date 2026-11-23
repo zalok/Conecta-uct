@@ -1,9 +1,10 @@
 "use client";
 
 import { useSearchParams } from 'next/navigation';
-import { useEffect, useRef, useState, Suspense } from 'react';
-import { MdSearchOff, MdMeetingRoom, MdMap } from 'react-icons/md';
+import { useEffect, useRef, useState, useSyncExternalStore, Suspense } from 'react';
+import { MdSearchOff, MdMeetingRoom, MdMap, MdClose } from 'react-icons/md';
 import { RoomDetailDialog } from '@/components/campus/room-detail-dialog';
+import { RoomLocationCard } from '@/components/campus/room-location-card';
 import { fromCampusSala } from '@/lib/campus-room';
 import { cn } from '@/lib/utils';
 import { useCampusSearch } from './hooks/use-campus-search';
@@ -19,6 +20,17 @@ function prefersReducedMotion(): boolean {
     typeof window !== 'undefined' &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches
   );
+}
+
+function subscribeDesktopLg(callback: () => void) {
+  if (typeof window === 'undefined') return () => {};
+  const mq = window.matchMedia('(min-width: 1024px)');
+  mq.addEventListener('change', callback);
+  return () => mq.removeEventListener('change', callback);
+}
+
+function getIsDesktopLg(): boolean {
+  return typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches;
 }
 
 function CampusContent() {
@@ -76,6 +88,9 @@ function CampusContent() {
 
   const selectedBuilding =
     edificios.find((edificio) => edificio.id === selectedEdificioId) ?? null;
+  const isDesktopLg = useSyncExternalStore(subscribeDesktopLg, getIsDesktopLg, () => false);
+  const resolvedSelectedLocation = salaSeleccionada ? fromCampusSala(salaSeleccionada) : null;
+  const mapSelectedBuildingId = salaSeleccionada?.edificio.id ?? selectedEdificioId;
 
   useEffect(() => {
     if (!buildingParam) return;
@@ -86,11 +101,20 @@ function CampusContent() {
   }, [buildingParam]);
 
   useEffect(() => {
-    if (!selectedBuilding || salaSeleccionada) return;
+    const canCloseRoom = isDesktopLg && Boolean(salaSeleccionada);
+    const canCloseBuilding =
+      !salaSeleccionada &&
+      Boolean(selectedBuilding) &&
+      (isDesktopLg || viewMode === 'mapa');
+    if (!canCloseRoom && !canCloseBuilding) return;
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        event.preventDefault();
+      if (event.key !== 'Escape') return;
+      event.preventDefault();
+      if (canCloseRoom) {
+        setSelectedSalaId(null);
+        setStatusMessage('Detalle de sala cerrado');
+      } else {
         setSelectedEdificioId(null);
         setStatusMessage('Detalle de edificio cerrado');
       }
@@ -98,9 +122,10 @@ function CampusContent() {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [selectedBuilding, salaSeleccionada, setSelectedEdificioId]);
+  }, [isDesktopLg, salaSeleccionada, selectedBuilding, viewMode, setSelectedSalaId, setSelectedEdificioId]);
 
   const handleSelectBuildingFromMap = (buildingId: string | null) => {
+    setSelectedSalaId(null);
     setSelectedEdificioId(buildingId);
     if (buildingId) {
       const building = edificios.find((item) => item.id === buildingId);
@@ -115,6 +140,7 @@ function CampusContent() {
   };
 
   const handleSelectBuildingFromDirectory = (buildingId: string) => {
+    setSelectedSalaId(null);
     setSelectedEdificioId(buildingId);
     setIsDirectoryOpen(false);
     const building = edificios.find((item) => item.id === buildingId);
@@ -231,7 +257,10 @@ function CampusContent() {
             onQueryChange={setQuery}
             edificios={edificios}
             selectedEdificioId={selectedEdificioId}
-            onSelectEdificio={setSelectedEdificioId}
+            onSelectEdificio={(buildingId) => {
+              setSelectedSalaId(null);
+              setSelectedEdificioId(buildingId);
+            }}
           />
 
           <div ref={resultsSectionRef} className="scroll-mt-20">
@@ -255,7 +284,13 @@ function CampusContent() {
                     <ClassroomCard
                       key={sala.id}
                       sala={sala}
-                      onSelect={(s) => setSelectedSalaId(s.id)}
+                      isSelected={isDesktopLg && salaSeleccionada?.id === sala.id}
+                      onSelect={(s) => {
+                        setSelectedSalaId(s.id);
+                        if (isDesktopLg) {
+                          setStatusMessage(`Detalle de sala ${s.codigo} abierto, edificio ${s.edificio.id}`);
+                        }
+                      }}
                     />
                   ))}
                 </div>
@@ -286,6 +321,7 @@ function CampusContent() {
                 <button
                   type="button"
                   onClick={() => {
+                    setSelectedSalaId(null);
                     setQuery('');
                     setSelectedEdificioId(null);
                   }}
@@ -313,32 +349,73 @@ function CampusContent() {
 
           <div ref={mapSectionRef} className="space-y-3">
             <CampusMapWrapper
-              selectedBuildingId={selectedEdificioId}
+              selectedBuildingId={mapSelectedBuildingId}
               buildings={edificios}
               onSelectBuilding={handleSelectBuildingFromMap}
               className="h-80 sm:h-96 lg:h-[500px] xl:h-[540px]"
             />
 
-            {selectedBuilding && (
-              <BuildingDetailCard
-                edificio={selectedBuilding}
-                roomCount={roomCountByBuilding[selectedBuilding.id] ?? 0}
-                onClose={() => handleSelectBuildingFromMap(null)}
-                onViewRooms={(buildingId) => {
-                  setSelectedEdificioId(buildingId);
-                  setQuery('');
-                  setUserViewMode('salas');
-                  if (resultsHeadingRef.current && resultsHeadingRef.current.offsetParent !== null) {
-                    resultsHeadingRef.current.focus({ preventScroll: true });
-                  }
-                }}
-              />
+            {isDesktopLg && resolvedSelectedLocation ? (
+              <section
+                role="region"
+                aria-label={`Detalle de sala ${resolvedSelectedLocation.displayCode}`}
+                className="rounded-xl bg-uct-card border border-uct-primary/40 ring-1 ring-uct-primary/15 shadow-sm p-4 space-y-3"
+              >
+                <div className="flex items-start justify-between gap-3 border-b border-uct-border pb-3">
+                  <div className="flex min-w-0 items-start gap-3">
+                    <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-uct-primary-light text-uct-navy dark:text-uct-base-text">
+                      <MdMeetingRoom aria-hidden="true" className="size-6 text-uct-primary" />
+                    </span>
+                    <div className="min-w-0">
+                      <h2 className="font-heading text-base font-bold leading-snug text-uct-base-text tabular-nums wrap-anywhere">
+                        {resolvedSelectedLocation.displayCode}
+                      </h2>
+                      {(resolvedSelectedLocation.displayName ?? resolvedSelectedLocation.campusLabel) && (
+                        <p className="mt-0.5 text-xs font-medium text-uct-text-secondary wrap-anywhere">
+                          {resolvedSelectedLocation.displayName ?? resolvedSelectedLocation.campusLabel}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedSalaId(null);
+                      setStatusMessage('Detalle de sala cerrado');
+                    }}
+                    className="size-11 -mr-2 -mt-1 shrink-0 rounded-xl flex items-center justify-center text-uct-text-secondary hover:text-uct-base-text hover:bg-uct-primary/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary transition-colors cursor-pointer"
+                    aria-label={`Cerrar detalle de sala ${resolvedSelectedLocation.displayCode}`}
+                  >
+                    <MdClose className="size-5" aria-hidden="true" />
+                  </button>
+                </div>
+
+                <RoomLocationCard location={resolvedSelectedLocation} />
+              </section>
+            ) : (
+              selectedBuilding && (
+                <BuildingDetailCard
+                  edificio={selectedBuilding}
+                  roomCount={roomCountByBuilding[selectedBuilding.id] ?? 0}
+                  onClose={() => handleSelectBuildingFromMap(null)}
+                  onViewRooms={(buildingId) => {
+                    setSelectedSalaId(null);
+                    setSelectedEdificioId(buildingId);
+                    setQuery('');
+                    setUserViewMode('salas');
+                    if (resultsHeadingRef.current && resultsHeadingRef.current.offsetParent !== null) {
+                      resultsHeadingRef.current.focus({ preventScroll: true });
+                    }
+                  }}
+                />
+              )
             )}
           </div>
 
           <BuildingDirectory
             edificios={edificios}
-            selectedBuildingId={selectedEdificioId}
+            selectedBuildingId={mapSelectedBuildingId}
             roomCountByBuilding={roomCountByBuilding}
             isOpen={isDirectoryOpen}
             onToggleOpen={() => setIsDirectoryOpen((prev) => !prev)}
@@ -348,7 +425,7 @@ function CampusContent() {
       </div>
 
       <RoomDetailDialog
-        location={salaSeleccionada ? fromCampusSala(salaSeleccionada) : null}
+        location={!isDesktopLg ? resolvedSelectedLocation : null}
         onClose={() => setSelectedSalaId(null)}
         onLocateBuilding={(buildingId) => {
           setSelectedEdificioId(buildingId);

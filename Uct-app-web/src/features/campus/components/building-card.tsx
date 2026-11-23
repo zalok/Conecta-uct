@@ -41,7 +41,7 @@ export function BuildingDetailCard({
     <section
       role="region"
       aria-label={`Detalle de ${edificio.nombre}`}
-      className="rounded-xl bg-uct-card border border-uct-primary/30 border-l-4 border-l-uct-primary shadow-sm p-4 space-y-3"
+      className="rounded-xl bg-uct-card border border-uct-primary/40 ring-1 ring-uct-primary/15 shadow-sm p-4 space-y-3"
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 space-y-1.5">
@@ -84,7 +84,7 @@ export function BuildingDetailCard({
         <button
           type="button"
           onClick={() => onViewRooms(edificio.id)}
-          className="min-h-11 px-4 rounded-xl bg-uct-primary text-white text-xs font-semibold hover:opacity-90 active:scale-98 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary transition-all inline-flex items-center gap-1.5"
+          className="lg:hidden min-h-11 px-4 rounded-xl bg-uct-primary text-white text-xs font-semibold hover:opacity-90 active:scale-98 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary transition-all inline-flex items-center gap-1.5"
         >
           <MdMeetingRoom className="size-4" aria-hidden="true" />
           <span>Ver salas</span>
