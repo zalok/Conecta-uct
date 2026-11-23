@@ -12,6 +12,7 @@ interface CampusLeafletMapProps {
   onSelectBuilding?: (buildingId: string | null) => void;
   className?: string;
   buildings?: Edificio[];
+  desktopLeftInsetPx?: number;
 }
 
 function prefersReducedMotion(): boolean {
@@ -19,6 +20,33 @@ function prefersReducedMotion(): boolean {
     typeof window !== 'undefined' &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches
   );
+}
+
+function setViewWithInset(
+  map: L.Map,
+  latlng: L.LatLngExpression,
+  zoom: number,
+  leftInsetPx: number
+) {
+  const animate = !prefersReducedMotion();
+  if (leftInsetPx <= 0) {
+    map.setView(latlng, zoom, { animate });
+    return;
+  }
+
+  const mapWidth = map.getSize().x;
+  const clampedInset = Math.min(leftInsetPx, Math.max(0, mapWidth - 160));
+  if (clampedInset <= 0) {
+    map.setView(latlng, zoom, { animate });
+    return;
+  }
+
+  const targetPoint = map.project(latlng, zoom);
+  const offsetCenter = map.unproject(
+    L.point(targetPoint.x - clampedInset / 2, targetPoint.y),
+    zoom
+  );
+  map.setView(offsetCenter, zoom, { animate });
 }
 
 function escapeHtml(value: string): string {
@@ -44,15 +72,21 @@ export default function CampusLeafletMap({
   onSelectBuilding,
   className = 'h-80 sm:h-96',
   buildings = edificiosCampusNorte,
+  desktopLeftInsetPx = 0,
 }: CampusLeafletMapProps) {
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<L.Map | null>(null);
   const markersMapRef = useRef<Map<string, L.Marker>>(new Map());
   const onSelectBuildingRef = useRef(onSelectBuilding);
+  const desktopLeftInsetPxRef = useRef(desktopLeftInsetPx);
 
   useEffect(() => {
     onSelectBuildingRef.current = onSelectBuilding;
   }, [onSelectBuilding]);
+
+  useEffect(() => {
+    desktopLeftInsetPxRef.current = desktopLeftInsetPx;
+  }, [desktopLeftInsetPx]);
 
   // Montaje único del mapa Leaflet
   useEffect(() => {
@@ -132,9 +166,12 @@ export default function CampusLeafletMap({
 
       marker.on('click', () => {
         onSelectBuildingRef.current?.(bld.id);
-        map.setView([bld.coordenadas.lat, bld.coordenadas.lng], 18, {
-          animate: !prefersReducedMotion(),
-        });
+        setViewWithInset(
+          map,
+          [bld.coordenadas.lat, bld.coordenadas.lng],
+          18,
+          desktopLeftInsetPxRef.current
+        );
       });
 
       markersMap.set(bld.id, marker);
@@ -161,9 +198,12 @@ export default function CampusLeafletMap({
       const target = buildings.find((item) => item.id === selectedBuildingId);
       if (target) {
         map.invalidateSize();
-        map.setView([target.coordenadas.lat, target.coordenadas.lng], 18, {
-          animate: !prefersReducedMotion(),
-        });
+        setViewWithInset(
+          map,
+          [target.coordenadas.lat, target.coordenadas.lng],
+          18,
+          desktopLeftInsetPxRef.current
+        );
       }
     }
   }, [selectedBuildingId, buildings]);
@@ -172,9 +212,12 @@ export default function CampusLeafletMap({
     const map = mapInstanceRef.current;
     if (!map) return;
 
-    map.setView([campusNorte.center.lat, campusNorte.center.lng], campusNorte.zoom, {
-      animate: !prefersReducedMotion(),
-    });
+    setViewWithInset(
+      map,
+      [campusNorte.center.lat, campusNorte.center.lng],
+      campusNorte.zoom,
+      desktopLeftInsetPxRef.current
+    );
     onSelectBuilding?.(null);
   };
 
@@ -183,7 +226,7 @@ export default function CampusLeafletMap({
       role="region"
       aria-label="Mapa interactivo del campus"
       className={cn(
-        'relative w-full rounded-2xl overflow-hidden border border-uct-border bg-uct-card shadow-sm',
+        'relative isolate w-full rounded-2xl overflow-hidden border border-uct-border bg-uct-card shadow-sm',
         className
       )}
     >
@@ -192,7 +235,7 @@ export default function CampusLeafletMap({
       <button
         type="button"
         onClick={handleResetView}
-        className="absolute top-3 left-3 z-10 min-h-11 px-3.5 rounded-xl bg-uct-card/95 backdrop-blur-md border border-uct-border text-uct-base-text text-xs font-semibold shadow-sm flex items-center gap-1.5 hover:bg-uct-primary-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary transition-colors active:scale-95"
+        className="absolute top-3 left-3 lg:left-auto lg:right-14 lg:top-2.5 z-10 min-h-11 px-3.5 rounded-xl bg-uct-card/95 backdrop-blur-md border border-uct-border text-uct-base-text text-xs font-semibold shadow-sm flex items-center gap-1.5 hover:bg-uct-primary-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary transition-colors active:scale-95 cursor-pointer"
       >
         <MdMyLocation className="size-4 text-uct-primary" aria-hidden="true" />
         <span>Centrar Campus</span>

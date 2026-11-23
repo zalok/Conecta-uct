@@ -1,5 +1,6 @@
 "use client";
 
+import { useId } from 'react';
 import {
   MdChevronRight,
   MdClose,
@@ -27,6 +28,7 @@ interface BuildingDetailCardProps {
   roomCount: number;
   onClose: () => void;
   onViewRooms: (edificioId: string) => void;
+  className?: string;
 }
 
 export function BuildingDetailCard({
@@ -34,6 +36,7 @@ export function BuildingDetailCard({
   roomCount,
   onClose,
   onViewRooms,
+  className,
 }: BuildingDetailCardProps) {
   const showDescription = hasInformativeDescription(edificio);
 
@@ -41,7 +44,10 @@ export function BuildingDetailCard({
     <section
       role="region"
       aria-label={`Detalle de ${edificio.nombre}`}
-      className="rounded-xl bg-uct-card border border-uct-primary/40 ring-1 ring-uct-primary/15 shadow-sm p-4 space-y-3"
+      className={cn(
+        'rounded-xl bg-uct-card border border-uct-primary/40 ring-1 ring-uct-primary/15 shadow-sm p-4 space-y-3',
+        className
+      )}
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 space-y-1.5">
@@ -111,14 +117,16 @@ export function BuildingDirectory({
   onToggleOpen,
   onSelectBuilding,
 }: BuildingDirectoryProps) {
+  const panelId = useId();
+
   return (
     <div className="rounded-xl bg-uct-card border border-uct-border shadow-xs overflow-hidden">
       <button
         type="button"
         onClick={onToggleOpen}
         aria-expanded={isOpen}
-        aria-controls="campus-buildings-panel"
-        className="w-full min-h-12 px-4 py-3 flex items-center justify-between gap-3 text-left hover:bg-uct-primary/5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-uct-primary transition-colors"
+        aria-controls={panelId}
+        className="w-full min-h-12 px-4 py-3 flex items-center justify-between gap-3 text-left hover:bg-uct-primary/5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-uct-primary transition-colors cursor-pointer"
       >
         <div className="flex items-center gap-2.5 min-w-0">
           <MdDomain className="size-5 text-uct-primary shrink-0" aria-hidden="true" />
@@ -144,7 +152,7 @@ export function BuildingDirectory({
 
       {isOpen && (
         <ul
-          id="campus-buildings-panel"
+          id={panelId}
           className="divide-y divide-uct-border border-t border-uct-border max-h-80 overflow-y-auto"
         >
           {edificios.map((edificio) => {

@@ -44,7 +44,7 @@ async function AuthenticatedShell({ children }: { children: React.ReactNode }) {
         <main
           id="main-content"
           tabIndex={-1}
-          className="flex-1 w-full max-w-lg md:max-w-3xl lg:max-w-5xl xl:max-w-6xl mx-auto px-5 md:px-8 pt-5 md:pt-7 pb-[calc(7rem+var(--uct-tab-bar-extra-height)+env(safe-area-inset-bottom))] md:pb-10 focus:outline-none has-[.malla-surface]:md:max-w-5xl has-[.malla-surface]:xl:max-w-7xl has-[.horarios-surface]:md:max-w-4xl has-[.horarios-surface]:xl:max-w-5xl"
+          className="flex-1 w-full max-w-lg md:max-w-3xl lg:max-w-5xl xl:max-w-6xl mx-auto px-5 md:px-8 pt-5 md:pt-7 pb-[calc(7rem+var(--uct-tab-bar-extra-height)+env(safe-area-inset-bottom))] md:pb-10 focus:outline-none has-[.malla-surface]:md:max-w-5xl has-[.malla-surface]:xl:max-w-7xl has-[.horarios-surface]:md:max-w-4xl has-[.horarios-surface]:xl:max-w-5xl has-[.campus-surface]:lg:max-w-none has-[.campus-surface]:lg:p-0"
         >
           {children}
         </main>
