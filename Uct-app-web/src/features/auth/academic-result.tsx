@@ -17,7 +17,7 @@ export function AcademicResult({ session, headingRef }: { session: PortalSession
             <h2 className="font-heading text-xl font-bold text-uct-base-text">{program.name}</h2>
             <p className="text-sm text-uct-text-secondary">Situación: {program.status}</p>
           </div>
-          <dl className="grid grid-cols-2 gap-4 text-base">
+          <dl className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-base">
             {[["Registro", program.registration], ["Código de carrera", program.code], ["Plan", program.plan], ["Año de ingreso", program.admissionYear]].map(([label, value]) => (
               <div key={label} className="min-w-0"><dt className="text-sm text-uct-text-secondary">{label}</dt><dd className="break-words font-semibold tabular-nums text-uct-base-text">{value}</dd></div>
             ))}

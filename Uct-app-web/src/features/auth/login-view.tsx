@@ -9,6 +9,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
+import { cn } from "@/lib/utils";
 import { AcademicResult } from "./academic-result";
 import { authErrorMessage, authRequest, AuthRequestError, type PortalSession } from "./client";
 
@@ -25,6 +26,7 @@ export function LoginView() {
   const resultHeading = useRef<HTMLHeadingElement>(null);
   const loginHeading = useRef<HTMLHeadingElement>(null);
   const busy = phase === "login" || phase === "logout";
+  const showSplitLogin = phase !== "checking" && !session;
 
   useEffect(() => {
     const controller = new AbortController();
@@ -88,29 +90,60 @@ export function LoginView() {
         </motion.div>
       </motion.div>}
     </AnimatePresence>
-    <div aria-hidden="true" className="absolute inset-0 -z-10 bg-uct-navy/35" />
-    <main className="mx-auto flex min-h-dvh w-full max-w-xl flex-col justify-center px-5 py-10">
-      <Image src="/images/logouct_blanco.png" alt="Universidad Católica de Temuco" width={180} height={52} priority className="mx-auto mb-8 h-auto w-44" />
+    <div aria-hidden="true" className="absolute inset-0 -z-10 bg-linear-to-br from-uct-navy/80 via-uct-navy/60 to-uct-navy/85" />
+    <main
+      className={cn(
+        "mx-auto flex min-h-dvh w-full flex-col justify-center px-5 py-10",
+        session ? "max-w-xl lg:max-w-3xl" : showSplitLogin ? "max-w-md lg:max-w-4xl" : "max-w-md",
+      )}
+    >
+      <Image
+        src="/images/logouct_blanco.png"
+        alt="Universidad Católica de Temuco"
+        width={180}
+        height={52}
+        priority
+        className={cn("mx-auto mb-8 h-auto w-44", showSplitLogin && "lg:hidden")}
+      />
       {session && <Link href="/" className="mb-4 inline-flex min-h-11 w-fit items-center gap-2 rounded-xl bg-uct-navy/85 px-3 text-sm font-semibold text-white underline-offset-4 hover:bg-uct-navy hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"><ArrowLeft className="size-4" aria-hidden="true" />Entrar al portal</Link>}
-      <div className="rounded-xl bg-uct-card p-5 shadow-sm sm:p-7">
-        {error && <div ref={errorBox} role="alert" tabIndex={-1} className="mb-6 flex gap-3 rounded-xl border border-destructive p-4 text-base leading-relaxed outline-none focus-visible:ring-2 focus-visible:ring-uct-primary">
-          <CircleAlert className="mt-0.5 size-5 shrink-0 text-uct-danger-text" aria-hidden="true" /><div><p>{error.message}</p>{error.reference && <p className="mt-2 break-all text-xs text-uct-text-secondary">Referencia: {error.reference}</p>}</div>
-        </div>}
-        {phase === "checking" ? <div role="status" aria-label="Comprobando tu sesión" className="space-y-5"><Skeleton className="h-8 w-3/4 motion-reduce:animate-none" /><Skeleton className="h-4 w-full motion-reduce:animate-none" /><Skeleton className="h-12 w-full motion-reduce:animate-none" /><Skeleton className="h-12 w-full motion-reduce:animate-none" /><p className="text-sm text-uct-text-secondary">Comprobando tu sesión…</p></div>
-          : session ? <><AcademicResult session={session} headingRef={resultHeading} /><Button onClick={logout} disabled={busy} variant="outline" className="mt-6 min-h-12 w-full text-base"><LogOut aria-hidden="true" />{phase === "logout" ? "Cerrando sesión…" : "Cerrar sesión"}</Button></>
-            : <>
-              <h1 ref={loginHeading} tabIndex={-1} className="text-center font-heading text-2xl font-bold tracking-tight outline-none">Iniciar sesión</h1>
-              <form onSubmit={submit} className="mt-7 space-y-5" aria-busy={phase === "login"}>
-                <fieldset disabled={busy} className="space-y-5">
-                  <legend className="sr-only">Credenciales de acceso</legend>
-                  <div className="space-y-2"><label htmlFor="login-email" className="block text-base font-medium">Correo institucional</label><Input id="login-email" name="email" type="email" autoComplete="username" autoCapitalize="none" spellCheck={false} required maxLength={120} className="h-12 rounded-xl border-uct-text-secondary px-3 md:text-base" /></div>
-                  <div className="space-y-2"><label htmlFor="login-password" className="block text-base font-medium">Contraseña</label><div className="relative"><Input key={passwordRevision} id="login-password" name="password" type={showPassword ? "text" : "password"} autoComplete="current-password" required maxLength={1024} className="h-12 rounded-xl border-uct-text-secondary pl-3 pr-12 md:text-base" /><button type="button" onClick={() => setShowPassword(value => !value)} aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"} aria-pressed={showPassword} className="absolute inset-y-0 right-0 flex min-h-11 w-12 items-center justify-center rounded-xl text-uct-text-secondary focus-visible:outline-2 focus-visible:outline-uct-primary">{showPassword ? <EyeOff className="size-5" aria-hidden="true" /> : <Eye className="size-5" aria-hidden="true" />}</button></div></div>
-                  <Button type="submit" disabled={busy} className="h-12 w-full rounded-xl bg-uct-navy text-base font-semibold text-primary-foreground hover:bg-uct-navy/90">{phase === "login" ? "Validando tu cuenta…" : "Iniciar sesión"}</Button>
-                </fieldset>
-                <p role="status" aria-live="polite" className="sr-only">{phase === "login" ? "Iniciando sesión…" : ""}</p>
-              </form>
-            </>}
-      </div>
+      {showSplitLogin ? (
+        <div className="rounded-2xl overflow-hidden bg-uct-card shadow-lg lg:grid lg:grid-cols-12">
+          <div className="hidden lg:flex lg:col-span-5 flex-col justify-between bg-uct-navy p-8 text-white">
+            <Image src="/images/logouct_blanco.png" alt="Universidad Católica de Temuco" width={180} height={52} priority className="h-auto w-40" />
+            <div className="space-y-3">
+              <p className="font-heading text-2xl font-bold tracking-tight">Conecta UCT</p>
+              <p className="text-sm text-white/85 leading-relaxed">
+                Horarios, campus, notas y atención docente en un solo lugar.
+              </p>
+            </div>
+            <p className="text-xs text-white/75">Universidad Católica de Temuco</p>
+          </div>
+          <div className="p-5 sm:p-8 lg:col-span-7">
+            {error && <div ref={errorBox} role="alert" tabIndex={-1} className="mb-6 flex gap-3 rounded-xl border border-destructive p-4 text-base leading-relaxed outline-none focus-visible:ring-2 focus-visible:ring-uct-primary">
+              <CircleAlert className="mt-0.5 size-5 shrink-0 text-uct-danger-text" aria-hidden="true" /><div><p>{error.message}</p>{error.reference && <p className="mt-2 break-all text-xs text-uct-text-secondary">Referencia: {error.reference}</p>}</div>
+            </div>}
+            <h1 ref={loginHeading} tabIndex={-1} className="text-center lg:text-left font-heading text-2xl font-bold tracking-tight outline-none">Iniciar sesión</h1>
+            <form onSubmit={submit} className="mt-7 space-y-5" aria-busy={phase === "login"}>
+              <fieldset disabled={busy} className="space-y-5">
+                <legend className="sr-only">Credenciales de acceso</legend>
+                <div className="space-y-2"><label htmlFor="login-email" className="block text-base font-medium">Correo institucional</label><Input id="login-email" name="email" type="email" autoComplete="username" autoCapitalize="none" spellCheck={false} required maxLength={120} className="h-12 rounded-xl border-uct-text-secondary px-3 md:text-base" /></div>
+                <div className="space-y-2"><label htmlFor="login-password" className="block text-base font-medium">Contraseña</label><div className="relative"><Input key={passwordRevision} id="login-password" name="password" type={showPassword ? "text" : "password"} autoComplete="current-password" required maxLength={1024} className="h-12 rounded-xl border-uct-text-secondary pl-3 pr-12 md:text-base" /><button type="button" onClick={() => setShowPassword(value => !value)} aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"} aria-pressed={showPassword} className="absolute inset-y-0 right-0 flex min-h-11 w-12 items-center justify-center rounded-xl text-uct-text-secondary focus-visible:outline-2 focus-visible:outline-uct-primary cursor-pointer">{showPassword ? <EyeOff className="size-5" aria-hidden="true" /> : <Eye className="size-5" aria-hidden="true" />}</button></div></div>
+                <Button type="submit" disabled={busy} className="h-12 w-full rounded-xl bg-uct-navy text-base font-semibold text-primary-foreground hover:bg-uct-navy/90 cursor-pointer">{phase === "login" ? "Validando tu cuenta…" : "Iniciar sesión"}</Button>
+              </fieldset>
+              <p role="status" aria-live="polite" className="sr-only">{phase === "login" ? "Iniciando sesión…" : ""}</p>
+            </form>
+          </div>
+        </div>
+      ) : (
+        <div className="rounded-2xl bg-uct-card p-5 shadow-lg sm:p-7">
+          {error && <div ref={errorBox} role="alert" tabIndex={-1} className="mb-6 flex gap-3 rounded-xl border border-destructive p-4 text-base leading-relaxed outline-none focus-visible:ring-2 focus-visible:ring-uct-primary">
+            <CircleAlert className="mt-0.5 size-5 shrink-0 text-uct-danger-text" aria-hidden="true" /><div><p>{error.message}</p>{error.reference && <p className="mt-2 break-all text-xs text-uct-text-secondary">Referencia: {error.reference}</p>}</div>
+          </div>}
+          {phase === "checking" ? <div role="status" aria-label="Comprobando tu sesión" className="space-y-5"><Skeleton className="h-8 w-3/4 motion-reduce:animate-none" /><Skeleton className="h-4 w-full motion-reduce:animate-none" /><Skeleton className="h-12 w-full motion-reduce:animate-none" /><Skeleton className="h-12 w-full motion-reduce:animate-none" /><p className="text-sm text-uct-text-secondary">Comprobando tu sesión…</p></div>
+            : session ? <><AcademicResult session={session} headingRef={resultHeading} /><Button onClick={logout} disabled={busy} variant="outline" className="mt-6 min-h-12 w-full text-base cursor-pointer"><LogOut aria-hidden="true" />{phase === "logout" ? "Cerrando sesión…" : "Cerrar sesión"}</Button></>
+              : null}
+        </div>
+      )}
 
     </main>
   </div>;

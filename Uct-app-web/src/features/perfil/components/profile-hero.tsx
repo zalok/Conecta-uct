@@ -29,7 +29,7 @@ export function ProfileHero({
   return (
     <div className="relative isolate overflow-hidden p-5 pt-20 rounded-3xl bg-uct-card border border-uct-border shadow-xs space-y-4">
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-44">
-        <Image src="/images/profile-banner.jpg" alt="" fill sizes="(max-width: 512px) 100vw, 472px" priority className="object-cover object-center" />
+        <Image src="/images/profile-banner.jpg" alt="" fill sizes="(max-width: 768px) 100vw, 768px" priority className="object-cover object-center" />
         <div className="absolute inset-0 bg-linear-to-b from-uct-card/10 via-uct-card/60 to-uct-card" />
       </div>
       {/* Fila superior: Avatar + Estado */}
@@ -83,11 +83,11 @@ export function ProfileHero({
       </div>
 
       {/* Fila de Datos de Contacto Copiables (Plana en tarjeta padre) */}
-      <div className="pt-3 border-t border-uct-border grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+      <div className="pt-3 border-t border-uct-border grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-5 text-xs">
         {/* RUT */}
         <div className="flex items-center justify-between gap-2 py-0.5">
           <div className="min-w-0">
-            <span className="text-[11px] font-medium text-uct-text-secondary block">RUT</span>
+            <span className="text-xs font-medium text-uct-text-secondary block">RUT</span>
             <span className="font-bold text-uct-base-text tabular-nums text-xs mt-0.5 block">
               {user.rut || 'No informado'}
             </span>
@@ -117,7 +117,7 @@ export function ProfileHero({
         {/* Correo */}
         <div className="flex items-center justify-between gap-2 py-0.5">
           <div className="min-w-0 pr-1">
-            <span className="text-[11px] font-medium text-uct-text-secondary block">Correo Institucional</span>
+            <span className="text-xs font-medium text-uct-text-secondary block">Correo Institucional</span>
             <span className="font-bold text-uct-base-text text-xs mt-0.5 block truncate">
               {user.email}
             </span>
