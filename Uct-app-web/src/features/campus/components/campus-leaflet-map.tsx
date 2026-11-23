@@ -5,12 +5,13 @@ import L from 'leaflet';
 import { MdMyLocation } from 'react-icons/md';
 import { campusNorte, edificiosCampusNorte } from '@/mocks/campus.mock';
 import { cn } from '@/lib/utils';
-import type { Edificio } from '@/types/campus';
+import type { Campus, Edificio } from '@/types/campus';
 
 interface CampusLeafletMapProps {
   selectedBuildingId?: string | null;
   onSelectBuilding?: (buildingId: string | null) => void;
   className?: string;
+  campus?: Campus;
   buildings?: Edificio[];
   desktopLeftInsetPx?: number;
   bottomInsetPx?: number;
@@ -28,9 +29,10 @@ function setViewWithInset(
   latlng: L.LatLngExpression,
   zoom: number,
   leftInsetPx: number,
-  bottomInsetPx: number
+  bottomInsetPx: number,
+  animateOverride?: boolean
 ) {
-  const animate = !prefersReducedMotion();
+  const animate = animateOverride ?? !prefersReducedMotion();
   const size = map.getSize();
   const clampedLeft =
     leftInsetPx > 0 ? Math.min(leftInsetPx, Math.max(0, size.x - 160)) : 0;
@@ -72,6 +74,7 @@ export default function CampusLeafletMap({
   selectedBuildingId = null,
   onSelectBuilding,
   className,
+  campus = campusNorte,
   buildings = edificiosCampusNorte,
   desktopLeftInsetPx = 0,
   bottomInsetPx = 0,
@@ -80,12 +83,22 @@ export default function CampusLeafletMap({
   const mapInstanceRef = useRef<L.Map | null>(null);
   const markersMapRef = useRef<Map<string, L.Marker>>(new Map());
   const onSelectBuildingRef = useRef(onSelectBuilding);
+  const campusRef = useRef(campus);
+  const selectedBuildingIdRef = useRef(selectedBuildingId);
   const desktopLeftInsetPxRef = useRef(desktopLeftInsetPx);
   const bottomInsetPxRef = useRef(bottomInsetPx);
 
   useEffect(() => {
     onSelectBuildingRef.current = onSelectBuilding;
   }, [onSelectBuilding]);
+
+  useEffect(() => {
+    campusRef.current = campus;
+  }, [campus]);
+
+  useEffect(() => {
+    selectedBuildingIdRef.current = selectedBuildingId;
+  }, [selectedBuildingId]);
 
   useEffect(() => {
     desktopLeftInsetPxRef.current = desktopLeftInsetPx;
@@ -99,9 +112,10 @@ export default function CampusLeafletMap({
   useEffect(() => {
     if (!mapContainerRef.current) return;
 
+    const initialCampus = campusRef.current;
     const map = L.map(mapContainerRef.current, {
-      center: [campusNorte.center.lat, campusNorte.center.lng],
-      zoom: campusNorte.zoom,
+      center: [initialCampus.center.lat, initialCampus.center.lng],
+      zoom: initialCampus.zoom,
       minZoom: 13,
       maxZoom: 19,
       zoomControl: false,
@@ -111,6 +125,17 @@ export default function CampusLeafletMap({
 
     const resizeTimer = window.setTimeout(() => {
       map.invalidateSize();
+      if (!selectedBuildingIdRef.current) {
+        const currentCampus = campusRef.current;
+        setViewWithInset(
+          map,
+          [currentCampus.center.lat, currentCampus.center.lng],
+          currentCampus.zoom,
+          desktopLeftInsetPxRef.current,
+          bottomInsetPxRef.current,
+          false
+        );
+      }
     }, 150);
 
     let rafId: number | null = null;
@@ -162,15 +187,17 @@ export default function CampusLeafletMap({
     markersMap.clear();
 
     const bounds = L.latLngBounds(
-      [campusNorte.bounds.minLat, campusNorte.bounds.minLng],
-      [campusNorte.bounds.maxLat, campusNorte.bounds.maxLng]
+      [campus.bounds.minLat, campus.bounds.minLng],
+      [campus.bounds.maxLat, campus.bounds.maxLng]
     );
 
     buildings.forEach((bld) => {
       bounds.extend([bld.coordenadas.lat, bld.coordenadas.lng]);
 
+      const isSelected = selectedBuildingIdRef.current === bld.id;
       const marker = L.marker([bld.coordenadas.lat, bld.coordenadas.lng], {
-        icon: createBuildingPinIcon(bld.id, false),
+        icon: createBuildingPinIcon(bld.id, isSelected),
+        zIndexOffset: isSelected ? 500 : 0,
         title: `${bld.id} · ${bld.nombre}`,
         alt: `Edificio ${bld.id}, ${bld.nombre}`,
         keyboard: true,
@@ -191,7 +218,7 @@ export default function CampusLeafletMap({
     });
 
     map.setMaxBounds(bounds.pad(0.25));
-  }, [buildings]);
+  }, [buildings, campus]);
 
   // Sincronización de pin activo y centrado al cambiar selección externa
   useEffect(() => {
@@ -226,10 +253,11 @@ export default function CampusLeafletMap({
     const map = mapInstanceRef.current;
     if (!map) return;
 
+    const currentCampus = campusRef.current;
     setViewWithInset(
       map,
-      [campusNorte.center.lat, campusNorte.center.lng],
-      campusNorte.zoom,
+      [currentCampus.center.lat, currentCampus.center.lng],
+      currentCampus.zoom,
       desktopLeftInsetPxRef.current,
       bottomInsetPxRef.current
     );

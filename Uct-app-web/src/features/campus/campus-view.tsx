@@ -95,6 +95,7 @@ function CampusContent() {
     hasPrev,
     hasNext,
     setPage,
+    campus,
     edificios,
     roomCountByBuilding,
   } = useCampusSearch('', salaParam ?? undefined, buildingParam);
@@ -329,6 +330,7 @@ function CampusContent() {
       <div className="absolute inset-0 z-0">
         <CampusMapWrapper
           selectedBuildingId={mapSelectedBuildingId}
+          campus={campus}
           buildings={edificios}
           onSelectBuilding={handleSelectBuildingFromMap}
           desktopLeftInsetPx={desktopLeftInsetPx}

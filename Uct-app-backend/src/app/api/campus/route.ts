@@ -14,16 +14,21 @@ export const GET = withApiErrors('/api/campus', async (request) => {
     store.campusRooms(),
   ]);
 
+  const centerBuilding = rawBuildings.find((b) => b.building_id === 'CJP08');
+  const parsedLat = centerBuilding ? Number(centerBuilding.latitude) : NaN;
+  const parsedLng = centerBuilding ? Number(centerBuilding.longitude) : NaN;
+  const centerLat = Number.isFinite(parsedLat) ? parsedLat : -38.702385;
+  const centerLng = Number.isFinite(parsedLng) ? parsedLng : -72.548181;
   const campus = {
     id: 'cjp',
     nombre: 'Campus San Juan Pablo II',
-    center: { lat: -38.7028, lng: -72.5488 },
-    zoom: 17,
+    center: { lat: centerLat, lng: centerLng },
+    zoom: 16,
     bounds: {
-      minLng: -72.553,
-      maxLng: -72.545,
-      minLat: -38.706,
-      maxLat: -38.7,
+      minLng: centerLng - 0.005,
+      maxLng: centerLng + 0.005,
+      minLat: centerLat - 0.005,
+      maxLat: centerLat + 0.005,
     },
   };
 

@@ -4,15 +4,15 @@ export const campusNorte: Campus = {
   "id": "cjp",
   "nombre": "San Juan Pablo II",
   "center": {
-    "lat": -38.703919,
-    "lng": -72.551301
+    "lat": -38.702385,
+    "lng": -72.548181
   },
   "zoom": 16,
   "bounds": {
-    "minLng": -72.55630099999999,
-    "maxLng": -72.546301,
-    "minLat": -38.708919,
-    "maxLat": -38.698919
+    "minLng": -72.553181,
+    "maxLng": -72.543181,
+    "minLat": -38.707385,
+    "maxLat": -38.697385
   }
 };
 
@@ -21,15 +21,15 @@ export const campusesUCT: Campus[] = [
     "id": "cjp",
     "nombre": "San Juan Pablo II",
     "center": {
-      "lat": -38.703919,
-      "lng": -72.551301
+      "lat": -38.702385,
+      "lng": -72.548181
     },
     "zoom": 16,
     "bounds": {
-      "minLng": -72.55630099999999,
-      "maxLng": -72.546301,
-      "minLat": -38.708919,
-      "maxLat": -38.698919
+      "minLng": -72.553181,
+      "maxLng": -72.543181,
+      "minLat": -38.707385,
+      "maxLat": -38.697385
     }
   },
   {
