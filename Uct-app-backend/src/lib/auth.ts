@@ -6,8 +6,9 @@ import { academicStore, backendConfig, type Account } from './academic-store';
 const cookieName = 'uct-session';
 const sessionSeconds = 7 * 24 * 60 * 60;
 const attempts = new Map<string, { count: number; until: number }>();
-const hash = (value: string) => createHash('sha256').update(value).digest('hex');
-function sessionToken(request: Request): string | null {
+export const hashToken = (value: string) => createHash('sha256').update(value).digest('hex');
+const hash = hashToken;
+export function sessionToken(request: Request): string | null {
   return request.headers.get('cookie')?.match(/(?:^|;)\s*uct-session=([A-Za-z0-9_-]{43})(?=;|$)/)?.[1] ?? null;
 }
 async function loginInput(request: Request): Promise<{ email: string; password: string }> {

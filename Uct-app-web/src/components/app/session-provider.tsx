@@ -12,6 +12,10 @@ export function useSession() {
   return session;
 }
 
+export function useOptionalSession() {
+  return useContext(SessionContext);
+}
+
 export function SessionProvider({ session: initialSession, children }: { session: PortalSession; children: React.ReactNode }) {
   const [session, setSession] = useState(initialSession);
   const [expired, setExpired] = useState(false);

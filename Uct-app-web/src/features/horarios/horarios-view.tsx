@@ -1,46 +1,116 @@
 "use client";
 
-import { useState, useSyncExternalStore } from 'react';
-import { MdEventNote } from 'react-icons/md';
+import { useMemo, useState, useSyncExternalStore } from 'react';
+import {
+  MdChevronLeft,
+  MdChevronRight,
+  MdEventNote,
+  MdToday,
+} from 'react-icons/md';
 import { useSession } from '@/components/app/session-provider';
 import { ShareSpeedDial } from '@/components/app/share-speed-dial';
 import { Chip } from '@/components/ui/chip';
-import type { WeeklyScheduleClass } from '@/types/schedule';
+import { useAppointments } from '@/hooks/use-appointments';
+import type { SolicitudAtencion } from '@/types/atencion';
+import type { WeeklySchedule, WeeklyScheduleClass } from '@/types/schedule';
+import { AppointmentDetailDialog } from './components/appointment-detail-dialog';
 import { ClassDetailDialog } from './components/class-detail-dialog';
 import { WeeklyCalendarGrid } from './components/weekly-calendar-grid';
 import { renderScheduleToPngBlob } from './export-schedule-image';
 import {
+  addDaysToIso,
+  calendarVisibleAppointments,
   formatScheduleAsText,
+  formatWeekRangeLabel,
   getSantiagoClockKey,
+  getWeekStartIso,
   parseSantiagoClockKey,
   subscribeSantiagoClock,
+  visibleWeekdays,
+  weekOffsetForIsoDate,
 } from './schedule';
+
+const EMPTY_WEEKLY_SCHEDULE: WeeklySchedule = {
+  academicYear: 2026,
+  semester: 1,
+  mention: '0',
+  module: '0',
+  provisional: false,
+  timeZone: 'America/Santiago',
+  classes: [],
+};
 
 export function HorariosView() {
   const { academics, syncedAt } = useSession();
+  const { solicitudes } = useAppointments();
   const [registration, setRegistration] = useState('');
+  const [weekOffset, setWeekOffset] = useState(0);
   const [selectedClass, setSelectedClass] = useState<WeeklyScheduleClass | null>(null);
+  const [selectedAppointment, setSelectedAppointment] =
+    useState<SolicitudAtencion | null>(null);
 
   const clockKey = useSyncExternalStore(
     subscribeSantiagoClock,
     getSantiagoClockKey,
-    () => null,
+    () => null
   );
   const clock = parseSantiagoClockKey(clockKey);
 
   const program =
-    academics.programs.find(item => item.registration === registration) ??
+    academics.programs.find((item) => item.registration === registration) ??
     academics.programs[0];
   const schedule = program?.schedule;
 
+  const calendarAppointments = useMemo(
+    () => calendarVisibleAppointments(solicitudes),
+    [solicitudes]
+  );
+
+  const weekStartIso = clock ? getWeekStartIso(clock.isoDate, weekOffset) : '';
+  const effectiveSchedule = schedule ?? EMPTY_WEEKLY_SCHEDULE;
+  const sundayIso = weekStartIso ? addDaysToIso(weekStartIso, 6) : '';
+  const hasSundayAppt =
+    Boolean(sundayIso) && calendarAppointments.some((a) => a.fechaIso === sundayIso);
+  const lastDayVal =
+    visibleWeekdays(effectiveSchedule, hasSundayAppt).at(-1)?.value ?? 6;
+  const weekRangeLabel = formatWeekRangeLabel(weekStartIso, lastDayVal);
+
+  const nextOutOfWeekAppointment = useMemo(() => {
+    if (!weekStartIso || !clock) return null;
+    const weekEndIso = addDaysToIso(weekStartIso, 6);
+    const activeOutside = calendarAppointments
+      .filter(
+        (app) =>
+          app.estado !== 'Realizada' &&
+          app.fechaIso &&
+          (app.fechaIso < weekStartIso || app.fechaIso > weekEndIso)
+      )
+      .sort((a, b) =>
+        (a.startsAtIso ?? a.fechaIso ?? '').localeCompare(
+          b.startsAtIso ?? b.fechaIso ?? ''
+        )
+      );
+    return (
+      activeOutside.find((app) => (app.fechaIso ?? '') >= clock.isoDate) ??
+      activeOutside[0] ??
+      null
+    );
+  }, [calendarAppointments, clock, weekStartIso]);
+
   const selectedTeacher = selectedClass
     ? program?.grades
-        ?.find(grade => grade.code === selectedClass.courseCode)
-        ?.sections?.find(sec => !selectedClass.section || sec.section === selectedClass.section)
+        ?.find((grade) => grade.code === selectedClass.courseCode)
+        ?.sections?.find(
+          (sec) => !selectedClass.section || sec.section === selectedClass.section
+        )
         ?.teachers?.[0]?.name ??
-      program?.grades?.find(grade => grade.code === selectedClass.courseCode)?.sections?.[0]
-        ?.teachers?.[0]?.name
+      program?.grades?.find((grade) => grade.code === selectedClass.courseCode)
+        ?.sections?.[0]?.teachers?.[0]?.name
     : undefined;
+
+  const hasCalendarContent =
+    Boolean(schedule && schedule.classes.length > 0) ||
+    calendarAppointments.length > 0;
 
   return (
     <div className="space-y-4">
@@ -65,13 +135,13 @@ export function HorariosView() {
             <select
               id="schedule-program"
               value={program?.registration}
-              onChange={event => {
+              onChange={(event) => {
                 setSelectedClass(null);
                 setRegistration(event.target.value);
               }}
               className="min-h-11 rounded-lg border border-uct-border bg-uct-card px-2.5 text-xs font-medium text-uct-base-text focus-visible:outline-2 focus-visible:outline-uct-primary"
             >
-              {academics.programs.map(item => (
+              {academics.programs.map((item) => (
                 <option key={item.registration} value={item.registration}>
                   {item.name}
                 </option>
@@ -95,28 +165,90 @@ export function HorariosView() {
         )}
       </header>
 
+      {/* Navegación semanal compacta y acceso rápido a próximas citas */}
+      {hasCalendarContent && (
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div
+            role="group"
+            aria-label="Navegar entre semanas del calendario"
+            className="inline-flex items-center gap-1 rounded-xl border border-uct-border bg-uct-card p-1 shadow-2xs"
+          >
+            <button
+              type="button"
+              onClick={() => setWeekOffset((prev) => prev - 1)}
+              aria-label="Semana anterior"
+              className="inline-flex size-11 items-center justify-center rounded-lg text-uct-text-secondary transition-colors hover:bg-uct-primary/10 hover:text-uct-base-text focus-visible:outline-2 focus-visible:outline-uct-primary cursor-pointer"
+            >
+              <MdChevronLeft className="size-5" aria-hidden="true" />
+            </button>
+
+            <span className="min-w-32 px-2 text-center text-xs font-semibold tabular-nums text-uct-base-text">
+              {weekRangeLabel}
+            </span>
+
+            <button
+              type="button"
+              onClick={() => setWeekOffset((prev) => prev + 1)}
+              aria-label="Semana siguiente"
+              className="inline-flex size-11 items-center justify-center rounded-lg text-uct-text-secondary transition-colors hover:bg-uct-primary/10 hover:text-uct-base-text focus-visible:outline-2 focus-visible:outline-uct-primary cursor-pointer"
+            >
+              <MdChevronRight className="size-5" aria-hidden="true" />
+            </button>
+
+            {weekOffset !== 0 && (
+              <button
+                type="button"
+                onClick={() => setWeekOffset(0)}
+                className="inline-flex min-h-11 items-center gap-1 rounded-lg bg-uct-primary/10 px-3 text-xs font-semibold text-uct-primary transition-colors hover:bg-uct-primary/15 focus-visible:outline-2 focus-visible:outline-uct-primary cursor-pointer"
+              >
+                <MdToday className="size-4 shrink-0" aria-hidden="true" />
+                <span>Hoy</span>
+              </button>
+            )}
+          </div>
+
+          {nextOutOfWeekAppointment && clock && nextOutOfWeekAppointment.fechaIso && (
+            <button
+              type="button"
+              onClick={() =>
+                setWeekOffset(
+                  weekOffsetForIsoDate(
+                    clock.isoDate,
+                    nextOutOfWeekAppointment.fechaIso!
+                  )
+                )
+              }
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-uct-primary/30 bg-uct-primary/10 px-3.5 text-xs font-semibold text-uct-primary transition-colors hover:bg-uct-primary/15 focus-visible:outline-2 focus-visible:outline-uct-primary cursor-pointer"
+            >
+              <span>
+                Próxima cita: {nextOutOfWeekAppointment.fechaTexto} · Ver semana
+              </span>
+            </button>
+          )}
+        </div>
+      )}
+
       {/* Calendario o estado vacío directo */}
-      {!program ? (
+      {!program && calendarAppointments.length === 0 ? (
         <EmptySchedule
           title="Sin carreras"
           message="No se encontraron carreras asociadas a esta cuenta."
         />
-      ) : !schedule ? (
+      ) : !hasCalendarContent ? (
         <EmptySchedule
-          title="Horario no disponible"
-          message="Aún no hay asignaturas registradas para este período."
-        />
-      ) : schedule.classes.length === 0 ? (
-        <EmptySchedule
-          title="Sin clases registradas"
-          message="No hay clases programadas para este período."
+          title={schedule ? 'Sin clases registradas' : 'Horario no disponible'}
+          message="Aún no hay asignaturas ni citas registradas para este período."
         />
       ) : (
         <WeeklyCalendarGrid
-          schedule={schedule}
+          schedule={effectiveSchedule}
           todayDay={clock?.dayOfWeek ?? null}
+          todayIsoDate={clock?.isoDate ?? null}
+          weekStartIso={weekStartIso}
           nowMinutes={clock?.nowMinutes ?? null}
+          appointments={calendarAppointments}
           onSelectClass={setSelectedClass}
+          onSelectAppointment={setSelectedAppointment}
         />
       )}
 
@@ -141,6 +273,11 @@ export function HorariosView() {
         onClose={() => setSelectedClass(null)}
       />
 
+      <AppointmentDetailDialog
+        appointment={selectedAppointment}
+        onClose={() => setSelectedAppointment(null)}
+      />
+
       {/* Speed Dial FAB para compartir abajo a la derecha */}
       {schedule && schedule.classes.length > 0 && (
         <ShareSpeedDial
@@ -161,8 +298,12 @@ function EmptySchedule({ title, message }: { title: string; message: string }) {
       <div className="mb-3 flex size-12 items-center justify-center rounded-full bg-uct-bg text-uct-primary">
         <MdEventNote aria-hidden="true" className="size-6" />
       </div>
-      <h2 className="font-heading text-base font-semibold text-uct-base-text">{title}</h2>
-      <p className="mt-1 max-w-sm text-xs leading-relaxed text-uct-text-secondary">{message}</p>
+      <h2 className="font-heading text-base font-semibold text-uct-base-text">
+        {title}
+      </h2>
+      <p className="mt-1 max-w-sm text-xs leading-relaxed text-uct-text-secondary">
+        {message}
+      </p>
     </div>
   );
 }

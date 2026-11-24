@@ -1,4 +1,32 @@
-import type { SolicitudAtencion } from '@/types/atencion';
+import type {
+  AppointmentCanonicalStatus,
+  EstadoSolicitud,
+  SolicitudAtencion,
+} from '@/types/atencion';
+
+export function estadoToCanonicalStatus(
+  estado: EstadoSolicitud
+): AppointmentCanonicalStatus {
+  switch (estado) {
+    case 'Confirmada':
+      return 'confirmed';
+    case 'Reprogramada por docente':
+      return 'rescheduled';
+    case 'Realizada':
+      return 'completed';
+    case 'Declinada por docente':
+      return 'declined';
+    case 'Cancelada':
+      return 'cancelled';
+    case 'Sin respuesta':
+      return 'expired';
+    case 'Pendiente en Google':
+    case 'Registrada localmente':
+    case 'Enviada':
+    default:
+      return 'pending';
+  }
+}
 
 export interface GoogleEventCheck {
   exists?: boolean;
@@ -46,7 +74,12 @@ export function reconcileSolicitudWithGoogle(
   eventCheck: GoogleEventCheck | null | undefined,
   syncTimestamp: string
 ): SolicitudAtencion {
-  if (!req.bloqueId.startsWith('gcal-') || req.estado === 'Cancelada') {
+  if (
+    !req.bloqueId.startsWith('gcal-') ||
+    req.estado === 'Cancelada' ||
+    req.estado === 'Realizada' ||
+    req.estado === 'Sin respuesta'
+  ) {
     return req;
   }
 

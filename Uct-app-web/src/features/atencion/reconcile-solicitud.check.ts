@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import type { SolicitudAtencion } from '@/types/atencion';
 import {
+  estadoToCanonicalStatus,
   isRealGoogleEventId,
   reconcileSolicitudWithGoogle,
 } from './reconcile-solicitud';
@@ -199,4 +200,55 @@ const emptyFree = new Set<string>();
   assert.equal(isRealGoogleEventId('abc123@google.com'), true);
 }
 
-console.log('OK: reconcile-solicitud.check.ts (13 checks)');
+// 14. Cita Realizada no muta ante reconciliación Google
+{
+  const completedReq = baseGoogleRequest({
+    estado: 'Realizada',
+    sincronizadaConGoogle: true,
+  });
+  assert.equal(
+    reconcileSolicitudWithGoogle(
+      completedReq,
+      freeWithSlot,
+      { exists: false, status: 'deleted' },
+      SYNC_TIME
+    ),
+    completedReq
+  );
+}
+
+// 15. Cita Sin respuesta o Cancelada no muta ante reconciliación Google
+{
+  const expiredReq = baseGoogleRequest({ estado: 'Sin respuesta' });
+  const cancelledReq = baseGoogleRequest({ estado: 'Cancelada' });
+  assert.equal(
+    reconcileSolicitudWithGoogle(
+      expiredReq,
+      emptyFree,
+      { exists: true, status: 'active', rsvpStatus: 'YES' },
+      SYNC_TIME
+    ),
+    expiredReq
+  );
+  assert.equal(
+    reconcileSolicitudWithGoogle(
+      cancelledReq,
+      emptyFree,
+      { exists: true, status: 'active', rsvpStatus: 'YES' },
+      SYNC_TIME
+    ),
+    cancelledReq
+  );
+}
+
+// 16. Mapeo de EstadoSolicitud a estado canónico de Supabase
+{
+  assert.equal(estadoToCanonicalStatus('Pendiente en Google'), 'pending');
+  assert.equal(estadoToCanonicalStatus('Confirmada'), 'confirmed');
+  assert.equal(estadoToCanonicalStatus('Realizada'), 'completed');
+  assert.equal(estadoToCanonicalStatus('Sin respuesta'), 'expired');
+  assert.equal(estadoToCanonicalStatus('Declinada por docente'), 'declined');
+  assert.equal(estadoToCanonicalStatus('Cancelada'), 'cancelled');
+}
+
+console.log('OK: reconcile-solicitud.check.ts (16 checks)');
