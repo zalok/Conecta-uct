@@ -14,14 +14,14 @@ const slideTransition = "duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-
 
 function ShortcutGrid({ items, portals }: { items: readonly Shortcut[]; portals: boolean }) {
   return (
-    <ul role="list" className={cn("grid grid-cols-2 gap-2.5", portals ? "sm:grid-cols-3" : "sm:grid-cols-4")}>
+    <ul role="list" className={cn("grid grid-cols-2 gap-2.5", portals ? "@lg:grid-cols-3" : "@lg:grid-cols-4")}>
       {items.map(({ title, subtitle, href, icon: Icon }, index) => {
         const featured = portals && index === 0;
         const cardClass = cn(
           "relative flex h-full gap-2 rounded-xl border border-uct-border p-3.5 text-uct-base-text transition-colors duration-150 hover:border-uct-primary/60 active:bg-uct-primary-light motion-reduce:transition-none",
           focusClass,
           portals ? "items-start" : "items-center justify-center text-center",
-          featured ? "min-h-20 items-center gap-3.5 bg-uct-primary-light" : "min-h-24 flex-col bg-uct-card",
+          featured ? "min-h-20 @lg:min-h-24 items-center gap-3.5 bg-uct-primary-light" : "min-h-24 flex-col bg-uct-card",
         );
         const content = (
           <>
@@ -149,7 +149,7 @@ export function ActionGrid() {
                   inert={!active}
                   aria-hidden={!active}
                   ref={active ? activePanelRef : undefined}
-                  className={cn("w-full flex-none p-1 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-uct-primary", !active && "h-0")}
+                  className={cn("@container w-full flex-none p-1 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-uct-primary", !active && "h-0")}
                 >
                   <ShortcutGrid items={items} portals={id === "portales"} />
                 </TabsContent>

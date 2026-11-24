@@ -258,6 +258,24 @@ html[data-underline-links] :is(main, [role="dialog"], [role="alertdialog"]) a[hr
   filter: brightness(0.8) invert(1) contrast(2.6) hue-rotate(200deg) saturate(0.4);
 }
 
+.campus-surface .leaflet-top.leaflet-right {
+  top: 4.125rem;
+}
+
+.campus-surface .leaflet-bottom.leaflet-right {
+  bottom: calc(6.25rem + var(--uct-tab-bar-extra-height) + env(safe-area-inset-bottom));
+}
+
+@media (min-width: 768px) {
+  .campus-surface .leaflet-top.leaflet-right {
+    top: 0;
+  }
+
+  .campus-surface .leaflet-bottom.leaflet-right {
+    bottom: 0;
+  }
+}
+
 /* Transición suave para cambio de tema (View Transitions + Fallback) */
 ::view-transition-old(root),
 ::view-transition-new(root) {

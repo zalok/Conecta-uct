@@ -5,12 +5,12 @@ import { Dialog, DialogClose, DialogContent, DialogTitle, DialogTrigger } from "
 import { QRCodeSVG } from "qrcode.react";
 import { MdQrCode2 } from "react-icons/md";
 
-const qrButtonClass = "h-auto min-h-11 rounded-xl bg-uct-navy px-4 py-2 font-semibold text-primary-foreground hover:bg-uct-navy/90 dark:border-uct-primary/70 motion-reduce:transition-none";
+const qrButtonClass = "h-auto min-h-11 rounded-xl bg-uct-navy px-4 py-2 font-semibold text-primary-foreground hover:bg-uct-navy/90 dark:border-uct-primary/70 motion-reduce:transition-none cursor-pointer";
 
 export function ProfileQr({ value }: { value: string }) {
   return (
     <Dialog>
-      <DialogTrigger render={<Button className={`w-full ${qrButtonClass}`} />} disabled={!value}>
+      <DialogTrigger render={<Button className={`w-full sm:w-auto ${qrButtonClass}`} />} disabled={!value}>
         <MdQrCode2 aria-hidden="true" />
         Generar QR
       </DialogTrigger>

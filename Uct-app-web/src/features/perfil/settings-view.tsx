@@ -456,11 +456,41 @@ export function SettingsView({ section }: { section: SettingsSection }) {
   const Section = sectionViews[section];
 
   return (
-    <div className="space-y-4">
-      <h1 className="font-heading text-2xl font-bold tracking-tight wrap-anywhere">
-        {settingsSections[section].title}
-      </h1>
-      <Section />
+    <div className="space-y-4 lg:grid lg:grid-cols-12 lg:items-start lg:gap-6 lg:space-y-0">
+      <nav
+        aria-label="Secciones de configuración"
+        className="hidden lg:block lg:col-span-4 lg:sticky lg:top-20"
+      >
+        <ul role="list" className="space-y-1.5 rounded-2xl border border-uct-border bg-uct-card p-2 shadow-xs">
+          {Object.entries(settingsSections).map(([id, { title, icon: Icon }]) => {
+            const isActive = id === section;
+            return (
+              <li key={id}>
+                <Link
+                  href={`/configuracion/${id}`}
+                  aria-current={isActive ? "page" : undefined}
+                  className={cn(
+                    "flex min-h-11 items-center gap-3 rounded-xl px-3 py-2 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary motion-reduce:transition-none",
+                    isActive
+                      ? "bg-uct-primary-light font-bold text-uct-navy ring-1 ring-uct-primary/25 dark:text-uct-base-text"
+                      : "font-medium text-uct-text-secondary hover:bg-uct-bg hover:text-uct-base-text",
+                  )}
+                >
+                  <Icon aria-hidden="true" className="size-5 shrink-0 text-uct-primary" />
+                  <span className="truncate">{title}</span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+
+      <div className="min-w-0 max-w-2xl space-y-4 lg:col-span-8">
+        <h1 className="font-heading text-2xl font-bold tracking-tight wrap-anywhere">
+          {settingsSections[section].title}
+        </h1>
+        <Section />
+      </div>
     </div>
   );
 }

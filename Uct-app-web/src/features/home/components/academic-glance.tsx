@@ -75,7 +75,7 @@ export function AcademicGlance({ grades }: AcademicGlanceProps) {
               Sin asignaturas registradas este período.
             </p>
           ) : (
-            <div className="grid grid-cols-1 gap-1.5 pt-1">
+            <div className="grid grid-cols-1 gap-2 pt-1 md:grid-cols-2 lg:grid-cols-1">
               {grades.courses.map((course) => (
                 <div
                   key={course.courseCode}

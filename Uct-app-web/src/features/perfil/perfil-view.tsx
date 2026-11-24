@@ -18,7 +18,7 @@ export function PerfilView({ configuredQr }: { configuredQr?: { ownerId: string;
   const canGenerateQr = configuredQr?.ownerId === user.id && configuredQr.ownerEmail === user.email.toLowerCase();
 
   return (
-    <div className="space-y-5 pb-28">
+    <div className="space-y-5 max-w-2xl lg:max-w-3xl mx-auto">
       {/* Cabecera de Página (sin eyebrow/kicker sobre el H1) */}
       <div>
         <h1 className="font-heading font-extrabold text-2xl text-uct-base-text tracking-tight wrap-anywhere">
@@ -29,7 +29,7 @@ export function PerfilView({ configuredQr }: { configuredQr?: { ownerId: string;
         </p>
       </div>
 
-      <div className="space-y-3">
+      <div className="space-y-4">
         <ProfileHero
           user={user}
           photoUrl={activePhoto}

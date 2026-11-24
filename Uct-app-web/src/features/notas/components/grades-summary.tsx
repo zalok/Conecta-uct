@@ -34,9 +34,9 @@ export function GradesSummary({ termGrades, courses }: GradesSummaryProps) {
     : "Sin calificaciones ingresadas";
 
   return (
-    <section className="bg-uct-card border border-uct-border rounded-2xl p-5 shadow-sm space-y-4">
+    <section className="bg-uct-card border border-uct-border rounded-2xl p-5 shadow-sm flex flex-col gap-4 md:flex-row md:items-center md:justify-between lg:flex-col lg:items-stretch">
       {/* Promedio Principal Hero */}
-      <div className="flex items-start justify-between gap-3">
+      <div className="flex items-start justify-between gap-3 md:flex-1 lg:flex-none">
         <div className="min-w-0">
           <span className="text-xs font-semibold text-uct-text-secondary uppercase tracking-wider">
             {termGrades.termName}
@@ -67,7 +67,7 @@ export function GradesSummary({ termGrades, courses }: GradesSummaryProps) {
       </div>
 
       {/* Mini Métricas Clave (fluida hasta 200% escala) */}
-      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,calc(5.5rem*var(--uct-text-scale,1))),1fr))] gap-2 pt-3 border-t border-uct-border text-center">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,calc(5.5rem*var(--uct-text-scale,1))),1fr))] gap-2 pt-3 border-t border-uct-border text-center md:border-t-0 md:border-l md:pt-0 md:pl-5 md:min-w-72 lg:border-l-0 lg:border-t lg:pl-0 lg:pt-3 lg:min-w-0">
         {/* Asignaturas */}
         <div className="p-2.5 rounded-xl bg-uct-bg/60 border border-uct-border/50">
           <div className="flex items-center justify-center gap-1 text-uct-text-secondary mb-0.5">

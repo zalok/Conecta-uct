@@ -2,8 +2,8 @@
 
 import { useState, useMemo, useEffect } from 'react';
 import { matchCampusRoom, normalizeCampusText } from '@/lib/campus-room';
-import { salasCampusNorte, edificiosCampusNorte, pisosCampusNorte } from '@/mocks/campus.mock';
-import type { Sala, Edificio, Piso } from '@/types/campus';
+import { campusNorte, salasCampusNorte, edificiosCampusNorte, pisosCampusNorte } from '@/mocks/campus.mock';
+import type { Campus, Sala, Edificio, Piso } from '@/types/campus';
 import { paginateRooms } from '../room-pagination';
 
 export const normalizeText = normalizeCampusText;
@@ -50,6 +50,7 @@ export function useCampusSearch(
     setSelectedSalaId(initialSalaId?.trim() || null);
   }
 
+  const [campus, setCampus] = useState<Campus>(campusNorte);
   const [buildings, setBuildings] = useState<Edificio[]>(edificiosCampusNorte);
   const [rooms, setRooms] = useState<Sala[]>(salasCampusNorte);
 
@@ -59,6 +60,13 @@ export function useCampusSearch(
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (!active || !data) return;
+        if (
+          data.campus?.center &&
+          typeof data.campus.center.lat === 'number' &&
+          typeof data.campus.center.lng === 'number'
+        ) {
+          setCampus(data.campus);
+        }
         if (Array.isArray(data.edificios) && data.edificios.length > 0) {
           setBuildings(data.edificios);
         }
@@ -86,7 +94,7 @@ export function useCampusSearch(
         campusId: sala.campusId,
         nombre: sala.edificioId,
         codigoCorto: sala.edificioId.replace('CJP', ''),
-        coordenadas: { lat: -38.7028, lng: -72.5488 },
+        coordenadas: campus.center,
         descripcion: 'Edificio en Campus San Juan Pablo II',
         sector: 'Campus San Juan Pablo II',
       },
@@ -97,7 +105,7 @@ export function useCampusSearch(
         tienePlano: false,
       },
     }));
-  }, [buildings, rooms]);
+  }, [buildings, rooms, campus.center]);
 
   const salasFiltradas = useMemo(() => {
     const term = normalizeText(query);
@@ -170,6 +178,7 @@ export function useCampusSearch(
     hasPrev: pagination.hasPrev,
     hasNext: pagination.hasNext,
     setPage: setRawPage,
+    campus,
     edificios: buildings,
     roomCountByBuilding,
   };

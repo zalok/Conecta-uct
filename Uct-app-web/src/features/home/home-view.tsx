@@ -73,21 +73,27 @@ export function HomeView() {
         </h1>
       </section>
 
-      {/* 1. Tu Jornada Hoy (en vivo) */}
-      <TodayAgenda
-        blocks={todayBlocks}
-        nowMinutes={clock?.nowMinutes ?? null}
-        hasSchedule={Boolean(schedule)}
-        provisional={Boolean(schedule?.provisional)}
-      />
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
+        <div className="min-w-0 space-y-6 lg:col-span-7">
+          {/* 1. Tu Jornada Hoy (en vivo) */}
+          <TodayAgenda
+            blocks={todayBlocks}
+            nowMinutes={clock?.nowMinutes ?? null}
+            hasSchedule={Boolean(schedule)}
+            provisional={Boolean(schedule?.provisional)}
+          />
 
-      {/* 2. Cita de Atención Docente Agendada (Simulación si existe) */}
-      <UpcomingAppointment />
+          {/* 2. Cita de Atención Docente Agendada (Simulación si existe) */}
+          <UpcomingAppointment />
 
-      <ActionGrid />
+          <ActionGrid />
+        </div>
 
-      {/* 4. Salud Académica Consolidada */}
-      <AcademicGlance grades={termGrades} />
+        {/* 4. Salud Académica Consolidada */}
+        <div className="min-w-0 space-y-6 lg:col-span-5">
+          <AcademicGlance grades={termGrades} />
+        </div>
+      </div>
     </div>
   );
 }

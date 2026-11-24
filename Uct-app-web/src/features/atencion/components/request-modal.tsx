@@ -50,7 +50,7 @@ export function RequestModal({
         type="button"
         disabled={isSubmitting}
         onClick={onCancel}
-        className="flex-1 min-h-11 rounded-xl border border-uct-border bg-uct-card text-uct-base-text font-semibold text-xs hover:bg-uct-primary/5 active:scale-98 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary transition-all disabled:opacity-50"
+        className="flex-1 min-h-11 rounded-xl border border-uct-border bg-uct-card text-uct-base-text font-semibold text-xs hover:bg-uct-primary/5 active:scale-98 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary transition-colors disabled:opacity-50 cursor-pointer"
       >
         Cancelar
       </button>
@@ -58,7 +58,7 @@ export function RequestModal({
         type="submit"
         form="request-form"
         disabled={isSubmitting}
-        className="flex-1 min-h-11 rounded-xl bg-uct-primary text-white font-semibold text-xs hover:opacity-90 active:scale-98 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary transition-all inline-flex items-center justify-center gap-1.5 shadow-sm disabled:opacity-75"
+        className="flex-1 min-h-11 rounded-xl bg-uct-primary text-white font-semibold text-xs hover:opacity-90 active:scale-98 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary transition-colors inline-flex items-center justify-center gap-1.5 shadow-sm disabled:opacity-75 cursor-pointer"
       >
         {isSubmitting ? (
           <>
@@ -174,7 +174,7 @@ export function RequestModal({
             placeholder="Describe brevemente la temática, consulta de cátedra o certamen a revisar…"
             aria-invalid={Boolean(error)}
             aria-describedby={error ? 'motivo-error' : undefined}
-            className={`w-full p-3 rounded-xl bg-uct-card border text-xs text-uct-base-text placeholder:text-uct-text-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary transition-all resize-none shadow-xs ${
+            className={`w-full p-3 rounded-xl bg-uct-card border text-xs text-uct-base-text placeholder:text-uct-text-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary transition-colors resize-none shadow-xs ${
               error ? 'border-red-500 ring-1 ring-red-500' : 'border-uct-border'
             }`}
           />
@@ -199,7 +199,7 @@ export function RequestModal({
                   setMotivo(sug);
                   if (error) setError(null);
                 }}
-                className="text-xs px-3 min-h-9 rounded-lg bg-uct-primary-light text-uct-navy dark:text-uct-base-text hover:bg-uct-primary/20 active:scale-98 border border-uct-primary/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary transition-all text-left font-medium"
+                className="text-xs px-3 min-h-11 rounded-lg bg-uct-primary-light text-uct-navy dark:text-uct-base-text hover:bg-uct-primary/20 active:scale-98 border border-uct-primary/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary transition-colors text-left font-medium cursor-pointer"
               >
                 + {sug}
               </button>

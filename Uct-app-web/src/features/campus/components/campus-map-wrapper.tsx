@@ -1,14 +1,14 @@
 "use client";
 
 import dynamic from 'next/dynamic';
-import type { Edificio } from '@/types/campus';
+import type { Campus, Edificio } from '@/types/campus';
 
 const CampusLeafletMap = dynamic(
   () => import('./campus-leaflet-map'),
   {
     ssr: false,
     loading: () => (
-      <div className="w-full h-80 sm:h-96 rounded-2xl border border-uct-border bg-uct-primary-light/60 animate-pulse flex items-center justify-center">
+      <div className="w-full h-full bg-uct-primary-light/60 animate-pulse flex items-center justify-center">
         <span role="status" className="text-xs font-medium text-uct-text-secondary">
           Cargando mapa del campus…
         </span>
@@ -21,21 +21,30 @@ interface CampusMapWrapperProps {
   selectedBuildingId?: string | null;
   onSelectBuilding?: (buildingId: string | null) => void;
   className?: string;
+  campus?: Campus;
   buildings?: Edificio[];
+  desktopLeftInsetPx?: number;
+  bottomInsetPx?: number;
 }
 
 export function CampusMapWrapper({
   selectedBuildingId,
   onSelectBuilding,
   className,
+  campus,
   buildings,
+  desktopLeftInsetPx,
+  bottomInsetPx,
 }: CampusMapWrapperProps) {
   return (
     <CampusLeafletMap
       selectedBuildingId={selectedBuildingId}
       onSelectBuilding={onSelectBuilding}
       className={className}
+      campus={campus}
       buildings={buildings}
+      desktopLeftInsetPx={desktopLeftInsetPx}
+      bottomInsetPx={bottomInsetPx}
     />
   );
 }
