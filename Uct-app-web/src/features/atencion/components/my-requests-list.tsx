@@ -12,6 +12,7 @@ import {
   MdOpenInNew,
   MdSync,
   MdCheckCircle,
+  MdSchedule,
   MdWarningAmber,
   MdEventRepeat,
 } from 'react-icons/md';
@@ -114,10 +115,13 @@ export function MyRequestsList({
           const isPresencial = req.modalidad === 'Presencial';
           const isConfirming = cancellingId === req.id;
           const isGoogleLinked = req.bloqueId.startsWith('gcal-') || Boolean(req.googleEventId);
-          const isDeclined = req.estado === 'Declinada por docente';
-          const isReprogramada = req.estado === 'Reprogramada por docente' || Boolean(req.reprogramadaPorDocente);
-          const isConfirmed = (req.estado === 'Confirmada' || isGoogleLinked) && !isDeclined && !isReprogramada;
-          const isPendingGoogle = req.estado === 'Pendiente en Google';
+          const isDeclined = req.estado === 'Declinada por docente' || req.estado === 'Cancelada';
+          const isReprogramada =
+            !isDeclined &&
+            (req.estado === 'Reprogramada por docente' || Boolean(req.reprogramadaPorDocente));
+          const isConfirmed =
+            !isDeclined && !isReprogramada && req.estado === 'Confirmada';
+          const isPending = !isDeclined && !isReprogramada && !isConfirmed;
 
           return (
             <article
@@ -130,7 +134,9 @@ export function MyRequestsList({
                     ? 'border-blue-500/40 bg-blue-500/5'
                     : isConfirmed
                       ? 'border-emerald-500/35'
-                      : 'border-uct-border'
+                      : isPending
+                        ? 'border-amber-500/35'
+                        : 'border-uct-border'
               )}
             >
               {/* Cabecera de la tarjeta con estado dinámico */}
@@ -150,7 +156,9 @@ export function MyRequestsList({
                 {isDeclined ? (
                   <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-red-500/15 text-red-700 dark:text-red-300 border border-red-500/30 shrink-0">
                     <MdWarningAmber className="size-4 shrink-0 text-red-600 dark:text-red-400" aria-hidden="true" />
-                    <span>Declinada / Liberada</span>
+                    <span>
+                      {req.estado === 'Cancelada' ? 'Cancelada' : 'Declinada / Liberada'}
+                    </span>
                   </span>
                 ) : isReprogramada ? (
                   <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-500/30 shrink-0">
@@ -160,17 +168,12 @@ export function MyRequestsList({
                 ) : isConfirmed ? (
                   <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border border-emerald-500/30 shrink-0">
                     <MdCheckCircle className="size-4 shrink-0 text-emerald-600" aria-hidden="true" />
-                    <span>Confirmada en Google</span>
-                  </span>
-                ) : isPendingGoogle ? (
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/30 shrink-0">
-                    <span className="size-2 rounded-full bg-amber-500 animate-pulse" aria-hidden="true" />
-                    <span>Pendiente en Google</span>
+                    <span>{isGoogleLinked ? 'Confirmada en Google' : 'Confirmada'}</span>
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border border-emerald-500/30 shrink-0">
-                    <MdCheckCircle className="size-4 shrink-0 text-emerald-600" aria-hidden="true" />
-                    <span>Confirmada</span>
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/30 shrink-0">
+                    <MdSchedule className="size-4 shrink-0 text-amber-700 dark:text-amber-400" aria-hidden="true" />
+                    <span>Pendiente de confirmación</span>
                   </span>
                 )}
               </div>
@@ -210,11 +213,13 @@ export function MyRequestsList({
                 </div>
               )}
 
-              {isPendingGoogle && (
+              {isPending && (
                 <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/25 text-xs text-amber-900 dark:text-amber-200 flex items-start gap-2 leading-relaxed">
-                  <MdInfoOutline className="size-4 text-amber-600 shrink-0 mt-0.5" aria-hidden="true" />
+                  <MdInfoOutline className="size-4 text-amber-700 dark:text-amber-400 shrink-0 mt-0.5" aria-hidden="true" />
                   <span>
-                    Sincronizando con el Google Calendar del docente.
+                    {isGoogleLinked
+                      ? 'Solicitud enviada al docente. Quedará confirmada cuando el profesor acepte la invitación en Google Calendar.'
+                      : 'Solicitud registrada y pendiente de confirmación del docente.'}
                   </span>
                 </div>
               )}
@@ -223,8 +228,9 @@ export function MyRequestsList({
                 <div className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-xs text-emerald-900 dark:text-emerald-200 flex items-center gap-2 leading-relaxed">
                   <MdCheckCircle className="size-4 text-emerald-600 shrink-0" aria-hidden="true" />
                   <span>
-                    Bloque reservado y sincronizado automáticamente en Google
-                    Calendar.
+                    {isGoogleLinked
+                      ? 'Cita confirmada por el docente y bloque reservado en Google Calendar.'
+                      : 'Cita confirmada en tu agenda de solicitudes.'}
                   </span>
                 </div>
               )}

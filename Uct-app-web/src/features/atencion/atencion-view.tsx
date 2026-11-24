@@ -148,8 +148,8 @@ export function AtencionView() {
     setActiveTab('solicitudes');
     setSuccessToast(
       bookedInGoogle
-        ? `Cita agendada automáticamente en el Google Calendar de ${docName}.`
-        : `Cita registrada con ${docName}.`
+        ? `Solicitud enviada a ${docName}. Queda pendiente hasta que el docente confirme la cita.`
+        : `Solicitud registrada con ${docName}. Queda pendiente de confirmación.`
     );
     setTimeout(() => setSuccessToast(null), 5000);
   };

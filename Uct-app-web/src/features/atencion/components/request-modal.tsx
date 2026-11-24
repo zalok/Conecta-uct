@@ -66,12 +66,12 @@ export function RequestModal({
               className="size-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin"
               aria-hidden="true"
             />
-            <span>Agendando en Google Calendar…</span>
+            <span>Enviando solicitud…</span>
           </>
         ) : (
           <>
             <MdCheckCircle className="size-4 shrink-0" aria-hidden="true" />
-            <span>Confirmar y Agendar</span>
+            <span>Enviar solicitud</span>
           </>
         )}
       </button>
@@ -84,8 +84,8 @@ export function RequestModal({
       onOpenChange={(open) => {
         if (!open) onCancel();
       }}
-      title="Confirmar Solicitud de Cita"
-      description="Reserva de consulta académica oficial en Google Calendar"
+      title="Solicitar cita académica"
+      description="Tu solicitud quedará pendiente hasta que el docente la confirme."
       closeLabel="Cerrar solicitud de cita"
       leading={
         <div
