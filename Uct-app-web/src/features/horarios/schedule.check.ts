@@ -1,17 +1,25 @@
 import assert from 'node:assert/strict';
+import type { SolicitudAtencion } from '@/types/atencion';
 import type { ScheduleBlock, WeeklySchedule, WeeklyScheduleClass } from '@/types/schedule';
 import {
+  addDaysToIso,
+  calendarVisibleAppointments,
   classesForDay,
   currentSantiagoMinutes,
   currentScheduleDay,
   formatRelativeDuration,
   formatScheduleAsText,
+  formatWeekRangeLabel,
+  getWeekStartIso,
   layoutDayBlocks,
+  layoutDayTimeline,
   resolveLiveDayAgenda,
   scheduleHourBounds,
   timeToMinutes,
   visibleWeekdays,
+  weekDatesForGrid,
   WEEKDAYS,
+  weekOffsetForIsoDate,
 } from './schedule';
 
 const block: WeeklyScheduleClass = {
@@ -160,4 +168,91 @@ assert.ok(exportedText.includes('Sala no informada'));
 assert.ok(exportedText.includes('Sábado'));
 assert.ok(!exportedText.includes('Domingo'));
 
-console.log('Horarios: calendario, solapes, agenda en vivo, texto y Santiago clock verificados.');
+// Navegación semanal y citas docentes en el calendario
+assert.equal(getWeekStartIso('2026-11-24', 0), '2026-11-23');
+assert.equal(getWeekStartIso('2026-11-29', 0), '2026-11-23', 'Domingo pertenece a su misma semana Lun–Dom');
+assert.equal(getWeekStartIso('2026-11-24', 1), '2026-11-30');
+assert.equal(addDaysToIso('2026-11-23', 4), '2026-11-27');
+assert.equal(weekOffsetForIsoDate('2026-11-24', '2026-12-04'), 1);
+assert.equal(weekOffsetForIsoDate('2026-11-24', '2026-11-27'), 0);
+assert.ok(formatWeekRangeLabel('2026-11-23', 6).includes('23'));
+assert.ok(formatWeekRangeLabel('2026-11-30', 6).includes('30'));
+
+const gridDays = weekDatesForGrid('2026-11-23', WEEKDAYS.slice(0, 6));
+assert.equal(gridDays[4].isoDate, '2026-11-27');
+assert.equal(gridDays[4].dayNumber, '27');
+
+assert.deepEqual(
+  scheduleHourBounds(schedule, [{ startTime: '19:30', endTime: '20:00' }]),
+  { startHour: 8, endHour: 20 },
+  'El rango horario incluye citas fuera de las horas de clase'
+);
+
+const sampleAppts: SolicitudAtencion[] = [
+  {
+    id: 'appt-1',
+    docenteId: 'doc-test-01',
+    docenteNombre: 'Mg. Docente Demo',
+    docenteCargo: 'Profesor',
+    unidadAcademica: 'Informática',
+    bloqueId: 'gcal-1',
+    fechaTexto: 'Viernes 27 nov',
+    horarioTexto: '16:00 - 16:30 hrs',
+    modalidad: 'Presencial',
+    motivo: 'Revisión proyecto',
+    creadaEn: '24 nov 2026',
+    estado: 'Pendiente en Google',
+    fechaIso: '2026-11-27',
+    horaInicio: '16:00',
+    horaFin: '16:30',
+  },
+  {
+    id: 'appt-2',
+    docenteId: 'doc-01',
+    docenteNombre: 'Dr. Docente Ejemplo 1',
+    docenteCargo: 'Jefatura de Carrera',
+    unidadAcademica: 'Informática',
+    bloqueId: 'blk-01',
+    fechaTexto: 'Jueves 26 nov',
+    horarioTexto: '10:00 - 10:30 hrs',
+    modalidad: 'Presencial',
+    motivo: 'Cancelada',
+    creadaEn: '24 nov 2026',
+    estado: 'Cancelada',
+    fechaIso: '2026-11-26',
+    horaInicio: '10:00',
+    horaFin: '10:30',
+  },
+  {
+    id: 'appt-3',
+    docenteId: 'doc-01',
+    docenteNombre: 'Dr. Docente Ejemplo 1',
+    docenteCargo: 'Jefatura de Carrera',
+    unidadAcademica: 'Informática',
+    bloqueId: 'blk-02',
+    fechaTexto: 'Miércoles 18 nov',
+    horarioTexto: '10:00 - 10:30 hrs',
+    modalidad: 'Presencial',
+    motivo: 'Consulta concluida',
+    creadaEn: '15 nov 2026',
+    estado: 'Realizada',
+    fechaIso: '2026-11-18',
+    horaInicio: '10:00',
+    horaFin: '10:30',
+  },
+];
+
+assert.deepEqual(
+  calendarVisibleAppointments(sampleAppts).map(item => item.id),
+  ['appt-1', 'appt-3'],
+  'Solo mostrar citas activas o realizadas en el calendario'
+);
+
+const mixedTimeline = layoutDayTimeline([
+  { id: 'class-1', startMin: 15 * 60 + 30, endMin: 17 * 60, sortKey: '0-class' },
+  { id: 'appt-1', startMin: 16 * 60, endMin: 16 * 60 + 30, sortKey: '1-appt' },
+]);
+assert.equal(mixedTimeline.length, 2);
+assert.ok(mixedTimeline.every(item => item.colCount === 2), 'Cita solapada con clase usa columnas separadas');
+
+console.log('Horarios: calendario, solapes, agenda en vivo, citas, texto y Santiago clock verificados.');

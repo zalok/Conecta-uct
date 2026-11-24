@@ -1,152 +1,25 @@
 "use client";
 
-import { useState, useMemo, useEffect, useCallback, useSyncExternalStore } from 'react';
-import {
-  docentesUCT,
-  bloquesHorariosUCT,
-  solicitudesInicialesUCT,
-} from '@/mocks/atencion.mock';
+import { useState, useMemo, useEffect, useCallback, useRef } from 'react';
+import { docentesUCT, bloquesHorariosUCT } from '@/mocks/atencion.mock';
 import { buildGoogleCalendarUrl } from '@/lib/google-calendar';
 import {
-  isRealGoogleEventId,
-  reconcileSolicitudWithGoogle,
-  type GoogleEventCheck,
-} from '../reconcile-solicitud';
+  santiagoLocalToIso,
+  useAppointments,
+  type CreateAppointmentResult,
+} from '@/hooks/use-appointments';
 import type { ProfileUser } from '@/features/perfil/profile';
 import type {
   Docente,
   BloqueHorario,
-  SolicitudAtencion,
   CargoDocente,
 } from '@/types/atencion';
-
-const STORAGE_KEY = 'uct.solicitudes.v1';
-const CHANGE_EVENT = 'uct.solicitudes.changed';
-
-let cachedRaw: string | null = null;
-let cachedParsed: SolicitudAtencion[] = solicitudesInicialesUCT;
-
-function getSolicitudesSnapshot(): SolicitudAtencion[] {
-  if (typeof window === 'undefined') return solicitudesInicialesUCT;
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw !== cachedRaw) {
-      cachedRaw = raw;
-      if (!raw) {
-        cachedParsed = solicitudesInicialesUCT;
-      } else {
-        cachedParsed = JSON.parse(raw) as SolicitudAtencion[];
-      }
-    }
-  } catch {
-    // Mantener cachedParsed ante error de lectura
-  }
-  return cachedParsed;
-}
-
-function getServerSolicitudesSnapshot(): SolicitudAtencion[] {
-  return solicitudesInicialesUCT;
-}
-
-function subscribeSolicitudes(callback: () => void) {
-  if (typeof window === 'undefined') return () => {};
-  window.addEventListener('storage', callback);
-  window.addEventListener(CHANGE_EVENT, callback);
-  return () => {
-    window.removeEventListener('storage', callback);
-    window.removeEventListener(CHANGE_EVENT, callback);
-  };
-}
-
-function persistSolicitudes(next: SolicitudAtencion[]) {
-  try {
-    const raw = JSON.stringify(next);
-    cachedRaw = raw;
-    cachedParsed = next;
-    localStorage.setItem(STORAGE_KEY, raw);
-  } catch {
-    // Quota excedida o storage bloqueado
-  }
-  if (typeof window !== 'undefined') {
-    window.dispatchEvent(new Event(CHANGE_EVENT));
-  }
-}
-
-async function fetchGoogleEventChecks(
-  docenteId: string
-): Promise<Map<string, GoogleEventCheck>> {
-  const checks = new Map<string, GoogleEventCheck>();
-  const activeGoogleRequests = getSolicitudesSnapshot().filter(
-    (req) =>
-      req.docenteId === docenteId &&
-      req.bloqueId.startsWith('gcal-') &&
-      req.estado !== 'Cancelada' &&
-      isRealGoogleEventId(req.googleEventId)
-  );
-
-  if (activeGoogleRequests.length === 0) return checks;
-
-  await Promise.all(
-    activeGoogleRequests.map(async (req) => {
-      if (!req.googleEventId) return;
-      try {
-        const params = new URLSearchParams({ eventId: req.googleEventId });
-        const res = await fetch(`/api/atencion/google-book?${params.toString()}`, {
-          cache: 'no-store',
-        });
-        if (!res.ok) return;
-        const payload = (await res.json()) as GoogleEventCheck;
-        checks.set(req.id, payload);
-      } catch {
-        // Mantener respaldo por bloques disponibles si falla la consulta al evento
-      }
-    })
-  );
-
-  return checks;
-}
-
-function reconcileSolicitudesWithGoogle(
-  docenteId: string,
-  liveBloques: BloqueHorario[],
-  eventChecks: ReadonlyMap<string, GoogleEventCheck>
-) {
-  const current = getSolicitudesSnapshot();
-  const freeIds = new Set(liveBloques.map((b) => b.id));
-  const ahora = new Date().toLocaleTimeString('es-CL', {
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-  });
-
-  let changed = false;
-  const next = current.map((req) => {
-    if (req.docenteId !== docenteId || !req.bloqueId.startsWith('gcal-')) {
-      return req;
-    }
-
-    const updated = reconcileSolicitudWithGoogle(
-      req,
-      freeIds,
-      eventChecks.get(req.id),
-      ahora
-    );
-    if (
-      updated.estado !== req.estado ||
-      updated.sincronizadaConGoogle !== req.sincronizadaConGoogle ||
-      updated.ultimaSincronizacion !== req.ultimaSincronizacion
-    ) {
-      changed = true;
-      return updated;
-    }
-
-    return req;
-  });
-
-  if (changed) {
-    persistSolicitudes(next);
-  }
-}
+import {
+  estadoToCanonicalStatus,
+  isRealGoogleEventId,
+  reconcileSolicitudWithGoogle,
+  type GoogleEventCheck,
+} from '../reconcile-solicitud';
 
 interface GoogleScheduleMeta {
   title: string;
@@ -164,6 +37,22 @@ function normalizeText(text: string): string {
 }
 
 export function useAcademicAttention() {
+  const {
+    solicitudes,
+    occupiedSlots,
+    isLoading: isLoadingAppointments,
+    error: appointmentsError,
+    refreshAppointments,
+    createAppointment,
+    syncAppointmentStatus,
+    cancelAppointment,
+  } = useAppointments();
+
+  const solicitudesRef = useRef(solicitudes);
+  useEffect(() => {
+    solicitudesRef.current = solicitudes;
+  }, [solicitudes]);
+
   const [query, setQuery] = useState('');
   const [cargoFilter, setCargoFilter] = useState<'Todos' | CargoDocente>('Todos');
   const [googleSchedules, setGoogleSchedules] = useState<
@@ -184,67 +73,152 @@ export function useAcademicAttention() {
   const [isSyncingGoogle, setIsSyncingGoogle] = useState(false);
   const [lastGoogleSync, setLastGoogleSync] = useState<string | null>(null);
 
-  const isHydrated = useSyncExternalStore(
-    () => () => {},
-    () => true,
-    () => false
+  const fetchGoogleEventChecks = useCallback(
+    async (docenteId: string): Promise<Map<string, GoogleEventCheck>> => {
+      const checks = new Map<string, GoogleEventCheck>();
+      const activeGoogleRequests = solicitudesRef.current.filter(
+        (req) =>
+          req.docenteId === docenteId &&
+          req.bloqueId.startsWith('gcal-') &&
+          req.estado !== 'Cancelada' &&
+          req.estado !== 'Realizada' &&
+          req.estado !== 'Sin respuesta' &&
+          isRealGoogleEventId(req.googleEventId)
+      );
+
+      if (activeGoogleRequests.length === 0) return checks;
+
+      await Promise.all(
+        activeGoogleRequests.map(async (req) => {
+          if (!req.googleEventId) return;
+          try {
+            const params = new URLSearchParams({ eventId: req.googleEventId });
+            const res = await fetch(
+              `/api/atencion/google-book?${params.toString()}`,
+              { cache: 'no-store' }
+            );
+            if (!res.ok) return;
+            const payload = (await res.json()) as GoogleEventCheck;
+            checks.set(req.id, payload);
+          } catch {
+            // Mantener respaldo por bloques disponibles si falla la consulta al evento
+          }
+        })
+      );
+
+      return checks;
+    },
+    []
   );
 
-  const solicitudes = useSyncExternalStore(
-    subscribeSolicitudes,
-    getSolicitudesSnapshot,
-    getServerSolicitudesSnapshot
+  const reconcileDocenteRequests = useCallback(
+    async (
+      docenteId: string,
+      liveBloques: BloqueHorario[],
+      eventChecks: ReadonlyMap<string, GoogleEventCheck>
+    ) => {
+      const freeIds = new Set(liveBloques.map((b) => b.id));
+      const ahora = new Date().toLocaleTimeString('es-CL', {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+      });
+
+      const targets = solicitudesRef.current.filter(
+        (req) => req.docenteId === docenteId && req.bloqueId.startsWith('gcal-')
+      );
+
+      await Promise.all(
+        targets.map(async (req) => {
+          const eventCheck = eventChecks.get(req.id);
+          const updated = reconcileSolicitudWithGoogle(
+            req,
+            freeIds,
+            eventCheck,
+            ahora
+          );
+          const statusChanged = updated.estado !== req.estado;
+          const syncChanged =
+            Boolean(updated.sincronizadaConGoogle) !==
+            Boolean(req.sincronizadaConGoogle);
+          if (!statusChanged && !syncChanged) return;
+
+          const toStatus = estadoToCanonicalStatus(updated.estado);
+          if (toStatus === 'cancelled') return;
+
+          await syncAppointmentStatus(req.id, {
+            toStatus,
+            googleSynced: Boolean(updated.sincronizadaConGoogle),
+            source: eventCheck ? 'google_rsvp' : 'google_slots',
+            metadata: {
+              slotKey: req.bloqueId,
+              ...(eventCheck?.rsvpStatus
+                ? { rsvpStatus: eventCheck.rsvpStatus }
+                : {}),
+            },
+          });
+        })
+      );
+    },
+    [syncAppointmentStatus]
   );
 
   // Cargar horarios reales desde Google Appointment Schedule para un docente específico
-  const refreshGoogleSlots = useCallback(async (docente: Docente) => {
-    if (!docente.googleCalendarUrl) return;
-    setIsSyncingGoogle(true);
-    try {
-      const params = new URLSearchParams({
-        url: docente.googleCalendarUrl,
-        docenteId: docente.id,
-        _t: String(Date.now()),
-      });
-      const [res, eventChecks] = await Promise.all([
-        fetch(`/api/atencion/google-slots?${params.toString()}`, {
-          cache: 'no-store',
-        }),
-        fetchGoogleEventChecks(docente.id),
-      ]);
-      if (!res.ok) return;
-      const data = (await res.json()) as GoogleScheduleMeta;
-      if (Array.isArray(data.bloques)) {
-        setGoogleSchedules((prev) => ({
-          ...prev,
-          [docente.id]: data,
-        }));
-        reconcileSolicitudesWithGoogle(docente.id, data.bloques, eventChecks);
-        setLastGoogleSync(
-          new Date().toLocaleTimeString('es-CL', {
-            hour: '2-digit',
-            minute: '2-digit',
-            second: '2-digit',
-          })
-        );
+  const refreshGoogleSlots = useCallback(
+    async (docente: Docente) => {
+      if (!docente.googleCalendarUrl) return;
+      setIsSyncingGoogle(true);
+      try {
+        const params = new URLSearchParams({
+          url: docente.googleCalendarUrl,
+          docenteId: docente.id,
+          _t: String(Date.now()),
+        });
+        const [res, eventChecks] = await Promise.all([
+          fetch(`/api/atencion/google-slots?${params.toString()}`, {
+            cache: 'no-store',
+          }),
+          fetchGoogleEventChecks(docente.id),
+        ]);
+        if (!res.ok) return;
+        const data = (await res.json()) as GoogleScheduleMeta;
+        if (Array.isArray(data.bloques)) {
+          setGoogleSchedules((prev) => ({
+            ...prev,
+            [docente.id]: data,
+          }));
+          await reconcileDocenteRequests(docente.id, data.bloques, eventChecks);
+          setLastGoogleSync(
+            new Date().toLocaleTimeString('es-CL', {
+              hour: '2-digit',
+              minute: '2-digit',
+              second: '2-digit',
+            })
+          );
+        }
+      } catch {
+        // Mantener bloques de respaldo si falla la red
+      } finally {
+        setIsSyncingGoogle(false);
+        setLoadingGoogleDocentes((prev) => ({ ...prev, [docente.id]: false }));
       }
-    } catch {
-      // Mantener bloques de respaldo si falla la red
-    } finally {
-      setIsSyncingGoogle(false);
-      setLoadingGoogleDocentes((prev) => ({ ...prev, [docente.id]: false }));
-    }
-  }, []);
+    },
+    [fetchGoogleEventChecks, reconcileDocenteRequests]
+  );
 
-  // Sincronizar todos los docentes vinculados con Google Calendar
+  // Sincronizar todos los docentes vinculados con Google Calendar + reloj de citas
   const syncAllGoogleSlots = useCallback(async () => {
     const googleDocs = docentesUCT.filter((d) => Boolean(d.googleCalendarUrl));
-    if (googleDocs.length === 0) return;
+    if (googleDocs.length === 0) {
+      await refreshAppointments();
+      return;
+    }
 
     setIsSyncingGoogle(true);
     try {
-      await Promise.all(
-        googleDocs.map(async (doc) => {
+      await Promise.all([
+        refreshAppointments(),
+        ...googleDocs.map(async (doc) => {
           if (!doc.googleCalendarUrl) return;
           const params = new URLSearchParams({
             url: doc.googleCalendarUrl,
@@ -261,10 +235,10 @@ export function useAcademicAttention() {
           const data = (await res.json()) as GoogleScheduleMeta;
           if (Array.isArray(data.bloques)) {
             setGoogleSchedules((prev) => ({ ...prev, [doc.id]: data }));
-            reconcileSolicitudesWithGoogle(doc.id, data.bloques, eventChecks);
+            await reconcileDocenteRequests(doc.id, data.bloques, eventChecks);
           }
-        })
-      );
+        }),
+      ]);
       setLastGoogleSync(
         new Date().toLocaleTimeString('es-CL', {
           hour: '2-digit',
@@ -284,7 +258,7 @@ export function useAcademicAttention() {
         return next;
       });
     }
-  }, []);
+  }, [fetchGoogleEventChecks, reconcileDocenteRequests, refreshAppointments]);
 
   // Carga inicial + auto-revalidación al volver a la pestaña (focus/visibility) y polling cada 15s
   useEffect(() => {
@@ -331,16 +305,20 @@ export function useAcademicAttention() {
     });
   }, [googleSchedules]);
 
-  // Combinar bloques mock con los bloques en vivo obtenidos desde Google Calendar
+  // Combinar bloques mock con bloques en vivo desde Google Calendar y cupos activos en Supabase
   const bloques = useMemo(() => {
-    const reservedBlockIds = new Set(
-      solicitudes
+    const reservedKeys = new Set<string>([
+      ...occupiedSlots.map((slot) => `${slot.docenteId}|${slot.slotKey}`),
+      ...solicitudes
         .filter(
           (s) =>
-            s.estado !== 'Declinada por docente' && s.estado !== 'Cancelada'
+            s.estado !== 'Declinada por docente' &&
+            s.estado !== 'Cancelada' &&
+            s.estado !== 'Sin respuesta'
         )
-        .map((s) => s.bloqueId)
-    );
+        .map((s) => `${s.docenteId}|${s.bloqueId}`),
+    ]);
+
     const googleDocenteIds = new Set(
       docentesUCT.filter((d) => Boolean(d.googleCalendarUrl)).map((d) => d.id)
     );
@@ -352,9 +330,9 @@ export function useAcademicAttention() {
 
     return [...liveGoogle, ...baseMock].map((b) => ({
       ...b,
-      disponible: !reservedBlockIds.has(b.id),
+      disponible: !reservedKeys.has(`${b.docenteId}|${b.id}`),
     }));
-  }, [solicitudes, googleSchedules]);
+  }, [occupiedSlots, solicitudes, googleSchedules]);
 
   // Filtrado de docentes
   const docentesFiltrados = useMemo(() => {
@@ -377,7 +355,6 @@ export function useAcademicAttention() {
     });
   }, [query, cargoFilter, docentesEnriquecidos]);
 
-  // Obtener bloques de un docente
   const getBloquesDocente = useCallback(
     (docenteId: string): BloqueHorario[] => {
       return bloques.filter((b) => b.docenteId === docenteId && b.disponible);
@@ -385,25 +362,16 @@ export function useAcademicAttention() {
     [bloques]
   );
 
-  // Registrar nueva solicitud (Guarda en estado y genera enlace oficial a Google Calendar)
+  // Registrar nueva solicitud en Supabase con evento inicial de trazabilidad
   const registrarSolicitud = useCallback(
-    (
+    async (
       docente: Docente,
       bloque: BloqueHorario,
       motivo: string,
       student?: ProfileUser,
       bookedInGoogle = false,
       googleEventId?: string
-    ): SolicitudAtencion => {
-      const ahora = new Date();
-      const fechaFormateada = ahora.toLocaleDateString('es-CL', {
-        day: '2-digit',
-        month: 'short',
-        year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-      });
-
+    ): Promise<CreateAppointmentResult> => {
       const locationStr =
         bloque.modalidad === 'Presencial'
           ? docente.ubicacion
@@ -423,48 +391,35 @@ export function useAcademicAttention() {
         details: `${studentDetails}Motivo: ${motivo.trim()}\nUnidad: ${docente.unidadAcademica}\nModalidad: ${bloque.modalidad}\nAgendado desde Conecta UCT`,
       });
 
-      const isGoogleSlot =
-        bloque.id.startsWith('gcal-') || Boolean(docente.googleCalendarUrl);
+      const startsAt = bloque.unixTimestamp
+        ? new Date(bloque.unixTimestamp * 1000).toISOString()
+        : santiagoLocalToIso(bloque.fecha, bloque.inicio);
+      const endsAt = bloque.unixTimestamp
+        ? new Date(
+            (bloque.unixTimestamp + bloque.duracionMinutos * 60) * 1000
+          ).toISOString()
+        : santiagoLocalToIso(bloque.fecha, bloque.fin);
 
-      const nueva: SolicitudAtencion = {
-        id: `req-${Date.now()}`,
+      return createAppointment({
         docenteId: docente.id,
-        docenteNombre: docente.nombre,
-        docenteCargo: docente.cargo,
-        unidadAcademica: docente.unidadAcademica,
-        buildingId: docente.buildingId,
-        bloqueId: bloque.id,
-        fechaTexto: bloque.fechaTexto,
-        horarioTexto: `${bloque.inicio} - ${bloque.fin} hrs`,
-        modalidad: bloque.modalidad,
-        motivo: motivo.trim(),
-        creadaEn: fechaFormateada,
-        estado: isGoogleSlot ? 'Pendiente en Google' : 'Registrada localmente',
-        sincronizadaConGoogle: false,
-        googleEventId: bookedInGoogle ? googleEventId : undefined,
-        simulada: true,
-        fechaIso: bloque.fecha,
-        horaInicio: bloque.inicio,
-        horaFin: bloque.fin,
-        docenteEmail: docente.email,
-        ubicacion: locationStr,
+        slotKey: bloque.id,
+        startsAt,
+        endsAt,
+        modality: bloque.modalidad,
+        location: locationStr,
+        buildingId: docente.buildingId ?? null,
+        reason: motivo.trim(),
+        googleEventId: bookedInGoogle ? googleEventId ?? null : null,
         googleCalendarSyncUrl,
-        estudianteNombre: student?.name,
-        estudianteEmail: student?.email,
-        estudianteCarrera: student?.program,
-        estudianteRut: student?.rut,
-      };
-
-      persistSolicitudes([nueva, ...cachedParsed]);
-      return nueva;
+      });
     },
-    []
+    [createAppointment]
   );
 
-  // Cancelar solicitud (elimina del Google Calendar del docente y libera el bloque automáticamente)
+  // Cancelar solicitud (soft-cancel en Supabase y libera Google Calendar si aplica)
   const cancelarSolicitud = useCallback(
     async (solicitudId: string) => {
-      const target = cachedParsed.find((s) => s.id === solicitudId);
+      const target = solicitudesRef.current.find((s) => s.id === solicitudId);
       if (target?.googleEventId) {
         try {
           await fetch('/api/atencion/google-book', {
@@ -473,11 +428,11 @@ export function useAcademicAttention() {
             body: JSON.stringify({ googleEventId: target.googleEventId }),
           });
         } catch {
-          // Ignorar fallo de red
+          // Ignorar fallo de red puntual en Google
         }
       }
 
-      persistSolicitudes(cachedParsed.filter((s) => s.id !== solicitudId));
+      await cancelAppointment(solicitudId);
 
       if (target?.docenteId) {
         const doc = docentesUCT.find((d) => d.id === target.docenteId);
@@ -486,7 +441,7 @@ export function useAcademicAttention() {
         }
       }
     },
-    [refreshGoogleSlots]
+    [cancelAppointment, refreshGoogleSlots]
   );
 
   return {
@@ -498,7 +453,8 @@ export function useAcademicAttention() {
     allDocentes: docentesEnriquecidos,
     totalDocentes: docentesEnriquecidos.length,
     solicitudes,
-    isHydrated,
+    isLoadingAppointments,
+    appointmentsError,
     isSyncingGoogle,
     lastGoogleSync,
     loadingGoogleDocentes,

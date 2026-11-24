@@ -8,6 +8,7 @@ import {
   MdSearch,
   MdClose,
   MdCheckCircle,
+  MdErrorOutline,
 } from 'react-icons/md';
 import { cn } from '@/lib/utils';
 import { useAcademicAttention } from './hooks/use-academic-attention';
@@ -26,6 +27,7 @@ export function AtencionView() {
   const [selectedBloque, setSelectedBloque] = useState<BloqueHorario | null>(null);
   const [isSubmittingBooking, setIsSubmittingBooking] = useState(false);
   const [successToast, setSuccessToast] = useState<string | null>(null);
+  const [bookingError, setBookingError] = useState<string | null>(null);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   const {
@@ -37,8 +39,9 @@ export function AtencionView() {
     allDocentes,
     totalDocentes,
     solicitudes,
+    isLoadingAppointments,
+    appointmentsError,
     isSyncingGoogle,
-    lastGoogleSync,
     loadingGoogleDocentes,
     refreshGoogleSlots,
     syncAllGoogleSlots,
@@ -89,69 +92,90 @@ export function AtencionView() {
   const handleConfirmRequest = async (motivo: string) => {
     if (!selectedDocente || !selectedBloque) return;
 
-    const tieneGoogle = Boolean(selectedDocente.googleCalendarUrl);
+    setBookingError(null);
+    const docenteTarget = selectedDocente;
+    const bloqueTarget = selectedBloque;
+    const tieneGoogle = Boolean(docenteTarget.googleCalendarUrl);
     let bookedInGoogle = false;
     let googleEventId: string | undefined;
 
-    if (tieneGoogle && selectedBloque.unixTimestamp) {
-      setIsSubmittingBooking(true);
-      try {
-        const res = await fetch('/api/atencion/google-book', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            scheduleUrl: selectedDocente.googleCalendarUrl,
-            unixTimestamp: selectedBloque.unixTimestamp,
-            durationMinutes: selectedBloque.duracionMinutos,
-            docenteNombre: selectedDocente.nombre,
-            docenteEmail: selectedDocente.email,
-            ubicacion: selectedDocente.ubicacion,
-            studentName: student.name,
-            studentEmail: student.email,
-            studentRut: student.rut,
-            studentProgram: student.program,
-            motivo,
-          }),
-        });
+    setIsSubmittingBooking(true);
+    try {
+      if (tieneGoogle && bloqueTarget.unixTimestamp) {
+        try {
+          const res = await fetch('/api/atencion/google-book', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              scheduleUrl: docenteTarget.googleCalendarUrl,
+              unixTimestamp: bloqueTarget.unixTimestamp,
+              durationMinutes: bloqueTarget.duracionMinutos,
+              docenteNombre: docenteTarget.nombre,
+              docenteEmail: docenteTarget.email,
+              ubicacion: docenteTarget.ubicacion,
+              studentName: student.name,
+              studentEmail: student.email,
+              studentRut: student.rut,
+              studentProgram: student.program,
+              motivo,
+            }),
+          });
 
-        if (res.ok) {
-          const data = (await res.json()) as {
-            bookedInGoogle?: boolean;
-            googleEventId?: string;
-          };
-          bookedInGoogle = Boolean(data.bookedInGoogle);
-          googleEventId = data.googleEventId;
+          if (res.ok) {
+            const data = (await res.json()) as {
+              bookedInGoogle?: boolean;
+              googleEventId?: string;
+            };
+            bookedInGoogle = Boolean(data.bookedInGoogle);
+            googleEventId = data.googleEventId;
+          }
+        } catch {
+          // Fallback a registro directo en backend
         }
-      } catch {
-        // Fallback a registro local
-      } finally {
-        setIsSubmittingBooking(false);
       }
+
+      const result = await registrarSolicitud(
+        docenteTarget,
+        bloqueTarget,
+        motivo,
+        student,
+        bookedInGoogle,
+        googleEventId
+      );
+
+      if (!result.ok) {
+        if (googleEventId) {
+          void fetch('/api/atencion/google-book', {
+            method: 'DELETE',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ googleEventId }),
+          }).catch(() => {});
+        }
+        setBookingError(result.message);
+        setSelectedBloque(null);
+        if (tieneGoogle) {
+          void refreshGoogleSlots(docenteTarget);
+        }
+        return;
+      }
+
+      if (tieneGoogle) {
+        void refreshGoogleSlots(docenteTarget);
+      }
+
+      const docName = docenteTarget.nombre;
+      setSelectedDocente(null);
+      setSelectedBloque(null);
+      setActiveTab('solicitudes');
+      setSuccessToast(
+        bookedInGoogle
+          ? `Solicitud enviada a ${docName}. Queda pendiente hasta que el docente confirme la cita.`
+          : `Solicitud registrada con ${docName}. Queda pendiente de confirmación.`
+      );
+      setTimeout(() => setSuccessToast(null), 5000);
+    } finally {
+      setIsSubmittingBooking(false);
     }
-
-    registrarSolicitud(
-      selectedDocente,
-      selectedBloque,
-      motivo,
-      student,
-      bookedInGoogle,
-      googleEventId
-    );
-
-    if (tieneGoogle) {
-      void refreshGoogleSlots(selectedDocente);
-    }
-
-    const docName = selectedDocente.nombre;
-    setSelectedDocente(null);
-    setSelectedBloque(null);
-    setActiveTab('solicitudes');
-    setSuccessToast(
-      bookedInGoogle
-        ? `Solicitud enviada a ${docName}. Queda pendiente hasta que el docente confirme la cita.`
-        : `Solicitud registrada con ${docName}. Queda pendiente de confirmación.`
-    );
-    setTimeout(() => setSuccessToast(null), 5000);
   };
 
   return (
@@ -254,6 +278,28 @@ export function AtencionView() {
         </div>
       )}
 
+      {(bookingError || appointmentsError) && (
+        <div
+          role="alert"
+          className="p-3.5 rounded-2xl bg-red-500/15 border border-red-500/30 text-red-900 dark:text-red-200 text-xs font-semibold flex items-center justify-between gap-2.5"
+        >
+          <div className="flex items-center gap-2.5 min-w-0">
+            <MdErrorOutline className="size-5 shrink-0 text-red-600 dark:text-red-400" aria-hidden="true" />
+            <span>{bookingError || appointmentsError}</span>
+          </div>
+          {bookingError && (
+            <button
+              type="button"
+              onClick={() => setBookingError(null)}
+              aria-label="Cerrar aviso"
+              className="size-11 -mr-2 rounded-xl flex items-center justify-center hover:bg-red-500/10 cursor-pointer shrink-0"
+            >
+              <MdClose className="size-4" aria-hidden="true" />
+            </button>
+          )}
+        </div>
+      )}
+
       {/* Panel Mis Solicitudes */}
       {activeTab === 'solicitudes' ? (
         <section
@@ -263,8 +309,8 @@ export function AtencionView() {
         >
           <MyRequestsList
             solicitudes={solicitudes}
+            isLoading={isLoadingAppointments}
             isSyncingGoogle={isSyncingGoogle}
-            lastGoogleSync={lastGoogleSync}
             onSyncGoogle={() => void syncAllGoogleSlots()}
             onRescheduleDocente={handleRescheduleDocente}
             onCancelRequest={cancelarSolicitud}

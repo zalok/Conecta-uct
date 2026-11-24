@@ -3,6 +3,7 @@ const categories = {
   401: 'unauthenticated',
   404: 'unavailable_resource',
   405: 'unsupported_method',
+  409: 'conflict',
   413: 'payload_too_large',
   415: 'unsupported_media',
   429: 'rate_limited',
@@ -19,10 +20,17 @@ const diagnosticStages = [
   'academic_course_label', 'academic_course_count', 'academic_attendance', 'academic_schedule_context', 'academic_schedule',
   'academic_grade_courses', 'academic_grades',
   'cache_write', 'session_read', 'session_write', 'session_revoke',
+  'appointments_read', 'appointments_write',
 ] as const;
 export type DiagnosticStage = typeof diagnosticStages[number];
 // Static route labels only: never log URL paths, IDs or query strings.
-export type ApiRoute = '/api/health' | '/api/auth/*' | '/api/campus' | '/api/*';
+export type ApiRoute =
+  | '/api/health'
+  | '/api/auth/*'
+  | '/api/campus'
+  | '/api/atencion/appointments'
+  | '/api/atencion/appointments/*'
+  | '/api/*';
 
 export function apiError(
   status: ApiErrorStatus,
