@@ -10,7 +10,7 @@ export function PerfilView({ configuredQr }: { configuredQr?: { ownerId: string;
 
   const {
     user,
-    activePhoto,
+    photoUrl,
     initials,
     copyToClipboard,
     copiedField,
@@ -32,7 +32,7 @@ export function PerfilView({ configuredQr }: { configuredQr?: { ownerId: string;
       <div className="space-y-4">
         <ProfileHero
           user={user}
-          photoUrl={activePhoto}
+          photoUrl={photoUrl}
           initials={initials}
           onCopy={copyToClipboard}
           copiedField={copiedField}

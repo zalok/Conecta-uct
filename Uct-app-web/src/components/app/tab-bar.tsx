@@ -16,6 +16,8 @@ import {
   MdOutlinePerson,
 } from "react-icons/md";
 import { cn } from "@/lib/utils";
+import { useUserAvatar } from "@/features/perfil/hooks/use-profile";
+import { UserAvatar } from "./user-avatar";
 
 export const primaryNavItems = [
   { href: "/", label: "Inicio", icon: MdOutlineHome, activeIcon: MdHome },
@@ -35,6 +37,7 @@ export function isNavItemActive(pathname: string, href: string): boolean {
 export function TabBar() {
   const pathname = usePathname();
   const reducedMotion = useReducedMotion();
+  const avatar = useUserAvatar();
   const activeIndex = primaryNavItems.findIndex((tab) => isNavItemActive(pathname, tab.href));
 
   return (
@@ -70,7 +73,17 @@ export function TabBar() {
             )}
           >
             <span className="relative z-10 flex w-full flex-col items-center">
-              <Icon aria-hidden="true" className="size-5 shrink-0" />
+              {tab.href === "/perfil" && avatar ? (
+                <UserAvatar
+                  photoUrl={avatar.photoUrl}
+                  initials={avatar.initials}
+                  size="nav"
+                  active={isActive}
+                  decorative
+                />
+              ) : (
+                <Icon aria-hidden="true" className="size-5 shrink-0" />
+              )}
               <span
                 className={cn(
                   "px-0.5 text-center text-xs mt-0.5 leading-tight tracking-tight wrap-anywhere",

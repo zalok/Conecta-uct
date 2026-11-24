@@ -6,7 +6,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { MdMenu, MdMenuOpen, MdOutlineSettings, MdSettings } from "react-icons/md";
 import { cn } from "@/lib/utils";
+import { useUserAvatar } from "@/features/perfil/hooks/use-profile";
 import { isNavItemActive, primaryNavItems } from "./tab-bar";
+import { UserAvatar } from "./user-avatar";
 
 const railLinkBaseClass =
   "group flex min-h-12 flex-col items-center justify-center gap-1 rounded-2xl px-1.5 py-2 text-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary motion-reduce:transition-none";
@@ -36,6 +38,7 @@ function railLabelClass(isActive: boolean, isCollapsed: boolean): string {
 export function NavigationRail() {
   const pathname = usePathname();
   const [isCollapsed, setIsCollapsed] = useState(false);
+  const avatar = useUserAvatar();
   const isSettings = pathname.startsWith("/configuracion");
   const SettingsIcon = isSettings ? MdSettings : MdOutlineSettings;
 
@@ -113,7 +116,18 @@ export function NavigationRail() {
                   railLinkStateClass(isActive),
                 )}
               >
-                <Icon aria-hidden="true" className="size-5 shrink-0" />
+                {tab.href === "/perfil" && avatar ? (
+                  <UserAvatar
+                    photoUrl={avatar.photoUrl}
+                    initials={avatar.initials}
+                    size="nav"
+                    active={isActive}
+                    decorative
+                    className={cn(!isCollapsed && "lg:size-6")}
+                  />
+                ) : (
+                  <Icon aria-hidden="true" className="size-5 shrink-0" />
+                )}
                 <span className={railLabelClass(isActive, isCollapsed)}>{tab.label}</span>
               </Link>
             </li>
