@@ -17,6 +17,7 @@ import {
   MdRemove,
   MdSettingsBrightness,
 } from "react-icons/md";
+import { UserAvatar } from "@/components/app/user-avatar";
 import { useProfile } from "./hooks/use-profile";
 import { settingsSections, type SettingsSection } from "./settings-sections";
 
@@ -31,13 +32,6 @@ const sectionClass = "space-y-3 rounded-2xl border border-uct-border bg-uct-card
 const headingClass = "font-heading text-base font-semibold text-uct-base-text";
 const textSizeFormat = new Intl.NumberFormat("es-CL", { maximumFractionDigits: 1 });
 const stepButtonClass = "size-11 shrink-0 focus-visible:outline-2 focus-visible:outline-uct-primary aria-disabled:cursor-not-allowed aria-disabled:opacity-50";
-
-function getInitials(name: string): string {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return "UCT";
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
-}
 
 function AppearanceSettings() {
   const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
@@ -284,9 +278,8 @@ function AccessibilitySettings() {
 }
 
 function AccountSettings() {
-  const { user } = useProfile();
+  const { user, photoUrl, initials } = useProfile();
   const [logoutStatus, setLogoutStatus] = useState<"idle" | "pending" | "failed">("idle");
-  const monogram = getInitials(user.name);
 
   async function logout() {
     if (logoutStatus === "pending") return;
@@ -303,12 +296,7 @@ function AccountSettings() {
     <section aria-labelledby="settings-account" className={sectionClass}>
       <h2 id="settings-account" className={headingClass}>Sesión activa</h2>
       <div className="flex items-start gap-3 rounded-xl bg-uct-bg p-3.5">
-        <div
-          aria-hidden="true"
-          className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-uct-primary-light font-heading text-sm font-bold text-uct-navy select-none dark:text-uct-base-text"
-        >
-          {monogram}
-        </div>
+        <UserAvatar photoUrl={photoUrl} initials={initials} size="md" decorative />
         <div className="min-w-0 flex-1 space-y-0.5">
           <p className="text-sm font-semibold text-uct-base-text wrap-anywhere">{user.name}</p>
           <p className="text-xs text-uct-text-secondary wrap-anywhere">{user.email}</p>
@@ -348,7 +336,7 @@ function AccountSettings() {
 }
 
 function LocalDataSettings() {
-  const { removeProfilePhoto } = useProfile();
+  const { user } = useProfile();
   const [confirmingClear, setConfirmingClear] = useState(false);
   const [localDataStatus, setLocalDataStatus] = useState<"idle" | "cleared" | "failed">("idle");
   const cancelBtnRef = useRef<HTMLButtonElement>(null);
@@ -369,8 +357,9 @@ function LocalDataSettings() {
     setConfirmingClear(false);
     try {
       localStorage.removeItem("uct.solicitudes.v1");
+      localStorage.removeItem(`uct.user.photo.v1.${user.id}`);
       window.dispatchEvent(new Event("uct.solicitudes.changed"));
-      setLocalDataStatus(removeProfilePhoto() ? "cleared" : "failed");
+      setLocalDataStatus("cleared");
     } catch {
       setLocalDataStatus("failed");
     }
@@ -382,7 +371,7 @@ function LocalDataSettings() {
       <h2 id="settings-local-data" className={headingClass}>Datos de este navegador</h2>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p id="settings-clean-description" className="text-sm text-uct-text-secondary">
-          Foto de perfil y solicitudes de atención guardadas en este navegador.
+          Solicitudes de atención guardadas en este navegador.
         </p>
         {!confirmingClear && (
           <Button
@@ -405,7 +394,7 @@ function LocalDataSettings() {
           className="space-y-3 rounded-xl border border-uct-border bg-uct-bg p-3.5"
         >
           <p id="settings-confirm-clean" className="text-sm font-medium text-uct-base-text wrap-anywhere">
-            ¿Eliminar la foto y las solicitudes guardadas en este navegador?
+            ¿Eliminar las solicitudes guardadas en este navegador?
           </p>
           <div className="flex flex-wrap gap-2">
             <Button

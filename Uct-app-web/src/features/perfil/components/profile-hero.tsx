@@ -2,6 +2,7 @@
 
 import Image from 'next/image';
 import { MdContentCopy, MdCheck, MdVerified, MdPlace } from 'react-icons/md';
+import { UserAvatar } from '@/components/app/user-avatar';
 import type { ProfileUser } from '../profile';
 
 interface ProfileHeroProps {
@@ -27,7 +28,7 @@ export function ProfileHero({
         : '';
 
   return (
-    <div className="relative isolate overflow-hidden p-5 pt-20 rounded-3xl bg-uct-card border border-uct-border shadow-xs space-y-4">
+    <div className="relative isolate overflow-hidden p-5 pt-20 rounded-3xl bg-uct-card border border-uct-border space-y-4">
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-44">
         <Image src="/images/profile-banner.jpg" alt="" fill sizes="(max-width: 768px) 100vw, 768px" priority className="object-cover object-center" />
         <div className="absolute inset-0 bg-linear-to-b from-uct-card/10 via-uct-card/60 to-uct-card" />
@@ -35,27 +36,18 @@ export function ProfileHero({
       {/* Fila superior: Avatar + Estado */}
       <div className="flex items-start justify-between gap-3">
         {/* Avatar 88px */}
-        <div className="size-22 rounded-full border-3 border-uct-primary/25 p-1 bg-uct-bg shadow-sm">
-          <div className="size-full rounded-full overflow-hidden bg-uct-primary/10 flex items-center justify-center relative">
-            {photoUrl ? (
-              <Image
-                src={photoUrl}
-                alt={`Foto de perfil de ${user.name}`}
-                fill
-                unoptimized
-                className="object-cover"
-              />
-            ) : (
-              <span aria-hidden="true" className="font-heading font-black text-2xl text-uct-primary tracking-tight">
-                {initials}
-              </span>
-            )}
-          </div>
+        <div className="size-22 rounded-full border-3 border-uct-primary/25 p-1 bg-uct-bg">
+          <UserAvatar
+            photoUrl={photoUrl}
+            initials={initials}
+            alt={`Foto de perfil de ${user.name}`}
+            size="hero"
+          />
         </div>
 
         {/* Estado académico */}
         <div className="absolute top-5 right-5">
-          <div className="inline-flex max-w-48 items-center gap-1.5 px-3 py-1 rounded-full bg-uct-card text-uct-base-text border border-uct-border text-xs font-bold shadow-2xs">
+          <div className="inline-flex max-w-48 items-center gap-1.5 px-3 py-1 rounded-full bg-uct-card text-uct-base-text border border-uct-border text-xs font-bold">
             <MdVerified aria-hidden="true" className="size-3.5 text-uct-success-text shrink-0" />
             <span>{user.academicStatus}</span>
           </div>

@@ -3,6 +3,15 @@ import { DEV_FRONTEND_ORIGIN } from './src/lib/dev-origin';
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  images: {
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "api.dicebear.com",
+        pathname: "/9.x/**",
+      },
+    ],
+  },
   experimental: {
     agentUpgrade: "security",
   },
