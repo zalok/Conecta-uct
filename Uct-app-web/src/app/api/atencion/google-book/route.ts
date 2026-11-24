@@ -59,6 +59,10 @@ export async function DELETE(req: NextRequest) {
   }
 }
 
+const NO_STORE_HEADERS = {
+  'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0',
+};
+
 export async function GET(req: NextRequest) {
   const eventId = req.nextUrl.searchParams.get('eventId');
   if (!eventId) {
@@ -69,12 +73,19 @@ export async function GET(req: NextRequest) {
     const res = await fetch(
       `${BACKEND_ORIGIN}/api/atencion/google-book?eventId=${encodeURIComponent(eventId)}`,
       {
+        cache: 'no-store',
         headers: { Origin: BACKEND_ORIGIN },
       }
     );
     const data = await res.json();
-    return NextResponse.json(data, { status: res.status });
+    return NextResponse.json(data, {
+      status: res.status,
+      headers: NO_STORE_HEADERS,
+    });
   } catch {
-    return NextResponse.json({ exists: true, status: 'active' });
+    return NextResponse.json(
+      { exists: true, status: 'active' },
+      { headers: NO_STORE_HEADERS }
+    );
   }
 }

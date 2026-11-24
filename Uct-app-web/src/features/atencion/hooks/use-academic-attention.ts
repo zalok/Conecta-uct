@@ -7,6 +7,11 @@ import {
   solicitudesInicialesUCT,
 } from '@/mocks/atencion.mock';
 import { buildGoogleCalendarUrl } from '@/lib/google-calendar';
+import {
+  isRealGoogleEventId,
+  reconcileSolicitudWithGoogle,
+  type GoogleEventCheck,
+} from '../reconcile-solicitud';
 import type { ProfileUser } from '@/features/perfil/profile';
 import type {
   Docente,
@@ -67,9 +72,44 @@ function persistSolicitudes(next: SolicitudAtencion[]) {
   }
 }
 
+async function fetchGoogleEventChecks(
+  docenteId: string
+): Promise<Map<string, GoogleEventCheck>> {
+  const checks = new Map<string, GoogleEventCheck>();
+  const activeGoogleRequests = getSolicitudesSnapshot().filter(
+    (req) =>
+      req.docenteId === docenteId &&
+      req.bloqueId.startsWith('gcal-') &&
+      req.estado !== 'Cancelada' &&
+      isRealGoogleEventId(req.googleEventId)
+  );
+
+  if (activeGoogleRequests.length === 0) return checks;
+
+  await Promise.all(
+    activeGoogleRequests.map(async (req) => {
+      if (!req.googleEventId) return;
+      try {
+        const params = new URLSearchParams({ eventId: req.googleEventId });
+        const res = await fetch(`/api/atencion/google-book?${params.toString()}`, {
+          cache: 'no-store',
+        });
+        if (!res.ok) return;
+        const payload = (await res.json()) as GoogleEventCheck;
+        checks.set(req.id, payload);
+      } catch {
+        // Mantener respaldo por bloques disponibles si falla la consulta al evento
+      }
+    })
+  );
+
+  return checks;
+}
+
 function reconcileSolicitudesWithGoogle(
   docenteId: string,
-  liveBloques: BloqueHorario[]
+  liveBloques: BloqueHorario[],
+  eventChecks: ReadonlyMap<string, GoogleEventCheck>
 ) {
   const current = getSolicitudesSnapshot();
   const freeIds = new Set(liveBloques.map((b) => b.id));
@@ -85,54 +125,19 @@ function reconcileSolicitudesWithGoogle(
       return req;
     }
 
-    const sigueLibreEnGoogle = freeIds.has(req.bloqueId);
-
-    if (!sigueLibreEnGoogle) {
-      // El bloque ya NO está libre en Google Calendar => Cita confirmada / bloque ocupado en agenda del profesor
-      if (
-        req.estado !== 'Confirmada' ||
-        !req.sincronizadaConGoogle ||
-        req.ultimaSincronizacion !== ahora
-      ) {
-        changed = true;
-        return {
-          ...req,
-          estado: 'Confirmada' as const,
-          sincronizadaConGoogle: true,
-          ultimaSincronizacion: ahora,
-        };
-      }
-      return req;
-    }
-
-    // El bloque SÍ figura libre en Google Calendar
-    if (req.sincronizadaConGoogle) {
-      // Antes estaba confirmada en Google y ahora volvió a quedar libre => El profesor declinó o borró la cita
-      if (
-        req.estado !== 'Declinada por docente' ||
-        req.ultimaSincronizacion !== ahora
-      ) {
-        changed = true;
-        return {
-          ...req,
-          estado: 'Declinada por docente' as const,
-          ultimaSincronizacion: ahora,
-        };
-      }
-      return req;
-    }
-
-    // Aún no figura ocupada en el calendario del profesor
+    const updated = reconcileSolicitudWithGoogle(
+      req,
+      freeIds,
+      eventChecks.get(req.id),
+      ahora
+    );
     if (
-      req.estado !== 'Pendiente en Google' ||
-      req.ultimaSincronizacion !== ahora
+      updated.estado !== req.estado ||
+      updated.sincronizadaConGoogle !== req.sincronizadaConGoogle ||
+      updated.ultimaSincronizacion !== req.ultimaSincronizacion
     ) {
       changed = true;
-      return {
-        ...req,
-        estado: 'Pendiente en Google' as const,
-        ultimaSincronizacion: ahora,
-      };
+      return updated;
     }
 
     return req;
@@ -201,10 +206,12 @@ export function useAcademicAttention() {
         docenteId: docente.id,
         _t: String(Date.now()),
       });
-      const res = await fetch(
-        `/api/atencion/google-slots?${params.toString()}`,
-        { cache: 'no-store' }
-      );
+      const [res, eventChecks] = await Promise.all([
+        fetch(`/api/atencion/google-slots?${params.toString()}`, {
+          cache: 'no-store',
+        }),
+        fetchGoogleEventChecks(docente.id),
+      ]);
       if (!res.ok) return;
       const data = (await res.json()) as GoogleScheduleMeta;
       if (Array.isArray(data.bloques)) {
@@ -212,7 +219,7 @@ export function useAcademicAttention() {
           ...prev,
           [docente.id]: data,
         }));
-        reconcileSolicitudesWithGoogle(docente.id, data.bloques);
+        reconcileSolicitudesWithGoogle(docente.id, data.bloques, eventChecks);
         setLastGoogleSync(
           new Date().toLocaleTimeString('es-CL', {
             hour: '2-digit',
@@ -244,15 +251,17 @@ export function useAcademicAttention() {
             docenteId: doc.id,
             _t: String(Date.now()),
           });
-          const res = await fetch(
-            `/api/atencion/google-slots?${params.toString()}`,
-            { cache: 'no-store' }
-          );
+          const [res, eventChecks] = await Promise.all([
+            fetch(`/api/atencion/google-slots?${params.toString()}`, {
+              cache: 'no-store',
+            }),
+            fetchGoogleEventChecks(doc.id),
+          ]);
           if (!res.ok) return;
           const data = (await res.json()) as GoogleScheduleMeta;
           if (Array.isArray(data.bloques)) {
             setGoogleSchedules((prev) => ({ ...prev, [doc.id]: data }));
-            reconcileSolicitudesWithGoogle(doc.id, data.bloques);
+            reconcileSolicitudesWithGoogle(doc.id, data.bloques, eventChecks);
           }
         })
       );
@@ -414,6 +423,9 @@ export function useAcademicAttention() {
         details: `${studentDetails}Motivo: ${motivo.trim()}\nUnidad: ${docente.unidadAcademica}\nModalidad: ${bloque.modalidad}\nAgendado desde Conecta UCT`,
       });
 
+      const isGoogleSlot =
+        bloque.id.startsWith('gcal-') || Boolean(docente.googleCalendarUrl);
+
       const nueva: SolicitudAtencion = {
         id: `req-${Date.now()}`,
         docenteId: docente.id,
@@ -427,9 +439,9 @@ export function useAcademicAttention() {
         modalidad: bloque.modalidad,
         motivo: motivo.trim(),
         creadaEn: fechaFormateada,
-        estado: 'Confirmada',
-        sincronizadaConGoogle: Boolean(bookedInGoogle),
-        googleEventId,
+        estado: isGoogleSlot ? 'Pendiente en Google' : 'Registrada localmente',
+        sincronizadaConGoogle: false,
+        googleEventId: bookedInGoogle ? googleEventId : undefined,
         simulada: true,
         fechaIso: bloque.fecha,
         horaInicio: bloque.inicio,

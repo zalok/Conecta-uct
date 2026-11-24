@@ -138,6 +138,10 @@ export async function DELETE(req: NextRequest) {
   });
 }
 
+const NO_STORE_HEADERS = {
+  'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0',
+};
+
 export async function GET(req: NextRequest) {
   const eventId = req.nextUrl.searchParams.get('eventId');
   if (!eventId) {
@@ -148,18 +152,23 @@ export async function GET(req: NextRequest) {
 
   if (bridgeUrl) {
     try {
-      const res = await fetch(`${bridgeUrl}?eventId=${encodeURIComponent(eventId)}`);
+      const targetUrl = new URL(bridgeUrl);
+      targetUrl.searchParams.set('eventId', eventId);
+      const res = await fetch(targetUrl, { cache: 'no-store' });
       if (res.ok) {
         const data = await res.json();
-        return NextResponse.json(data);
+        return NextResponse.json(data, { headers: NO_STORE_HEADERS });
       }
     } catch {
       // Fallback
     }
   }
 
-  return NextResponse.json({
-    exists: true,
-    status: 'active',
-  });
+  return NextResponse.json(
+    {
+      exists: true,
+      status: 'active',
+    },
+    { headers: NO_STORE_HEADERS }
+  );
 }
