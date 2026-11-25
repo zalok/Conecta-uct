@@ -30,8 +30,8 @@ export function TabsShell({ children }: { children: ReactNode }) {
       >
         Ir al contenido principal
       </a>
-      <NavigationRail />
-      <div className="min-w-0 min-h-0 flex-1 flex flex-col">
+      <NavigationRail overlay={isMalla} />
+      <div className={cn("min-w-0 min-h-0 flex-1 flex flex-col", isMalla && "lg:ml-24")}>
         <AppHeader />
         <main
           id="main-content"

@@ -61,17 +61,17 @@ export function CourseCard({ course, planner, focused, relation, dimmed, onFocus
       dependent ? 'bg-uct-malla-desbloqueo-bg border-uct-malla-desbloqueo-border text-uct-malla-desbloqueo-text' :
       status.kind === 'passed' ? 'bg-uct-malla-aprobado-bg border-uct-malla-aprobado-text/60 text-uct-malla-aprobado-text' :
       status.kind === 'taking' ? 'bg-uct-malla-curso-bg border-uct-malla-curso-text/60 text-uct-malla-curso-text' :
-      status.kind === 'failed' ? 'bg-uct-danger-text/15 dark:bg-uct-danger-text/10 border-uct-danger-text/60 text-uct-base-text' :
+      status.kind === 'failed' ? 'bg-uct-danger-text/15 dark:bg-uct-malla-reprobado-bg border-uct-danger-text/60 text-uct-base-text dark:text-uct-malla-reprobado-text' :
       status.kind === 'available' ? 'bg-uct-malla-disponible-bg border-uct-malla-disponible-text/60 text-uct-malla-disponible-text' :
       'bg-uct-card border-uct-text-secondary/60 text-uct-text-secondary',
       !dependent && status.kind === 'blocked' && 'border-dashed bg-uct-border/70 dark:bg-uct-bg',
       dependent && relation?.kind === 'blocked' && 'border-dashed',
       focused && 'outline-2 outline-offset-2 outline-uct-primary')}
   >
-    <span className="absolute inset-0 flex min-h-0 flex-col gap-1.5 p-3 sm:p-4">
-      <span className="flex shrink-0 items-center justify-between gap-1 text-xs font-medium"><span>{course.code}</span><span className="tabular-nums font-bold">{credits ?? '—'} cr{course.credits === null && credits !== null ? '*' : ''}</span></span>
-      <span className="min-h-0 line-clamp-5 font-heading text-sm font-bold leading-snug wrap-break-word">{course.name}</span>
-      <span className="mt-auto flex shrink-0 flex-col gap-1 text-xs font-semibold">
+    <span className="malla-card-content absolute inset-0 flex min-h-0 flex-col gap-1.5 p-3 sm:p-4">
+      <span className="malla-card-meta flex shrink-0 items-center justify-between gap-1 text-xs font-medium"><span>{course.code}</span><span className="tabular-nums font-bold">{credits ?? '—'} cr{course.credits === null && credits !== null ? '*' : ''}</span></span>
+      <span className="malla-card-name min-h-0 line-clamp-5 font-heading text-sm font-bold leading-snug wrap-break-word">{course.name}</span>
+      <span className="malla-card-status mt-auto flex shrink-0 flex-col gap-1 text-xs font-semibold">
         <span className="flex flex-wrap items-center justify-between gap-1">
           <span>{status.label}</span>
           {grade !== undefined && <span className="font-bold tabular-nums">{grade.toFixed(1)}</span>}

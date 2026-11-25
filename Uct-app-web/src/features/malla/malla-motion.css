@@ -49,6 +49,20 @@
 .malla-card[data-dimmed]::after { opacity: 0.22; }
 .malla-card:focus-visible::after { opacity: 0; }
 
+.dark .malla-card[aria-pressed="true"] {
+  background-color: var(--uct-malla-seleccion-bg);
+  color: var(--uct-malla-seleccion-texto);
+  border-color: var(--uct-malla-seleccion-borde);
+  box-shadow: inset 3px 0 var(--uct-malla-seleccion-borde);
+  outline: 2px solid var(--uct-malla-seleccion-borde);
+  outline-offset: 1px;
+}
+
+.dark .malla-card[aria-pressed="true"]:focus-visible {
+  outline: 2px dashed var(--uct-malla-seleccion-texto);
+  outline-offset: 2px;
+}
+
 .malla-card[data-dependent] {
   border-style: solid;
   box-shadow: 0 3px 14px color-mix(in srgb, var(--uct-malla-desbloqueo-border) 28%, transparent);

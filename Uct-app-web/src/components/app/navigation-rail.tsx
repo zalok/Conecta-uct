@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -11,14 +11,14 @@ import { isNavItemActive, primaryNavItems } from "./tab-bar";
 import { UserAvatar } from "./user-avatar";
 
 const railLinkBaseClass =
-  "group flex min-h-12 flex-col items-center justify-center gap-1 rounded-2xl px-1.5 py-2 text-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary motion-reduce:transition-none";
+  "group relative flex min-h-12 flex-col items-center justify-center gap-1 rounded-lg px-1.5 py-2 text-center transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-uct-primary motion-reduce:transition-none";
 
 const railLinkExpandedClass =
   "lg:min-h-11 lg:flex-row lg:justify-start lg:gap-3 lg:px-3.5 lg:text-left";
 
 function railLinkStateClass(isActive: boolean): string {
   return isActive
-    ? "bg-uct-primary-light text-uct-navy ring-1 ring-uct-primary/25 dark:text-uct-base-text"
+    ? "bg-uct-primary-light text-uct-navy before:absolute before:inset-y-3 before:left-0 before:w-1 before:rounded-full before:bg-uct-primary dark:bg-uct-primary/20 dark:text-uct-base-text dark:before:bg-uct-base-text"
     : "text-uct-text-secondary hover:bg-uct-bg hover:text-uct-base-text";
 }
 
@@ -35,19 +35,45 @@ function railLabelClass(isActive: boolean, isCollapsed: boolean): string {
 /**
  * Barra lateral adaptativa M3 Expressive: Navigation Rail colapsado en tablet (md) y expandido/colapsable en escritorio (lg).
  */
-export function NavigationRail() {
+export function NavigationRail({ overlay = false }: { overlay?: boolean }) {
   const pathname = usePathname();
-  const [isCollapsed, setIsCollapsed] = useState(false);
+  const [railCollapsed, setRailCollapsed] = useState(false);
+  const [overlayOpen, setOverlayOpen] = useState(false);
+  const railRef = useRef<HTMLElement>(null);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const isCollapsed = overlay ? !overlayOpen : railCollapsed;
+  useEffect(() => {
+    if (!overlay || !overlayOpen) return;
+    const dismissOutside = (event: Event) => {
+      if (event.target instanceof Node && !railRef.current?.contains(event.target)) setOverlayOpen(false);
+    };
+    document.addEventListener('pointerdown', dismissOutside);
+    document.addEventListener('focusin', dismissOutside);
+    return () => {
+      document.removeEventListener('pointerdown', dismissOutside);
+      document.removeEventListener('focusin', dismissOutside);
+    };
+  }, [overlay, overlayOpen]);
   const avatar = useUserAvatar();
   const isSettings = pathname.startsWith("/configuracion");
   const SettingsIcon = isSettings ? MdSettings : MdOutlineSettings;
 
   return (
     <nav
+      ref={railRef}
+      onClick={(event) => { if (overlayOpen && event.target instanceof Element && event.target.closest('a')) setOverlayOpen(false); }}
+      onKeyDown={(event) => {
+        if (overlay && overlayOpen && event.key === 'Escape') {
+          setOverlayOpen(false);
+          toggleRef.current?.focus();
+        }
+      }}
       aria-label="Navegación principal"
       className={cn(
         "hidden md:flex sticky top-0 z-20 h-dvh w-24 shrink-0 flex-col justify-between overflow-hidden border-r border-uct-border bg-uct-card px-2 py-4 transition-[width] duration-250 ease-out motion-reduce:transition-none select-none",
         !isCollapsed && "lg:w-60 lg:px-3",
+        overlay && "lg:fixed lg:left-0",
+        overlay && overlayOpen && "lg:shadow-xl",
       )}
     >
       <div
@@ -77,15 +103,13 @@ export function NavigationRail() {
             <span className="block truncate font-heading text-base font-bold leading-tight tracking-tight text-uct-base-text">
               Conecta UCT
             </span>
-            <span className="block truncate text-xs font-medium text-uct-text-secondary">
-              Portal estudiantil
-            </span>
           </span>
         </Link>
 
         <button
+          ref={toggleRef}
           type="button"
-          onClick={() => setIsCollapsed((prev) => !prev)}
+          onClick={() => overlay ? setOverlayOpen((open) => !open) : setRailCollapsed((collapsed) => !collapsed)}
           aria-expanded={!isCollapsed}
           aria-label={isCollapsed ? "Expandir barra lateral" : "Colapsar barra lateral"}
           title={isCollapsed ? "Expandir barra lateral" : "Colapsar barra lateral"}
