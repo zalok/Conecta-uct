@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState, type PointerEvent } from 'react';
 import { MdChevronLeft, MdChevronRight, MdHelpOutline } from 'react-icons/md';
 import { ShareSpeedDial } from '@/components/app/share-speed-dial';
 import type { Course } from '@/types/malla';
@@ -16,13 +16,15 @@ import { belongsToMention } from './route-planner';
 import { courseRelations } from './next-semester';
 import { AnnualAvailability } from './next-semester-controls';
 import './malla-motion.css';
+import './malla-carousel.css';
 
-const semesterLabel = (number: number) => `Año ${Math.ceil(number / 2)} · Semestre ${number}`;
+const semesterLabel = (number: number) => `Semestre ${number}`;
 const semesterArrowClass = 'grid size-11 shrink-0 place-items-center rounded-xl border border-uct-border bg-uct-card text-uct-base-text hover:bg-uct-primary-light focus-visible:outline-2 focus-visible:outline-uct-primary aria-disabled:opacity-50 aria-disabled:hover:bg-uct-card';
 
-function semesterScrollLeft(column: HTMLElement) {
-  const firstColumn = column.parentElement?.firstElementChild as HTMLElement | null;
-  return column.offsetLeft - (firstColumn?.offsetLeft ?? 0);
+function semesterScrollLeft(map: HTMLDivElement, number: number) {
+  const column = map.querySelector<HTMLElement>(`[data-semester-column="${number}"]`);
+  const firstColumn = map.querySelector<HTMLElement>('[data-semester-column]');
+  return column && firstColumn ? column.offsetLeft - firstColumn.offsetLeft : undefined;
 }
 
 export function MallaView({ planner }: { planner: MallaData }) {
@@ -34,25 +36,45 @@ export function MallaView({ planner }: { planner: MallaData }) {
   const [semester, setSemester] = useState(initialSemester);
   const mapRef = useRef<HTMLDivElement>(null);
   const scrollSettleTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const pan = useRef<{ pointerId: number; x: number; left: number } | null>(null);
+  const suppressPanClick = useRef(false);
 
-  const columns = useRef<(HTMLElement | null)[]>([]);
   const attachMap = useCallback((element: HTMLDivElement | null) => {
-    clearTimeout(scrollSettleTimer.current);
-    scrollSettleTimer.current = undefined;
+    if (!element) return;
     mapRef.current = element;
-    const initialColumn = element?.children[initialSemester - 1];
-    if (element && initialColumn instanceof HTMLElement) element.scrollLeft = semesterScrollLeft(initialColumn);
-  }, [initialSemester]);
+    let previousWidth: number | undefined;
+    const restorePosition = () => {
+      if (element.clientWidth === previousWidth) return;
+      previousWidth = element.clientWidth;
+      if (element.scrollWidth <= element.clientWidth) return;
+      const left = semesterScrollLeft(element, Number(element.dataset.semester)) ?? 0;
+      element.scrollTo({ left, behavior: 'instant' });
+    };
+    restorePosition();
+    const observer = new ResizeObserver(restorePosition);
+    observer.observe(element);
+    return () => {
+      observer.disconnect();
+      clearTimeout(scrollSettleTimer.current);
+      scrollSettleTimer.current = undefined;
+      mapRef.current = null;
+    };
+  }, []);
   const relations = useMemo(() => focused ? courseRelations(focused.code, planner.state, planner.options, semesters, planner.requirements) : [], [focused, planner, semesters]);
 
   function syncVisibleSemester(map: HTMLDivElement) {
     const maxScroll = map.scrollWidth - map.clientWidth;
-    const closest = columns.current.reduce((best, column, index) => {
-      if (!column) return best;
-      const distance = Math.abs(Math.min(semesterScrollLeft(column), maxScroll) - map.scrollLeft);
-      return distance <= best.distance ? { index, distance } : best;
-    }, { index: 0, distance: Infinity });
-    setSemester(closest.index + 1);
+    if (maxScroll <= 0) return;
+    // Los últimos semestres pueden compartir la misma posición al caber juntos en pantalla.
+    const selectedLeft = semesterScrollLeft(map, Number(map.dataset.semester));
+    if (selectedLeft !== undefined && Math.abs(Math.min(selectedLeft, maxScroll) - map.scrollLeft) <= 2) return;
+    const columns = Array.from(map.querySelectorAll<HTMLElement>('[data-semester-column]'));
+    const firstLeft = columns[0]?.offsetLeft ?? 0;
+    const closest = columns.reduce((best, column) => {
+      const distance = Math.abs(column.offsetLeft - firstLeft - map.scrollLeft);
+      return distance <= best.distance ? { number: Number(column.dataset.semesterColumn), distance } : best;
+    }, { number: initialSemester, distance: Infinity });
+    setSemester(closest.number);
   }
 
   function syncWhenScrollSettles(map: HTMLDivElement) {
@@ -64,24 +86,58 @@ export function MallaView({ planner }: { planner: MallaData }) {
   }
 
   function goToSemester(number: number) {
-    const column = columns.current[number - 1];
     const map = mapRef.current;
-    if (!column || !map) return;
+    if (!map) return;
+    const left = semesterScrollLeft(map, number);
+    if (left === undefined) return;
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (!reducedMotion) syncWhenScrollSettles(map);
-    map.scrollTo({ left: semesterScrollLeft(column), behavior: reducedMotion ? 'instant' : 'smooth' });
+    map.scrollTo({ left, behavior: reducedMotion ? 'instant' : 'smooth' });
     setSemester(number);
   }
+
+  function startPan(event: PointerEvent<HTMLDivElement>) {
+    suppressPanClick.current = false;
+    if (event.pointerType !== 'mouse' || event.button !== 0) return;
+    const map = event.currentTarget;
+    if (!window.matchMedia('(min-width: 48rem)').matches || map.scrollWidth <= map.clientWidth) return;
+    const { left, top } = map.getBoundingClientRect();
+    if (event.clientX - left >= map.clientWidth || event.clientY - top >= map.clientHeight) return;
+    pan.current = { pointerId: event.pointerId, x: event.clientX, left: map.scrollLeft };
+    // CourseCard conserva su captura mientras el gesto pueda ser un toque o una pulsación larga.
+    if (event.target instanceof Element && !event.target.closest('button')) map.setPointerCapture(event.pointerId);
+  }
+
+  function movePan(event: PointerEvent<HTMLDivElement>) {
+    const start = pan.current;
+    if (start?.pointerId !== event.pointerId) return;
+    const dx = event.clientX - start.x;
+    const map = event.currentTarget;
+    if (!suppressPanClick.current) {
+      if (Math.abs(dx) <= 8) return;
+      suppressPanClick.current = true;
+      map.dataset.dragging = '';
+      map.setPointerCapture(event.pointerId);
+    }
+    map.scrollTo({ left: start.left - dx, behavior: 'instant' });
+  }
+
+  function stopPan(event: PointerEvent<HTMLDivElement>) {
+    if (pan.current?.pointerId !== event.pointerId) return;
+    pan.current = null;
+    delete event.currentTarget.dataset.dragging;
+  }
+
   return <><div className="malla-surface space-y-5">
     <header className="flex items-start justify-between gap-3">
       <div><h1 className="font-heading text-2xl font-bold text-uct-base-text">Mi malla</h1><p className="mt-1 text-sm text-uct-text-secondary">Ingeniería Civil Informática</p></div>
       <button type="button" onClick={() => setHelp(true)} aria-label="Cómo funciona la malla" className="grid size-11 shrink-0 place-items-center rounded-xl bg-uct-primary-light text-uct-base-text focus-visible:outline-2 focus-visible:outline-uct-primary"><MdHelpOutline aria-hidden className="size-6" /></button>
     </header>
       <AcademicSummary planner={planner} />
-      <section aria-label="Asignaturas" className="space-y-3">
+      <section aria-label="Asignaturas" className="@container/malla space-y-3">
         <div className="flex items-center justify-between gap-2">
           <h2 className="font-heading text-sm font-bold sm:text-lg">Asignaturas</h2>
-          <div role="group" aria-label="Navegación por semestre" className="flex max-w-full min-w-0 items-center gap-1 sm:gap-2">
+          <div role="group" aria-label="Navegación por semestre" className="malla-semester-nav flex max-w-full min-w-0 items-center gap-1 sm:gap-2">
             <button type="button" aria-label="Semestre anterior" aria-disabled={semester === 1} onClick={() => goToSemester(semester - 1)} className={semesterArrowClass}>
               <MdChevronLeft aria-hidden className="size-6" />
             </button>
@@ -93,14 +149,18 @@ export function MallaView({ planner }: { planner: MallaData }) {
             </button>
           </div>
         </div>
-        <div ref={attachMap} tabIndex={0} role="region" aria-label="Malla por semestres" onScroll={({ currentTarget }) => {
-          // Al animar, el selector conserva el destino hasta que termina el desplazamiento.
-          if (scrollSettleTimer.current !== undefined) syncWhenScrollSettles(currentTarget);
-          else syncVisibleSemester(currentTarget);
-        }} className="relative flex snap-x snap-proximity gap-2 overflow-x-auto px-1.5 scroll-px-1.5 pb-4 pt-1 focus-visible:outline-2 focus-visible:outline-uct-primary sm:gap-3 [scrollbar-color:var(--uct-text-secondary)_var(--uct-bg)]">
-          {semesters.map((block, index) => <section key={block.semester} ref={(element) => { columns.current[index] = element; }} aria-label={semesterLabel(block.semester)} className="w-[calc(100%-2rem)] max-w-lg shrink-0 snap-start space-y-3">
+        <div ref={attachMap} data-semester={semester} tabIndex={0} role="region" aria-label="Malla por semestres"
+          onPointerDown={startPan} onPointerMove={movePan} onPointerUp={stopPan} onPointerCancel={stopPan}
+          onLostPointerCapture={(event) => { if (event.target === event.currentTarget) stopPan(event); }}
+          onClickCapture={(event) => { if (event.detail !== 0 && suppressPanClick.current) event.stopPropagation(); }}
+          onScroll={({ currentTarget }) => {
+            // Al animar, el selector conserva el destino hasta que termina el desplazamiento.
+            if (scrollSettleTimer.current !== undefined) syncWhenScrollSettles(currentTarget);
+            else syncVisibleSemester(currentTarget);
+          }} className="malla-scroll relative flex snap-x snap-proximity gap-2 overflow-x-auto px-1.5 scroll-px-1.5 pb-4 pt-1 focus-visible:outline-2 focus-visible:outline-uct-primary sm:gap-3 [scrollbar-color:var(--uct-text-secondary)_var(--uct-bg)]">
+          {semesters.map((block) => <section key={block.semester} data-semester-column={block.semester} aria-label={semesterLabel(block.semester)} className="malla-semester w-[calc(100%-2rem)] min-w-0 max-w-lg shrink-0 snap-start space-y-3">
             <h3 className="font-heading text-base font-bold">{semesterLabel(block.semester)}</h3>
-            <div className="grid grid-cols-2 items-stretch gap-2 sm:gap-3">
+            <div className="malla-semester-courses grid grid-cols-2 items-stretch gap-2 sm:gap-3">
               {block.courses.filter(({ code }) => belongsToMention(code, planner.state, planner.requirements)).map((course) => {
                 const selected = focused?.code === course.code;
                 const relation = relations.find(({ code }) => code === course.code);
@@ -108,8 +168,8 @@ export function MallaView({ planner }: { planner: MallaData }) {
               })}
             </div>
           </section>)}
-          {/* Deja que el último semestre se alinee al inicio incluso en pantallas anchas. */}
-          <div aria-hidden className="w-[max(2rem,calc(100%-var(--container-lg)))] shrink-0" />
+          {/* En teléfono el último semestre también se alinea al inicio. */}
+          <div aria-hidden className="malla-scroll-spacer w-[max(2rem,calc(100%-var(--container-lg)))] shrink-0" />
         </div>
       </section>
       <AnnualAvailability planner={planner} onDetail={setDetail} />
