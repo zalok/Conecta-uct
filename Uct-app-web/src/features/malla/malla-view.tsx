@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useRef, useState, type PointerEvent } from 'react';
+import { useCallback, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import { MdChevronLeft, MdChevronRight, MdHelpOutline } from 'react-icons/md';
 import { ShareSpeedDial } from '@/components/app/share-speed-dial';
 import type { Course } from '@/types/malla';
@@ -29,6 +29,16 @@ function semesterScrollLeft(map: HTMLDivElement, number: number) {
 
 export function MallaView({ planner }: { planner: MallaData }) {
   const { semesters } = planner;
+  const visibleSemesters = semesters.map(({ semester, courses }) => ({
+    semester,
+    courses: courses.filter(({ code }) => belongsToMention(code, planner.state, planner.requirements)),
+  }));
+  const maxCourses = Math.max(1, ...visibleSemesters.map(({ courses }) => courses.length));
+  const carouselStyle = {
+    '--malla-semesters': Math.max(1, visibleSemesters.length),
+    '--malla-mobile-rows': Math.ceil(maxCourses / 2),
+    '--malla-wide-rows': maxCourses,
+  } as CSSProperties;
   const initialSemester = semesters.find(({ courses }) => courses.some(({ code }) => planner.state.progress[code] === 'taking'))?.semester ?? 1;
   const [focused, setFocused] = useState<Course | null>(null);
   const [detail, setDetail] = useState<Course | null>(null);
@@ -149,7 +159,7 @@ export function MallaView({ planner }: { planner: MallaData }) {
             </button>
           </div>
         </div>
-        <div ref={attachMap} data-semester={semester} tabIndex={0} role="region" aria-label="Malla por semestres"
+        <div ref={attachMap} style={carouselStyle} data-semester={semester} tabIndex={0} role="region" aria-label="Malla por semestres"
           onPointerDown={startPan} onPointerMove={movePan} onPointerUp={stopPan} onPointerCancel={stopPan}
           onLostPointerCapture={(event) => { if (event.target === event.currentTarget) stopPan(event); }}
           onClickCapture={(event) => { if (event.detail !== 0 && suppressPanClick.current) event.stopPropagation(); }}
@@ -157,19 +167,19 @@ export function MallaView({ planner }: { planner: MallaData }) {
             // Al animar, el selector conserva el destino hasta que termina el desplazamiento.
             if (scrollSettleTimer.current !== undefined) syncWhenScrollSettles(currentTarget);
             else syncVisibleSemester(currentTarget);
-          }} className="malla-scroll relative flex snap-x snap-proximity gap-2 overflow-x-auto px-1.5 scroll-px-1.5 pb-4 pt-1 focus-visible:outline-2 focus-visible:outline-uct-primary sm:gap-3 [scrollbar-color:var(--uct-text-secondary)_var(--uct-bg)]">
-          {semesters.map((block) => <section key={block.semester} data-semester-column={block.semester} aria-label={semesterLabel(block.semester)} className="malla-semester w-[calc(100%-2rem)] min-w-0 max-w-lg shrink-0 snap-start space-y-3">
+          }} className="malla-scroll relative grid snap-x snap-proximity gap-2 overflow-x-auto px-1.5 scroll-px-1.5 pb-4 pt-1 focus-visible:outline-2 focus-visible:outline-uct-primary sm:gap-3 [scrollbar-color:var(--uct-text-secondary)_var(--uct-bg)]">
+          {visibleSemesters.map((block) => <section key={block.semester} data-semester-column={block.semester} aria-label={semesterLabel(block.semester)} className="malla-semester grid min-w-0 snap-start">
             <h3 className="font-heading text-base font-bold">{semesterLabel(block.semester)}</h3>
-            <div className="malla-semester-courses grid grid-cols-2 items-stretch gap-2 sm:gap-3">
-              {block.courses.filter(({ code }) => belongsToMention(code, planner.state, planner.requirements)).map((course) => {
+            <div className="malla-semester-courses grid grid-cols-2 gap-x-2 sm:gap-x-3">
+              {block.courses.map((course) => {
                 const selected = focused?.code === course.code;
                 const relation = relations.find(({ code }) => code === course.code);
-                return <CourseCard key={course.code} course={course} planner={planner} onDetail={setDetail} focused={selected} relation={relation} dimmed={Boolean(focused && !selected && !relation)} onFocus={(next) => setFocused((current) => current?.code === next.code ? null : next)} />;
+                return <CourseCard key={course.code} course={course} planner={planner} onDetail={setDetail} desktopDetail focused={selected} relation={relation} dimmed={Boolean(focused && !selected && !relation)} onFocus={(next) => setFocused((current) => current?.code === next.code ? null : next)} />;
               })}
             </div>
           </section>)}
           {/* En teléfono el último semestre también se alinea al inicio. */}
-          <div aria-hidden className="malla-scroll-spacer w-[max(2rem,calc(100%-var(--container-lg)))] shrink-0" />
+          <div aria-hidden className="malla-scroll-spacer" />
         </div>
       </section>
       <AnnualAvailability planner={planner} onDetail={setDetail} />

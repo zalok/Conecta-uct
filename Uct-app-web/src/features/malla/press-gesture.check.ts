@@ -42,6 +42,11 @@ const press = createTapGesture(() => { holds++; }, (value) => {
   return () => { pending = null; };
 });
 const finishHold = () => { const callback = pending; callback?.(); };
+press.start(0, 0, false);
+assert.equal(pending, null);
+assert.equal(holding, false);
+press.release();
+assert.equal(press.allowClick(), true);
 press.cancel();
 press.cancel();
 assert.deepEqual(holdingChanges, []);
