@@ -12,6 +12,8 @@ import {
 } from 'react-icons/md';
 import { cn } from '@/lib/utils';
 import type { Edificio } from '@/types/campus';
+import { getBuildingPhotos } from '../building-photos';
+import { BuildingPhotoCarousel } from './building-photo-carousel';
 
 function formatRoomsLabel(count: number): string {
   return `${count} ${count === 1 ? 'sala' : 'salas'}`;
@@ -42,6 +44,7 @@ export function BuildingDetailCard({
   className,
 }: BuildingDetailCardProps) {
   const showDescription = hasInformativeDescription(edificio);
+  const photos = getBuildingPhotos(edificio.id);
 
   return (
     <section
@@ -77,6 +80,10 @@ export function BuildingDetailCard({
           <MdClose className="size-5" aria-hidden="true" />
         </button>
       </div>
+
+      {photos?.length ? (
+        <BuildingPhotoCarousel key={edificio.id} buildingName={edificio.nombre} photos={photos} />
+      ) : null}
 
       {showDescription && (
         <p className="text-sm text-uct-text-secondary leading-relaxed">

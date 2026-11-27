@@ -227,15 +227,14 @@ html[data-underline-links] :is(main, [role="dialog"], [role="alertdialog"]) a[hr
   display: flex;
   align-items: center;
   justify-content: center;
-  min-width: 52px;
-  height: 34px;
+  height: 100%;
   padding: 0 8px;
   border-radius: 9999px;
   background-color: var(--uct-card);
   border: 2px solid var(--primary);
   color: var(--primary);
   font-weight: 800;
-  font-size: 11px;
+  font-size: 12px;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.02em;
   white-space: nowrap;
@@ -250,6 +249,57 @@ html[data-underline-links] :is(main, [role="dialog"], [role="alertdialog"]) a[hr
   color: #ffffff;
   transform: scale(1.15) translateY(-3px);
   box-shadow: 0 8px 20px rgba(0, 125, 188, 0.45);
+}
+
+.uct-marker-pin--photo,
+.uct-marker-pin--photo.is-active {
+  position: relative;
+  padding: 0;
+  border: 0;
+  border-radius: 28px 28px 8px 8px;
+  background: transparent;
+  box-shadow: none;
+  transform: none;
+}
+
+.uct-marker-pin--photo::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--destructive);
+  clip-path: path('M 26 0 C 11 0 0 11 0 26 C 0 41 15 54 24 67 Q 26 69 28 67 C 37 54 52 41 52 26 C 52 11 41 0 26 0 Z');
+}
+
+.uct-marker-thumbnail {
+  position: absolute;
+  top: 7px;
+  left: 7px;
+  width: 38px;
+  height: 38px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--uct-card);
+}
+
+.uct-marker-thumbnail img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.uct-marker-pin--photo.is-active .uct-marker-thumbnail {
+  outline: 2px solid var(--accent);
+}
+
+.uct-marker-number {
+  position: absolute;
+  top: 40px;
+  padding: 0 5px;
+  border-radius: 9999px;
+  background: var(--uct-card);
+  color: var(--uct-base-text);
+  font-size: 13px;
 }
 
 .leaflet-marker-icon:focus-visible {

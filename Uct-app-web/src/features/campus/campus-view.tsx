@@ -527,7 +527,7 @@ function CampusContent() {
                       setUserPanelOpen(true);
                     }
                   }}
-                  className="rounded-2xl bg-uct-card/95 backdrop-blur-md shadow-xl max-h-[42dvh] md:max-h-[calc(100dvh-7.5rem)] overflow-y-auto"
+                  className="rounded-2xl bg-uct-card/95 backdrop-blur-md shadow-xl max-h-[60dvh] md:max-h-[calc(100dvh-7.5rem)] overflow-y-auto"
                 />
               )
             )}

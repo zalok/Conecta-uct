@@ -1,11 +1,13 @@
 "use client";
 
 import { useEffect, useRef } from 'react';
+import { getImageProps } from 'next/image';
 import L from 'leaflet';
 import { MdMyLocation } from 'react-icons/md';
 import { campusNorte, edificiosCampusNorte } from '@/mocks/campus.mock';
 import { cn } from '@/lib/utils';
 import type { Campus, Edificio } from '@/types/campus';
+import { getBuildingPhotos } from '../building-photos';
 
 interface CampusLeafletMapProps {
   selectedBuildingId?: string | null;
@@ -52,21 +54,41 @@ function setViewWithInset(
   map.setView(offsetCenter, zoom, { animate });
 }
 
-function escapeHtml(value: string): string {
-  return value
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
+function createBuildingPinIcon(buildingId: string, isSelected: boolean): L.DivIcon {
+  const photo = getBuildingPhotos(buildingId)?.[0];
+  const pin = document.createElement('div');
+  pin.className = 'uct-marker-pin';
+  pin.classList.toggle('is-active', isSelected);
+  pin.setAttribute('aria-hidden', 'true');
 
-function createBuildingPinIcon(label: string, isSelected: boolean): L.DivIcon {
+  if (photo) {
+    pin.classList.add('uct-marker-pin--photo');
+
+    const thumbnail = document.createElement('div');
+    thumbnail.className = 'uct-marker-thumbnail';
+    const image = document.createElement('img');
+    const { props } = getImageProps({ src: photo, alt: '', width: 38, height: 38 });
+    image.alt = props.alt;
+    image.decoding = 'async';
+    image.draggable = false;
+    image.addEventListener('error', () => image.remove(), { once: true });
+    image.srcset = props.srcSet ?? '';
+    image.src = props.src;
+    thumbnail.append(image);
+
+    const number = document.createElement('span');
+    number.className = 'uct-marker-number';
+    number.textContent = buildingId.slice(-2);
+    pin.append(thumbnail, number);
+  } else {
+    pin.textContent = buildingId;
+  }
+
   return L.divIcon({
     className: 'custom-div-icon',
-    html: `<div class="uct-marker-pin${isSelected ? ' is-active' : ''}">${escapeHtml(label)}</div>`,
-    iconSize: [52, 34],
-    iconAnchor: [26, 17],
+    html: pin,
+    iconSize: photo ? [52, 68] : [58, 44],
+    iconAnchor: photo ? [26, 68] : [29, 22],
   });
 }
 
@@ -203,6 +225,10 @@ export default function CampusLeafletMap({
         keyboard: true,
       }).addTo(map);
 
+      const markerElement = marker.getElement();
+      markerElement?.setAttribute('aria-label', `Edificio ${bld.id}, ${bld.nombre}`);
+      markerElement?.setAttribute('aria-pressed', String(isSelected));
+
       marker.on('click', () => {
         onSelectBuildingRef.current?.(bld.id);
         setViewWithInset(
@@ -226,11 +252,10 @@ export default function CampusLeafletMap({
     if (!map) return;
 
     markersMapRef.current.forEach((marker, id) => {
-      const bld = buildings.find((item) => item.id === id);
-      if (!bld) return;
-
       const isSelected = selectedBuildingId === id;
-      marker.setIcon(createBuildingPinIcon(bld.id, isSelected));
+      const markerElement = marker.getElement();
+      markerElement?.firstElementChild?.classList.toggle('is-active', isSelected);
+      markerElement?.setAttribute('aria-pressed', String(isSelected));
       marker.setZIndexOffset(isSelected ? 500 : 0);
     });
 
