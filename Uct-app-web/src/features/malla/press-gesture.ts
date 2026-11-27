@@ -19,10 +19,10 @@ export function createTapGesture(onHold?: () => void, onHolding: (holding: boole
   };
   const cancel = () => { stop(); cancelled = true; completed = false; origin = null; };
   return {
-    start(x: number, y: number) {
+    start(x: number, y: number, holdEnabled = true) {
       cancel();
       origin = { x, y }; cancelled = false;
-      if (onHold) {
+      if (onHold && holdEnabled) {
         onHolding(true);
         stopTimer = schedule(() => {
           if (!origin || cancelled) return;

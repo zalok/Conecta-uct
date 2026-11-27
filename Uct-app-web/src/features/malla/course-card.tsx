@@ -7,6 +7,8 @@ import { courseStatus, type CourseRelation } from './next-semester';
 import { createTapGesture, HOLD_MS } from './press-gesture';
 import type { MallaData } from './malla-data';
 
+const desktop = '(min-width: 64rem)';
+
 type Props = {
   course: Course;
   planner: MallaData;
@@ -15,18 +17,27 @@ type Props = {
   dimmed: boolean;
   onFocus: (course: Course) => void;
   onDetail: (course: Course) => void;
+  desktopDetail?: boolean;
   ref?: React.Ref<HTMLButtonElement>;
 };
 
-export function CourseCard({ course, planner, focused, relation, dimmed, onFocus, onDetail, ref }: Props) {
+export function CourseCard({ course, planner, focused, relation, dimmed, onFocus, onDetail, desktopDetail, ref }: Props) {
   const [holding, setHolding] = useState(false);
-  const gesture = useMemo(() => createTapGesture(() => onDetail(course), setHolding), [course, onDetail]);
+  const gesture = useMemo(() => createTapGesture(() => {
+    if (!window.matchMedia(desktop).matches) onDetail(course);
+  }, setHolding), [course, onDetail]);
   const { state, options } = planner;
   const status = courseStatus(course.code, state, options, planner.semesters, planner.requirements);
   const dependent = Boolean(relation && !focused);
   const available = status.kind !== 'failed' && planner.available.some(({ code }) => code === course.code);
   const credits = planner.effectiveCatalog.find(({ code }) => code === course.code)!.credits;
   const grade = planner.finalGrades?.[course.code];
+  const palette = dependent ? 'bg-uct-malla-desbloqueo-bg border-uct-malla-desbloqueo-border text-uct-malla-desbloqueo-text' :
+    status.kind === 'passed' ? 'bg-uct-malla-aprobado-bg border-uct-malla-aprobado-text/60 text-uct-malla-aprobado-text' :
+    status.kind === 'taking' ? 'bg-uct-malla-curso-bg border-uct-malla-curso-text/60 text-uct-malla-curso-text' :
+    status.kind === 'failed' ? 'bg-uct-danger-text/15 dark:bg-uct-malla-reprobado-bg border-uct-danger-text/60 text-uct-base-text dark:text-uct-malla-reprobado-text' :
+    status.kind === 'available' ? 'bg-uct-malla-disponible-bg border-uct-malla-disponible-text/60 text-uct-malla-disponible-text' :
+    'bg-uct-card border-uct-text-secondary/60 text-uct-text-secondary';
 
   useEffect(() => {
     const cancel = () => gesture.cancel();
@@ -35,7 +46,7 @@ export function CourseCard({ course, planner, focused, relation, dimmed, onFocus
     return () => { cancel(); document.removeEventListener('scroll', cancel, true); window.removeEventListener('blur', cancel); };
   }, [gesture]);
 
-  return <button
+  const card = <button
     ref={ref}
     type="button"
     aria-pressed={focused}
@@ -46,7 +57,7 @@ export function CourseCard({ course, planner, focused, relation, dimmed, onFocus
     aria-label={`${course.code} · ${course.name} · ${status.label}${grade !== undefined ? ` · Nota final ${grade.toFixed(1)}` : ''}${available ? ' · Disponible para el próximo semestre' : ''}${relation ? ` · Dependiente del ramo seleccionado · ${relation.label}` : ''}`}
     onPointerDown={(event) => {
       if (!event.isPrimary || event.button !== 0) { gesture.cancel(); return; }
-      gesture.start(event.clientX, event.clientY);
+      gesture.start(event.clientX, event.clientY, !window.matchMedia(desktop).matches);
       event.currentTarget.setPointerCapture(event.pointerId);
     }}
     onPointerMove={(event) => gesture.move(event.clientX, event.clientY)}
@@ -58,12 +69,7 @@ export function CourseCard({ course, planner, focused, relation, dimmed, onFocus
     onKeyDown={(event) => { if (event.key === 'F2') { event.preventDefault(); onDetail(course); } }}
     onClick={(event) => { if (event.detail === 0 || gesture.allowClick()) onFocus(course); }}
     className={cn('malla-card relative aspect-square min-h-11 w-full min-w-0 self-start overflow-hidden rounded-xl border-2 text-left touch-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary',
-      dependent ? 'bg-uct-malla-desbloqueo-bg border-uct-malla-desbloqueo-border text-uct-malla-desbloqueo-text' :
-      status.kind === 'passed' ? 'bg-uct-malla-aprobado-bg border-uct-malla-aprobado-text/60 text-uct-malla-aprobado-text' :
-      status.kind === 'taking' ? 'bg-uct-malla-curso-bg border-uct-malla-curso-text/60 text-uct-malla-curso-text' :
-      status.kind === 'failed' ? 'bg-uct-danger-text/15 dark:bg-uct-malla-reprobado-bg border-uct-danger-text/60 text-uct-base-text dark:text-uct-malla-reprobado-text' :
-      status.kind === 'available' ? 'bg-uct-malla-disponible-bg border-uct-malla-disponible-text/60 text-uct-malla-disponible-text' :
-      'bg-uct-card border-uct-text-secondary/60 text-uct-text-secondary',
+      palette,
       !dependent && status.kind === 'blocked' && 'border-dashed bg-uct-border/70 dark:bg-uct-bg',
       dependent && relation?.kind === 'blocked' && 'border-dashed',
       focused && 'outline-2 outline-offset-2 outline-uct-primary')}
@@ -78,6 +84,22 @@ export function CourseCard({ course, planner, focused, relation, dimmed, onFocus
         </span>
       </span>
     </span>
-    <span aria-hidden="true" className="malla-hold-progress pointer-events-none absolute inset-x-0 bottom-0 z-10 h-1 origin-left bg-current" style={{ animationDuration: `${HOLD_MS}ms` }} />
+    <span aria-hidden="true" className="malla-hold-progress pointer-events-none absolute inset-x-0 bottom-0 z-10 h-1 origin-left bg-current lg:hidden" style={{ animationDuration: `${HOLD_MS}ms` }} />
   </button>;
+
+  if (!desktopDetail) return card;
+
+  return <div className="malla-card-slot relative grid min-w-0">
+    {card}
+    {focused && <button
+      type="button"
+      aria-label={`Ver detalle de ${course.name}`}
+      aria-haspopup="dialog"
+      onClick={() => onDetail(course)}
+      className={cn('malla-card-detail hidden border-t text-center text-xs font-semibold focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-current lg:block', palette,
+        status.kind === 'blocked' && 'bg-uct-border/70 dark:bg-uct-bg')}
+    >
+      Ver detalle
+    </button>}
+  </div>;
 }

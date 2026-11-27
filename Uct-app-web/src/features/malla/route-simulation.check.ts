@@ -137,3 +137,11 @@ for (const code of ['INFO1167', 'INFO1165', 'INFO1184']) {
   assert.equal(/bg-uct-malla-aprobado-bg|bg-uct-malla-curso-bg|bg-uct-border\/70|dark:bg-uct-bg/.test(classes), false, code);
 }
 console.log('Dorado: reemplaza el fondo de tarjetas aprobadas, en curso y bloqueadas.');
+
+const approvedCourse = gradedSession.effectiveCatalog.find(({ code }) => code === 'A')!;
+const cardProps = { course: approvedCourse, planner: gradedSession, dimmed: false, onFocus: () => {}, onDetail: () => {} };
+const selectedCard = renderToStaticMarkup(createElement(CourseCard, { ...cardProps, focused: true, desktopDetail: true }));
+assert.match(selectedCard, /aria-label="[^"]*Aprobado · Nota final 4\.0"/);
+assert.match(selectedCard, /<button[^>]+aria-label="Ver detalle de [^"]+"[^>]+aria-haspopup="dialog"[^>]*>Ver detalle<\/button>/);
+assert.doesNotMatch(renderToStaticMarkup(createElement(CourseCard, { ...cardProps, focused: false, desktopDetail: true })), /Ver detalle/);
+assert.doesNotMatch(renderToStaticMarkup(createElement(CourseCard, { ...cardProps, focused: true })), /Ver detalle/);

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from 'react';
-import { MdTouchApp, MdTimer } from 'react-icons/md';
+import { MdInfoOutline, MdTouchApp, MdTimer } from 'react-icons/md';
 import { cn } from '@/lib/utils';
 import type { Course } from '@/types/malla';
 import { CourseCard } from './course-card';
@@ -22,7 +22,7 @@ export function MallaHelpDemo({ planner }: { planner: MallaData }) {
     <div className="space-y-5 rounded-xl bg-uct-bg p-4 sm:p-5">
       <div className="grid items-center gap-5 sm:grid-cols-[13rem_minmax(0,1fr)]">
         <div className="mx-auto w-52 max-w-full">
-          <CourseCard course={example} planner={planner} focused={selected} dimmed={false} onFocus={() => setSelected((current) => !current)} onDetail={setDetail} />
+          <CourseCard course={example} planner={planner} focused={selected} dimmed={false} desktopDetail onFocus={() => setSelected((current) => !current)} onDetail={setDetail} />
         </div>
         <dl className="grid grid-cols-3 gap-3 text-xs sm:grid-cols-1 sm:text-sm">
           <div><dt className="font-semibold">Arriba</dt><dd className="mt-1 text-uct-text-secondary">Código y créditos</dd></div>
@@ -40,7 +40,7 @@ export function MallaHelpDemo({ planner }: { planner: MallaData }) {
     </div>
     <div className="grid gap-4 sm:grid-cols-2">
       <div className="flex items-start gap-3"><MdTouchApp aria-hidden className="mt-0.5 size-7 shrink-0 text-uct-primary" /><div><p className="text-sm font-semibold">Un toque: ver qué ramos habilita</p><p className="mt-1 text-sm text-uct-text-secondary">Se destacan el ramo seleccionado y los que habilita. Los demás se oscurecen.</p><p className="mt-2 text-xs text-uct-text-secondary">Teclado: Enter o Espacio.</p></div></div>
-      <div className="flex items-start gap-3"><MdTimer aria-hidden className="mt-0.5 size-7 shrink-0 text-uct-primary" /><div><p className="text-sm font-semibold">Mantén: abrir detalle</p><p className="mt-1 text-sm text-uct-text-secondary">Espera a que se llene la barra: 0,6 segundos. También puedes probarlo aquí.</p><p className="mt-2 text-xs text-uct-text-secondary">Teclado: F2.</p></div></div>
+      <div className="flex items-start gap-3"><MdTimer aria-hidden className="mt-0.5 size-7 shrink-0 text-uct-primary lg:hidden" /><MdInfoOutline aria-hidden className="mt-0.5 hidden size-7 shrink-0 text-uct-primary lg:block" /><div><p className="text-sm font-semibold">Abrir detalle</p><p className="mt-1 text-sm text-uct-text-secondary lg:hidden">Mantén presionada la tarjeta durante 0,6 segundos.</p><p className="mt-1 hidden text-sm text-uct-text-secondary lg:block">Selecciona la tarjeta y pulsa «Ver detalle».</p><p className="mt-2 text-xs text-uct-text-secondary">Teclado: F2.</p></div></div>
     </div>
     {detail && <CourseDetail course={detail} planner={planner} onClose={() => setDetail(null)} />}
   </section>;
