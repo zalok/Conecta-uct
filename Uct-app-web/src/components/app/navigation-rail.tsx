@@ -104,7 +104,7 @@ export function NavigationRail() {
         </button>
       </div>
 
-      <ul className="mt-4 flex flex-1 flex-col gap-1.5 overflow-y-auto py-1">
+      <ul className="-mx-1 mt-4 flex flex-1 flex-col gap-1.5 overflow-y-auto p-1">
         {primaryNavItems.map((tab) => {
           const isActive = isNavItemActive(pathname, tab.href);
           const Icon = isActive ? tab.activeIcon : tab.icon;
