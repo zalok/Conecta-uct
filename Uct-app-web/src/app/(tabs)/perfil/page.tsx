@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import { cookies } from 'next/headers';
-import { connection } from 'next/server';
 import { Suspense } from 'react';
 import { readSession } from '@/features/auth/session';
 import { PerfilView } from '@/features/perfil/perfil-view';
@@ -19,7 +18,6 @@ async function PerfilContent() {
   const fields = value?.split(';');
   if (!value || fields?.length !== 4 || fields.some((field) => !field)) return <PerfilView />;
 
-  await connection();
   const token = (await cookies()).get('uct-session')?.value;
   const session = token ? await readSession(`uct-session=${token}`).catch(() => null) : null;
   if (session?.user.email.toLowerCase() !== fields[0].toLowerCase()) return <PerfilView />;

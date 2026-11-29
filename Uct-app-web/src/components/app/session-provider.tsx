@@ -3,7 +3,6 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { authRequest, type PortalSession } from '@/features/auth/client';
-import { SessionCheckError } from './session-check-error';
 
 const SessionContext = createContext<PortalSession | null>(null);
 
@@ -27,10 +26,8 @@ export function SessionProvider({ session: initialSession, children }: { session
   useEffect(() => {
     const controller = new AbortController();
     let pending = false;
-    let retry: ReturnType<typeof setTimeout> | undefined;
-    async function check(isRetry = false) {
+    async function check() {
       if (pending) return;
-      clearTimeout(retry);
       pending = true;
       try {
         const value = await authRequest('session', undefined, controller.signal);
@@ -38,24 +35,20 @@ export function SessionProvider({ session: initialSession, children }: { session
         if (!value) { setExpired(true); router.replace('/login'); return; }
         setSession(value); setExpired(false); setFailed(false);
       } catch {
-        if (controller.signal.aborted) return;
-        if (isRetry) setFailed(true);
-        else retry = setTimeout(() => { void check(true); }, 1000);
+        if (!controller.signal.aborted) setFailed(true);
       } finally { pending = false; }
     }
     void check();
-    const onFocus = () => { if (!document.hidden) void check(); };
+    const onFocus = () => { void check(); };
     window.addEventListener('focus', onFocus);
     const interval = setInterval(onFocus, 60_000);
-    return () => {
-      controller.abort();
-      window.removeEventListener('focus', onFocus);
-      clearInterval(interval);
-      clearTimeout(retry);
-    };
+    return () => { controller.abort(); window.removeEventListener('focus', onFocus); clearInterval(interval); };
   }, [pathname, router]);
 
-  if (expired) return <p role="status" className="mx-auto max-w-lg p-5 text-uct-base-text">Tu sesión terminó. Abriendo el acceso UCT…</p>;
-  if (failed) return <SessionCheckError />;
+  // El servidor ya validó initialSession. Revalidar no desmonta el shell de navegación.
+  if (failed || expired) return <div role={failed ? 'alert' : 'status'} className="mx-auto max-w-lg p-5 text-uct-base-text">
+    <p>{failed ? 'No pudimos comprobar tu sesión.' : 'Tu sesión terminó. Abriendo el acceso UCT…'}</p>
+    {failed && <button className="mt-4 min-h-11 text-uct-primary underline" onClick={() => window.location.reload()}>Reintentar</button>}
+  </div>;
   return <SessionContext value={session}><div key={session.user.id}>{children}</div></SessionContext>;
 }

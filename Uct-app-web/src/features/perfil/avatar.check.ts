@@ -1,5 +1,4 @@
 import assert from "node:assert/strict";
-import { formatSantiagoDateTime } from "@/lib/date-format";
 import {
   buildStaticAvatarUrl,
   getInitials,
@@ -49,9 +48,4 @@ const validRemote = "https://cdn.uct.cl/estudiantes/avatar.webp";
 assert.equal(isValidRemoteAvatarUrl(validRemote), true);
 assert.equal(resolveProfileAvatarUrl("9000000001", validRemote), validRemote);
 
-// 6. Formateo determinístico de fecha en Santiago (sin a.m./a. m. propenso a drift ICU)
-assert.equal(formatSantiagoDateTime("2026-10-29T13:21:25Z"), "29-10-2026, 10:21 hrs");
-assert.equal(formatSantiagoDateTime("2026-10-29T03:05:00Z"), "29-10-2026, 00:05 hrs");
-assert.equal(formatSantiagoDateTime("not-a-date"), "Fecha no disponible");
-
-console.log("avatar.check.ts: todas las verificaciones pasaron (6/6).");
+console.log("avatar.check.ts: todas las verificaciones pasaron (5/5).");

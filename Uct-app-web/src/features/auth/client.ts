@@ -74,35 +74,24 @@ export function validSession(value: unknown): value is PortalSession {
 }
 
 export async function authRequest(action: "login" | "session" | "logout", input?: { email: string; password: string }, signal?: AbortSignal): Promise<PortalSession | null> {
-  const controller = new AbortController();
-  const abort = () => controller.abort();
-  if (signal?.aborted) abort();
-  else signal?.addEventListener("abort", abort, { once: true });
-  const timeout = setTimeout(abort, 150_000);
-
-  try {
-    const response = await fetch(`/api/auth/${action}`, {
-      method: action === "session" ? "GET" : "POST", credentials: "same-origin", cache: "no-store",
-      ...(input ? { headers: { "Content-Type": "application/json" }, body: JSON.stringify(input) } : {}),
-      signal: controller.signal,
-    });
-    if (action === "session" && response.status === 401) return null;
-    if (!response.ok) {
-      let requestId: string | undefined;
-      try {
-        const data = await response.json();
-        if (typeof data.error?.requestId === "string" && /^[a-f0-9-]{36}$/.test(data.error.requestId)) requestId = data.error.requestId;
-      } catch { /* Only an opaque support reference may come from an error body. */ }
-      throw new AuthRequestError(response.status, requestId);
-    }
-    if (action === "logout" && response.status === 204) return null;
-    const data: unknown = await response.json();
-    if (!validSession(data)) throw new AuthRequestError(502);
-    return data;
-  } finally {
-    clearTimeout(timeout);
-    signal?.removeEventListener("abort", abort);
+  const response = await fetch(`/api/auth/${action}`, {
+    method: action === "session" ? "GET" : "POST", credentials: "same-origin", cache: "no-store",
+    ...(input ? { headers: { "Content-Type": "application/json" }, body: JSON.stringify(input) } : {}),
+    signal: AbortSignal.any([...(signal ? [signal] : []), AbortSignal.timeout(150_000)]),
+  });
+  if (action === "session" && response.status === 401) return null;
+  if (!response.ok) {
+    let requestId: string | undefined;
+    try {
+      const data = await response.json();
+      if (typeof data.error?.requestId === "string" && /^[a-f0-9-]{36}$/.test(data.error.requestId)) requestId = data.error.requestId;
+    } catch { /* Only an opaque support reference may come from an error body. */ }
+    throw new AuthRequestError(response.status, requestId);
   }
+  if (action === "logout" && response.status === 204) return null;
+  const data: unknown = await response.json();
+  if (!validSession(data)) throw new AuthRequestError(502);
+  return data;
 }
 
 export function authErrorMessage(error: unknown): string {

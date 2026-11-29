@@ -124,8 +124,8 @@ export function FacultyCard({
               className="flex items-center gap-1.5 text-xs text-uct-text-secondary"
               suppressHydrationWarning
             >
-              <div className="size-4 rounded-full bg-uct-primary-light animate-pulse motion-reduce:animate-none shrink-0" aria-hidden="true" />
-              <div className="h-3.5 w-24 rounded-md bg-uct-primary-light animate-pulse motion-reduce:animate-none" aria-hidden="true" />
+              <div className="size-4 rounded-full bg-uct-border/50 animate-pulse shrink-0" aria-hidden="true" />
+              <div className="h-3.5 w-24 rounded-md bg-uct-border/50 animate-pulse" aria-hidden="true" />
               <span className="sr-only">Verificando disponibilidad de horarios</span>
             </div>
           ) : hasBloques ? (

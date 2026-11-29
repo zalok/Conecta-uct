@@ -65,13 +65,12 @@ export function HomeView() {
     <div className="space-y-6">
       {/* Saludo Contextual */}
       <section className="space-y-1">
-        <h1 className="font-heading text-2xl font-extrabold tracking-tight text-uct-base-text">
-          Hola, {firstName}
-        </h1>
-        <p className="flex min-h-4 items-center gap-2 text-xs font-medium text-uct-text-secondary">
-          <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-uct-accent" />
-          <span>{clock?.dateLabel ?? '\u00A0'}</span>
+        <p className="min-h-4 text-xs font-semibold uppercase tracking-wider text-uct-text-secondary">
+          {clock?.dateLabel ?? '\u00A0'}
         </p>
+        <h1 className="font-heading text-2xl font-bold tracking-tight text-uct-base-text">
+          Hola, {firstName} <span aria-hidden="true">👋</span>
+        </h1>
       </section>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">

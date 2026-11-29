@@ -24,19 +24,17 @@ export function ShareSpeedDial({ label, title, filename, renderImage, formatText
   const id = useId();
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [image, setImage] = useState<File | 'unavailable' | 'error' | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [focusedIndex, setFocusedIndex] = useState(0);
 
   const fabRef = useRef<HTMLButtonElement | null>(null);
   const itemRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const actionInProgress = useRef(false);
-  const imageRequest = useRef<Promise<File | 'error'> | null>(null);
 
   // Ocultar el aviso después de anunciar el resultado.
   useEffect(() => {
     if (!feedback) return;
-    const timer = setTimeout(() => setFeedback(null), 5000);
+    const timer = setTimeout(() => setFeedback(null), 2400);
     return () => clearTimeout(timer);
   }, [feedback]);
 
@@ -69,27 +67,6 @@ export function ShareSpeedDial({ label, title, filename, renderImage, formatText
     fabRef.current?.focus();
   }
 
-  function openMenu() {
-    setFocusedIndex(0);
-    setFeedback(null);
-    setOpen(true);
-    if (typeof navigator.share !== 'function' || typeof navigator.canShare !== 'function') {
-      imageRequest.current = null;
-      setImage('unavailable');
-      return;
-    }
-
-    // Prepara el archivo antes del toque que abre el menú del sistema.
-    setImage(null);
-    const request = renderImage()
-      .then(blob => new File([blob], filename, { type: 'image/png' }))
-      .catch(() => 'error' as const);
-    imageRequest.current = request;
-    void request.then(file => {
-      if (imageRequest.current === request) setImage(file);
-    });
-  }
-
   async function runAction(action: SpeedDialAction['onClick']) {
     // Bloquea la siguiente activación antes de que React deshabilite los botones.
     if (actionInProgress.current) return;
@@ -104,41 +81,30 @@ export function ShareSpeedDial({ label, title, filename, renderImage, formatText
     }
   }
 
-  async function shareImage() {
+  async function handleImage(share: boolean) {
     try {
-      if (image === 'error') {
-        setFeedback('No pudimos preparar la imagen. Inténtalo de nuevo.');
-        return;
+      const blob = await renderImage();
+      if (share && typeof navigator.share === 'function') {
+        const files = [new File([blob], filename, { type: 'image/png' })];
+        if (navigator.canShare?.({ files })) {
+          await navigator.share({ title, files });
+          setFeedback('Imagen compartida');
+          return;
+        }
       }
-      const files = image instanceof File ? [image] : [];
-      if (!files.length || !navigator.canShare?.({ files })) {
-        setFeedback(window.isSecureContext
-          ? 'Este navegador no permite compartir imágenes. Usa «Descargar imagen».'
-          : 'Para compartir desde el navegador, abre la app por HTTPS.');
-        return;
-      }
-      await navigator.share({ title, files });
-      setFeedback('Imagen compartida');
+
+      downloadPng(blob, filename);
+      setFeedback('Imagen PNG descargada');
     } catch (error) {
       if (!(error instanceof DOMException && error.name === 'AbortError')) {
-        setFeedback('No se pudo compartir la imagen. Puedes descargarla.');
+        setFeedback(share ? 'No se pudo compartir la imagen' : 'No se pudo generar la imagen');
       }
     }
   }
 
-  async function downloadImage() {
-    try {
-      downloadPng(image instanceof File ? image : await renderImage(), filename);
-      setFeedback('Imagen PNG descargada');
-    } catch {
-      setFeedback('No se pudo generar la imagen');
-    }
-  }
-
-  const preparingImage = image === null;
   const actions: SpeedDialAction[] = [
-    { id: 'share-image', label: preparingImage ? 'Preparando imagen…' : 'Compartir imagen', icon: MdShare, onClick: shareImage },
-    { id: 'download-image', label: 'Descargar imagen', icon: MdDownload, onClick: downloadImage },
+    { id: 'share-image', label: 'Compartir imagen', icon: MdShare, onClick: () => handleImage(true) },
+    { id: 'download-image', label: 'Descargar imagen', icon: MdDownload, onClick: () => handleImage(false) },
   ];
 
   if (formatText) {
@@ -214,7 +180,6 @@ export function ShareSpeedDial({ label, title, filename, renderImage, formatText
             {actions.map((action, idx) => {
               const Icon = action.icon;
               const isFocused = focusedIndex === idx;
-              const preparing = action.id === 'share-image' && preparingImage;
 
               return (
                 <button
@@ -225,11 +190,11 @@ export function ShareSpeedDial({ label, title, filename, renderImage, formatText
                   type="button"
                   role="menuitem"
                   tabIndex={isFocused ? 0 : -1}
-                  aria-disabled={loading || preparing}
-                  onClick={() => { if (!preparing) void runAction(action.onClick); }}
+                  disabled={loading}
+                  onClick={() => runAction(action.onClick)}
                   onKeyDown={e => handleItemKeyDown(e, idx)}
                   className={cn(
-                    'flex min-h-12 cursor-pointer items-center gap-3 rounded-2xl border border-uct-border bg-uct-card px-4 py-2.5 text-sm font-semibold text-uct-base-text shadow-lg transition-all hover:border-uct-primary/60 hover:bg-uct-primary/5 focus-visible:outline-2 focus-visible:outline-uct-primary active:scale-98 aria-disabled:cursor-wait aria-disabled:opacity-70 motion-reduce:transition-none',
+                    'flex min-h-12 cursor-pointer items-center gap-3 rounded-2xl border border-uct-border bg-uct-card px-4 py-2.5 text-sm font-semibold text-uct-base-text shadow-lg transition-all hover:border-uct-primary/60 hover:bg-uct-primary/5 focus-visible:outline-2 focus-visible:outline-uct-primary active:scale-98 disabled:pointer-events-none disabled:opacity-50 motion-reduce:transition-none',
                   )}
                 >
                   <Icon aria-hidden="true" className="size-5 shrink-0 text-uct-primary" />
@@ -253,8 +218,8 @@ export function ShareSpeedDial({ label, title, filename, renderImage, formatText
           aria-disabled={loading}
           onClick={() => {
             if (loading) return;
-            if (open) closeMenu();
-            else openMenu();
+            if (!open) setFocusedIndex(0);
+            setOpen(!open);
           }}
           className={cn(
             'flex size-14 cursor-pointer items-center justify-center rounded-2xl bg-uct-primary text-primary-foreground shadow-lg transition-all hover:scale-105 hover:bg-uct-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary active:scale-95 motion-reduce:transition-none',
@@ -270,10 +235,9 @@ export function ShareSpeedDial({ label, title, filename, renderImage, formatText
       </div>
 
       <div role="status">
-        {open && preparingImage && <span className="sr-only">Preparando imagen…</span>}
         {feedback && (
           <div
-            className="fixed bottom-[calc(10.5rem+var(--uct-tab-bar-extra-height)+env(safe-area-inset-bottom))] right-5 z-50 max-w-[min(22rem,calc(100%_-_2.5rem))] rounded-2xl border border-uct-border bg-uct-card px-4 py-2 text-xs font-semibold text-uct-base-text shadow-lg animate-in fade-in slide-in-from-bottom-2 duration-150 sm:right-8 md:bottom-24 motion-reduce:animate-none"
+            className="fixed bottom-[calc(10.5rem+var(--uct-tab-bar-extra-height)+env(safe-area-inset-bottom))] right-5 z-50 rounded-2xl border border-uct-border bg-uct-card px-4 py-2 text-xs font-semibold text-uct-base-text shadow-lg animate-in fade-in slide-in-from-bottom-2 duration-150 sm:right-8 md:bottom-24 motion-reduce:animate-none"
           >
             {feedback}
           </div>

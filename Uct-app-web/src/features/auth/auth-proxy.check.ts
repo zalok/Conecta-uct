@@ -80,15 +80,6 @@ try {
   await assert.rejects(() => readSession(`uct-session=${token}`), /comprobar/);
   globalThis.fetch = (async () => Response.json(sample)) as unknown as typeof fetch;
   assert.deepEqual(await authRequest("login", { email: "demo@alu.uct.cl", password: "test-only" }), sample);
-  const cancelled = new AbortController();
-  globalThis.fetch = (async (_input, init) => {
-    assert.equal(init?.signal?.aborted, false);
-    cancelled.abort();
-    assert.equal(init?.signal?.aborted, true);
-    throw new DOMException('Solicitud cancelada', 'AbortError');
-  }) as typeof fetch;
-  await assert.rejects(() => authRequest('session', undefined, cancelled.signal), { name: 'AbortError' });
-  globalThis.fetch = (async () => Response.json(sample)) as unknown as typeof fetch;
   const session = await readSession(`uct-session=${token}`);
   assert.ok(session);
   assert.equal(sessionProfile(session).email, sample.user.email);

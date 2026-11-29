@@ -28,7 +28,6 @@
   --color-uct-text-secondary: var(--uct-text-secondary);
   --color-uct-text-muted: var(--uct-text-muted);
   --color-uct-primary-light: var(--uct-primary-light);
-  --color-uct-on-navy-muted: var(--uct-on-navy-muted);
   --color-uct-success-text: var(--uct-success-text);
   --color-uct-danger-text: var(--uct-danger-text);
 
@@ -77,15 +76,14 @@
 
 :root {
   /* UCT Semantic Tokens (Light) */
-  --uct-bg: #f0f5f9;
+  --uct-bg: #f8f9fa;
   --uct-card: #ffffff;
-  --uct-border: #d8e4ee;
-  --uct-base-text: #162430;
-  --uct-text-secondary: #42586b;
+  --uct-border: #e9ecef;
+  --uct-base-text: #212529;
+  --uct-text-secondary: #495057;
   --uct-text-muted: #adb5bd;
   --uct-accent-text: #725900;
-  --uct-primary-light: #e3f1fa;
-  --uct-on-navy-muted: #c8dfee;
+  --uct-primary-light: #ebf5fa;
   --uct-success-text: #157347;
   --uct-danger-text: #b02a37;
 
@@ -110,10 +108,10 @@
   --popover-foreground: var(--uct-base-text);
   --primary: #007dbc;
   --primary-foreground: #ffffff;
-  --secondary: #e3f1fa;
+  --secondary: #ebf5fa;
   --secondary-foreground: #007dbc;
-  --muted: #e2ebf2;
-  --muted-foreground: #42586b;
+  --muted: #e9ecef;
+  --muted-foreground: #495057;
   --accent: #fec601;
   --accent-foreground: #212529;
   --destructive: #dc3545;
@@ -126,15 +124,14 @@
 
 .dark {
   /* UCT Semantic Tokens (Dark) */
-  --uct-bg: #0b131a;
-  --uct-card: #121e28;
-  --uct-border: #223444;
-  --uct-base-text: #f1f5f9;
-  --uct-text-secondary: #9fb3c4;
+  --uct-bg: #0f1418;
+  --uct-card: #1a2126;
+  --uct-border: #2a3439;
+  --uct-base-text: #f5f7f8;
+  --uct-text-secondary: #a8b3bb;
   --uct-text-muted: #6c757d;
   --uct-accent-text: #fec601;
   --uct-primary-light: #003855;
-  --uct-on-navy-muted: #c8dfee;
   --uct-success-text: #2fb95b;
   --uct-danger-text: #f27479;
 
@@ -165,11 +162,11 @@
   --primary: #007dbc;
   --primary-foreground: #ffffff;
   --secondary: #003855;
-  --secondary-foreground: #f1f5f9;
-  --muted: #1e2f3d;
-  --muted-foreground: #9fb3c4;
+  --secondary-foreground: #f5f7f8;
+  --muted: #2a3439;
+  --muted-foreground: #a8b3bb;
   --accent: #fec601;
-  --accent-foreground: #0b131a;
+  --accent-foreground: #0f1418;
   --destructive: #e4545a;
   --destructive-foreground: #ffffff;
   --border: var(--uct-border);
@@ -199,15 +196,6 @@
   }
   body {
     @apply bg-background text-base text-foreground;
-    caret-color: var(--color-uct-primary);
-  }
-  ::selection {
-    background-color: rgba(0, 125, 188, 0.2);
-    color: var(--uct-base-text);
-  }
-  .dark ::selection {
-    background-color: rgba(254, 198, 1, 0.28);
-    color: #f1f5f9;
   }
   html {
     @apply font-sans;

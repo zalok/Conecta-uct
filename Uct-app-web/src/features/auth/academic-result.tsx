@@ -1,9 +1,8 @@
 import type { PortalSession } from "./client";
 import type { Ref } from "react";
-import { formatSantiagoDateTime } from "@/lib/date-format";
 
 export function AcademicResult({ session, headingRef }: { session: PortalSession; headingRef: Ref<HTMLHeadingElement> }) {
-  const syncedAt = formatSantiagoDateTime(session.syncedAt);
+  const syncedAt = new Intl.DateTimeFormat("es-CL", { dateStyle: "medium", timeStyle: "short" }).format(new Date(session.syncedAt));
   return (
     <div className="space-y-6">
       <div className="space-y-2">

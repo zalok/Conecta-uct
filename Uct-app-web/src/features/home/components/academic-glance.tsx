@@ -21,7 +21,7 @@ export function AcademicGlance({ grades }: AcademicGlanceProps) {
   return (
     <section className="space-y-3">
       <div className="flex items-center justify-between gap-2">
-        <h2 className="font-heading text-sm font-bold text-uct-base-text">
+        <h2 className="text-sm font-bold font-heading text-uct-base-text tracking-wide uppercase">
           Salud Académica
         </h2>
         <Link
@@ -33,7 +33,7 @@ export function AcademicGlance({ grades }: AcademicGlanceProps) {
         </Link>
       </div>
 
-      <div className="bg-uct-card border border-uct-border rounded-2xl p-5 space-y-4">
+      <div className="bg-uct-card border border-uct-border rounded-2xl p-5 shadow-sm space-y-4">
         {/* Promedio Principal */}
         <div className="flex items-baseline justify-between gap-3">
           <div className="min-w-0">

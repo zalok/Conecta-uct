@@ -63,7 +63,7 @@ export function TodayAgenda({
 
   if (!hasSchedule) {
     return (
-      <section className="space-y-3 rounded-2xl border border-uct-border bg-uct-card p-6 text-center">
+      <section className="space-y-3 rounded-2xl border border-uct-border bg-uct-card p-6 text-center shadow-xs">
         <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-uct-bg text-uct-primary">
           <MdEventNote aria-hidden="true" className="size-6" />
         </div>
@@ -90,7 +90,7 @@ export function TodayAgenda({
 
   if (agenda.status === 'empty') {
     return (
-      <section className="space-y-3 rounded-2xl border border-uct-border bg-uct-card p-6 text-center">
+      <section className="space-y-3 rounded-2xl border border-uct-border bg-uct-card p-6 text-center shadow-xs">
         <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-uct-bg text-uct-primary">
           <MdCheckCircleOutline aria-hidden="true" className="size-6" />
         </div>
@@ -117,7 +117,7 @@ export function TodayAgenda({
     return (
       <section className="space-y-3">
         <AgendaSectionHeader count={blocks.length} />
-        <div className="space-y-4 rounded-2xl border border-uct-border bg-uct-card p-5">
+        <div className="space-y-4 rounded-2xl border border-uct-border bg-uct-card p-5 shadow-xs">
           <div className="flex items-center gap-3">
             <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-uct-bg text-uct-success-text">
               <MdCheckCircleOutline aria-hidden="true" className="size-5" />
@@ -163,7 +163,7 @@ export function TodayAgenda({
     <section className="space-y-3">
       <AgendaSectionHeader count={blocks.length} />
 
-      <div className="relative overflow-hidden rounded-2xl border border-uct-border bg-uct-card p-5 space-y-3.5">
+      <div className="relative overflow-hidden rounded-2xl border border-uct-border bg-uct-card p-5 shadow-xs transition-shadow hover:shadow-sm space-y-3.5">
         {/* Franja de acento lateral idéntica a la paleta del calendario */}
         <span
           aria-hidden="true"
@@ -260,7 +260,7 @@ export function TodayAgenda({
         {/* Más tarde hoy */}
         {agenda.upcomingBlocks.length > 0 && (
           <div className="space-y-2 border-t border-uct-border pt-3 pl-1">
-            <p className="text-xs font-semibold text-uct-text-secondary">
+            <p className="text-xs font-semibold uppercase tracking-wider text-uct-text-secondary">
               Más tarde hoy
             </p>
             <div className="space-y-2">
