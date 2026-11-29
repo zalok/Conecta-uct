@@ -21,7 +21,7 @@ export function TabsShell({ children }: { children: ReactNode }) {
     <div
       className={cn(
         "min-h-dvh flex flex-col md:flex-row bg-uct-bg text-uct-base-text",
-        isCampus && "h-dvh overflow-hidden",
+        isCampus ? "h-dvh overflow-hidden" : "uct-shell-watermark",
       )}
     >
       <a

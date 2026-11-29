@@ -216,6 +216,38 @@
   }
 }
 
+.uct-shell-watermark {
+  isolation: isolate;
+}
+
+.uct-shell-watermark::before {
+  --watermark-size: min(100svh, 220vw);
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: url("/images/isotipo-uct-fondo.png") no-repeat right calc(var(--watermark-size) / -2) center / var(--watermark-size);
+  opacity: 0.12;
+}
+
+@media (min-width: 48rem) {
+  .uct-shell-watermark::before {
+    background-position: center;
+    background-size: min(90svh, 85vw, 64rem);
+  }
+}
+
+.dark .uct-shell-watermark::before {
+  opacity: 0.09;
+}
+
+@media (prefers-contrast: more), (forced-colors: active) {
+  .uct-shell-watermark::before {
+    display: none;
+  }
+}
+
 html[data-underline-links] :is(main, [role="dialog"], [role="alertdialog"]) a[href]:not([data-no-underline]) {
   text-decoration-line: underline;
   text-underline-offset: 0.15em;

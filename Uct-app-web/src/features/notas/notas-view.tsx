@@ -74,7 +74,7 @@ export function NotasView() {
   const activeIndex = semesterOptions.findIndex((o) => o.value === semesterFilter);
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-5 duration-300 ease-out motion-safe:animate-in motion-safe:fade-in-50 motion-safe:slide-in-from-right-4">
       {/* Cabecera de Página y Selector de Carrera */}
       <header className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
         <div className="min-w-0">
