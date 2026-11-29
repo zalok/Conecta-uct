@@ -8,6 +8,9 @@ import { paginateRooms } from '../room-pagination';
 
 export const normalizeText = normalizeCampusText;
 
+const fallbackBuildings = edificiosCampusNorte.filter((building) => building.campusId === campusNorte.id);
+const fallbackRooms = salasCampusNorte.filter((room) => room.campusId === campusNorte.id);
+
 export interface SalaEnriquecida extends Omit<Sala, 'piso'> {
   edificio: Edificio;
   piso: Piso;
@@ -51,8 +54,8 @@ export function useCampusSearch(
   }
 
   const [campus, setCampus] = useState<Campus>(campusNorte);
-  const [buildings, setBuildings] = useState<Edificio[]>(edificiosCampusNorte);
-  const [rooms, setRooms] = useState<Sala[]>(salasCampusNorte);
+  const [buildings, setBuildings] = useState<Edificio[]>(fallbackBuildings);
+  const [rooms, setRooms] = useState<Sala[]>(fallbackRooms);
 
   useEffect(() => {
     let active = true;
