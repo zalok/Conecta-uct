@@ -56,49 +56,49 @@ export function ScheduleSlotPicker({
       <div className="space-y-4 animate-in fade-in duration-150" aria-busy="true" aria-label="Cargando horarios disponibles">
         {/* Cabecera Volver Skeleton */}
         <div className="flex items-center justify-between">
-          <div className="h-9 w-32 rounded-xl bg-uct-border/40 animate-pulse" />
-          <div className="h-6 w-36 rounded-full bg-uct-border/40 animate-pulse" />
+          <div className="h-9 w-32 rounded-xl bg-uct-primary-light animate-pulse motion-reduce:animate-none" />
+          <div className="h-6 w-36 rounded-full bg-uct-primary-light animate-pulse motion-reduce:animate-none" />
         </div>
 
         {/* Cabecera Docente Skeleton */}
         <div className="p-4 rounded-2xl bg-uct-card border border-uct-border flex items-center gap-3">
-          <div className="size-11 rounded-2xl bg-uct-border/40 animate-pulse shrink-0" />
+          <div className="size-11 rounded-2xl bg-uct-primary-light animate-pulse motion-reduce:animate-none shrink-0" />
           <div className="flex-1 space-y-2 min-w-0">
-            <div className="h-4 w-44 rounded-md bg-uct-border/40 animate-pulse" />
-            <div className="h-3 w-56 rounded-md bg-uct-border/30 animate-pulse" />
+            <div className="h-4 w-44 rounded-md bg-uct-primary-light animate-pulse motion-reduce:animate-none" />
+            <div className="h-3 w-56 rounded-md bg-uct-primary-light/75 animate-pulse motion-reduce:animate-none" />
           </div>
         </div>
 
         {/* Píldoras de Fecha Skeleton */}
         <div className="space-y-2">
           <div className="flex items-center justify-between">
-            <div className="h-4 w-32 rounded-md bg-uct-border/40 animate-pulse" />
-            <div className="h-3 w-20 rounded-md bg-uct-border/30 animate-pulse" />
+            <div className="h-4 w-32 rounded-md bg-uct-primary-light animate-pulse motion-reduce:animate-none" />
+            <div className="h-3 w-20 rounded-md bg-uct-primary-light/75 animate-pulse motion-reduce:animate-none" />
           </div>
           <div className="flex gap-2 overflow-x-hidden">
-            <div className="h-14 w-32 rounded-xl bg-uct-border/40 animate-pulse shrink-0" />
-            <div className="h-14 w-32 rounded-xl bg-uct-border/30 animate-pulse shrink-0" />
-            <div className="h-14 w-32 rounded-xl bg-uct-border/20 animate-pulse shrink-0" />
+            <div className="h-14 w-32 rounded-xl bg-uct-primary-light animate-pulse motion-reduce:animate-none shrink-0" />
+            <div className="h-14 w-32 rounded-xl bg-uct-primary-light/75 animate-pulse motion-reduce:animate-none shrink-0" />
+            <div className="h-14 w-32 rounded-xl bg-uct-primary-light/50 animate-pulse motion-reduce:animate-none shrink-0" />
           </div>
         </div>
 
         {/* Matriz de Horas Skeleton */}
         <div className="space-y-2.5 pt-1 border-t border-uct-border/60">
           <div className="flex items-center justify-between">
-            <div className="h-4 w-36 rounded-md bg-uct-border/40 animate-pulse" />
-            <div className="h-3 w-28 rounded-md bg-uct-border/30 animate-pulse" />
+            <div className="h-4 w-36 rounded-md bg-uct-primary-light animate-pulse motion-reduce:animate-none" />
+            <div className="h-3 w-28 rounded-md bg-uct-primary-light/75 animate-pulse motion-reduce:animate-none" />
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3 gap-2">
-            <div className="h-12 rounded-xl bg-uct-border/40 animate-pulse" />
-            <div className="h-12 rounded-xl bg-uct-border/40 animate-pulse" />
-            <div className="h-12 rounded-xl bg-uct-border/40 animate-pulse" />
-            <div className="h-12 rounded-xl bg-uct-border/40 animate-pulse" />
+            <div className="h-12 rounded-xl bg-uct-primary-light animate-pulse motion-reduce:animate-none" />
+            <div className="h-12 rounded-xl bg-uct-primary-light animate-pulse motion-reduce:animate-none" />
+            <div className="h-12 rounded-xl bg-uct-primary-light animate-pulse motion-reduce:animate-none" />
+            <div className="h-12 rounded-xl bg-uct-primary-light animate-pulse motion-reduce:animate-none" />
           </div>
         </div>
 
         {/* Botón Acción Skeleton */}
         <div className="pt-2">
-          <div className="h-12 w-full rounded-xl bg-uct-border/30 animate-pulse" />
+          <div className="h-12 w-full rounded-xl bg-uct-primary-light/75 animate-pulse motion-reduce:animate-none" />
         </div>
       </div>
     );

@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { AppHeader } from "@/components/app/app-header";
 import { NavigationRail } from "@/components/app/navigation-rail";
@@ -31,7 +32,22 @@ export function TabsShell({ children }: { children: ReactNode }) {
         Ir al contenido principal
       </a>
       <NavigationRail />
-      <div className="min-w-0 min-h-0 flex-1 flex flex-col">
+      {!isCampus && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none fixed inset-0 z-0 overflow-hidden select-none"
+        >
+          <Image
+            src="/images/isotipo-watermark.png"
+            alt=""
+            width={512}
+            height={512}
+            loading="eager"
+            className="absolute -right-20 -bottom-20 size-72 opacity-5 grayscale sm:-right-24 sm:-bottom-24 sm:size-96"
+          />
+        </div>
+      )}
+      <div className="relative z-10 min-w-0 min-h-0 flex-1 flex flex-col">
         <AppHeader />
         <main
           id="main-content"

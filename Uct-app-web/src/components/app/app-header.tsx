@@ -65,7 +65,6 @@ export function AppHeader() {
     getScrollStage,
     getServerScrollStage,
   );
-  const scrolled = scrollStage >= 1;
   const showTitle = scrollStage >= 2;
   const isSettings = pathname.startsWith("/configuracion");
   const meta = resolveHeaderMeta(pathname);
@@ -79,11 +78,8 @@ export function AppHeader() {
   return (
     <header
       className={cn(
-        "sticky top-0 z-40 border-b pt-safe transition-colors duration-200 motion-reduce:transition-none",
+        "sticky top-0 z-40 border-b-2 border-uct-accent bg-uct-navy text-white pt-safe",
         !meta.backHref && "md:hidden",
-        scrolled
-          ? "border-uct-border bg-uct-card/95 backdrop-blur-md"
-          : "border-transparent bg-uct-bg/90",
       )}
     >
       <div
@@ -98,7 +94,7 @@ export function AppHeader() {
               href={meta.backHref}
               aria-label={meta.backLabel}
               title={meta.backLabel}
-              className="-ml-1.5 inline-flex size-11 shrink-0 items-center justify-center gap-2 rounded-full text-uct-base-text transition-colors hover:bg-uct-primary-light/70 active:bg-uct-primary-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary motion-reduce:transition-none md:w-auto md:px-3"
+              className="-ml-1.5 inline-flex size-11 shrink-0 items-center justify-center gap-2 rounded-full text-white transition-colors hover:bg-white/15 active:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-accent motion-reduce:transition-none md:w-auto md:px-3"
             >
               <MdArrowBack aria-hidden="true" className="size-6 shrink-0" />
               <span className="hidden text-sm font-medium md:inline">
@@ -110,23 +106,33 @@ export function AppHeader() {
               href="/"
               aria-label="Inicio"
               aria-current={pathname === "/" ? "page" : undefined}
-              className="-ml-1.5 inline-flex size-11 shrink-0 items-center justify-center rounded-full transition-opacity hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary motion-reduce:transition-none"
+              className="-ml-1.5 inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl px-1.5 transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-accent motion-reduce:transition-none"
             >
               <Image
-                src="/images/isotipo-uct.png"
+                src="/images/logouct_blanco.png"
                 alt=""
-                width={32}
-                height={32}
+                width={118}
+                height={42}
                 priority
-                className="size-8"
+                className="h-7 w-auto shrink-0"
               />
             </Link>
+          )}
+
+          {!meta.backHref && (
+            <span
+              aria-hidden="true"
+              className={cn(
+                "h-4 w-px shrink-0 bg-white/25 transition-opacity duration-200 motion-reduce:transition-none",
+                showTitle ? "opacity-100" : "opacity-0",
+              )}
+            />
           )}
 
           <span
             aria-hidden={!showTitle}
             className={cn(
-              "truncate font-heading text-base font-bold tracking-tight text-uct-base-text transition-all duration-200 motion-reduce:transition-none",
+              "truncate font-heading text-base font-bold tracking-tight text-white transition-[opacity,transform] duration-200 motion-reduce:transition-none",
               showTitle
                 ? "translate-y-0 opacity-100"
                 : "pointer-events-none translate-y-1 opacity-0",
@@ -142,10 +148,10 @@ export function AppHeader() {
           title="Configuración"
           aria-current={isSettings ? "page" : undefined}
           className={cn(
-            "inline-flex size-11 shrink-0 items-center justify-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary motion-reduce:transition-none md:hidden",
+            "inline-flex size-11 shrink-0 items-center justify-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-accent motion-reduce:transition-none md:hidden",
             isSettings
-              ? "bg-uct-primary-light text-uct-navy ring-1 ring-uct-primary/30 dark:text-uct-base-text"
-              : "text-uct-text-secondary hover:bg-uct-primary-light/70 hover:text-uct-base-text active:bg-uct-primary-light",
+              ? "bg-white/15 text-uct-accent ring-1 ring-uct-accent/50"
+              : "text-uct-on-navy-muted hover:bg-white/15 hover:text-white active:bg-white/20",
           )}
         >
           {isSettings ? (
