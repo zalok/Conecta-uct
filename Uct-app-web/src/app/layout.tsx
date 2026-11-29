@@ -20,6 +20,16 @@ const workSans = Work_Sans({
 export const metadata: Metadata = {
   title: "Conecta UCT",
   description: "Portal móvil institucional de la Universidad Católica de Temuco",
+  icons: {
+    icon: [
+      { url: "/icons/favicon-16x16.png", sizes: "16x16", type: "image/png" },
+      { url: "/icons/favicon-32x32.png", sizes: "32x32", type: "image/png" },
+      { url: "/icons/favicon-96x96.png", sizes: "96x96", type: "image/png" },
+    ],
+    apple: [
+      { url: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
+    ],
+  },
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
@@ -31,10 +41,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#003855" },
-    { media: "(prefers-color-scheme: dark)", color: "#0f1418" },
-  ],
+  themeColor: "#003855",
 };
 
 const accessibilityInitScript = `try{var s=localStorage.getItem("uct.text-size"),v=s===null?(localStorage.getItem("uct.large-text")==="true"?112.5:100):Number(s);if(!Number.isFinite(v)||v<100||v>200||(v-100)%12.5!==0)v=100;document.documentElement.style.setProperty("--uct-text-scale",String(v/100));if(localStorage.getItem("uct.underline-links")==="true")document.documentElement.setAttribute("data-underline-links","");}catch{}`;

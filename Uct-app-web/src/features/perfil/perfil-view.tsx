@@ -4,6 +4,7 @@ import { useProfile } from './hooks/use-profile';
 import { ProfileHero } from './components/profile-hero';
 import { ProfileQr } from './components/profile-qr';
 import { useSession } from '@/components/app/session-provider';
+import { formatSantiagoDateTime } from '@/lib/date-format';
 
 export function PerfilView({ configuredQr }: { configuredQr?: { ownerId: string; ownerEmail: string; value: string } }) {
   const session = useSession();
@@ -41,18 +42,19 @@ export function PerfilView({ configuredQr }: { configuredQr?: { ownerId: string;
       </div>
 
       <p className="text-xs text-uct-text-secondary">
-        Última sincronización: {new Date(session.syncedAt).toLocaleString('es-CL', { timeZone: 'America/Santiago' })}.
+        Última sincronización:{' '}
+        <time dateTime={session.syncedAt}>{formatSantiagoDateTime(session.syncedAt)}</time>.
       </p>
 
       {/* Footer Informativo */}
-      <div className="text-center py-2 space-y-1">
+      <footer className="text-center py-2 space-y-1">
         <p className="text-xs text-uct-text-secondary">
           Conecta UCT · Prototipo Estudiantil v2.1.0
         </p>
         <p className="text-xs text-uct-text-secondary">
           Universidad Católica de Temuco
         </p>
-      </div>
+      </footer>
     </div>
   );
 }

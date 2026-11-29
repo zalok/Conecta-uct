@@ -11,6 +11,7 @@ import { useSession } from '@/components/app/session-provider';
 import { ShareSpeedDial } from '@/components/app/share-speed-dial';
 import { Chip } from '@/components/ui/chip';
 import { useAppointments } from '@/hooks/use-appointments';
+import { formatSantiagoDateTime } from '@/lib/date-format';
 import type { SolicitudAtencion } from '@/types/atencion';
 import type { WeeklySchedule, WeeklyScheduleClass } from '@/types/schedule';
 import { AppointmentDetailDialog } from './components/appointment-detail-dialog';
@@ -256,12 +257,7 @@ export function HorariosView() {
       {syncedAt && (
         <footer className="pt-1 text-center text-xs text-uct-text-secondary md:text-right">
           <time dateTime={syncedAt}>
-            Actualizado{' '}
-            {new Intl.DateTimeFormat('es-CL', {
-              dateStyle: 'medium',
-              timeStyle: 'short',
-              timeZone: 'America/Santiago',
-            }).format(new Date(syncedAt))}
+            Actualizado {formatSantiagoDateTime(syncedAt)}
           </time>
         </footer>
       )}
