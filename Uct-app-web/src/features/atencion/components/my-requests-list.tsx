@@ -74,11 +74,11 @@ export function MyRequestsList({
             key={idx}
             className="rounded-2xl border border-uct-border bg-uct-card p-4 sm:p-5 flex items-start gap-3.5"
           >
-            <div className="size-14 rounded-xl bg-uct-bg animate-pulse motion-reduce:animate-none shrink-0" />
+            <div className="size-14 rounded-xl bg-uct-primary-light animate-pulse motion-reduce:animate-none shrink-0" />
             <div className="flex-1 space-y-2.5 min-w-0">
-              <div className="h-4 w-32 rounded bg-uct-border/50 animate-pulse motion-reduce:animate-none" />
-              <div className="h-5 w-48 rounded bg-uct-border/50 animate-pulse motion-reduce:animate-none" />
-              <div className="h-4 w-44 rounded bg-uct-border/40 animate-pulse motion-reduce:animate-none" />
+              <div className="h-4 w-32 rounded bg-uct-primary-light animate-pulse motion-reduce:animate-none" />
+              <div className="h-5 w-48 rounded bg-uct-primary-light animate-pulse motion-reduce:animate-none" />
+              <div className="h-4 w-44 rounded bg-uct-primary-light/75 animate-pulse motion-reduce:animate-none" />
             </div>
           </div>
         ))}
