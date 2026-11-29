@@ -5,6 +5,7 @@ import Image from "next/image";
 import { cn } from "@/lib/utils";
 
 export type UserAvatarSize = "nav" | "md" | "hero";
+export type UserAvatarSurface = "default" | "navy";
 
 interface UserAvatarProps {
   photoUrl: string | null;
@@ -12,6 +13,7 @@ interface UserAvatarProps {
   alt?: string;
   decorative?: boolean;
   size?: UserAvatarSize;
+  surface?: UserAvatarSurface;
   active?: boolean;
   className?: string;
 }
@@ -43,17 +45,23 @@ export function UserAvatar({
   alt,
   decorative = false,
   size = "md",
+  surface = "default",
   active = false,
   className,
 }: UserAvatarProps) {
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
   const showImage = Boolean(photoUrl) && failedSrc !== photoUrl;
+  const isNavyNav = size === "nav" && surface === "navy";
 
-  const navRingClass =
+  const navSurfaceClass =
     size === "nav"
-      ? active
-        ? "ring-2 ring-uct-primary"
-        : "ring-1 ring-uct-border"
+      ? isNavyNav
+        ? active
+          ? "bg-white/15 ring-2 ring-uct-accent"
+          : "bg-white/15 ring-1 ring-white/35"
+        : active
+          ? "ring-2 ring-uct-primary"
+          : "ring-1 ring-uct-border"
       : undefined;
 
   const fallbackText = size === "nav" ? initials.slice(0, 1) : initials;
@@ -61,7 +69,7 @@ export function UserAvatar({
   return (
     <span
       aria-hidden={decorative ? true : undefined}
-      className={cn(sizeContainerClasses[size], navRingClass, className)}
+      className={cn(sizeContainerClasses[size], navSurfaceClass, className)}
     >
       {showImage && photoUrl ? (
         <Image
@@ -74,7 +82,10 @@ export function UserAvatar({
           className="object-cover"
         />
       ) : (
-        <span aria-hidden="true" className={sizeFallbackClasses[size]}>
+        <span
+          aria-hidden="true"
+          className={cn(sizeFallbackClasses[size], isNavyNav && "text-white")}
+        >
           {fallbackText}
         </span>
       )}
