@@ -81,7 +81,7 @@ export function AcademicGlance({ grades }: AcademicGlanceProps) {
                   key={course.courseCode}
                   className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-uct-bg/60 border border-uct-border/50 text-xs"
                 >
-                  <span className="font-medium text-uct-base-text truncate pr-2">
+                  <span className="font-medium text-uct-base-text wrap-anywhere leading-snug pr-2">
                     {course.courseName}
                   </span>
                   <span className="font-bold tabular-nums text-uct-primary-text shrink-0">

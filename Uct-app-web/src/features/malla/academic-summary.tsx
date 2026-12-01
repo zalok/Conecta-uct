@@ -24,20 +24,40 @@ export function AcademicSummary({ planner }: { planner: MallaData }) {
   ];
 
   return <Dialog.Root><section aria-label="Calculadora de progreso académico" className="max-w-lg">
-    <dl className="grid grid-cols-3 gap-2 sm:gap-3">
-      {metrics.map((metric) => <div key={metric.label} className="relative aspect-square min-h-0 min-w-0 rounded-xl bg-uct-card shadow-sm">
-        <div className="absolute inset-0 grid grid-rows-[minmax(0,1fr)_1.5rem_2rem] gap-1 p-2 sm:grid-rows-[minmax(0,1fr)_2rem_2rem] sm:p-3">
-        <dt className={cn('self-start text-xs sm:text-sm font-medium leading-tight text-uct-text-secondary', metric.badge && 'pr-3')}>{metric.label}</dt>
-        <dd className="contents">
-          {metric.badge && <Dialog.Trigger aria-label="Mi carga académica: ver ramos en curso" className="absolute inset-0 z-10 cursor-pointer rounded-xl hover:bg-uct-primary/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary"><MdChevronRight aria-hidden className="absolute right-1 top-2 size-4 text-uct-text-secondary sm:top-3" /></Dialog.Trigger>}
-          <span className="flex items-baseline gap-x-1 text-xl font-bold leading-6 tabular-nums text-uct-base-text sm:text-2xl sm:leading-8">{metric.value}{metric.unit && <span className="text-xs font-medium">{metric.unit}</span>}</span>
-          <span className="flex flex-col items-start gap-1 text-xs text-uct-text-secondary">
-          {metric.badge && planner.taking && !stats.load.partial && <span className="flex w-fit max-w-full items-center gap-1 rounded-full bg-uct-primary-light px-1.5 py-0.5 text-xs font-semibold leading-none text-uct-base-text"><span aria-hidden className={cn('size-2 shrink-0 rounded-full', load.color)} />{load.label}</span>}
-            {metric.detail && <span className="font-normal leading-snug">{metric.detail}</span>}
-          </span>
-        </dd>
+    <dl className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,calc(6.5rem*var(--uct-text-scale,1))),1fr))] gap-2 sm:gap-3">
+      {metrics.map((metric) => (
+        <div
+          key={metric.label}
+          className="relative flex min-h-24 min-w-0 flex-col justify-between gap-1.5 rounded-xl bg-uct-card p-2.5 shadow-sm sm:p-3"
+        >
+          <dt className={cn('text-xs sm:text-sm font-medium leading-tight text-uct-text-secondary wrap-anywhere', metric.badge && 'pr-5')}>
+            {metric.label}
+          </dt>
+          <dd className="flex flex-col gap-1">
+            {metric.badge && (
+              <Dialog.Trigger
+                aria-label="Mi carga académica: ver ramos en curso"
+                className="absolute inset-0 z-10 cursor-pointer rounded-xl hover:bg-uct-primary/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary"
+              >
+                <MdChevronRight aria-hidden className="absolute right-1.5 top-2.5 size-4 text-uct-text-secondary sm:top-3" />
+              </Dialog.Trigger>
+            )}
+            <span className="flex flex-wrap items-baseline gap-x-1 text-xl font-bold leading-tight tabular-nums text-uct-base-text sm:text-2xl">
+              {metric.value}
+              {metric.unit && <span className="text-xs font-medium">{metric.unit}</span>}
+            </span>
+            <span className="flex flex-col items-start gap-1 text-xs text-uct-text-secondary">
+              {metric.badge && planner.taking && !stats.load.partial && (
+                <span className="flex w-fit max-w-full items-center gap-1 rounded-full bg-uct-primary-light px-1.5 py-0.5 text-xs font-semibold leading-tight text-uct-base-text">
+                  <span aria-hidden className={cn('size-2 shrink-0 rounded-full', load.color)} />
+                  {load.label}
+                </span>
+              )}
+              {metric.detail && <span className="font-normal leading-snug wrap-anywhere">{metric.detail}</span>}
+            </span>
+          </dd>
         </div>
-      </div>)}
+      ))}
     </dl>
   </section>
     <Dialog.Portal>

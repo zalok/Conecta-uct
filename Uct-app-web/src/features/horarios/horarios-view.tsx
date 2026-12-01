@@ -10,6 +10,7 @@ import {
 import { useSession } from '@/components/app/session-provider';
 import { ShareSpeedDial } from '@/components/app/share-speed-dial';
 import { Chip } from '@/components/ui/chip';
+import { Skeleton } from '@/components/ui/skeleton';
 import { useAppointments } from '@/hooks/use-appointments';
 import { formatSantiagoDateTime } from '@/lib/date-format';
 import type { SolicitudAtencion } from '@/types/atencion';
@@ -25,6 +26,7 @@ import {
   getSantiagoClockKey,
   getWeekStartIso,
   parseSantiagoClockKey,
+  scheduleHourBounds,
   subscribeSantiagoClock,
   visibleWeekdays,
   weekOffsetForIsoDate,
@@ -42,7 +44,7 @@ const EMPTY_WEEKLY_SCHEDULE: WeeklySchedule = {
 
 export function HorariosView() {
   const { academics, syncedAt } = useSession();
-  const { solicitudes } = useAppointments();
+  const { solicitudes, hasLoaded } = useAppointments();
   const [registration, setRegistration] = useState('');
   const [weekOffset, setWeekOffset] = useState(0);
   const [selectedClass, setSelectedClass] = useState<WeeklyScheduleClass | null>(null);
@@ -111,6 +113,18 @@ export function HorariosView() {
   const hasCalendarContent =
     Boolean(schedule && schedule.classes.length > 0) ||
     calendarAppointments.length > 0;
+  const isCalendarLoading = !clock || !hasLoaded;
+  const skeletonHourCount =
+    schedule && schedule.classes.length > 0
+      ? Math.max(
+          6,
+          Math.min(
+            12,
+            scheduleHourBounds(schedule).endHour -
+              scheduleHourBounds(schedule).startHour
+          )
+        )
+      : 8;
 
   return (
     <div className="space-y-4">
@@ -166,7 +180,7 @@ export function HorariosView() {
       </header>
 
       {/* Navegación semanal compacta y acceso rápido a próximas citas */}
-      {hasCalendarContent && (
+      {!isCalendarLoading && hasCalendarContent && (
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div
             role="group"
@@ -228,8 +242,10 @@ export function HorariosView() {
         </div>
       )}
 
-      {/* Calendario o estado vacío directo */}
-      {!program && calendarAppointments.length === 0 ? (
+      {/* Calendario, carga o estado vacío directo */}
+      {isCalendarLoading ? (
+        <CalendarSkeleton hourCount={skeletonHourCount} />
+      ) : !program && calendarAppointments.length === 0 ? (
         <EmptySchedule
           title="Sin carreras"
           message="No se encontraron carreras asociadas a esta cuenta."
@@ -274,7 +290,7 @@ export function HorariosView() {
       />
 
       {/* FAB para compartir horario abajo a la derecha */}
-      {hasCalendarContent && (() => {
+      {!isCalendarLoading && hasCalendarContent && (() => {
         const scheduleFilename =
           weekOffset !== 0 && weekStartIso
             ? `horario-uct-${weekStartIso}.png`
@@ -294,6 +310,117 @@ export function HorariosView() {
           />
         );
       })()}
+    </div>
+  );
+}
+
+const CALENDAR_SKELETON_BLOCKS = [
+  { col: 0, topPct: 6, heightPct: 16 },
+  { col: 0, topPct: 44, heightPct: 18 },
+  { col: 1, topPct: 18, heightPct: 18 },
+  { col: 2, topPct: 8, heightPct: 16 },
+  { col: 2, topPct: 54, heightPct: 18 },
+  { col: 3, topPct: 24, heightPct: 20 },
+  { col: 4, topPct: 10, heightPct: 16 },
+] as const;
+
+function CalendarSkeleton({ hourCount }: { hourCount: number }) {
+  const rows = Array.from({ length: hourCount }, (_, idx) => idx);
+  const cols = Array.from({ length: 6 }, (_, idx) => idx);
+
+  return (
+    <div
+      role="status"
+      aria-busy="true"
+      aria-label="Cargando horario semanal"
+      className="space-y-4"
+    >
+      <span className="sr-only">Cargando horario semanal y citas…</span>
+
+      <div aria-hidden="true" className="flex items-center justify-between gap-2">
+        <div className="inline-flex items-center gap-1 rounded-xl border border-uct-border bg-uct-card p-1 shadow-2xs">
+          <Skeleton className="size-11 rounded-lg" />
+          <Skeleton className="mx-2 h-4 w-28 rounded-md" />
+          <Skeleton className="size-11 rounded-lg" />
+        </div>
+      </div>
+
+      <div
+        aria-hidden="true"
+        className="overflow-hidden rounded-2xl border border-uct-border bg-uct-card shadow-sm"
+      >
+        <div className="flex border-b border-uct-border bg-uct-bg/60">
+          <div className="w-[calc(3rem*var(--uct-text-scale,1))] shrink-0 border-r border-uct-border/70 sm:w-[calc(3.5rem*var(--uct-text-scale,1))] lg:w-[calc(4rem*var(--uct-text-scale,1))]" />
+          <div className="grid flex-1 grid-cols-6">
+            {cols.map((col) => (
+              <div
+                key={col}
+                className="flex min-h-11 min-w-0 items-center justify-center border-r border-uct-border/60 px-1 py-2 md:py-2.5 last:border-r-0"
+              >
+                <Skeleton className="h-5 w-full max-w-10 rounded-full sm:max-w-14" />
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="flex [--cal-hour-h:calc(3.75rem*var(--uct-text-scale,1))] sm:[--cal-hour-h:calc(4.25rem*var(--uct-text-scale,1))] lg:[--cal-hour-h:calc(4.75rem*var(--uct-text-scale,1))]">
+          <div
+            className="relative w-[calc(3rem*var(--uct-text-scale,1))] shrink-0 border-r border-uct-border/70 bg-uct-bg/35 sm:w-[calc(3.5rem*var(--uct-text-scale,1))] lg:w-[calc(4rem*var(--uct-text-scale,1))]"
+            style={{ height: `calc(${hourCount} * var(--cal-hour-h))` }}
+          >
+            {rows.map((row, idx) => (
+              <div
+                key={row}
+                className={
+                  idx > 0
+                    ? 'flex items-start justify-end border-t border-uct-border/60 pr-1.5 pt-2 sm:pr-2'
+                    : 'flex items-start justify-end pr-1.5 pt-2 sm:pr-2'
+                }
+                style={{ height: 'var(--cal-hour-h)' }}
+              >
+                <Skeleton className="h-2.5 w-7 rounded-sm sm:w-9" />
+              </div>
+            ))}
+          </div>
+
+          <div
+            className="relative grid flex-1 grid-cols-6"
+            style={{ height: `calc(${hourCount} * var(--cal-hour-h))` }}
+          >
+            <div className="pointer-events-none absolute inset-0">
+              {rows.map((row, idx) => (
+                <div
+                  key={row}
+                  className={idx > 0 ? 'border-t border-uct-border/60' : undefined}
+                  style={{ height: 'var(--cal-hour-h)' }}
+                />
+              ))}
+            </div>
+
+            {cols.map((col) => (
+              <div
+                key={col}
+                className="relative h-full min-w-0 border-r border-uct-border/60 last:border-r-0"
+              >
+                {CALENDAR_SKELETON_BLOCKS.filter((block) => block.col === col).map(
+                  (block, idx) => (
+                    <div
+                      key={idx}
+                      style={{
+                        top: `${block.topPct}%`,
+                        height: `${block.heightPct}%`,
+                      }}
+                      className="absolute inset-x-0.5 p-0.5 md:p-1"
+                    >
+                      <Skeleton className="h-full w-full rounded-lg bg-uct-primary-light/80" />
+                    </div>
+                  )
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

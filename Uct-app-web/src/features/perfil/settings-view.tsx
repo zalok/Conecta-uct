@@ -264,7 +264,7 @@ function DisplayAndReadingGroup() {
         <div
           role="radiogroup"
           aria-labelledby="settings-theme-legend"
-          className="grid grid-cols-3 gap-1 rounded-xl border border-uct-border bg-uct-bg p-1"
+          className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,calc(6.5rem*var(--uct-text-scale,1))),1fr))] gap-1 rounded-xl border border-uct-border bg-uct-bg p-1"
         >
           {themes.map(({ id, label, icon: Icon }, index) => {
             const selected = mounted && theme === id;
@@ -300,7 +300,7 @@ function DisplayAndReadingGroup() {
                     className="absolute inset-0 rounded-lg border border-uct-primary/40 bg-uct-primary-light"
                   />
                 )}
-                <span className="relative flex items-center justify-center gap-1.5 whitespace-nowrap">
+                <span className="relative flex flex-wrap items-center justify-center gap-1.5 text-center">
                   {selected ? (
                     <MdCheck
                       aria-hidden="true"
@@ -309,7 +309,7 @@ function DisplayAndReadingGroup() {
                   ) : (
                     <Icon aria-hidden="true" className="size-4 shrink-0" />
                   )}
-                  <span className="truncate">{label}</span>
+                  <span className="wrap-anywhere">{label}</span>
                 </span>
               </button>
             );

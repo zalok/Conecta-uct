@@ -277,9 +277,9 @@ export function TodayAgenda({
                 return (
                   <div
                     key={block.id}
-                    className="flex items-center justify-between gap-2.5 rounded-xl border border-uct-border bg-uct-bg/70 p-2.5 text-xs"
+                    className="flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-uct-border bg-uct-bg/70 p-2.5 text-xs"
                   >
-                    <div className="flex min-w-0 items-center gap-2">
+                    <div className="flex min-w-0 flex-1 items-center gap-2">
                       <span
                         aria-hidden="true"
                         className={cn('size-2 shrink-0 rounded-full', blockTone.accent)}
@@ -287,7 +287,7 @@ export function TodayAgenda({
                       <span className="shrink-0 font-semibold tabular-nums text-uct-text-secondary">
                         {block.startTime}
                       </span>
-                      <span className="truncate font-semibold text-uct-base-text">
+                      <span className="wrap-anywhere font-semibold leading-snug text-uct-base-text">
                         {block.courseName}
                       </span>
                     </div>
@@ -361,9 +361,9 @@ function CompletedBlocksList({ blocks }: { blocks: ScheduleBlock[] }) {
         return (
           <li
             key={block.id}
-            className="flex items-center justify-between gap-2 rounded-lg bg-uct-bg/60 px-2.5 py-2 text-xs text-uct-text-secondary"
+            className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-uct-bg/60 px-2.5 py-2 text-xs text-uct-text-secondary"
           >
-            <div className="flex min-w-0 items-center gap-2">
+            <div className="flex min-w-0 flex-1 items-center gap-2">
               <span
                 aria-hidden="true"
                 className={cn('size-1.5 shrink-0 rounded-full', blockTone.accent)}
@@ -371,7 +371,7 @@ function CompletedBlocksList({ blocks }: { blocks: ScheduleBlock[] }) {
               <span className="shrink-0 tabular-nums">
                 {block.startTime}–{block.endTime}
               </span>
-              <span className="truncate font-medium text-uct-base-text/80">
+              <span className="wrap-anywhere font-medium leading-snug text-uct-base-text/80">
                 {block.courseName}
               </span>
             </div>

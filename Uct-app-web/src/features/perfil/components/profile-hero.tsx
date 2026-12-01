@@ -34,9 +34,9 @@ export function ProfileHero({
         <div className="absolute inset-0 bg-linear-to-b from-uct-card/10 via-uct-card/60 to-uct-card" />
       </div>
       {/* Fila superior: Avatar + Estado */}
-      <div className="flex items-start justify-between gap-3">
+      <div className="flex flex-wrap items-start justify-between gap-3">
         {/* Avatar 88px */}
-        <div className="size-22 rounded-full border-3 border-uct-primary/25 p-1 bg-uct-bg">
+        <div className="size-22 shrink-0 rounded-full border-3 border-uct-primary/25 p-1 bg-uct-bg">
           <UserAvatar
             photoUrl={photoUrl}
             initials={initials}
@@ -46,11 +46,9 @@ export function ProfileHero({
         </div>
 
         {/* Estado académico */}
-        <div className="absolute top-5 right-5">
-          <div className="inline-flex max-w-48 items-center gap-1.5 px-3 py-1 rounded-full bg-uct-card text-uct-base-text border border-uct-border text-xs font-bold">
-            <MdVerified aria-hidden="true" className="size-3.5 text-uct-success-text shrink-0" />
-            <span>{user.academicStatus}</span>
-          </div>
+        <div className="inline-flex max-w-full items-center gap-1.5 px-3 py-1 rounded-full bg-uct-card text-uct-base-text border border-uct-border text-xs font-bold">
+          <MdVerified aria-hidden="true" className="size-3.5 text-uct-success-text shrink-0" />
+          <span className="wrap-anywhere">{user.academicStatus}</span>
         </div>
       </div>
 
@@ -69,7 +67,7 @@ export function ProfileHero({
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-uct-text-secondary mt-2 font-medium">
           <div className="flex items-center gap-1">
             <MdPlace aria-hidden="true" className="size-3.5 text-uct-primary-text shrink-0" />
-            <span className="truncate">{user.campus}</span>
+            <span className="wrap-anywhere">{user.campus}</span>
           </div>
         </div>
       </div>
@@ -110,7 +108,7 @@ export function ProfileHero({
         <div className="flex items-center justify-between gap-2 py-0.5">
           <div className="min-w-0 pr-1">
             <span className="text-xs font-medium text-uct-text-secondary block">Correo Institucional</span>
-            <span className="font-bold text-uct-base-text text-xs mt-0.5 block truncate">
+            <span className="font-bold text-uct-base-text text-xs mt-0.5 block wrap-anywhere">
               {user.email}
             </span>
           </div>

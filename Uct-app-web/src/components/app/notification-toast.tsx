@@ -12,6 +12,7 @@ import {
   MdSchedule,
 } from "react-icons/md";
 import { toast } from "sonner";
+import { cn } from "@/lib/utils";
 import {
   parseReminderDetails,
   type NotificationReminderItem,
@@ -94,10 +95,10 @@ function IslandNotificationToast({
           className="flex min-h-11 min-w-0 flex-1 items-center justify-between gap-2 rounded-xl px-1 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-accent"
         >
           <span className="min-w-0">
-            <span className="block truncate font-heading text-sm font-bold tracking-[-0.02em] text-white">
+            <span className={cn("block font-heading text-sm font-bold tracking-[-0.02em] text-white", expanded ? "wrap-anywhere leading-snug" : "truncate")}>
               {details.subject}
             </span>
-            <span className="block truncate text-xs text-uct-on-navy-muted tabular-nums">
+            <span className={cn("block text-xs text-uct-on-navy-muted tabular-nums", expanded ? "wrap-anywhere" : "truncate")}>
               {details.leadLabel} · {details.eventTime}
             </span>
           </span>

@@ -246,7 +246,7 @@ export function OfflineSnapshotViewer() {
                           key={`${course.courseCode}-ev-${idx}`}
                           className="flex items-center justify-between gap-2 text-xs text-uct-text-secondary"
                         >
-                          <span className="min-w-0 truncate">
+                          <span className="min-w-0 wrap-anywhere leading-snug">
                             {ev.description || ev.type || `Evaluación ${idx + 1}`} ({ev.percentage}%)
                           </span>
                           <span className="shrink-0 font-semibold text-uct-base-text tabular-nums">

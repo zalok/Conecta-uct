@@ -152,7 +152,7 @@ export function CourseGradeCard({ course }: CourseGradeCardProps) {
                       >
                         <div className="space-y-0.5 min-w-0 pr-2">
                           <div className="flex items-center gap-1.5 flex-wrap">
-                            <span className="font-semibold text-uct-base-text truncate">
+                            <span className="font-semibold text-uct-base-text wrap-anywhere leading-snug">
                               {ev.description || ev.type || `Evaluación ${idx + 1}`}
                             </span>
                             {ev.type && ev.description !== ev.type && (

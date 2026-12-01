@@ -21,7 +21,7 @@ export function MallaHelpDemo({ planner }: { planner: MallaData }) {
     <h3 id="help-demo-title" className="font-heading text-lg font-bold">Prueba con este ramo</h3>
     <div className="space-y-5 rounded-xl bg-uct-bg p-4 sm:p-5">
       <div className="grid items-center gap-5 sm:grid-cols-[13rem_minmax(0,1fr)]">
-        <div className="mx-auto w-52 max-w-full">
+        <div className="mx-auto w-52 max-w-full [&_.malla-card]:aspect-auto [&_.malla-card]:overflow-visible [&_.malla-card-content]:static">
           <CourseCard course={example} planner={planner} focused={selected} dimmed={false} desktopDetail onFocus={() => setSelected((current) => !current)} onDetail={setDetail} />
         </div>
         <dl className="grid grid-cols-3 gap-3 text-xs sm:grid-cols-1 sm:text-sm">

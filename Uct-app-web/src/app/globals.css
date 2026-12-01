@@ -221,18 +221,18 @@
   html {
     @apply font-sans;
     scroll-padding-top: 5rem;
-    scroll-padding-bottom: calc(7rem + var(--uct-tab-bar-extra-height) + env(safe-area-inset-bottom));
+    scroll-padding-bottom: calc(10.5rem + var(--uct-tab-bar-extra-height) + env(safe-area-inset-bottom));
     --uct-font-size-10: calc(0.625rem * var(--uct-text-scale, 1));
     --uct-font-size-11: calc(0.6875rem * var(--uct-text-scale, 1));
     --uct-font-size-button-sm: calc(0.8rem * var(--uct-text-scale, 1));
-    --uct-tab-bar-extra-height: calc((var(--uct-text-scale, 1) - 1) * 3rem);
+    --uct-tab-bar-extra-height: calc((var(--uct-text-scale, 1) - 1) * 4.5rem);
   }
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-heading), var(--font-sans);
   }
   @media (min-width: 768px) {
     html {
-      scroll-padding-bottom: 2rem;
+      scroll-padding-bottom: 5.5rem;
     }
   }
 }
