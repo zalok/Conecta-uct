@@ -1,4 +1,4 @@
-const CACHE_NAME = "uct-pwa-v1";
+const CACHE_NAME = "uct-pwa-v2";
 const OFFLINE_URL = "/offline";
 const PRECACHE_URLS = [
   OFFLINE_URL,
@@ -7,7 +7,7 @@ const PRECACHE_URLS = [
   "/images/logouct_blanco.png",
   "/images/isotipo-uct.png",
 ];
-const STATIC_PREFIXES = ["/pwa/", "/icons/", "/images/", "/_next/static/"];
+const STATIC_PREFIXES = ["/pwa/", "/icons/", "/images/", "/campus/", "/_next/static/"];
 
 function isBypassedPath(pathname) {
   return (
@@ -31,7 +31,15 @@ function isCacheableResponse(response) {
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(PRECACHE_URLS)),
+    caches.open(CACHE_NAME).then(async (cache) => {
+      await cache.addAll(PRECACHE_URLS);
+      const offlineResponse = await cache.match(OFFLINE_URL);
+      if (!offlineResponse) return;
+      const html = await offlineResponse.text();
+      const matches = html.match(/\/_next\/static\/[^"'\s<>]+\.(?:js|css)/g) || [];
+      const staticUrls = [...new Set(matches)];
+      await Promise.allSettled(staticUrls.map((assetUrl) => cache.add(assetUrl)));
+    }),
   );
 });
 

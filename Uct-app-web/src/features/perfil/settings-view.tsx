@@ -3,6 +3,7 @@
 import { maxTextSize, minTextSize, textSizeStep, useAccessibility } from "@/components/theme-provider";
 import { Button } from "@/components/ui/button";
 import { authRequest } from "@/features/auth/client";
+import { clearOfflineSnapshot } from "@/lib/offline-snapshot";
 import { cn } from "@/lib/utils";
 import { motion, useReducedMotion } from "motion/react";
 import Link from "next/link";
@@ -286,6 +287,7 @@ function AccountSettings() {
     setLogoutStatus("pending");
     try {
       await authRequest("logout");
+      clearOfflineSnapshot();
       window.location.replace("/login");
     } catch {
       setLogoutStatus("failed");

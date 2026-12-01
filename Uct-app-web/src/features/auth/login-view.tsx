@@ -12,6 +12,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { AcademicResult } from "./academic-result";
 import { authErrorMessage, authRequest, AuthRequestError, type PortalSession } from "./client";
+import { clearOfflineSnapshot } from "@/lib/offline-snapshot";
 
 export function LoginView() {
   const router = useRouter();
@@ -69,7 +70,7 @@ export function LoginView() {
     if (busy) return;
     setError(null); setPhase("logout");
     const controller = new AbortController(); active.current = controller;
-    try { await authRequest("logout", undefined, controller.signal); if (!controller.signal.aborted) setSession(null); }
+    try { await authRequest("logout", undefined, controller.signal); clearOfflineSnapshot(); if (!controller.signal.aborted) setSession(null); }
     catch (cause) { if (!controller.signal.aborted) setError({ message: authErrorMessage(cause) }); }
     finally { if (!controller.signal.aborted) setPhase("idle"); }
   }

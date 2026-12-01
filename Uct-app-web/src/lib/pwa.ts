@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
+import { AuthRequestError } from "@/features/auth/client";
 
-export const PWA_CACHE_NAME = "uct-pwa-v1";
+export const PWA_CACHE_NAME = "uct-pwa-v2";
 
 export type PwaInstallMode = "installed" | "prompt" | "ios" | "manual";
 
@@ -17,7 +18,41 @@ export interface PwaInstallSnapshot {
 }
 
 const BYPASSED_EXACT_PATHS = new Set(["/api", "/sw.js", "/manifest.webmanifest"]);
-const STATIC_CACHE_PREFIXES = ["/pwa/", "/icons/", "/images/", "/_next/static/"];
+const STATIC_CACHE_PREFIXES = [
+  "/pwa/",
+  "/icons/",
+  "/images/",
+  "/campus/",
+  "/_next/static/",
+];
+const OFFLINE_STATIC_ASSET_PATTERN =
+  /\/_next\/static\/[^"'\s<>]+\.(?:js|css)/g;
+
+/**
+ * Extrae rutas estáticas same-origin referenciadas en el HTML de /offline para precarga.
+ */
+export function extractOfflineStaticAssets(html: string): string[] {
+  const matches = html.match(OFFLINE_STATIC_ASSET_PATTERN) ?? [];
+  return [...new Set(matches)];
+}
+
+/**
+ * Distingue un corte de red/offline frente a una sesión expirada o error real del servidor estando online.
+ */
+export function isOfflineSessionError(
+  error: unknown,
+  isOnline = true,
+): boolean {
+  if (
+    error instanceof AuthRequestError &&
+    (error.status === 401 || error.status === 403)
+  ) {
+    return false;
+  }
+  if (!isOnline) return true;
+  if (error instanceof AuthRequestError) return false;
+  return error instanceof TypeError;
+}
 
 /**
  * Rutas que nunca deben pasar por caché del Service Worker (API, sesión, SW y manifest).
