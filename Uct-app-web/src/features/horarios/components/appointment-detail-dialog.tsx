@@ -183,7 +183,7 @@ export function AppointmentDetailDialog({
 
           {appointment.eventos && appointment.eventos.length > 0 && (
             <details className="rounded-xl border border-uct-border bg-uct-bg/60 text-xs">
-              <summary className="min-h-11 px-3 py-2 flex items-center justify-between gap-2 font-semibold text-uct-text-secondary cursor-pointer select-none rounded-xl">
+              <summary className="min-h-11 px-3 py-2 flex items-center justify-between gap-2 font-semibold text-uct-text-secondary cursor-pointer select-none rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary">
                 <span className="inline-flex items-center gap-1.5">
                   <MdHistory className="size-4 text-uct-primary-text" aria-hidden="true" />
                   <span>Trazabilidad ({appointment.eventos.length})</span>

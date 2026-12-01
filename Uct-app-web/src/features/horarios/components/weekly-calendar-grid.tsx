@@ -138,7 +138,12 @@ export function WeeklyCalendarGrid({
       aria-label="Calendario semanal de clases y citas"
       className="horarios-surface overflow-hidden rounded-2xl border border-uct-border bg-uct-card shadow-sm"
     >
-      <div className="overflow-x-auto focus-visible:outline-2 focus-visible:outline-uct-primary">
+      <div
+        tabIndex={0}
+        role="region"
+        aria-label="Grilla horaria semanal"
+        className="overflow-x-auto focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-uct-primary"
+      >
         <div className={cn('min-w-0', days.length >= 6 && 'min-w-[480px] sm:min-w-0')}>
           {/* Cabecera fija de días */}
           <div className="flex border-b border-uct-border bg-uct-bg/60">

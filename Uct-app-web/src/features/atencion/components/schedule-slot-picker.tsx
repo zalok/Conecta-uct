@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useRef } from 'react';
 import {
   MdEventBusy,
   MdAccessTime,
@@ -12,6 +12,7 @@ import {
   MdClose,
 } from 'react-icons/md';
 import { cn } from '@/lib/utils';
+import { getNextRadioIndex } from '../radio-keyboard';
 import type { Docente, BloqueHorario } from '@/types/atencion';
 
 interface ScheduleSlotPickerProps {
@@ -30,6 +31,7 @@ export function ScheduleSlotPicker({
   onBack,
 }: ScheduleSlotPickerProps) {
   const [selectedBloqueId, setSelectedBloqueId] = useState<string | null>(null);
+  const dateRadioRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   // Agrupar bloques disponibles por fechaTexto preservando orden cronológico
   const bloquesPorFecha = useMemo(() => {
@@ -218,20 +220,33 @@ export function ScheduleSlotPicker({
           aria-label="Seleccionar fecha de atención"
           className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1 snap-x scrollbar-none"
         >
-          {fechasDisponibles.map((fecha) => {
+          {fechasDisponibles.map((fecha, index) => {
             const count = bloquesPorFecha[fecha]?.length || 0;
             const isSelected = activeFecha === fecha;
+            const activeDateIndex = Math.max(0, fechasDisponibles.indexOf(activeFecha));
 
             return (
               <button
                 key={fecha}
+                ref={(el) => {
+                  dateRadioRefs.current[index] = el;
+                }}
                 type="button"
                 role="radio"
                 aria-checked={isSelected}
+                tabIndex={index === activeDateIndex ? 0 : -1}
                 aria-label={`${fecha}, ${count} ${count === 1 ? 'horario disponible' : 'horarios disponibles'}`}
                 onClick={() => {
                   setSelectedFecha(fecha);
                   setSelectedBloqueId(null);
+                }}
+                onKeyDown={(event) => {
+                  const nextIndex = getNextRadioIndex(event.key, index, fechasDisponibles.length);
+                  if (nextIndex === null) return;
+                  event.preventDefault();
+                  setSelectedFecha(fechasDisponibles[nextIndex]);
+                  setSelectedBloqueId(null);
+                  dateRadioRefs.current[nextIndex]?.focus();
                 }}
                 className={cn(
                   'min-h-12 py-2 px-3.5 rounded-xl border text-left shrink-0 transition-colors snap-start flex flex-col justify-center min-w-30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary cursor-pointer',

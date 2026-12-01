@@ -354,6 +354,41 @@ html[data-underline-links] :is(main, [role="dialog"], [role="alertdialog"]) a[hr
   }
 }
 
+.campus-surface .leaflet-control-zoom.leaflet-bar {
+  border: 1px solid var(--uct-control-border);
+  border-radius: 0.75rem;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(0, 56, 85, 0.14);
+}
+
+.campus-surface .leaflet-control-zoom.leaflet-bar a {
+  width: 44px;
+  height: 44px;
+  line-height: 44px;
+  font-size: 1.25rem;
+  background-color: var(--uct-card);
+  color: var(--uct-base-text);
+  border-bottom-color: var(--uct-border);
+}
+
+.campus-surface .leaflet-control-zoom.leaflet-bar a:hover {
+  background-color: var(--uct-primary-light);
+  color: var(--uct-primary-text);
+}
+
+.campus-surface .leaflet-control-zoom.leaflet-bar a:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+  position: relative;
+  z-index: 1;
+}
+
+.campus-surface .leaflet-control-zoom.leaflet-bar a.leaflet-disabled {
+  background-color: var(--uct-card);
+  color: var(--uct-text-secondary);
+  opacity: 0.55;
+}
+
 /* Transición suave para cambio de tema (View Transitions + Fallback) */
 ::view-transition-old(root),
 ::view-transition-new(root) {

@@ -135,12 +135,17 @@ export default function CampusLeafletMap({
     if (!mapContainerRef.current) return;
 
     const initialCampus = campusRef.current;
+    const reducedMotion = prefersReducedMotion();
     const map = L.map(mapContainerRef.current, {
       center: [initialCampus.center.lat, initialCampus.center.lng],
       zoom: initialCampus.zoom,
       minZoom: 13,
       maxZoom: 19,
       zoomControl: false,
+      zoomAnimation: !reducedMotion,
+      fadeAnimation: !reducedMotion,
+      markerZoomAnimation: !reducedMotion,
+      inertia: !reducedMotion,
     });
 
     mapInstanceRef.current = map;
@@ -181,7 +186,11 @@ export default function CampusLeafletMap({
       attribution: '&copy; OpenStreetMap',
     }).addTo(map);
 
-    L.control.zoom({ position: 'topright' }).addTo(map);
+    L.control.zoom({
+      position: 'topright',
+      zoomInTitle: 'Acercar mapa',
+      zoomOutTitle: 'Alejar mapa',
+    }).addTo(map);
 
     map.on('click', () => {
       onSelectBuildingRef.current?.(null);
@@ -207,6 +216,7 @@ export default function CampusLeafletMap({
     const markersMap = markersMapRef.current;
     markersMap.forEach((marker) => marker.remove());
     markersMap.clear();
+    const keyListenerCleanups: Array<() => void> = [];
 
     const bounds = L.latLngBounds(
       [campus.bounds.minLat, campus.bounds.minLng],
@@ -225,11 +235,7 @@ export default function CampusLeafletMap({
         keyboard: true,
       }).addTo(map);
 
-      const markerElement = marker.getElement();
-      markerElement?.setAttribute('aria-label', `Edificio ${bld.id}, ${bld.nombre}`);
-      markerElement?.setAttribute('aria-pressed', String(isSelected));
-
-      marker.on('click', () => {
+      const selectBuilding = () => {
         onSelectBuildingRef.current?.(bld.id);
         setViewWithInset(
           map,
@@ -238,12 +244,35 @@ export default function CampusLeafletMap({
           desktopLeftInsetPxRef.current,
           bottomInsetPxRef.current
         );
-      });
+      };
+
+      const markerElement = marker.getElement();
+      markerElement?.setAttribute('aria-label', `Edificio ${bld.id}, ${bld.nombre}`);
+      markerElement?.setAttribute('aria-pressed', String(isSelected));
+
+      if (markerElement) {
+        const handleMarkerKeyDown = (event: KeyboardEvent) => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            selectBuilding();
+          }
+        };
+        markerElement.addEventListener('keydown', handleMarkerKeyDown);
+        keyListenerCleanups.push(() => {
+          markerElement.removeEventListener('keydown', handleMarkerKeyDown);
+        });
+      }
+
+      marker.on('click', selectBuilding);
 
       markersMap.set(bld.id, marker);
     });
 
     map.setMaxBounds(bounds.pad(0.25));
+
+    return () => {
+      keyListenerCleanups.forEach((cleanup) => cleanup());
+    };
   }, [buildings, campus]);
 
   // Sincronización de pin activo y centrado al cambiar selección externa

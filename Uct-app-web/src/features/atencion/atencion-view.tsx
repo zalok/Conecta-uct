@@ -17,7 +17,10 @@ import { FacultyCard } from './components/faculty-card';
 import { ScheduleSlotPicker } from './components/schedule-slot-picker';
 import { RequestModal } from './components/request-modal';
 import { MyRequestsList } from './components/my-requests-list';
+import { getNextRadioIndex } from './radio-keyboard';
 import type { Docente, BloqueHorario } from '@/types/atencion';
+
+const CARGO_FILTERS = ['Todos', 'Jefatura de Carrera', 'Profesor'] as const;
 
 export function AtencionView() {
   const student = useCurrentStudent();
@@ -29,6 +32,7 @@ export function AtencionView() {
   const [successToast, setSuccessToast] = useState<string | null>(null);
   const [bookingError, setBookingError] = useState<string | null>(null);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const cargoRadioRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   const {
     query,
@@ -292,7 +296,7 @@ export function AtencionView() {
               type="button"
               onClick={() => setBookingError(null)}
               aria-label="Cerrar aviso"
-              className="size-11 -mr-2 rounded-xl flex items-center justify-center hover:bg-red-500/10 cursor-pointer shrink-0"
+              className="size-11 -mr-2 rounded-xl flex items-center justify-center hover:bg-red-500/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary cursor-pointer shrink-0"
             >
               <MdClose className="size-4" aria-hidden="true" />
             </button>
@@ -372,15 +376,27 @@ export function AtencionView() {
                   aria-label="Filtrar docentes por rol"
                   className="flex items-center gap-2 overflow-x-auto pb-0.5 scrollbar-none shrink-0"
                 >
-                  {(['Todos', 'Jefatura de Carrera', 'Profesor'] as const).map((filtro) => {
+                  {CARGO_FILTERS.map((filtro, index) => {
                     const isSelected = cargoFilter === filtro;
+                    const activeCargoIndex = Math.max(0, CARGO_FILTERS.indexOf(cargoFilter));
                     return (
                       <button
                         key={filtro}
+                        ref={(el) => {
+                          cargoRadioRefs.current[index] = el;
+                        }}
                         type="button"
                         role="radio"
                         aria-checked={isSelected}
+                        tabIndex={index === activeCargoIndex ? 0 : -1}
                         onClick={() => setCargoFilter(filtro)}
+                        onKeyDown={(event) => {
+                          const nextIndex = getNextRadioIndex(event.key, index, CARGO_FILTERS.length);
+                          if (nextIndex === null) return;
+                          event.preventDefault();
+                          setCargoFilter(CARGO_FILTERS[nextIndex]);
+                          cargoRadioRefs.current[nextIndex]?.focus();
+                        }}
                         className={cn(
                           'min-h-11 px-3.5 rounded-full text-xs font-semibold shrink-0 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary cursor-pointer',
                           isSelected

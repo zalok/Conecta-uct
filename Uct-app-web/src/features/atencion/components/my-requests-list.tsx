@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import {
   MdCalendarMonth,
   MdDeleteOutline,
@@ -9,6 +9,7 @@ import {
 } from 'react-icons/md';
 import { AppointmentCard } from '@/components/atencion/appointment-card';
 import { cn } from '@/lib/utils';
+import { getNextRadioIndex } from '../radio-keyboard';
 import type { SolicitudAtencion } from '@/types/atencion';
 
 interface MyRequestsListProps {
@@ -40,6 +41,7 @@ export function MyRequestsList({
   onGoToDirectory,
 }: MyRequestsListProps) {
   const [cancellingId, setCancellingId] = useState<string | null>(null);
+  const filterRadioRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const [filter, setFilter] = useState<RequestFilter>('todas');
 
   const counts = useMemo(() => {
@@ -111,6 +113,13 @@ export function MyRequestsList({
     );
   }
 
+  const filterItems = [
+    { id: 'todas' as const, label: `Todas (${counts.todas})` },
+    { id: 'activas' as const, label: `Activas (${counts.activas})` },
+    { id: 'historial' as const, label: `Historial (${counts.historial})` },
+  ];
+  const activeFilterIndex = Math.max(0, filterItems.findIndex((item) => item.id === filter));
+
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-2">
@@ -119,21 +128,26 @@ export function MyRequestsList({
           aria-label="Filtrar citas por estado"
           className="flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto py-0.5 scrollbar-none"
         >
-          {(
-            [
-              { id: 'todas', label: `Todas (${counts.todas})` },
-              { id: 'activas', label: `Activas (${counts.activas})` },
-              { id: 'historial', label: `Historial (${counts.historial})` },
-            ] as const
-          ).map((item) => {
+          {filterItems.map((item, index) => {
             const isSelected = filter === item.id;
             return (
               <button
                 key={item.id}
+                ref={(el) => {
+                  filterRadioRefs.current[index] = el;
+                }}
                 type="button"
                 role="radio"
                 aria-checked={isSelected}
+                tabIndex={index === activeFilterIndex ? 0 : -1}
                 onClick={() => setFilter(item.id)}
+                onKeyDown={(event) => {
+                  const nextIndex = getNextRadioIndex(event.key, index, filterItems.length);
+                  if (nextIndex === null) return;
+                  event.preventDefault();
+                  setFilter(filterItems[nextIndex].id);
+                  filterRadioRefs.current[nextIndex]?.focus();
+                }}
                 className={cn(
                   'min-h-11 shrink-0 whitespace-nowrap px-3 rounded-full text-xs font-semibold transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary cursor-pointer',
                   isSelected
@@ -179,7 +193,7 @@ export function MyRequestsList({
           <button
             type="button"
             onClick={() => setFilter('todas')}
-            className="min-h-11 px-4 rounded-xl bg-uct-primary/10 text-uct-primary-text text-xs font-semibold hover:bg-uct-primary/15 cursor-pointer"
+            className="min-h-11 px-4 rounded-xl bg-uct-primary/10 text-uct-primary-text text-xs font-semibold hover:bg-uct-primary/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary cursor-pointer"
           >
             Ver todas
           </button>
