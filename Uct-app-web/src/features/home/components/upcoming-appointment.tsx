@@ -42,7 +42,7 @@ export function UpcomingAppointment() {
         action={
           <Link
             href="/atencion"
-            className="inline-flex min-h-11 -mr-2 items-center gap-1 rounded-xl px-2.5 text-xs font-semibold text-uct-primary transition-colors motion-reduce:transition-none hover:bg-uct-primary/8 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary"
+            className="inline-flex min-h-11 -mr-2 items-center gap-1 rounded-xl px-2.5 text-xs font-semibold text-uct-primary-text transition-colors motion-reduce:transition-none hover:bg-uct-primary/8 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary"
           >
             <span>Ver citas</span>
             <MdArrowForward aria-hidden="true" className="size-3.5 shrink-0" />

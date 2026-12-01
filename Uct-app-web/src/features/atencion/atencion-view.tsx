@@ -255,8 +255,8 @@ export function AtencionView() {
                 className={cn(
                   'text-xs px-2 py-0.5 rounded-full font-bold tabular-nums',
                   activeTab === 'solicitudes'
-                    ? 'bg-white/20 text-white'
-                    : 'bg-uct-primary/10 text-uct-primary'
+                    ? 'bg-uct-navy text-white'
+                    : 'bg-uct-primary/10 text-uct-primary-text'
                 )}
               >
                 {solicitudes.length}
@@ -352,7 +352,7 @@ export function AtencionView() {
                     onChange={(e) => setQuery(e.target.value)}
                     placeholder="Buscar profesor, jefatura o área..."
                     aria-label="Buscar profesor, jefatura o área"
-                    className="w-full h-12 pl-10 pr-12 rounded-2xl bg-uct-card border border-uct-border text-uct-base-text placeholder:text-uct-text-secondary text-sm font-sans focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary transition-colors shadow-2xs"
+                    className="w-full h-12 pl-10 pr-12 rounded-2xl bg-uct-card border border-uct-control-border text-uct-base-text placeholder:text-uct-text-secondary text-sm font-sans focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary transition-colors shadow-2xs"
                   />
                   {query && (
                     <button
@@ -426,7 +426,7 @@ export function AtencionView() {
                   </div>
                 ) : (
                   <div className="p-8 rounded-2xl bg-uct-card border border-uct-border text-center flex flex-col items-center gap-3.5">
-                    <div className="size-12 rounded-2xl bg-uct-primary/10 text-uct-primary flex items-center justify-center">
+                    <div className="size-12 rounded-2xl bg-uct-primary/10 text-uct-primary-text flex items-center justify-center">
                       <MdSearch className="size-6" aria-hidden="true" />
                     </div>
                     <div>
@@ -443,7 +443,7 @@ export function AtencionView() {
                         setQuery('');
                         setCargoFilter('Todos');
                       }}
-                      className="min-h-11 px-4 rounded-xl bg-uct-primary text-white text-xs font-semibold hover:opacity-90 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary transition-colors shadow-xs cursor-pointer"
+                      className="min-h-11 px-4 rounded-xl bg-uct-primary text-white text-xs font-semibold hover:bg-uct-primary-hover active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary transition-colors shadow-xs cursor-pointer"
                     >
                       Restablecer filtros
                     </button>

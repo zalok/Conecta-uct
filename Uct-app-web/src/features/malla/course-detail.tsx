@@ -65,7 +65,7 @@ export function CourseDetail({ course, planner, onClose }: {
         <div className="malla-dialog-header">
           <div className="min-w-0 flex-1">
             <div className="mb-2 flex items-center justify-between gap-2">
-              <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-uct-primary/10 text-uct-primary"><MdSchool aria-hidden className="size-6" /></span>
+              <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-uct-primary/10 text-uct-primary-text"><MdSchool aria-hidden className="size-6" /></span>
               <Dialog.Close aria-label="Cerrar detalle" className="grid size-11 shrink-0 place-items-center rounded-xl hover:bg-uct-primary/10 focus-visible:outline-2 focus-visible:outline-uct-primary"><MdClose aria-hidden className="size-6" /></Dialog.Close>
             </div>
             <Dialog.Title className="wrap-anywhere text-balance font-heading text-xl font-bold leading-snug">{course.name}</Dialog.Title>

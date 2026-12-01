@@ -42,7 +42,7 @@ export function GradesSummary({ termGrades, courses }: GradesSummaryProps) {
             {termGrades.termName}
           </span>
           <div className="flex flex-wrap items-baseline gap-2.5 mt-1">
-            <span className="text-4xl font-extrabold tabular-nums text-uct-primary font-heading tracking-tight">
+            <span className="text-4xl font-extrabold tabular-nums text-uct-primary-text font-heading tracking-tight">
               {average !== undefined ? average.toFixed(1) : (
                 <>
                   <span aria-hidden="true">—</span>
@@ -71,7 +71,7 @@ export function GradesSummary({ termGrades, courses }: GradesSummaryProps) {
         {/* Asignaturas */}
         <div className="p-2.5 rounded-xl bg-uct-bg/60 border border-uct-border/50">
           <div className="flex items-center justify-center gap-1 text-uct-text-secondary mb-0.5">
-            <MdOutlineClass aria-hidden="true" className="size-3.5 text-uct-primary shrink-0" />
+            <MdOutlineClass aria-hidden="true" className="size-3.5 text-uct-primary-text shrink-0" />
             <span className="text-xs font-semibold">Ramos</span>
           </div>
           <span className="text-base font-bold tabular-nums text-uct-base-text font-heading">

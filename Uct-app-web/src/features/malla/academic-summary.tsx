@@ -44,7 +44,7 @@ export function AcademicSummary({ planner }: { planner: MallaData }) {
       <Dialog.Backdrop className="malla-backdrop fixed inset-0 z-modal bg-black/60" />
       <Dialog.Popup className="malla-dialog fixed bottom-0 left-1/2 z-modal flex max-h-[90dvh] w-full max-w-lg -translate-x-1/2 flex-col overflow-hidden rounded-t-2xl bg-uct-card text-uct-base-text outline-none sm:bottom-auto sm:top-1/2 sm:w-[calc(100%-2rem)] sm:-translate-y-1/2 sm:rounded-2xl">
         <div className="malla-dialog-header">
-          <div className="flex min-w-0 items-start gap-3"><span className="grid size-11 shrink-0 place-items-center rounded-xl bg-uct-primary/10 text-uct-primary"><MdMenuBook aria-hidden className="size-6" /></span><div className="min-w-0">
+          <div className="flex min-w-0 items-start gap-3"><span className="grid size-11 shrink-0 place-items-center rounded-xl bg-uct-primary/10 text-uct-primary-text"><MdMenuBook aria-hidden className="size-6" /></span><div className="min-w-0">
             <Dialog.Title className="font-heading text-xl font-bold">Mi carga académica</Dialog.Title>
             <Dialog.Description className="mt-2 text-sm text-uct-text-secondary">Ramos de tu horario</Dialog.Description>
           </div></div>

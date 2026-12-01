@@ -26,7 +26,7 @@ export function AcademicGlance({ grades }: AcademicGlanceProps) {
         </h2>
         <Link
           href="/notas"
-          className="inline-flex min-h-11 items-center gap-0.5 rounded-lg px-2 text-xs font-semibold text-uct-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary"
+          className="inline-flex min-h-11 items-center gap-0.5 rounded-lg px-2 text-xs font-semibold text-uct-primary-text hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary"
         >
           <span>Ver detalle</span>
           <MdChevronRight aria-hidden="true" className="size-4 shrink-0" />
@@ -41,7 +41,7 @@ export function AcademicGlance({ grades }: AcademicGlanceProps) {
               Promedio General Ponderado
             </span>
             <div className="flex flex-wrap items-baseline gap-2 mt-0.5">
-              <span className="text-4xl font-extrabold tabular-nums text-uct-primary font-heading">
+              <span className="text-4xl font-extrabold tabular-nums text-uct-primary-text font-heading">
                 {average !== undefined ? average.toFixed(1) : (
                   <>
                     <span aria-hidden="true">—</span>
@@ -84,7 +84,7 @@ export function AcademicGlance({ grades }: AcademicGlanceProps) {
                   <span className="font-medium text-uct-base-text truncate pr-2">
                     {course.courseName}
                   </span>
-                  <span className="font-bold tabular-nums text-uct-primary shrink-0">
+                  <span className="font-bold tabular-nums text-uct-primary-text shrink-0">
                     {course.average !== undefined ? course.average.toFixed(1) : (
                       <>
                         <span aria-hidden="true">—</span>

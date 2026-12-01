@@ -275,7 +275,7 @@ export function NotificationSettings() {
                 {deviceSubscribed ? (
                   <MdNotificationsActive
                     aria-hidden="true"
-                    className="size-3.5 text-uct-primary"
+                    className="size-3.5 text-uct-primary-text"
                   />
                 ) : (
                   <MdNotificationsOff aria-hidden="true" className="size-3.5" />

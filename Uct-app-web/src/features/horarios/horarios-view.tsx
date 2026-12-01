@@ -140,7 +140,7 @@ export function HorariosView() {
                 setSelectedClass(null);
                 setRegistration(event.target.value);
               }}
-              className="min-h-11 rounded-lg border border-uct-border bg-uct-card px-2.5 text-xs font-medium text-uct-base-text focus-visible:outline-2 focus-visible:outline-uct-primary"
+              className="min-h-11 rounded-lg border border-uct-control-border bg-uct-card px-2.5 text-xs font-medium text-uct-base-text focus-visible:outline-2 focus-visible:outline-uct-primary"
             >
               {academics.programs.map((item) => (
                 <option key={item.registration} value={item.registration}>
@@ -200,7 +200,7 @@ export function HorariosView() {
               <button
                 type="button"
                 onClick={() => setWeekOffset(0)}
-                className="inline-flex min-h-11 items-center gap-1 rounded-lg bg-uct-primary/10 px-3 text-xs font-semibold text-uct-primary transition-colors hover:bg-uct-primary/15 focus-visible:outline-2 focus-visible:outline-uct-primary cursor-pointer"
+                className="inline-flex min-h-11 items-center gap-1 rounded-lg bg-uct-primary/10 px-3 text-xs font-semibold text-uct-primary-text transition-colors hover:bg-uct-primary/15 focus-visible:outline-2 focus-visible:outline-uct-primary cursor-pointer"
               >
                 <MdToday className="size-4 shrink-0" aria-hidden="true" />
                 <span>Hoy</span>
@@ -219,7 +219,7 @@ export function HorariosView() {
                   )
                 )
               }
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-uct-primary/30 bg-uct-primary/10 px-3.5 text-xs font-semibold text-uct-primary transition-colors hover:bg-uct-primary/15 focus-visible:outline-2 focus-visible:outline-uct-primary cursor-pointer"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-uct-primary/30 bg-uct-primary/10 px-3.5 text-xs font-semibold text-uct-primary-text transition-colors hover:bg-uct-primary/15 focus-visible:outline-2 focus-visible:outline-uct-primary cursor-pointer"
             >
               <span>
                 Próxima cita: {nextOutOfWeekAppointment.fechaTexto} · Ver semana
@@ -291,7 +291,7 @@ export function HorariosView() {
 function EmptySchedule({ title, message }: { title: string; message: string }) {
   return (
     <div className="flex flex-col items-center justify-center rounded-2xl border border-uct-border bg-uct-card p-8 text-center shadow-xs">
-      <div className="mb-3 flex size-12 items-center justify-center rounded-full bg-uct-bg text-uct-primary">
+      <div className="mb-3 flex size-12 items-center justify-center rounded-full bg-uct-bg text-uct-primary-text">
         <MdEventNote aria-hidden="true" className="size-6" />
       </div>
       <h2 className="font-heading text-base font-semibold text-uct-base-text">

@@ -14,7 +14,7 @@ interface RoomLocationCardProps {
 }
 
 const rowClass = 'py-3 first:pt-0 last:pb-0 flex items-start gap-3';
-const rowIconClass = 'mt-0.5 size-4 shrink-0 text-uct-primary';
+const rowIconClass = 'mt-0.5 size-4 shrink-0 text-uct-primary-text';
 
 /**
  * Detalle plano de ubicación de una sala (edificio, piso/tipo y acceso) para modales y sheets.
@@ -31,7 +31,7 @@ export function RoomLocationCard({
             <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-uct-base-text tabular-nums">
               <MdMeetingRoom
                 aria-hidden="true"
-                className="size-4 shrink-0 text-uct-primary"
+                className="size-4 shrink-0 text-uct-primary-text"
               />
               <span>Sala {location.displayCode}</span>
             </span>

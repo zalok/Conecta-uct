@@ -151,7 +151,7 @@ export function MallaView({ planner }: { planner: MallaData }) {
             <button type="button" aria-label="Semestre anterior" aria-disabled={semester === 1} onClick={() => goToSemester(semester - 1)} className={semesterArrowClass}>
               <MdChevronLeft aria-hidden className="size-6" />
             </button>
-            <select aria-label="Ir a un semestre" value={semester} onChange={(event) => goToSemester(Number(event.target.value))} className="h-11 min-w-0 rounded-xl border border-uct-border bg-uct-card px-1 text-xs font-semibold focus-visible:outline-2 focus-visible:outline-uct-primary sm:px-3 sm:text-sm">
+            <select aria-label="Ir a un semestre" value={semester} onChange={(event) => goToSemester(Number(event.target.value))} className="h-11 min-w-0 rounded-xl border border-uct-control-border bg-uct-card px-1 text-xs font-semibold focus-visible:outline-2 focus-visible:outline-uct-primary sm:px-3 sm:text-sm">
               {semesters.map((block) => <option key={block.semester} value={block.semester}>Semestre {block.semester}</option>)}
             </select>
             <button type="button" aria-label="Semestre siguiente" aria-disabled={semester === semesters.length} onClick={() => goToSemester(semester + 1)} className={semesterArrowClass}>

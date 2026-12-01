@@ -274,7 +274,7 @@ function CampusContent() {
           </div>
         ) : (
           <div className="p-8 rounded-xl bg-uct-card border border-uct-border text-center flex flex-col items-center gap-3">
-            <div className="size-12 rounded-full bg-uct-primary-light text-uct-primary flex items-center justify-center">
+            <div className="size-12 rounded-full bg-uct-primary-light text-uct-primary-text flex items-center justify-center">
               <MdSearchOff className="size-6" aria-hidden="true" />
             </div>
             <div>
@@ -294,7 +294,7 @@ function CampusContent() {
                 setQuery('');
                 setSelectedEdificioId(null);
               }}
-              className="min-h-11 px-4 rounded-xl bg-uct-primary text-white text-xs font-semibold hover:opacity-90 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary transition-colors cursor-pointer"
+              className="min-h-11 px-4 rounded-xl bg-uct-primary text-white text-xs font-semibold hover:bg-uct-primary-hover active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary transition-colors cursor-pointer"
             >
               Limpiar filtros
             </button>
@@ -352,7 +352,7 @@ function CampusContent() {
           }
           className="flex-1 min-w-0 min-h-12 px-3.5 rounded-2xl bg-uct-card/95 backdrop-blur-md border border-uct-border shadow-lg flex items-center gap-2.5 text-left hover:bg-uct-primary-light/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary transition-colors cursor-pointer"
         >
-          <MdSearch className="size-5 shrink-0 text-uct-primary" aria-hidden="true" />
+          <MdSearch className="size-5 shrink-0 text-uct-primary-text" aria-hidden="true" />
           <span
             className={cn(
               'min-w-0 flex-1 truncate text-sm',
@@ -444,7 +444,7 @@ function CampusContent() {
               aria-label="Mostrar buscador de salas y edificios"
               className="min-h-11 px-3.5 py-2 flex items-center gap-2 rounded-2xl border border-uct-border bg-uct-card/95 backdrop-blur-md shadow-lg text-xs font-semibold text-uct-base-text hover:bg-uct-primary-light/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary transition-colors cursor-pointer"
             >
-              <MdSearch className="size-4 text-uct-primary shrink-0" aria-hidden="true" />
+              <MdSearch className="size-4 text-uct-primary-text shrink-0" aria-hidden="true" />
               <span>Salas y edificios</span>
               {hasActiveFilter && (
                 <span className="px-2 py-0.5 rounded-full bg-uct-primary-light text-uct-navy dark:text-uct-base-text text-xs font-bold tabular-nums">
@@ -481,7 +481,7 @@ function CampusContent() {
                 <div className="flex items-start justify-between gap-3 border-b border-uct-border pb-3">
                   <div className="flex min-w-0 items-start gap-3">
                     <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-uct-primary-light text-uct-navy dark:text-uct-base-text">
-                      <MdMeetingRoom aria-hidden="true" className="size-6 text-uct-primary" />
+                      <MdMeetingRoom aria-hidden="true" className="size-6 text-uct-primary-text" />
                     </span>
                     <div className="min-w-0">
                       <h2 className="font-heading text-base font-bold leading-snug text-uct-base-text tabular-nums wrap-anywhere">
@@ -544,7 +544,7 @@ function CampusContent() {
         closeLabel="Cerrar buscador de salas"
         leading={
           <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-uct-primary-light text-uct-navy dark:text-uct-base-text">
-            <MdSearch aria-hidden="true" className="size-6 text-uct-primary" />
+            <MdSearch aria-hidden="true" className="size-6 text-uct-primary-text" />
           </span>
         }
       >

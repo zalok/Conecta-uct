@@ -232,7 +232,7 @@ export function ShareSpeedDial({ label, title, filename, renderImage, formatText
                     'flex min-h-12 cursor-pointer items-center gap-3 rounded-2xl border border-uct-border bg-uct-card px-4 py-2.5 text-sm font-semibold text-uct-base-text shadow-lg transition-all hover:border-uct-primary/60 hover:bg-uct-primary/5 focus-visible:outline-2 focus-visible:outline-uct-primary active:scale-98 aria-disabled:cursor-wait aria-disabled:opacity-70 motion-reduce:transition-none',
                   )}
                 >
-                  <Icon aria-hidden="true" className="size-5 shrink-0 text-uct-primary" />
+                  <Icon aria-hidden="true" className="size-5 shrink-0 text-uct-primary-text" />
                   <span className="whitespace-nowrap">{action.label}</span>
                 </button>
               );

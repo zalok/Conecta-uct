@@ -45,7 +45,7 @@ export function SettingsSwitch({
           className={cn(
             "flex size-6 items-center justify-center rounded-full transition-transform motion-reduce:transition-none",
             checked
-              ? "translate-x-6 bg-uct-card text-uct-primary"
+              ? "translate-x-6 bg-uct-card text-uct-primary-text"
               : "translate-x-0 bg-uct-text-secondary text-uct-card",
           )}
         >

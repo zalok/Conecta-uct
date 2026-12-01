@@ -55,7 +55,7 @@ export function FacultyCard({
             'size-11 rounded-2xl flex items-center justify-center font-bold text-sm shrink-0 select-none',
             isJefatura
               ? 'bg-uct-primary text-white shadow-xs'
-              : 'bg-uct-primary/10 text-uct-primary'
+              : 'bg-uct-primary/10 text-uct-primary-text'
           )}
         >
           {iniciales}
@@ -66,7 +66,7 @@ export function FacultyCard({
             className={cn(
               'inline-block text-xs px-2 py-0.5 rounded-md font-bold uppercase tracking-wider',
               isJefatura
-                ? 'bg-uct-primary/10 text-uct-primary'
+                ? 'bg-uct-primary/10 text-uct-primary-text'
                 : 'bg-uct-border/40 text-uct-text-secondary'
             )}
           >
@@ -86,13 +86,13 @@ export function FacultyCard({
       {/* Ubicación física con deep-link a Campus */}
       <div className="p-2.5 rounded-xl bg-uct-bg border border-uct-border text-xs flex items-center justify-between gap-2">
         <div className="flex items-center gap-1.5 text-uct-text-secondary truncate">
-          <MdPlace className="size-4 text-uct-primary shrink-0" aria-hidden="true" />
+          <MdPlace className="size-4 text-uct-primary-text shrink-0" aria-hidden="true" />
           <span className="truncate">{docente.ubicacion}</span>
         </div>
         {docente.buildingId && (
           <Link
             href={`/campus?building=${docente.buildingId}`}
-            className="min-h-11 inline-flex items-center px-2 py-1 rounded-lg text-xs text-uct-primary font-semibold hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary shrink-0"
+            className="min-h-11 inline-flex items-center px-2 py-1 rounded-lg text-xs text-uct-primary-text font-semibold hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary shrink-0"
             aria-label={`Ver ubicación de ${docente.nombre} en el mapa del campus`}
           >
             Ver en mapa ↗
@@ -154,7 +154,7 @@ export function FacultyCard({
           onClick={() => onSelectDocente(docente)}
           aria-pressed={isSelected}
           aria-label={`Agendar consulta con ${docente.nombre}`}
-          className="min-h-11 px-4 rounded-xl bg-uct-primary text-white text-xs font-semibold hover:opacity-90 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary transition-colors flex items-center gap-1.5 shadow-xs shrink-0 cursor-pointer"
+          className="min-h-11 px-4 rounded-xl bg-uct-primary text-white text-xs font-semibold hover:bg-uct-primary-hover active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary transition-colors flex items-center gap-1.5 shadow-xs shrink-0 cursor-pointer"
         >
           <span>Agendar hora</span>
           <MdArrowForward className="size-4" aria-hidden="true" />

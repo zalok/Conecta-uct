@@ -42,11 +42,11 @@ export function ClassroomCard({ sala, isSelected = false, onSelect }: ClassroomC
 
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-uct-text-secondary">
           <span className="inline-flex items-center gap-1 min-w-0">
-            <MdPlace aria-hidden="true" className="size-3.5 shrink-0 text-uct-primary" />
+            <MdPlace aria-hidden="true" className="size-3.5 shrink-0 text-uct-primary-text" />
             <span className="truncate">{sala.edificio.nombre}</span>
           </span>
           <span className="inline-flex items-center gap-1 shrink-0 tabular-nums">
-            <MdLayers aria-hidden="true" className="size-3.5 shrink-0 text-uct-primary" />
+            <MdLayers aria-hidden="true" className="size-3.5 shrink-0 text-uct-primary-text" />
             <span>{sala.piso.nivel}</span>
           </span>
         </div>
@@ -56,7 +56,7 @@ export function ClassroomCard({ sala, isSelected = false, onSelect }: ClassroomC
         aria-hidden="true"
         className={cn(
           'size-5 shrink-0 transition-colors motion-reduce:transition-none',
-          isSelected ? 'text-uct-primary' : 'text-uct-text-secondary group-hover:text-uct-primary'
+          isSelected ? 'text-uct-primary-text' : 'text-uct-text-secondary group-hover:text-uct-primary-text'
         )}
       />
     </button>

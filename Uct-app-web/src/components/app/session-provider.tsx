@@ -157,7 +157,7 @@ export function SessionProvider({
               <span className="inline-flex items-center gap-2 font-medium">
                 <MdWifiOff
                   aria-hidden="true"
-                  className="size-4 shrink-0 text-uct-primary dark:text-uct-on-navy-muted"
+                  className="size-4 shrink-0 text-uct-primary-text dark:text-uct-on-navy-muted"
                 />
                 <span>Sin conexión — datos de hoy</span>
               </span>

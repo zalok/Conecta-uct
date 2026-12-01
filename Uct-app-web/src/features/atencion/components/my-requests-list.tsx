@@ -89,7 +89,7 @@ export function MyRequestsList({
   if (solicitudes.length === 0) {
     return (
       <div className="rounded-2xl border border-uct-border bg-uct-card p-8 text-center flex flex-col items-center gap-3.5">
-        <div className="size-14 rounded-2xl bg-uct-primary/10 text-uct-primary flex items-center justify-center">
+        <div className="size-14 rounded-2xl bg-uct-primary/10 text-uct-primary-text flex items-center justify-center">
           <MdCalendarMonth className="size-7" aria-hidden="true" />
         </div>
         <div>
@@ -103,7 +103,7 @@ export function MyRequestsList({
         <button
           type="button"
           onClick={onGoToDirectory}
-          className="min-h-11 px-5 rounded-xl bg-uct-primary text-white text-xs font-semibold hover:opacity-90 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary transition-colors motion-reduce:transition-none cursor-pointer"
+          className="min-h-11 px-5 rounded-xl bg-uct-primary text-white text-xs font-semibold hover:bg-uct-primary-hover active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary transition-colors motion-reduce:transition-none cursor-pointer"
         >
           Explorar directorio
         </button>
@@ -158,7 +158,7 @@ export function MyRequestsList({
                 ? 'Actualizando estado de citas'
                 : 'Actualizar estado de citas'
             }
-            className="size-11 shrink-0 rounded-xl bg-uct-card border border-uct-border hover:bg-uct-primary/5 text-uct-primary inline-flex items-center justify-center transition-colors motion-reduce:transition-none active:scale-95 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary cursor-pointer"
+            className="size-11 shrink-0 rounded-xl bg-uct-card border border-uct-border hover:bg-uct-primary/5 text-uct-primary-text inline-flex items-center justify-center transition-colors motion-reduce:transition-none active:scale-95 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary cursor-pointer"
           >
             <MdSync
               className={cn(
@@ -179,7 +179,7 @@ export function MyRequestsList({
           <button
             type="button"
             onClick={() => setFilter('todas')}
-            className="min-h-11 px-4 rounded-xl bg-uct-primary/10 text-uct-primary text-xs font-semibold hover:bg-uct-primary/15 cursor-pointer"
+            className="min-h-11 px-4 rounded-xl bg-uct-primary/10 text-uct-primary-text text-xs font-semibold hover:bg-uct-primary/15 cursor-pointer"
           >
             Ver todas
           </button>
@@ -200,7 +200,7 @@ export function MyRequestsList({
                 <button
                   type="button"
                   onClick={() => onRescheduleDocente(req.docenteId)}
-                  className="min-h-11 px-3.5 rounded-xl bg-uct-primary/10 hover:bg-uct-primary/15 text-uct-primary font-semibold text-xs inline-flex items-center gap-1.5 transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary cursor-pointer"
+                  className="min-h-11 px-3.5 rounded-xl bg-uct-primary/10 hover:bg-uct-primary/15 text-uct-primary-text font-semibold text-xs inline-flex items-center gap-1.5 transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary cursor-pointer"
                 >
                   <MdEventRepeat className="size-4 shrink-0" aria-hidden="true" />
                   <span>Elegir otro horario</span>

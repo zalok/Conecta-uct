@@ -27,7 +27,7 @@ export function PwaInstallCard({ embedded = false }: { embedded?: boolean }) {
     <div className={embedded ? "space-y-3 p-4 sm:p-5" : "space-y-3"}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-0 flex-1 items-center gap-3">
-          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-uct-primary-light text-uct-primary">
+          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-uct-primary-light text-uct-primary-text">
             <MdInstallMobile aria-hidden="true" className="size-5" />
           </span>
           <div className="min-w-0 flex-1">
@@ -56,7 +56,7 @@ export function PwaInstallCard({ embedded = false }: { embedded?: boolean }) {
             onClick={handleInstall}
             disabled={installing}
             aria-busy={installing}
-            className="inline-flex min-h-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl bg-uct-primary px-4 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary motion-reduce:transition-none"
+            className="inline-flex min-h-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl bg-uct-primary px-4 text-sm font-semibold text-white transition-colors hover:bg-uct-primary-hover disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary motion-reduce:transition-none"
           >
             <MdDownload aria-hidden="true" className="size-5 shrink-0" />
             <span>{installing ? "Instalando…" : "Instalar"}</span>
@@ -67,13 +67,13 @@ export function PwaInstallCard({ embedded = false }: { embedded?: boolean }) {
       {mode === "ios" && (
         <ol className="space-y-1.5 text-xs text-uct-text-secondary">
           <li className="flex items-center gap-2">
-            <MdIosShare aria-hidden="true" className="size-4 shrink-0 text-uct-primary" />
+            <MdIosShare aria-hidden="true" className="size-4 shrink-0 text-uct-primary-text" />
             <span>
               1. Toca <strong className="font-semibold text-uct-base-text">Compartir</strong> en Safari.
             </span>
           </li>
           <li className="flex items-center gap-2">
-            <MdAddBox aria-hidden="true" className="size-4 shrink-0 text-uct-primary" />
+            <MdAddBox aria-hidden="true" className="size-4 shrink-0 text-uct-primary-text" />
             <span>
               2. Elige <strong className="font-semibold text-uct-base-text">Agregar a inicio</strong>.
             </span>

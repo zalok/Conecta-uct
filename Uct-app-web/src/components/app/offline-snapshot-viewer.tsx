@@ -121,7 +121,7 @@ export function OfflineSnapshotViewer() {
             id="offline-program-select"
             value={program.registration}
             onChange={(event) => setSelectedRegistration(event.target.value)}
-            className="min-h-11 w-full rounded-xl border border-uct-border bg-uct-bg px-3 text-sm text-uct-base-text focus-visible:outline-2 focus-visible:outline-uct-primary"
+            className="min-h-11 w-full rounded-xl border border-uct-control-border bg-uct-bg px-3 text-sm text-uct-base-text focus-visible:outline-2 focus-visible:outline-uct-primary"
           >
             {snapshot.programs.map((item) => (
               <option key={item.registration} value={item.registration}>
@@ -276,7 +276,7 @@ function ScheduleItemCard({ block }: { block: WeeklyScheduleClass }) {
   return (
     <li className="rounded-xl border border-uct-border bg-uct-bg p-3">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <span className="text-xs font-bold text-uct-primary tabular-nums dark:text-uct-on-navy-muted">
+        <span className="text-xs font-bold text-uct-primary-text tabular-nums dark:text-uct-on-navy-muted">
           {block.startTime} – {block.endTime}
         </span>
         <span className="text-xs font-medium text-uct-text-secondary">

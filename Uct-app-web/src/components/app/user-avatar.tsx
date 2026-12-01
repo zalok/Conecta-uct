@@ -27,7 +27,7 @@ const sizeContainerClasses: Record<UserAvatarSize, string> = {
 const sizeFallbackClasses: Record<UserAvatarSize, string> = {
   nav: "text-xs font-bold leading-none text-uct-navy dark:text-uct-base-text",
   md: "font-heading text-sm font-bold text-uct-navy dark:text-uct-base-text",
-  hero: "font-heading text-2xl font-black tracking-tight text-uct-primary",
+  hero: "font-heading text-2xl font-black tracking-tight text-uct-primary-text",
 };
 
 const imageSizesHint: Record<UserAvatarSize, string> = {

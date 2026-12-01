@@ -58,7 +58,7 @@ export function RequestModal({
         type="submit"
         form="request-form"
         disabled={isSubmitting}
-        className="flex-1 min-h-11 rounded-xl bg-uct-primary text-white font-semibold text-xs hover:opacity-90 active:scale-98 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary transition-colors inline-flex items-center justify-center gap-1.5 shadow-sm disabled:opacity-75 cursor-pointer"
+        className="flex-1 min-h-11 rounded-xl bg-uct-primary text-white font-semibold text-xs hover:bg-uct-primary-hover active:scale-98 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary transition-colors inline-flex items-center justify-center gap-1.5 shadow-sm disabled:opacity-75 cursor-pointer"
       >
         {isSubmitting ? (
           <>
@@ -89,7 +89,7 @@ export function RequestModal({
       closeLabel="Cerrar solicitud de cita"
       leading={
         <div
-          className="grid size-9 shrink-0 place-items-center rounded-xl bg-uct-primary/10 text-uct-primary"
+          className="grid size-9 shrink-0 place-items-center rounded-xl bg-uct-primary/10 text-uct-primary-text"
           aria-hidden="true"
         >
           <MdEdit className="size-5" />
@@ -107,18 +107,18 @@ export function RequestModal({
             <h3 className="font-heading font-bold text-sm text-uct-base-text truncate">
               {docente.nombre}
             </h3>
-            <span className="font-semibold text-uct-primary shrink-0">
+            <span className="font-semibold text-uct-primary-text shrink-0">
               {docente.cargo}
             </span>
           </div>
 
           <div className="flex flex-wrap items-center gap-3 text-uct-text-secondary pt-1 border-t border-uct-border">
             <span className="inline-flex items-center gap-1 font-semibold tabular-nums text-uct-base-text">
-              <MdAccessTime className="size-3.5 text-uct-primary shrink-0" aria-hidden="true" />
+              <MdAccessTime className="size-3.5 text-uct-primary-text shrink-0" aria-hidden="true" />
               <span>{bloque.fechaTexto} ({bloque.inicio} - {bloque.fin} hrs)</span>
             </span>
             <span className="inline-flex items-center gap-1 text-uct-text-secondary">
-              <MdPlace className="size-3.5 text-uct-primary shrink-0" aria-hidden="true" />
+              <MdPlace className="size-3.5 text-uct-primary-text shrink-0" aria-hidden="true" />
               <span>{bloque.modalidad}</span>
             </span>
           </div>
@@ -132,7 +132,7 @@ export function RequestModal({
           >
             <div className="flex items-center justify-between gap-2">
               <span className="font-bold text-uct-base-text flex items-center gap-1.5">
-                <MdPerson className="size-3.5 text-uct-primary shrink-0" aria-hidden="true" />
+                <MdPerson className="size-3.5 text-uct-primary-text shrink-0" aria-hidden="true" />
                 <span>{student.name}</span>
               </span>
               <span className="text-uct-text-secondary tabular-nums font-medium">
@@ -152,7 +152,7 @@ export function RequestModal({
               htmlFor="motivo-textarea"
               className="text-xs font-bold text-uct-base-text"
             >
-              Motivo de la consulta <span className="text-red-500">*</span>
+              Motivo de la consulta <span aria-hidden="true" className="text-uct-danger-text">*</span>
             </label>
             <span
               className="text-xs text-uct-text-secondary tabular-nums"
@@ -175,7 +175,7 @@ export function RequestModal({
             aria-invalid={Boolean(error)}
             aria-describedby={error ? 'motivo-error' : undefined}
             className={`w-full p-3 rounded-xl bg-uct-card border text-xs text-uct-base-text placeholder:text-uct-text-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary transition-colors resize-none shadow-xs ${
-              error ? 'border-red-500 ring-1 ring-red-500' : 'border-uct-border'
+              error ? 'border-red-500 ring-1 ring-red-500' : 'border-uct-control-border'
             }`}
           />
           {error && (

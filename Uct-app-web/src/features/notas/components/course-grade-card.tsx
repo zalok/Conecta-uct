@@ -31,7 +31,7 @@ export function CourseGradeCard({ course }: CourseGradeCardProps) {
       >
         <div className="space-y-1 min-w-0 flex-1">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="font-mono text-xs font-semibold text-uct-primary">
+            <span className="font-mono text-xs font-semibold text-uct-primary-text">
               {course.courseCode}
             </span>
             {course.section && (
@@ -93,7 +93,7 @@ export function CourseGradeCard({ course }: CourseGradeCardProps) {
               className={`font-heading font-extrabold text-2xl tabular-nums ${
                 average !== undefined
                   ? average >= 4.0
-                    ? "text-uct-primary"
+                    ? "text-uct-primary-text"
                     : "text-uct-danger-text"
                   : "text-uct-text-secondary"
               }`}

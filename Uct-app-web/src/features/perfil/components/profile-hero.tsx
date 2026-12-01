@@ -59,7 +59,7 @@ export function ProfileHero({
         <h2 className="font-heading font-extrabold text-xl text-uct-base-text tracking-tight leading-tight wrap-anywhere">
           {user.name}
         </h2>
-        <p className="text-xs font-semibold text-uct-primary mt-0.5 wrap-anywhere">
+        <p className="text-xs font-semibold text-uct-primary-text mt-0.5 wrap-anywhere">
           {user.program}
         </p>
         <p className="text-xs text-uct-text-secondary mt-0.5">
@@ -68,7 +68,7 @@ export function ProfileHero({
 
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-uct-text-secondary mt-2 font-medium">
           <div className="flex items-center gap-1">
-            <MdPlace aria-hidden="true" className="size-3.5 text-uct-primary shrink-0" />
+            <MdPlace aria-hidden="true" className="size-3.5 text-uct-primary-text shrink-0" />
             <span className="truncate">{user.campus}</span>
           </div>
         </div>
@@ -88,7 +88,7 @@ export function ProfileHero({
             type="button"
             onClick={() => onCopy(user.rut, 'rut')}
             disabled={!user.rut}
-            className="min-h-11 px-3 py-1.5 rounded-lg border border-uct-border/80 bg-uct-bg/50 hover:bg-uct-primary/10 hover:border-uct-primary/40 text-uct-text-secondary hover:text-uct-primary transition-colors disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary motion-reduce:transition-none cursor-pointer flex items-center gap-1.5 shrink-0 text-xs font-semibold"
+            className="min-h-11 px-3 py-1.5 rounded-lg border border-uct-border/80 bg-uct-bg/50 hover:bg-uct-primary/10 hover:border-uct-primary/40 text-uct-text-secondary hover:text-uct-primary-text transition-colors disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary motion-reduce:transition-none cursor-pointer flex items-center gap-1.5 shrink-0 text-xs font-semibold"
             title="Copiar RUT al portapapeles"
             aria-label="Copiar RUT al portapapeles"
           >
@@ -117,7 +117,7 @@ export function ProfileHero({
           <button
             type="button"
             onClick={() => onCopy(user.email, 'email')}
-            className="min-h-11 px-3 py-1.5 rounded-lg border border-uct-border/80 bg-uct-bg/50 hover:bg-uct-primary/10 hover:border-uct-primary/40 text-uct-text-secondary hover:text-uct-primary transition-colors shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary motion-reduce:transition-none cursor-pointer flex items-center gap-1.5 text-xs font-semibold"
+            className="min-h-11 px-3 py-1.5 rounded-lg border border-uct-border/80 bg-uct-bg/50 hover:bg-uct-primary/10 hover:border-uct-primary/40 text-uct-text-secondary hover:text-uct-primary-text transition-colors shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary motion-reduce:transition-none cursor-pointer flex items-center gap-1.5 text-xs font-semibold"
             title="Copiar correo institucional al portapapeles"
             aria-label="Copiar correo institucional al portapapeles"
           >

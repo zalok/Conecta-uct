@@ -50,7 +50,7 @@ export function TodayAgenda({
           </h2>
           <Link
             href="/horarios"
-            className="inline-flex min-h-11 items-center gap-1 text-xs font-semibold text-uct-primary hover:underline focus-visible:outline-2 focus-visible:outline-uct-primary"
+            className="inline-flex min-h-11 items-center gap-1 text-xs font-semibold text-uct-primary-text hover:underline focus-visible:outline-2 focus-visible:outline-uct-primary"
           >
             <span>Ver semana</span>
             <MdArrowForward aria-hidden="true" className="size-3.5" />
@@ -64,7 +64,7 @@ export function TodayAgenda({
   if (!hasSchedule) {
     return (
       <section className="space-y-3 rounded-2xl border border-uct-border bg-uct-card p-6 text-center">
-        <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-uct-bg text-uct-primary">
+        <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-uct-bg text-uct-primary-text">
           <MdEventNote aria-hidden="true" className="size-6" />
         </div>
         <div className="space-y-1">
@@ -77,7 +77,7 @@ export function TodayAgenda({
         </div>
         <Link
           href="/horarios"
-          className="inline-flex min-h-11 items-center gap-1 text-xs font-semibold text-uct-primary hover:underline focus-visible:outline-2 focus-visible:outline-uct-primary"
+          className="inline-flex min-h-11 items-center gap-1 text-xs font-semibold text-uct-primary-text hover:underline focus-visible:outline-2 focus-visible:outline-uct-primary"
         >
           <span>Ver horarios</span>
           <MdArrowForward aria-hidden="true" className="size-3.5" />
@@ -91,7 +91,7 @@ export function TodayAgenda({
   if (agenda.status === 'empty') {
     return (
       <section className="space-y-3 rounded-2xl border border-uct-border bg-uct-card p-6 text-center">
-        <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-uct-bg text-uct-primary">
+        <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-uct-bg text-uct-primary-text">
           <MdCheckCircleOutline aria-hidden="true" className="size-6" />
         </div>
         <div className="space-y-1">
@@ -104,7 +104,7 @@ export function TodayAgenda({
         </div>
         <Link
           href="/horarios"
-          className="inline-flex min-h-11 items-center gap-1 text-xs font-semibold text-uct-primary hover:underline focus-visible:outline-2 focus-visible:outline-uct-primary"
+          className="inline-flex min-h-11 items-center gap-1 text-xs font-semibold text-uct-primary-text hover:underline focus-visible:outline-2 focus-visible:outline-uct-primary"
         >
           <span>Ver horario semanal</span>
           <MdArrowForward aria-hidden="true" className="size-3.5" />
@@ -175,7 +175,7 @@ export function TodayAgenda({
           <span
             className={cn(
               'flex items-center gap-1.5 text-xs font-semibold',
-              isLive ? 'text-uct-accent-text' : 'text-uct-primary',
+              isLive ? 'text-uct-accent-text' : 'text-uct-primary-text',
             )}
           >
             <span
@@ -211,7 +211,7 @@ export function TodayAgenda({
             <div className="flex items-center gap-1.5 font-semibold text-uct-base-text tabular-nums">
               <MdAccessTime
                 aria-hidden="true"
-                className="size-4 shrink-0 text-uct-primary"
+                className="size-4 shrink-0 text-uct-primary-text"
               />
               <span>
                 {activeBlock.startTime} – {activeBlock.endTime}
@@ -223,9 +223,9 @@ export function TodayAgenda({
               <button
                 type="button"
                 onClick={() => setSelectedLocation(activeLocation)}
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 py-1 font-semibold text-uct-primary hover:bg-uct-primary/10 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 py-1 font-semibold text-uct-primary-text hover:bg-uct-primary/10 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary"
               >
-                <MdPlace aria-hidden="true" className="size-4 shrink-0 text-uct-primary" />
+                <MdPlace aria-hidden="true" className="size-4 shrink-0 text-uct-primary-text" />
                 <span className="tabular-nums">Sala {activeLocation.displayCode}</span>
                 {activeLocation.buildingName && (
                   <span className="font-normal text-uct-text-secondary">
@@ -295,7 +295,7 @@ export function TodayAgenda({
                       <button
                         type="button"
                         onClick={() => setSelectedLocation(blockLocation)}
-                        className="inline-flex min-h-11 shrink-0 items-center rounded-lg px-2.5 font-medium text-uct-primary hover:bg-uct-primary/10 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary tabular-nums"
+                        className="inline-flex min-h-11 shrink-0 items-center rounded-lg px-2.5 font-medium text-uct-primary-text hover:bg-uct-primary/10 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary tabular-nums"
                       >
                         Sala {blockLocation.displayCode}
                       </button>
@@ -343,7 +343,7 @@ function AgendaSectionHeader({ count }: { count: number }) {
       </div>
       <Link
         href="/horarios"
-        className="inline-flex min-h-11 items-center gap-1 text-xs font-semibold text-uct-primary hover:underline focus-visible:outline-2 focus-visible:outline-uct-primary"
+        className="inline-flex min-h-11 items-center gap-1 text-xs font-semibold text-uct-primary-text hover:underline focus-visible:outline-2 focus-visible:outline-uct-primary"
       >
         <span>Ver semana</span>
         <MdArrowForward aria-hidden="true" className="size-3.5" />

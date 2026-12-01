@@ -24,7 +24,7 @@ export default function OfflinePage() {
             unoptimized
             className="size-11"
           />
-          <div className="grid size-12 place-items-center rounded-2xl bg-uct-primary-light text-uct-primary dark:text-uct-on-navy-muted">
+          <div className="grid size-12 place-items-center rounded-2xl bg-uct-primary-light text-uct-primary-text dark:text-uct-on-navy-muted">
             <MdWifiOff aria-hidden="true" className="size-6" />
           </div>
         </div>

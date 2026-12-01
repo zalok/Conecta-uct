@@ -124,7 +124,7 @@ export function ScheduleSlotPicker({
         <button
           type="button"
           onClick={onBack}
-          className="min-h-11 px-4 rounded-xl bg-uct-primary text-white text-xs font-semibold hover:opacity-90 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary transition-colors flex items-center gap-2 cursor-pointer"
+          className="min-h-11 px-4 rounded-xl bg-uct-primary text-white text-xs font-semibold hover:bg-uct-primary-hover active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary transition-colors flex items-center gap-2 cursor-pointer"
         >
           <MdArrowBack className="size-4" aria-hidden="true" />
           <span>Volver al directorio</span>
@@ -156,13 +156,13 @@ export function ScheduleSlotPicker({
           type="button"
           onClick={onBack}
           aria-label="Volver al directorio de docentes"
-          className="lg:hidden min-h-11 px-3 -ml-2 rounded-xl text-xs font-semibold text-uct-text-secondary hover:text-uct-primary hover:bg-uct-primary/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary transition-colors flex items-center gap-1.5 cursor-pointer"
+          className="lg:hidden min-h-11 px-3 -ml-2 rounded-xl text-xs font-semibold text-uct-text-secondary hover:text-uct-primary-text hover:bg-uct-primary/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary transition-colors flex items-center gap-1.5 cursor-pointer"
         >
           <MdArrowBack className="size-4" aria-hidden="true" />
           <span>Volver a búsqueda</span>
         </button>
 
-        <span className="text-xs font-semibold text-uct-primary bg-uct-primary/10 px-2.5 py-1 rounded-full">
+        <span className="text-xs font-semibold text-uct-primary-text bg-uct-primary/10 px-2.5 py-1 rounded-full">
           Paso 1 de 2: Elegir Bloque
         </span>
 
@@ -180,7 +180,7 @@ export function ScheduleSlotPicker({
       <div className="p-3.5 rounded-2xl bg-uct-card border border-uct-border flex items-center gap-3 shadow-xs">
         <div
           aria-hidden="true"
-          className="size-11 rounded-2xl bg-uct-primary/10 text-uct-primary font-bold text-xs flex items-center justify-center shrink-0 select-none"
+          className="size-11 rounded-2xl bg-uct-primary/10 text-uct-primary-text font-bold text-xs flex items-center justify-center shrink-0 select-none"
         >
           {iniciales}
         </div>
@@ -246,7 +246,7 @@ export function ScheduleSlotPicker({
                 <span
                   className={cn(
                     'text-xs font-medium mt-0.5 tabular-nums',
-                    isSelected ? 'text-white/85' : 'text-uct-text-secondary'
+                    isSelected ? 'text-white' : 'text-uct-text-secondary'
                   )}
                 >
                   {count} {count === 1 ? 'horario' : 'horarios'}
@@ -266,7 +266,7 @@ export function ScheduleSlotPicker({
           <div className="flex items-center gap-1.5 text-xs text-uct-text-secondary font-medium">
             <span className="flex items-center gap-1">
               {modalidadGlobal === 'Presencial' ? (
-                <MdPlace className="size-3.5 text-uct-primary" aria-hidden="true" />
+                <MdPlace className="size-3.5 text-uct-primary-text" aria-hidden="true" />
               ) : (
                 <MdVideocam className="size-3.5 text-emerald-600" aria-hidden="true" />
               )}
@@ -303,7 +303,7 @@ export function ScheduleSlotPicker({
                   <MdAccessTime
                     className={cn(
                       'size-4 shrink-0',
-                      isSelected ? 'text-uct-primary' : 'text-uct-text-secondary'
+                      isSelected ? 'text-uct-primary-text' : 'text-uct-text-secondary'
                     )}
                     aria-hidden="true"
                   />

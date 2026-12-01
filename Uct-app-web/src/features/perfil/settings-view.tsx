@@ -60,7 +60,7 @@ export function SettingsPageContent() {
                   href={`#${id}`}
                   className="flex min-h-11 items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium text-uct-text-secondary transition-colors hover:bg-uct-bg hover:text-uct-base-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary motion-reduce:transition-none"
                 >
-                  <Icon aria-hidden="true" className="size-5 shrink-0 text-uct-primary" />
+                  <Icon aria-hidden="true" className="size-5 shrink-0 text-uct-primary-text" />
                   <span className="truncate">{title}</span>
                 </a>
               </li>
@@ -158,7 +158,7 @@ function AccountGroup() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Link
             href="/login"
-            className="inline-flex min-h-11 items-center rounded-lg px-1 text-sm font-semibold text-uct-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary"
+            className="inline-flex min-h-11 items-center rounded-lg px-1 text-sm font-semibold text-uct-primary-text underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary"
           >
             Ver datos de sesión
           </Link>
@@ -304,7 +304,7 @@ function DisplayAndReadingGroup() {
                   {selected ? (
                     <MdCheck
                       aria-hidden="true"
-                      className="size-4 shrink-0 text-uct-primary dark:text-uct-base-text"
+                      className="size-4 shrink-0 text-uct-primary-text dark:text-uct-base-text"
                     />
                   ) : (
                     <Icon aria-hidden="true" className="size-4 shrink-0" />
