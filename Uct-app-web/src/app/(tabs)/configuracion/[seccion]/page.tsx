@@ -1,22 +1,18 @@
-import { notFound } from "next/navigation";
-import type { Metadata } from "next";
-import { isSettingsSection, settingsSections } from "@/features/perfil/settings-sections";
-import { SettingsView } from "@/features/perfil/settings-view";
+import { notFound, redirect } from "next/navigation";
+import {
+  LEGACY_SETTINGS_REDIRECTS,
+  resolveLegacySettingsTarget,
+} from "@/features/perfil/settings-sections";
 
 type Props = { params: Promise<{ seccion: string }> };
 
 export function generateStaticParams() {
-  return Object.keys(settingsSections).map((seccion) => ({ seccion }));
+  return Object.keys(LEGACY_SETTINGS_REDIRECTS).map((seccion) => ({ seccion }));
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export default async function LegacySettingsSectionPage({ params }: Props) {
   const { seccion } = await params;
-  if (!isSettingsSection(seccion)) notFound();
-  return { title: `${settingsSections[seccion].title} | Configuración | Conecta UCT` };
-}
-
-export default async function SettingsSectionPage({ params }: Props) {
-  const { seccion } = await params;
-  if (!isSettingsSection(seccion)) notFound();
-  return <SettingsView section={seccion} />;
+  const target = resolveLegacySettingsTarget(seccion);
+  if (!target) notFound();
+  redirect(`/configuracion#${target}`);
 }

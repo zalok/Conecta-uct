@@ -11,14 +11,6 @@ type HeaderMeta =
   | { title: string; backHref: null; backLabel: null }
   | { title: string; backHref: string; backLabel: string };
 
-const configSectionTitles: Record<string, string> = {
-  "/configuracion/apariencia": "Apariencia",
-  "/configuracion/accesibilidad": "Accesibilidad",
-  "/configuracion/notificaciones": "Notificaciones",
-  "/configuracion/cuenta": "Cuenta",
-  "/configuracion/datos-locales": "Datos locales",
-};
-
 function resolveHeaderMeta(pathname: string): HeaderMeta {
   if (pathname === "/") return { title: "Inicio", backHref: null, backLabel: null };
   if (pathname.startsWith("/horarios")) return { title: "Horarios", backHref: null, backLabel: null };
@@ -30,13 +22,6 @@ function resolveHeaderMeta(pathname: string): HeaderMeta {
   }
   if (pathname.startsWith("/atencion")) {
     return { title: "Atención docente", backHref: "/", backLabel: "Volver al inicio" };
-  }
-  if (configSectionTitles[pathname]) {
-    return {
-      title: configSectionTitles[pathname],
-      backHref: "/configuracion",
-      backLabel: "Volver a Configuración",
-    };
   }
   if (pathname.startsWith("/configuracion")) {
     return { title: "Configuración", backHref: "/", backLabel: "Volver al inicio" };

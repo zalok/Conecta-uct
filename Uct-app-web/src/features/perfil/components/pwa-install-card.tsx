@@ -10,7 +10,7 @@ import {
 } from "react-icons/md";
 import { usePwaInstall } from "@/lib/pwa";
 
-export function PwaInstallCard() {
+export function PwaInstallCard({ embedded = false }: { embedded?: boolean }) {
   const { mode, installing, promptInstall } = usePwaInstall();
   const [statusMessage, setStatusMessage] = useState("");
 
@@ -23,57 +23,59 @@ export function PwaInstallCard() {
     }
   }
 
-  return (
-    <section
-      aria-labelledby="pwa-install-heading"
-      className="space-y-3 rounded-2xl border border-uct-border bg-uct-card p-4 sm:p-5"
-    >
-      <div className="flex items-start gap-3.5">
-        <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-uct-primary-light text-uct-primary">
-          <MdInstallMobile aria-hidden="true" className="size-5" />
-        </span>
-        <div className="min-w-0 flex-1 space-y-0.5">
-          <h2 id="pwa-install-heading" className="font-heading text-base font-semibold text-uct-base-text">
-            Instalar aplicación
-          </h2>
-          <p className="text-xs text-uct-text-secondary">
-            Accede a Conecta UCT desde la pantalla de inicio.
-          </p>
+  const content = (
+    <div className={embedded ? "space-y-3 p-4 sm:p-5" : "space-y-3"}>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex min-w-0 flex-1 items-center gap-3">
+          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-uct-primary-light text-uct-primary">
+            <MdInstallMobile aria-hidden="true" className="size-5" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <h3
+              id="pwa-install-heading"
+              className="text-sm font-semibold text-uct-base-text"
+            >
+              Instalar aplicación
+            </h3>
+            <p className="text-xs text-uct-text-secondary">
+              Accede a Conecta UCT desde tu pantalla de inicio.
+            </p>
+          </div>
         </div>
+
+        {mode === "installed" && (
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-uct-primary-light px-3 py-1 text-xs font-semibold text-uct-success-text">
+            <MdCheckCircle aria-hidden="true" className="size-4 shrink-0" />
+            <span>Instalada</span>
+          </span>
+        )}
+
+        {mode === "prompt" && (
+          <button
+            type="button"
+            onClick={handleInstall}
+            disabled={installing}
+            aria-busy={installing}
+            className="inline-flex min-h-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl bg-uct-primary px-4 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary motion-reduce:transition-none"
+          >
+            <MdDownload aria-hidden="true" className="size-5 shrink-0" />
+            <span>{installing ? "Instalando…" : "Instalar"}</span>
+          </button>
+        )}
       </div>
 
-      {mode === "installed" && (
-        <p className="flex items-center gap-2 text-xs font-semibold text-uct-success-text">
-          <MdCheckCircle aria-hidden="true" className="size-4 shrink-0" />
-          <span>Conecta UCT ya está instalada en este dispositivo.</span>
-        </p>
-      )}
-
-      {mode === "prompt" && (
-        <button
-          type="button"
-          onClick={handleInstall}
-          disabled={installing}
-          aria-busy={installing}
-          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-uct-primary px-4 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary motion-reduce:transition-none cursor-pointer"
-        >
-          <MdDownload aria-hidden="true" className="size-5 shrink-0" />
-          <span>{installing ? "Instalando…" : "Instalar Conecta UCT"}</span>
-        </button>
-      )}
-
       {mode === "ios" && (
-        <ol className="space-y-1.5 rounded-xl bg-uct-bg p-3 text-xs text-uct-text-secondary">
+        <ol className="space-y-1.5 text-xs text-uct-text-secondary">
           <li className="flex items-center gap-2">
             <MdIosShare aria-hidden="true" className="size-4 shrink-0 text-uct-primary" />
             <span>
-              1. Toca el botón <strong className="font-semibold text-uct-base-text">Compartir</strong> en Safari.
+              1. Toca <strong className="font-semibold text-uct-base-text">Compartir</strong> en Safari.
             </span>
           </li>
           <li className="flex items-center gap-2">
             <MdAddBox aria-hidden="true" className="size-4 shrink-0 text-uct-primary" />
             <span>
-              2. Selecciona <strong className="font-semibold text-uct-base-text">Agregar a inicio</strong> y confirma.
+              2. Elige <strong className="font-semibold text-uct-base-text">Agregar a inicio</strong>.
             </span>
           </li>
         </ol>
@@ -81,13 +83,24 @@ export function PwaInstallCard() {
 
       {mode === "manual" && (
         <p className="text-xs leading-relaxed text-uct-text-secondary">
-          Desde el menú de tu navegador puedes elegir «Instalar aplicación» o «Agregar a inicio».
+          Usa el menú de tu navegador y elige «Instalar aplicación» o «Agregar a inicio».
         </p>
       )}
 
       <p role="status" aria-live="polite" className="sr-only">
         {statusMessage}
       </p>
+    </div>
+  );
+
+  if (embedded) return content;
+
+  return (
+    <section
+      aria-labelledby="pwa-install-heading"
+      className="rounded-2xl border border-uct-border bg-uct-card p-4 sm:p-5"
+    >
+      {content}
     </section>
   );
 }

@@ -22,11 +22,9 @@ import {
 } from "@/lib/notifications";
 import { usePwaInstall } from "@/lib/pwa";
 import { cn } from "@/lib/utils";
+import { SettingsSwitch } from "./settings-switch";
 
 const emptySubscribe = () => () => {};
-const cardClass =
-  "space-y-4 rounded-2xl border border-uct-border bg-uct-card p-4 shadow-xs sm:p-5";
-const headingClass = "font-heading text-base font-semibold text-uct-base-text";
 
 type PermissionStateLabel = NotificationPermission | "unsupported";
 
@@ -99,7 +97,7 @@ export function NotificationSettings() {
   async function registerDevicePush(): Promise<void> {
     if (!("Notification" in window)) {
       setStatusMessage(
-        "Avisos dentro de la app activados. Este navegador no admite notificaciones del sistema.",
+        "Avisos en la app activos. Este navegador no admite notificaciones externas.",
       );
       return;
     }
@@ -112,14 +110,14 @@ export function NotificationSettings() {
 
     if (perm !== "granted") {
       setStatusMessage(
-        "Avisos dentro de la app activados. El navegador bloqueó las notificaciones externas.",
+        "Avisos en la app activos. El navegador bloqueó las notificaciones externas.",
       );
       return;
     }
 
     if (!vapidConfigured || !vapidPublicKey) {
       setStatusMessage(
-        "Avisos dentro de la app activados. Falta configurar llaves VAPID en el backend para Push externo.",
+        "Avisos en la app activos. Faltan llaves VAPID en el backend para Push externo.",
       );
       return;
     }
@@ -127,15 +125,13 @@ export function NotificationSettings() {
     try {
       await subscribeDevicePush(vapidPublicKey);
       setDeviceSubscribed(true);
-      setStatusMessage(
-        "Notificaciones Push y dentro de la app activadas en este dispositivo.",
-      );
+      setStatusMessage("Notificaciones Push y en la app activas en este dispositivo.");
     } catch (cause) {
       setDeviceSubscribed(false);
       setStatusMessage(
         cause instanceof Error
-          ? `Avisos dentro de la app activos. Push externo pendiente: ${cause.message}`
-          : "Avisos dentro de la app activos.",
+          ? `Avisos en la app activos. Push externo pendiente: ${cause.message}`
+          : "Avisos en la app activos.",
       );
     }
   }
@@ -152,13 +148,12 @@ export function NotificationSettings() {
     }
   }
 
-  async function toggleEnabled() {
+  async function toggleEnabled(nextEnabled: boolean) {
     if (busy) return;
     setBusy(true);
     setStatusMessage("");
     setErrorMessage("");
 
-    const nextEnabled = !prefs.enabled;
     try {
       await savePreferences({ ...prefs, enabled: nextEnabled });
 
@@ -252,234 +247,225 @@ export function NotificationSettings() {
   const pushBadgeText = !mounted
     ? "Comprobando…"
     : deviceSubscribed
-      ? "Push activo en este dispositivo"
+      ? "Push activo"
       : permission === "denied"
-        ? "Permiso bloqueado en el navegador"
-        : "Solo avisos con app abierta";
+        ? "Permiso bloqueado"
+        : "Solo en la app";
 
   return (
-    <div className="space-y-4">
-      <section aria-labelledby="notif-main-heading" className={cardClass}>
-        <div className="flex flex-wrap items-start justify-between gap-3">
+    <div className="divide-y divide-uct-border rounded-2xl border border-uct-border bg-uct-card">
+      <div className="space-y-3 p-4 sm:p-5">
+        <div className="flex items-center justify-between gap-4">
           <div className="min-w-0 flex-1 space-y-1">
-            <h2 id="notif-main-heading" className={headingClass}>
-              Recordatorios de clases y reuniones
-            </h2>
-            <p className="text-sm text-uct-text-secondary">
-              Recibe avisos antes de tu próxima clase o reunión con docente, incluso con la aplicación cerrada.
+            <div className="flex flex-wrap items-center gap-2">
+              <span
+                id="notif-main-label"
+                className="text-sm font-semibold text-uct-base-text"
+              >
+                Activar recordatorios
+              </span>
+              <span
+                className={cn(
+                  "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium",
+                  deviceSubscribed
+                    ? "bg-uct-primary-light text-uct-navy dark:text-uct-base-text"
+                    : "border border-uct-border text-uct-text-secondary",
+                )}
+              >
+                {deviceSubscribed ? (
+                  <MdNotificationsActive
+                    aria-hidden="true"
+                    className="size-3.5 text-uct-primary"
+                  />
+                ) : (
+                  <MdNotificationsOff aria-hidden="true" className="size-3.5" />
+                )}
+                <span>{pushBadgeText}</span>
+              </span>
+            </div>
+            <p
+              id="notif-main-desc"
+              className="text-xs leading-relaxed text-uct-text-secondary"
+            >
+              Muestra asignatura, lugar y hora antes del inicio, incluso con la app cerrada.
             </p>
           </div>
-          <span
-            className={cn(
-              "inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold",
-              deviceSubscribed
-                ? "bg-uct-primary-light text-uct-base-text"
-                : "border border-uct-border bg-uct-bg text-uct-text-secondary",
-            )}
-          >
-            {deviceSubscribed ? (
-              <MdNotificationsActive aria-hidden="true" className="size-4 text-uct-primary" />
-            ) : (
-              <MdNotificationsOff aria-hidden="true" className="size-4" />
-            )}
-            <span>{pushBadgeText}</span>
-          </span>
+          <SettingsSwitch
+            checked={prefs.enabled}
+            disabled={loading || busy}
+            ariaLabelledBy="notif-main-label"
+            ariaDescribedBy="notif-main-desc"
+            onChange={(next) => void toggleEnabled(next)}
+          />
         </div>
 
         {mounted && mode === "ios" && (
-          <p className="rounded-xl border border-uct-border bg-uct-bg p-3 text-xs leading-relaxed text-uct-text-secondary">
-            En iPhone e iPad, las notificaciones externas solo funcionan si instalas primero la app desde Compartir → Agregar a pantalla de inicio.
+          <p className="text-xs leading-relaxed text-uct-text-secondary">
+            En iPhone e iPad, los avisos externos requieren instalar antes la app desde Compartir → Agregar a inicio.
           </p>
         )}
 
-        <div className="flex items-center justify-between gap-4 rounded-xl bg-uct-bg p-3.5">
-          <div className="min-w-0">
-            <p className="text-sm font-semibold text-uct-base-text">
-              Activar notificaciones
-            </p>
-            <p className="text-xs text-uct-text-secondary">
-              Muestra asignatura, lugar y hora antes del inicio.
-            </p>
-          </div>
-          <button
-            type="button"
-            role="switch"
-            aria-checked={prefs.enabled}
-            aria-label="Activar notificaciones"
-            disabled={loading || busy}
-            onClick={toggleEnabled}
-            className={cn(
-              "relative inline-flex min-h-11 min-w-14 shrink-0 items-center rounded-full border p-1 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary disabled:opacity-50 motion-reduce:transition-none",
-              prefs.enabled
-                ? "border-uct-navy bg-uct-navy justify-end"
-                : "border-uct-border bg-uct-card justify-start",
-            )}
-          >
-            <span
-              className={cn(
-                "size-6 rounded-full transition-transform motion-reduce:transition-none",
-                prefs.enabled ? "bg-white" : "bg-uct-text-secondary",
-              )}
-            />
-          </button>
-        </div>
-
-        {mounted && !loading && prefs.enabled && !deviceSubscribed && permission !== "unsupported" && (
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-uct-border bg-uct-bg p-3.5">
-            <p className="min-w-0 flex-1 text-xs leading-relaxed text-uct-text-secondary">
-              Este navegador todavía no está vinculado para recibir alertas externas cuando la app esté cerrada.
-            </p>
-            <Button
-              type="button"
-              variant="outline"
-              disabled={busy}
-              aria-busy={busy}
-              onClick={() => void handleActivateDevicePush()}
-              className="min-h-11 shrink-0"
-            >
-              <MdNotificationsActive aria-hidden="true" />
-              <span>Activar Push en este dispositivo</span>
-            </Button>
-          </div>
-        )}
-      </section>
-
-      <section aria-labelledby="notif-lead-heading" className={cardClass}>
-        <div className="space-y-1">
-          <h2 id="notif-lead-heading" className={headingClass}>
-            Anticipación del aviso
-          </h2>
-          <p className="text-sm text-uct-text-secondary">
-            Elige cuántos minutos antes quieres recibir el recordatorio.
-          </p>
-        </div>
-
-        <div
-          role="group"
-          aria-label="Minutos de anticipación"
-          className="grid grid-cols-3 gap-2 sm:grid-cols-5"
-        >
-          {LEAD_MINUTE_OPTIONS.map((minutes) => {
-            const selected = prefs.leadMinutes === minutes;
-            return (
-              <button
-                key={minutes}
+        {mounted &&
+          !loading &&
+          prefs.enabled &&
+          !deviceSubscribed &&
+          permission !== "unsupported" && (
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+              <p className="min-w-0 flex-1 text-xs leading-relaxed text-uct-text-secondary">
+                Este navegador aún no recibe avisos con la app cerrada.
+              </p>
+              <Button
                 type="button"
-                aria-pressed={selected}
-                disabled={loading || busy}
-                onClick={() => void selectLeadMinutes(minutes)}
-                className={cn(
-                  "min-h-11 rounded-xl border px-3 text-sm font-semibold tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary disabled:opacity-50 motion-reduce:transition-none",
-                  selected
-                    ? "border-uct-primary bg-uct-primary-light text-uct-navy dark:text-uct-base-text"
-                    : "border-uct-border bg-uct-bg text-uct-text-secondary hover:text-uct-base-text",
-                )}
+                variant="outline"
+                disabled={busy}
+                aria-busy={busy}
+                onClick={() => void handleActivateDevicePush()}
+                className="min-h-11 shrink-0"
               >
-                {minutes} min
-              </button>
-            );
-          })}
-        </div>
-      </section>
-
-      <section aria-labelledby="notif-types-heading" className={cardClass}>
-        <h2 id="notif-types-heading" className={headingClass}>
-          Eventos incluidos
-        </h2>
-
-        <div className="space-y-2.5">
-          <PreferenceRow
-            label="Próxima clase"
-            description="Nombre de la asignatura, sala o edificio y bloque horario."
-            checked={prefs.notifyClasses}
-            disabled={loading || busy}
-            onToggle={() =>
-              void savePreferences({ ...prefs, notifyClasses: !prefs.notifyClasses })
-            }
-          />
-          <PreferenceRow
-            label="Reuniones con docentes"
-            description="Citas confirmadas o pendientes registradas en Atención."
-            checked={prefs.notifyAppointments}
-            disabled={loading || busy}
-            onToggle={() =>
-              void savePreferences({
-                ...prefs,
-                notifyAppointments: !prefs.notifyAppointments,
-              })
-            }
-          />
-        </div>
-
-        <div className="pt-1">
-          <Button
-            type="button"
-            variant="outline"
-            disabled={loading || busy}
-            aria-busy={busy}
-            onClick={() => void handleTestNotification()}
-            className="min-h-11"
-          >
-            <MdSend aria-hidden="true" />
-            <span>Enviar notificación de prueba</span>
-          </Button>
-        </div>
-
-        {statusMessage && (
-          <p role="status" aria-live="polite" className="text-xs font-medium text-uct-success-text">
-            {statusMessage}
-          </p>
-        )}
-        {errorMessage && (
-          <p role="alert" className="text-xs font-medium text-uct-danger-text">
-            {errorMessage}
-          </p>
-        )}
-      </section>
-    </div>
-  );
-}
-
-function PreferenceRow({
-  label,
-  description,
-  checked,
-  disabled,
-  onToggle,
-}: {
-  label: string;
-  description: string;
-  checked: boolean;
-  disabled: boolean;
-  onToggle: () => void;
-}) {
-  return (
-    <div className="flex items-center justify-between gap-4 rounded-xl bg-uct-bg p-3.5">
-      <div className="min-w-0">
-        <p className="text-sm font-semibold text-uct-base-text">{label}</p>
-        <p className="text-xs text-uct-text-secondary">{description}</p>
-      </div>
-      <button
-        type="button"
-        role="switch"
-        aria-checked={checked}
-        aria-label={label}
-        disabled={disabled}
-        onClick={onToggle}
-        className={cn(
-          "relative inline-flex min-h-11 min-w-14 shrink-0 items-center rounded-full border p-1 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary disabled:opacity-50 motion-reduce:transition-none",
-          checked
-            ? "border-uct-navy bg-uct-navy justify-end"
-            : "border-uct-border bg-uct-card justify-start",
-        )}
-      >
-        <span
-          className={cn(
-            "size-6 rounded-full transition-transform motion-reduce:transition-none",
-            checked ? "bg-white" : "bg-uct-text-secondary",
+                <MdNotificationsActive aria-hidden="true" />
+                <span>Activar Push aquí</span>
+              </Button>
+            </div>
           )}
-        />
-      </button>
+      </div>
+
+      {prefs.enabled && (
+        <>
+          <div className="space-y-2.5 p-4 sm:p-5">
+            <div className="space-y-0.5">
+              <p id="notif-lead-label" className="text-sm font-semibold text-uct-base-text">
+                Anticipación del aviso
+              </p>
+              <p className="text-xs text-uct-text-secondary">
+                Minutos antes del comienzo de tu actividad.
+              </p>
+            </div>
+
+            <div
+              role="group"
+              aria-labelledby="notif-lead-label"
+              className="grid grid-cols-3 gap-2 sm:grid-cols-5"
+            >
+              {LEAD_MINUTE_OPTIONS.map((minutes) => {
+                const selected = prefs.leadMinutes === minutes;
+                return (
+                  <button
+                    key={minutes}
+                    type="button"
+                    aria-pressed={selected}
+                    disabled={loading || busy}
+                    onClick={() => void selectLeadMinutes(minutes)}
+                    className={cn(
+                      "min-h-11 cursor-pointer rounded-xl border px-3 text-sm font-semibold tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary disabled:opacity-50 motion-reduce:transition-none",
+                      selected
+                        ? "border-uct-primary bg-uct-primary-light text-uct-navy dark:text-uct-base-text"
+                        : "border-uct-border bg-uct-bg text-uct-text-secondary hover:text-uct-base-text",
+                    )}
+                  >
+                    {minutes} min
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="divide-y divide-uct-border">
+            <div className="flex items-center justify-between gap-4 p-4 sm:px-5">
+              <div className="min-w-0">
+                <p id="notif-classes-label" className="text-sm font-semibold text-uct-base-text">
+                  Próxima clase
+                </p>
+                <p id="notif-classes-desc" className="text-xs text-uct-text-secondary">
+                  Asignatura, sala o edificio y bloque horario.
+                </p>
+              </div>
+              <SettingsSwitch
+                checked={prefs.notifyClasses}
+                disabled={loading || busy}
+                ariaLabelledBy="notif-classes-label"
+                ariaDescribedBy="notif-classes-desc"
+                onChange={(next) => void savePreferences({ ...prefs, notifyClasses: next })}
+              />
+            </div>
+
+            <div className="flex items-center justify-between gap-4 p-4 sm:px-5">
+              <div className="min-w-0">
+                <p id="notif-appts-label" className="text-sm font-semibold text-uct-base-text">
+                  Reuniones con docentes
+                </p>
+                <p id="notif-appts-desc" className="text-xs text-uct-text-secondary">
+                  Citas confirmadas o pendientes en Atención.
+                </p>
+              </div>
+              <SettingsSwitch
+                checked={prefs.notifyAppointments}
+                disabled={loading || busy}
+                ariaLabelledBy="notif-appts-label"
+                ariaDescribedBy="notif-appts-desc"
+                onChange={(next) =>
+                  void savePreferences({ ...prefs, notifyAppointments: next })
+                }
+              />
+            </div>
+          </div>
+
+          <div className="space-y-2 p-4 sm:p-5">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="min-w-0">
+                <p className="text-sm font-semibold text-uct-base-text">Probar aviso</p>
+                <p className="text-xs text-uct-text-secondary">
+                  Envía una notificación de ejemplo ahora mismo.
+                </p>
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={loading || busy}
+                aria-busy={busy}
+                onClick={() => void handleTestNotification()}
+                className="min-h-11 shrink-0"
+              >
+                <MdSend aria-hidden="true" />
+                <span>Enviar prueba</span>
+              </Button>
+            </div>
+
+            {statusMessage && (
+              <p
+                role="status"
+                aria-live="polite"
+                className="text-xs font-medium text-uct-success-text"
+              >
+                {statusMessage}
+              </p>
+            )}
+            {errorMessage && (
+              <p role="alert" className="text-xs font-medium text-uct-danger-text">
+                {errorMessage}
+              </p>
+            )}
+          </div>
+        </>
+      )}
+
+      {!prefs.enabled && (statusMessage || errorMessage) && (
+        <div className="p-4 sm:px-5">
+          {statusMessage && (
+            <p
+              role="status"
+              aria-live="polite"
+              className="text-xs font-medium text-uct-success-text"
+            >
+              {statusMessage}
+            </p>
+          )}
+          {errorMessage && (
+            <p role="alert" className="text-xs font-medium text-uct-danger-text">
+              {errorMessage}
+            </p>
+          )}
+        </div>
+      )}
     </div>
   );
 }

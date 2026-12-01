@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
   MdArrowForward,
@@ -30,7 +30,7 @@ export function showAcademicNotificationToast(options: {
         onNavigate={onNavigate}
       />
     ),
-    { duration: 9000 },
+    { duration: 9000, className: "!h-auto" },
   );
 }
 
@@ -44,17 +44,11 @@ function IslandNotificationToast({
   onNavigate?: (url: string) => void;
 }) {
   const reducedMotion = Boolean(useReducedMotion());
-  const [expanded, setExpanded] = useState(reducedMotion);
+  const [expanded, setExpanded] = useState(true);
   const details = parseReminderDetails(reminder);
   const targetUrl = reminder.url.startsWith("/") ? reminder.url : "/horarios";
   const isAppointment = reminder.eventType === "appointment";
   const actionLabel = isAppointment ? "Ver citas" : "Ver horario";
-
-  useEffect(() => {
-    if (reducedMotion) return;
-    const timer = window.setTimeout(() => setExpanded(true), 240);
-    return () => window.clearTimeout(timer);
-  }, [reducedMotion]);
 
   function handleDismiss() {
     toast.dismiss(toastId);
@@ -69,8 +63,7 @@ function IslandNotificationToast({
     <motion.div
       role="status"
       aria-live="polite"
-      layout={!reducedMotion}
-      initial={reducedMotion ? false : { opacity: 0, y: -18, scale: 0.92 }}
+      initial={reducedMotion ? false : { opacity: 0, y: -18, scale: 0.94 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       transition={
         reducedMotion
@@ -145,7 +138,7 @@ function IslandNotificationToast({
             }
             className="overflow-hidden border-t border-white/10"
           >
-            <div className="space-y-3 px-4 pt-2.5 pb-3.5">
+            <div className="space-y-3 px-4 pt-2.5 pb-4">
               <div className="flex items-start gap-1.5 text-xs text-uct-on-navy-muted">
                 <MdLocationOn
                   aria-hidden="true"
