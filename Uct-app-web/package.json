@@ -13,7 +13,8 @@
     "check:campus": "bun src/features/campus/room-pagination.check.ts",
     "check:horarios": "bun src/features/horarios/schedule.check.ts",
     "check:notas": "bun src/features/notas/grade-adapter.check.ts",
-    "check:perfil": "bun src/features/perfil/avatar.check.ts"
+    "check:perfil": "bun src/features/perfil/avatar.check.ts",
+    "check:pwa": "bun src/lib/pwa.check.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Roboto, Work_Sans } from "next/font/google";
 import { ThemeProvider } from "@/components/theme-provider";
+import { PwaManager } from "@/components/app/pwa-manager";
 import "./globals.css";
 
 const roboto = Roboto({
@@ -45,6 +46,7 @@ export const viewport: Viewport = {
 };
 
 const accessibilityInitScript = `try{var s=localStorage.getItem("uct.text-size"),v=s===null?(localStorage.getItem("uct.large-text")==="true"?112.5:100):Number(s);if(!Number.isFinite(v)||v<100||v>200||(v-100)%12.5!==0)v=100;document.documentElement.style.setProperty("--uct-text-scale",String(v/100));if(localStorage.getItem("uct.underline-links")==="true")document.documentElement.setAttribute("data-underline-links","");}catch{}`;
+const pwaPromptInitScript = `window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__uctDeferredPrompt=e;});`;
 
 export default function RootLayout({
   children,
@@ -59,6 +61,7 @@ export default function RootLayout({
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: accessibilityInitScript }} />
+        <script dangerouslySetInnerHTML={{ __html: pwaPromptInitScript }} />
       </head>
       <body className="min-h-full flex flex-col font-sans bg-background text-foreground">
         <ThemeProvider
@@ -68,6 +71,7 @@ export default function RootLayout({
           storageKey="theme-preference"
         >
           {children}
+          <PwaManager />
         </ThemeProvider>
       </body>
     </html>
