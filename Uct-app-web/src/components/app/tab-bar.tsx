@@ -42,6 +42,7 @@ export function TabBar() {
 
   return (
     <nav
+      data-tour="navigation"
       aria-label="Navegación principal"
       className="fixed bottom-[calc(1.5rem+env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 w-11/12 max-w-md min-h-[calc(4rem+var(--uct-tab-bar-extra-height))] rounded-3xl bg-uct-card border border-uct-border shadow-md p-2 grid grid-cols-5 items-center z-40 select-none md:hidden"
     >

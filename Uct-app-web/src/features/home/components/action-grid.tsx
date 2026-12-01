@@ -93,6 +93,7 @@ export function ActionGrid() {
     <section aria-label="Accesos de Inicio">
       <Tabs value={activeTab} onValueChange={setActiveTab} className="gap-3">
         <TabsList
+          data-tour="shortcuts"
           aria-label="Tipo de acceso"
           activateOnFocus
           loopFocus={false}

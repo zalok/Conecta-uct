@@ -25,7 +25,7 @@ export default async function MallaPage() {
   if (planner) return <MallaView planner={planner} />;
   return <section className="space-y-2">
     <h1 className="font-heading text-2xl font-bold">Mi malla</h1>
-    <p role="status" className="text-sm text-uct-text-secondary">{unavailable
+    <p data-tour="malla-status" role="status" className="text-sm text-uct-text-secondary">{unavailable
       ? 'Aún no hay una malla disponible para tu carrera y plan.'
       : 'No pudimos cargar la malla. Vuelve a intentarlo en unos minutos.'}</p>
   </section>;

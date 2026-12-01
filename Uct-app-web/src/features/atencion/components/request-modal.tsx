@@ -66,12 +66,12 @@ export function RequestModal({
               className="size-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin"
               aria-hidden="true"
             />
-            <span>Enviando solicitud…</span>
+            <span>Guardando solicitud…</span>
           </>
         ) : (
           <>
             <MdCheckCircle className="size-4 shrink-0" aria-hidden="true" />
-            <span>Enviar solicitud</span>
+            <span>{bloque.unixTimestamp ? 'Enviar solicitud' : 'Guardar solicitud'}</span>
           </>
         )}
       </button>
@@ -85,7 +85,9 @@ export function RequestModal({
         if (!open) onCancel();
       }}
       title="Solicitar cita académica"
-      description="Tu solicitud quedará pendiente hasta que el docente la confirme."
+      description={bloque.unixTimestamp
+        ? 'El docente recibirá una invitación en Google Calendar para responder.'
+        : 'La solicitud se guardará en Conecta UCT.'}
       closeLabel="Cerrar solicitud de cita"
       leading={
         <div

@@ -28,6 +28,7 @@ export function ClassroomSearch({
           aria-hidden="true"
         />
         <input
+          data-tour="campus-input"
           type="text"
           value={query}
           onChange={(e) => onQueryChange(e.target.value)}

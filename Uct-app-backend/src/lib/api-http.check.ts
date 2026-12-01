@@ -39,7 +39,7 @@ for (const path of ['/api/auth/google', '/api/auth/callback?code=secret']) {
   assert.equal(response.status, 404);
   await checkError(response, 'GET');
 }
-for (const path of ['/api/auth/session', '/api/auth/malla']) {
+for (const path of ['/api/auth/session', '/api/auth/malla', '/api/atencion/appointments', '/api/atencion/google-slots']) {
   const missingSession = await fetch(`${base}${path}`);
   assert.ok([401, 503].includes(missingSession.status));
   await checkError(missingSession, 'GET');

@@ -23,6 +23,7 @@ export interface EventoTrazaSolicitud {
 
 export type EstadoSolicitud =
   | 'Registrada localmente'
+  | 'Envío pendiente'
   | 'Pendiente en Google'
   | 'Enviada'
   | 'Confirmada'
@@ -37,12 +38,11 @@ export interface Docente {
   nombre: string;
   cargo: CargoDocente;
   unidadAcademica: string;
-  email: string;
+  email?: string;
   ubicacion: string;
   buildingId?: string;
   areas: string[];
   modalidadHabitual: string;
-  googleCalendarUrl?: string | null;
 }
 
 export interface BloqueHorario {

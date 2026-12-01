@@ -244,6 +244,7 @@ export function ShareSpeedDial({ label, title, filename, renderImage, formatText
         <button
           id={id}
           ref={fabRef}
+          data-tour="share"
           type="button"
           aria-haspopup="menu"
           aria-expanded={open}

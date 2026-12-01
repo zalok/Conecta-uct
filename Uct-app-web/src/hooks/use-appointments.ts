@@ -51,16 +51,6 @@ export interface CreateAppointmentPayload {
   location: string;
   buildingId?: string | null;
   reason: string;
-  googleEventId?: string | null;
-  googleCalendarSyncUrl?: string | null;
-}
-
-export interface ReconcileAppointmentPayload {
-  toStatus: Exclude<AppointmentCanonicalStatus, 'cancelled'>;
-  googleSynced: boolean;
-  source: 'google_rsvp' | 'google_slots' | 'clock';
-  note?: string | null;
-  metadata?: Record<string, unknown>;
 }
 
 interface AppointmentsStoreState {
@@ -137,9 +127,8 @@ export function canonicalStatusToEstado(
       return 'Sin respuesta';
     case 'pending':
     default:
-      return slotKey.startsWith('gcal-') || Boolean(googleEventId)
-        ? 'Pendiente en Google'
-        : 'Registrada localmente';
+      if (googleEventId && !googleEventId.startsWith('gcal-evt-')) return 'Pendiente en Google';
+      return slotKey.startsWith('gcal-api-') ? 'Envío pendiente' : 'Registrada localmente';
   }
 }
 
@@ -420,7 +409,9 @@ export function useAppointments() {
           return {
             ok: false,
             conflict: false,
-            message: 'No pudimos guardar tu solicitud en el servidor.',
+            message: res.status === 503
+              ? 'No pudimos comprobar la disponibilidad. Inténtalo de nuevo.'
+              : 'No pudimos guardar tu solicitud en el servidor.',
           };
         }
 
@@ -457,11 +448,8 @@ export function useAppointments() {
     [userKey]
   );
 
-  const syncAppointmentStatus = useCallback(
-    async (
-      appointmentId: string,
-      payload: ReconcileAppointmentPayload
-    ): Promise<SolicitudAtencion | null> => {
+  const retryAppointment = useCallback(
+    async (appointmentId: string): Promise<SolicitudAtencion | null> => {
       try {
         const res = await fetch(
           `/api/atencion/appointments/${encodeURIComponent(appointmentId)}`,
@@ -469,7 +457,7 @@ export function useAppointments() {
             method: 'PATCH',
             credentials: 'same-origin',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload),
+            body: '{}',
           }
         );
         if (!res.ok) return null;
@@ -525,7 +513,7 @@ export function useAppointments() {
     error: state.error,
     refreshAppointments,
     createAppointment,
-    syncAppointmentStatus,
+    retryAppointment,
     cancelAppointment,
   };
 }

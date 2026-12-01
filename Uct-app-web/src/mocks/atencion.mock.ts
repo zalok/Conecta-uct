@@ -11,7 +11,6 @@ export const docentesUCT: Docente[] = [
     buildingId: 'CJP08',
     areas: ['Ingeniería de Software', 'Arquitectura Web', 'Proyecto de Título'],
     modalidadHabitual: 'Presencial y Virtual',
-    googleCalendarUrl: 'https://calendar.app.google/exampleScheduleB',
   },
   {
     id: 'doc-01',
