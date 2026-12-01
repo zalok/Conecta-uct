@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "check:atencion": "bun src/features/atencion/reconcile-solicitud.check.ts",
+    "check:atencion": "bun src/features/atencion/calendar-status.check.ts",
     "check:auth": "bun src/features/auth/auth-proxy.check.ts",
     "check:auth:http": "bun src/features/auth/auth-http.check.ts",
     "check:campus": "bun src/features/campus/room-pagination.check.ts",

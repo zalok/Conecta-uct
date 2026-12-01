@@ -7,7 +7,6 @@ import {
   MdPlace,
   MdVideocam,
   MdArrowBack,
-  MdCalendarMonth,
   MdCheck,
   MdClose,
 } from 'react-icons/md';
@@ -18,6 +17,7 @@ interface ScheduleSlotPickerProps {
   docente: Docente;
   bloques: BloqueHorario[];
   isLoadingGoogleSlots?: boolean;
+  onRetrySlots?: () => void;
   onSelectSlot: (bloque: BloqueHorario) => void;
   onBack: () => void;
 }
@@ -26,6 +26,7 @@ export function ScheduleSlotPicker({
   docente,
   bloques,
   isLoadingGoogleSlots = false,
+  onRetrySlots,
   onSelectSlot,
   onBack,
 }: ScheduleSlotPickerProps) {
@@ -112,22 +113,22 @@ export function ScheduleSlotPicker({
           <MdEventBusy className="size-6" aria-hidden="true" />
         </div>
 
-        <div className="space-y-1">
+        <div className="space-y-1" role="status">
           <h2 className="font-heading font-bold text-base text-uct-base-text">
-            Sin horarios disponibles
+            {onRetrySlots ? 'No pudimos consultar las horas' : 'Sin horarios disponibles'}
           </h2>
           <p className="text-xs text-uct-text-secondary max-w-xs leading-relaxed">
-            {docente.nombre} no tiene bloques publicados en este momento.
+            {onRetrySlots ? 'Vuelve a consultar la disponibilidad en Google Calendar.' : 'No quedan bloques disponibles en este momento.'}
           </p>
         </div>
 
         <button
           type="button"
-          onClick={onBack}
+          onClick={onRetrySlots ?? onBack}
           className="min-h-11 px-4 rounded-xl bg-uct-primary text-white text-xs font-semibold hover:opacity-90 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary transition-colors flex items-center gap-2 cursor-pointer"
         >
-          <MdArrowBack className="size-4" aria-hidden="true" />
-          <span>Volver al directorio</span>
+          {!onRetrySlots && <MdArrowBack className="size-4" aria-hidden="true" />}
+          <span>{onRetrySlots ? 'Volver a consultar' : 'Volver al directorio'}</span>
         </button>
       </div>
     );
@@ -189,12 +190,6 @@ export function ScheduleSlotPicker({
             <h2 className="font-heading font-bold text-sm text-uct-base-text truncate">
               {docente.nombre}
             </h2>
-            {docente.googleCalendarUrl && (
-              <span className="text-xs font-semibold px-2 py-0.5 rounded-md bg-blue-500/10 text-blue-700 dark:text-blue-300 flex items-center gap-1 shrink-0">
-                <MdCalendarMonth className="size-3" aria-hidden="true" />
-                Google Calendar
-              </span>
-            )}
           </div>
           <p className="text-xs text-uct-text-secondary truncate mt-0.5">
             {docente.cargo} · {docente.unidadAcademica}

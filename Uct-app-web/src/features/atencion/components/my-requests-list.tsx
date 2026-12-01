@@ -17,7 +17,8 @@ interface MyRequestsListProps {
   isSyncingGoogle?: boolean;
   onSyncGoogle?: () => void;
   onRescheduleDocente?: (docenteId: string) => void;
-  onCancelRequest: (id: string) => void;
+  onCancelRequest: (id: string) => Promise<void>;
+  onRetryInvitation: (id: string) => Promise<void>;
   onGoToDirectory: () => void;
 }
 
@@ -37,9 +38,11 @@ export function MyRequestsList({
   onSyncGoogle,
   onRescheduleDocente,
   onCancelRequest,
+  onRetryInvitation,
   onGoToDirectory,
 }: MyRequestsListProps) {
   const [cancellingId, setCancellingId] = useState<string | null>(null);
+  const [requestInProgress, setRequestInProgress] = useState<string | null>(null);
   const [filter, setFilter] = useState<RequestFilter>('todas');
 
   const counts = useMemo(() => {
@@ -218,9 +221,11 @@ export function MyRequestsList({
                   </span>
                   <button
                     type="button"
+                    disabled={requestInProgress !== null}
                     onClick={() => {
                       setCancellingId(null);
-                      void onCancelRequest(req.id);
+                      setRequestInProgress(req.id);
+                      void onCancelRequest(req.id).finally(() => setRequestInProgress(null));
                     }}
                     className="min-h-11 px-3.5 rounded-xl bg-red-600 text-white font-semibold text-xs hover:bg-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 transition-colors motion-reduce:transition-none cursor-pointer"
                   >
@@ -237,12 +242,13 @@ export function MyRequestsList({
               ) : (
                 <button
                   type="button"
+                  disabled={requestInProgress !== null}
                   onClick={() => setCancellingId(req.id)}
                   aria-label={`Cancelar cita con ${req.docenteNombre}`}
                   className="min-h-11 px-2.5 -mr-2 rounded-xl text-uct-text-secondary hover:text-uct-danger-text hover:bg-red-500/10 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500 cursor-pointer"
                 >
                   <MdDeleteOutline className="size-4" aria-hidden="true" />
-                  <span>Cancelar</span>
+                  <span>{requestInProgress === req.id && req.estado !== 'Envío pendiente' ? 'Cancelando…' : 'Cancelar'}</span>
                 </button>
               );
             }
@@ -252,7 +258,22 @@ export function MyRequestsList({
                 key={req.id}
                 solicitud={req}
                 headingAs="h2"
-                action={cardAction}
+                action={req.estado === 'Envío pendiente' && !isConfirming ? (
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      disabled={requestInProgress !== null}
+                      onClick={() => {
+                        setRequestInProgress(req.id);
+                        void onRetryInvitation(req.id).finally(() => setRequestInProgress(null));
+                      }}
+                      className="min-h-11 rounded-xl bg-uct-primary/10 px-3 text-xs font-semibold text-uct-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary disabled:opacity-60"
+                    >
+                      {requestInProgress === req.id ? 'Procesando…' : 'Reintentar envío'}
+                    </button>
+                    {cardAction}
+                  </div>
+                ) : cardAction}
               />
             );
           })}

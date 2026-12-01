@@ -140,7 +140,8 @@ export function academicStore(config: BackendConfig) {
     },
     async listAppointments(
       studentNumber: string,
-      nowIso = new Date().toISOString()
+      nowIso = new Date().toISOString(),
+      settleClock = true
     ): Promise<{ appointments: AppointmentDto[]; occupiedSlots: OccupiedSlotDto[] }> {
       const { data: rawRows, error: rowsError } = await client
         .from('teacher_appointments')
@@ -153,7 +154,7 @@ export function academicStore(config: BackendConfig) {
       const rows = rawRows ?? [];
       const nowMs = Date.parse(nowIso);
 
-      const settledRows = await Promise.all(
+      const settledRows = !settleClock ? rows : await Promise.all(
         rows.map(async (row) => {
           const clockNext = resolveClockTransition(row, nowMs);
           if (!clockNext) return row;
@@ -251,17 +252,26 @@ export function academicStore(config: BackendConfig) {
 
       return { appointments, occupiedSlots };
     },
+    async appointmentTeacher(id: string) {
+      const { data, error } = await client.schema('public').from('docentes')
+        .select('id,nombre,cargo,unidad_academica,email,ubicacion,building_id,google_calendar_url')
+        .eq('id', id).maybeSingle<DocenteMetaRow>();
+      if (error) throw new Error('Storage unavailable');
+      return data;
+    },
+    async attachCalendarEvent(studentNumber: string, appointmentId: string, eventId: string) {
+      const { data, error } = await client.from('teacher_appointments')
+        .update({ google_event_id: eventId, updated_at: new Date().toISOString() })
+        .eq('id', appointmentId).eq('student_number', studentNumber)
+        .in('status', ['pending', 'confirmed', 'rescheduled']).select('id').maybeSingle();
+      if (error) throw new Error('Storage unavailable');
+      return Boolean(data);
+    },
     async createAppointment(
       studentNumber: string,
       input: CreateAppointmentInput
     ): Promise<AppointmentDto | null> {
-      const { data: docenteRow, error: docenteError } = await client
-        .schema('public')
-        .from('docentes')
-        .select('id,nombre,cargo,unidad_academica,email,ubicacion,building_id,google_calendar_url')
-        .eq('id', input.docenteId)
-        .maybeSingle<DocenteMetaRow>();
-      if (docenteError) throw new Error('Storage unavailable');
+      const docenteRow = await this.appointmentTeacher(input.docenteId);
       if (!docenteRow) return null;
 
       const { data: inserted, error: insertError } = await client
@@ -375,9 +385,11 @@ export function academicStore(config: BackendConfig) {
         .update(patch)
         .eq('id', row.id)
         .eq('student_number', studentNumber)
+        .eq('updated_at', row.updated_at)
         .select('*')
-        .single<AppointmentRow>();
+        .maybeSingle<AppointmentRow>();
       if (updateError) throw new Error('Storage unavailable');
+      if (!updated) return null;
 
       if (statusChanged) {
         const actorType = input.source === 'clock' ? 'system' : 'teacher';

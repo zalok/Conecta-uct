@@ -14,6 +14,7 @@ interface FacultyCardProps {
   docente: Docente;
   bloques: BloqueHorario[];
   isLoadingSlots?: boolean;
+  slotsUnavailable?: boolean;
   isSelected?: boolean;
   onSelectDocente: (docente: Docente) => void;
 }
@@ -22,6 +23,7 @@ export function FacultyCard({
   docente,
   bloques,
   isLoadingSlots = false,
+  slotsUnavailable = false,
   isSelected = false,
   onSelectDocente,
 }: FacultyCardProps) {
@@ -144,7 +146,7 @@ export function FacultyCard({
               className="text-amber-800 dark:text-amber-300 font-medium flex items-center gap-1.5"
             >
               <MdEventBusy className="size-4 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
-              <span>Sin bloques activos</span>
+              <span>{slotsUnavailable ? 'Disponibilidad sin verificar' : 'Sin bloques activos'}</span>
             </span>
           )}
         </div>

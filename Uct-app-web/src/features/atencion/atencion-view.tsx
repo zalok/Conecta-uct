@@ -23,7 +23,7 @@ export function AtencionView() {
   const student = useCurrentStudent();
   const reducedMotion = useReducedMotion();
   const [activeTab, setActiveTab] = useState<'directorio' | 'solicitudes'>('directorio');
-  const [selectedDocente, setSelectedDocente] = useState<Docente | null>(null);
+  const [selectedDocenteId, setSelectedDocente] = useState<string | null>(null);
   const [selectedBloque, setSelectedBloque] = useState<BloqueHorario | null>(null);
   const [isSubmittingBooking, setIsSubmittingBooking] = useState(false);
   const [successToast, setSuccessToast] = useState<string | null>(null);
@@ -38,23 +38,27 @@ export function AtencionView() {
     docentes,
     allDocentes,
     totalDocentes,
+    pilotId,
     solicitudes,
     isLoadingAppointments,
     appointmentsError,
     isSyncingGoogle,
-    loadingGoogleDocentes,
+    loadingGoogleSlots,
+    googleSlotsError,
     refreshGoogleSlots,
     syncAllGoogleSlots,
     getBloquesDocente,
     registrarSolicitud,
-    cancelarSolicitud,
+    cancelAppointment,
+    retryAppointment,
   } = useAcademicAttention();
+  const selectedDocente = allDocentes.find(({ id }) => id === selectedDocenteId) ?? null;
 
   const handleSelectDocente = (doc: Docente) => {
-    if (doc.googleCalendarUrl && selectedDocente?.id !== doc.id) {
-      void refreshGoogleSlots(doc);
+    if (doc.id === pilotId && selectedDocente?.id !== doc.id) {
+      void refreshGoogleSlots();
     }
-    setSelectedDocente(doc);
+    setSelectedDocente(doc.id);
     setSelectedBloque(null);
   };
 
@@ -95,87 +99,46 @@ export function AtencionView() {
     setBookingError(null);
     const docenteTarget = selectedDocente;
     const bloqueTarget = selectedBloque;
-    const tieneGoogle = Boolean(docenteTarget.googleCalendarUrl);
-    let bookedInGoogle = false;
-    let googleEventId: string | undefined;
+    const tieneGoogle = docenteTarget.id === pilotId;
 
     setIsSubmittingBooking(true);
     try {
-      if (tieneGoogle && bloqueTarget.unixTimestamp) {
-        try {
-          const res = await fetch('/api/atencion/google-book', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              scheduleUrl: docenteTarget.googleCalendarUrl,
-              unixTimestamp: bloqueTarget.unixTimestamp,
-              durationMinutes: bloqueTarget.duracionMinutos,
-              docenteNombre: docenteTarget.nombre,
-              docenteEmail: docenteTarget.email,
-              ubicacion: docenteTarget.ubicacion,
-              studentName: student.name,
-              studentEmail: student.email,
-              studentRut: student.rut,
-              studentProgram: student.program,
-              motivo,
-            }),
-          });
-
-          if (res.ok) {
-            const data = (await res.json()) as {
-              bookedInGoogle?: boolean;
-              googleEventId?: string;
-            };
-            bookedInGoogle = Boolean(data.bookedInGoogle);
-            googleEventId = data.googleEventId;
-          }
-        } catch {
-          // Fallback a registro directo en backend
-        }
-      }
-
-      const result = await registrarSolicitud(
-        docenteTarget,
-        bloqueTarget,
-        motivo,
-        student,
-        bookedInGoogle,
-        googleEventId
-      );
+      const result = await registrarSolicitud(docenteTarget, bloqueTarget, motivo);
+      if (tieneGoogle) void refreshGoogleSlots();
 
       if (!result.ok) {
-        if (googleEventId) {
-          void fetch('/api/atencion/google-book', {
-            method: 'DELETE',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ googleEventId }),
-          }).catch(() => {});
-        }
         setBookingError(result.message);
         setSelectedBloque(null);
-        if (tieneGoogle) {
-          void refreshGoogleSlots(docenteTarget);
-        }
         return;
       }
-
-      if (tieneGoogle) {
-        void refreshGoogleSlots(docenteTarget);
-      }
-
-      const docName = docenteTarget.nombre;
       setSelectedDocente(null);
       setSelectedBloque(null);
       setActiveTab('solicitudes');
       setSuccessToast(
-        bookedInGoogle
-          ? `Solicitud enviada a ${docName}. Queda pendiente hasta que el docente confirme la cita.`
-          : `Solicitud registrada con ${docName}. Queda pendiente de confirmación.`
+        result.solicitud.googleEventId
+          ? 'Invitación enviada. Espera la respuesta del docente.'
+          : tieneGoogle ? 'Solicitud guardada. Puedes reintentar el envío en Mis solicitudes.' : 'Solicitud guardada en Conecta UCT.'
       );
       setTimeout(() => setSuccessToast(null), 5000);
     } finally {
       setIsSubmittingBooking(false);
     }
+  };
+
+  const handleRetryInvitation = async (id: string) => {
+    setBookingError(null);
+    if (!await retryAppointment(id)) {
+      setBookingError('No pudimos enviar la invitación. Revisa el horario o inténtalo de nuevo.');
+    }
+  };
+
+  const handleCancelAppointment = async (id: string) => {
+    setBookingError(null);
+    if (!await cancelAppointment(id)) {
+      setBookingError('No pudimos cancelar la cita. Inténtalo de nuevo.');
+      return;
+    }
+    void refreshGoogleSlots();
   };
 
   return (
@@ -313,7 +276,8 @@ export function AtencionView() {
             isSyncingGoogle={isSyncingGoogle}
             onSyncGoogle={() => void syncAllGoogleSlots()}
             onRescheduleDocente={handleRescheduleDocente}
-            onCancelRequest={cancelarSolicitud}
+            onCancelRequest={handleCancelAppointment}
+            onRetryInvitation={handleRetryInvitation}
             onGoToDirectory={() => setActiveTab('directorio')}
           />
         </section>
@@ -418,7 +382,8 @@ export function AtencionView() {
                         key={docente.id}
                         docente={docente}
                         bloques={getBloquesDocente(docente.id)}
-                        isLoadingSlots={Boolean(loadingGoogleDocentes[docente.id])}
+                        isLoadingSlots={docente.id === pilotId && loadingGoogleSlots}
+                        slotsUnavailable={docente.id === pilotId && googleSlotsError}
                         isSelected={selectedDocente?.id === docente.id}
                         onSelectDocente={handleSelectDocente}
                       />
@@ -471,7 +436,8 @@ export function AtencionView() {
                     key={selectedDocente.id}
                     docente={selectedDocente}
                     bloques={getBloquesDocente(selectedDocente.id)}
-                    isLoadingGoogleSlots={Boolean(loadingGoogleDocentes[selectedDocente.id])}
+                    isLoadingGoogleSlots={selectedDocente.id === pilotId && loadingGoogleSlots}
+                    onRetrySlots={selectedDocente.id === pilotId && googleSlotsError ? refreshGoogleSlots : undefined}
                     onSelectSlot={(bloque) => setSelectedBloque(bloque)}
                     onBack={() => {
                       setSelectedDocente(null);
