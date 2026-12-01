@@ -1,4 +1,4 @@
-const CACHE_NAME = "uct-pwa-v2";
+const CACHE_NAME = "uct-pwa-v3";
 const OFFLINE_URL = "/offline";
 const PRECACHE_URLS = [
   OFFLINE_URL,
@@ -31,15 +31,18 @@ function isCacheableResponse(response) {
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then(async (cache) => {
-      await cache.addAll(PRECACHE_URLS);
-      const offlineResponse = await cache.match(OFFLINE_URL);
-      if (!offlineResponse) return;
-      const html = await offlineResponse.text();
-      const matches = html.match(/\/_next\/static\/[^"'\s<>]+\.(?:js|css)/g) || [];
-      const staticUrls = [...new Set(matches)];
-      await Promise.allSettled(staticUrls.map((assetUrl) => cache.add(assetUrl)));
-    }),
+    caches
+      .open(CACHE_NAME)
+      .then(async (cache) => {
+        await cache.addAll(PRECACHE_URLS);
+        const offlineResponse = await cache.match(OFFLINE_URL);
+        if (!offlineResponse) return;
+        const html = await offlineResponse.text();
+        const matches = html.match(/\/_next\/static\/[^"'\s<>]+\.(?:js|css)/g) || [];
+        const staticUrls = [...new Set(matches)];
+        await Promise.allSettled(staticUrls.map((assetUrl) => cache.add(assetUrl)));
+      })
+      .then(() => self.skipWaiting()),
   );
 });
 
@@ -116,4 +119,82 @@ self.addEventListener("fetch", (event) => {
       }),
     );
   }
+});
+
+self.addEventListener("push", (event) => {
+  event.waitUntil(
+    (async () => {
+      let data = {};
+      try {
+        data = event.data ? event.data.json() : {};
+      } catch {
+        data = { body: event.data ? event.data.text() : "" };
+      }
+
+      const payload = {
+        title: typeof data.title === "string" && data.title ? data.title : "Conecta UCT",
+        body:
+          typeof data.body === "string" && data.body
+            ? data.body
+            : "Tienes una actividad académica próxima.",
+        url: typeof data.url === "string" && data.url.startsWith("/") ? data.url : "/horarios",
+        tag: typeof data.tag === "string" && data.tag ? data.tag : "uct-reminder",
+        eventType: typeof data.eventType === "string" ? data.eventType : "class",
+        subject: typeof data.subject === "string" ? data.subject : undefined,
+        location: typeof data.location === "string" ? data.location : undefined,
+        eventTime: typeof data.eventTime === "string" ? data.eventTime : undefined,
+      };
+
+      const windowClients = await self.clients.matchAll({
+        type: "window",
+        includeUncontrolled: true,
+      });
+      const visibleClient = windowClients.find(
+        (client) => client.visibilityState === "visible" && client.focused,
+      );
+
+      if (visibleClient) {
+        visibleClient.postMessage({
+          type: "UCT_IN_APP_NOTIFICATION",
+          payload,
+        });
+        if (payload.eventType !== "test") {
+          return;
+        }
+      }
+
+      await self.registration.showNotification(payload.title, {
+        body: payload.body,
+        icon: "/pwa/icon-192.png",
+        badge: "/pwa/icon-192.png",
+        tag: payload.tag,
+        data: { url: payload.url },
+      });
+    })(),
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const targetPath =
+    event.notification.data && typeof event.notification.data.url === "string"
+      ? event.notification.data.url
+      : "/horarios";
+  const targetUrl = new URL(targetPath, self.location.origin).href;
+
+  event.waitUntil(
+    self.clients
+      .matchAll({ type: "window", includeUncontrolled: true })
+      .then((windowClients) => {
+        for (const client of windowClients) {
+          if (new URL(client.url).origin === self.location.origin && "focus" in client) {
+            if ("navigate" in client && client.url !== targetUrl) {
+              return client.navigate(targetUrl).then(() => client.focus());
+            }
+            return client.focus();
+          }
+        }
+        return self.clients.openWindow(targetUrl);
+      }),
+  );
 });

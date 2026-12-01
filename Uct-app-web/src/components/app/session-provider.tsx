@@ -13,6 +13,7 @@ import {
   saveOfflineSnapshot,
 } from "@/lib/offline-snapshot";
 import { isOfflineSessionError } from "@/lib/pwa";
+import { NotificationMonitor } from "./notification-monitor";
 import { SessionCheckError } from "./session-check-error";
 
 const SessionContext = createContext<PortalSession | null>(null);
@@ -175,6 +176,7 @@ export function SessionProvider({
             </div>
           </div>
         )}
+        <NotificationMonitor />
         {children}
       </div>
     </SessionContext>

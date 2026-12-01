@@ -71,8 +71,8 @@ const purposes = new Set(appManifest.icons.map((icon) => icon.purpose));
 assert.equal(purposes.has("any"), true);
 assert.equal(purposes.has("maskable"), true);
 
-// 2. Validación de public/sw.js (uct-pwa-v2, /campus/ y precarga de chunks de /offline)
-assert.equal(PWA_CACHE_NAME, "uct-pwa-v2");
+// 2. Validación de public/sw.js (uct-pwa-v3, /campus/, precarga de chunks de /offline y Push)
+assert.equal(PWA_CACHE_NAME, "uct-pwa-v3");
 const swPath = path.join(publicDir, "sw.js");
 assert.equal(fs.existsSync(swPath), true, "Falta public/sw.js");
 const swSource = fs.readFileSync(swPath, "utf8");
@@ -82,6 +82,8 @@ assert.equal(swSource.includes('"/campus/"'), true);
 assert.equal(swSource.includes("/_next/static/"), true);
 assert.equal(swSource.includes("SKIP_WAITING"), true);
 assert.equal(swSource.includes("/api/"), true);
+assert.equal(swSource.includes('addEventListener("push"'), true);
+assert.equal(swSource.includes('addEventListener("notificationclick"'), true);
 
 // 3. Reglas de bypass vs estáticos cacheables y /offline sin JS requerido
 assert.equal(isBypassedPwaPath("/api/auth/session"), true);

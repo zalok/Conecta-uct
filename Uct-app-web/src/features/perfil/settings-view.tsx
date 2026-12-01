@@ -19,6 +19,7 @@ import {
   MdSettingsBrightness,
 } from "react-icons/md";
 import { UserAvatar } from "@/components/app/user-avatar";
+import { NotificationSettings } from "./components/notification-settings";
 import { useProfile } from "./hooks/use-profile";
 import { settingsSections, type SettingsSection } from "./settings-sections";
 
@@ -439,6 +440,7 @@ function LocalDataSettings() {
 const sectionViews = {
   apariencia: AppearanceSettings,
   accesibilidad: AccessibilitySettings,
+  notificaciones: NotificationSettings,
   cuenta: AccountSettings,
   "datos-locales": LocalDataSettings,
 } satisfies Record<SettingsSection, React.ComponentType>;

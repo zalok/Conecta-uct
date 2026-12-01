@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { AuthRequestError } from "@/features/auth/client";
 
-export const PWA_CACHE_NAME = "uct-pwa-v2";
+export const PWA_CACHE_NAME = "uct-pwa-v3";
 
 export type PwaInstallMode = "installed" | "prompt" | "ios" | "manual";
 

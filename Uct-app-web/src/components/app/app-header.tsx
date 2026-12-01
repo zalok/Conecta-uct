@@ -14,6 +14,7 @@ type HeaderMeta =
 const configSectionTitles: Record<string, string> = {
   "/configuracion/apariencia": "Apariencia",
   "/configuracion/accesibilidad": "Accesibilidad",
+  "/configuracion/notificaciones": "Notificaciones",
   "/configuracion/cuenta": "Cuenta",
   "/configuracion/datos-locales": "Datos locales",
 };

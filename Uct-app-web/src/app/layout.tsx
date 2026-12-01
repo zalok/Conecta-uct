@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Roboto, Work_Sans } from "next/font/google";
 import { ThemeProvider } from "@/components/theme-provider";
 import { PwaManager } from "@/components/app/pwa-manager";
+import { Toaster } from "@/components/ui/sonner";
 import "./globals.css";
 
 const roboto = Roboto({
@@ -71,6 +72,15 @@ export default function RootLayout({
           storageKey="theme-preference"
         >
           {children}
+          <Toaster
+            position="top-center"
+            offset={{ top: "calc(env(safe-area-inset-top, 0px) + 4.5rem)" }}
+            mobileOffset={{
+              top: "calc(env(safe-area-inset-top, 0px) + 4.5rem)",
+              left: "1rem",
+              right: "1rem",
+            }}
+          />
           <PwaManager />
         </ThemeProvider>
       </body>

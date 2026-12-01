@@ -1,6 +1,12 @@
 import { createClient } from '@supabase/supabase-js';
 import type { AcademicSnapshot } from './portal';
 import {
+  DEFAULT_NOTIFICATION_PREFERENCES,
+  type NotificationPreferences,
+  type PushSubscriptionInput,
+  type StoredPushSubscription,
+} from './notifications';
+import {
   AppointmentConflictError,
   canTransitionStatus,
   resolveClockTransition,
@@ -467,6 +473,224 @@ export function academicStore(config: BackendConfig) {
       const docentesById = new Map<string, DocenteMetaRow>();
       if (docRes.data) docentesById.set(docRes.data.id, docRes.data);
       return toAppointmentDto(targetRow, eventsRes.data ?? [], docentesById);
+    },
+    async getNotificationPreferences(accountId: string): Promise<NotificationPreferences> {
+      const { data, error } = await client
+        .from('notification_preferences')
+        .select('enabled,lead_minutes,notify_classes,notify_appointments')
+        .eq('account_id', accountId)
+        .maybeSingle<{
+          enabled: boolean;
+          lead_minutes: number;
+          notify_classes: boolean;
+          notify_appointments: boolean;
+        }>();
+      if (error) throw new Error('Storage unavailable');
+      if (!data) return DEFAULT_NOTIFICATION_PREFERENCES;
+      const leadMinutes = ([5, 10, 15, 30, 60] as const).includes(
+        data.lead_minutes as NotificationPreferences['leadMinutes'],
+      )
+        ? (data.lead_minutes as NotificationPreferences['leadMinutes'])
+        : 15;
+      return {
+        enabled: data.enabled,
+        leadMinutes,
+        notifyClasses: data.notify_classes,
+        notifyAppointments: data.notify_appointments,
+      };
+    },
+    async upsertNotificationPreferences(
+      accountId: string,
+      prefs: NotificationPreferences,
+    ): Promise<NotificationPreferences> {
+      const { data, error } = await client
+        .from('notification_preferences')
+        .upsert(
+          {
+            account_id: accountId,
+            enabled: prefs.enabled,
+            lead_minutes: prefs.leadMinutes,
+            notify_classes: prefs.notifyClasses,
+            notify_appointments: prefs.notifyAppointments,
+            updated_at: new Date().toISOString(),
+          },
+          { onConflict: 'account_id' },
+        )
+        .select('enabled,lead_minutes,notify_classes,notify_appointments')
+        .single<{
+          enabled: boolean;
+          lead_minutes: NotificationPreferences['leadMinutes'];
+          notify_classes: boolean;
+          notify_appointments: boolean;
+        }>();
+      if (error || !data) throw new Error('Storage unavailable');
+      return {
+        enabled: data.enabled,
+        leadMinutes: data.lead_minutes,
+        notifyClasses: data.notify_classes,
+        notifyAppointments: data.notify_appointments,
+      };
+    },
+    async listPushSubscriptions(accountId: string): Promise<StoredPushSubscription[]> {
+      const { data, error } = await client
+        .from('push_subscriptions')
+        .select('id,account_id,endpoint,p256dh,auth')
+        .eq('account_id', accountId)
+        .returns<StoredPushSubscription[]>();
+      if (error) throw new Error('Storage unavailable');
+      return data ?? [];
+    },
+    async upsertPushSubscription(accountId: string, input: PushSubscriptionInput): Promise<void> {
+      const { error } = await client.from('push_subscriptions').upsert(
+        {
+          account_id: accountId,
+          endpoint: input.endpoint,
+          p256dh: input.keys.p256dh,
+          auth: input.keys.auth,
+          user_agent: input.userAgent ?? null,
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: 'endpoint' },
+      );
+      if (error) throw new Error('Storage unavailable');
+
+      const { data: existingPrefs, error: prefsReadError } = await client
+        .from('notification_preferences')
+        .select('account_id')
+        .eq('account_id', accountId)
+        .maybeSingle<{ account_id: string }>();
+      if (prefsReadError) throw new Error('Storage unavailable');
+
+      if (!existingPrefs) {
+        const { error: prefsWriteError } = await client
+          .from('notification_preferences')
+          .insert({
+            account_id: accountId,
+            enabled: true,
+            lead_minutes: DEFAULT_NOTIFICATION_PREFERENCES.leadMinutes,
+            notify_classes: DEFAULT_NOTIFICATION_PREFERENCES.notifyClasses,
+            notify_appointments: DEFAULT_NOTIFICATION_PREFERENCES.notifyAppointments,
+          });
+        if (prefsWriteError) throw new Error('Storage unavailable');
+      }
+    },
+    async deletePushSubscription(accountId: string, endpoint: string): Promise<void> {
+      const { error } = await client
+        .from('push_subscriptions')
+        .delete()
+        .eq('account_id', accountId)
+        .eq('endpoint', endpoint);
+      if (error) throw new Error('Storage unavailable');
+    },
+    async deletePushSubscriptionsByEndpoints(endpoints: string[]): Promise<void> {
+      if (endpoints.length === 0) return;
+      const { error } = await client
+        .from('push_subscriptions')
+        .delete()
+        .in('endpoint', endpoints);
+      if (error) throw new Error('Storage unavailable');
+    },
+    async claimNotificationDelivery(
+      accountId: string,
+      eventKey: string,
+      channel: 'push' | 'test',
+    ): Promise<boolean> {
+      const { error } = await client.from('notification_deliveries').insert({
+        account_id: accountId,
+        event_key: eventKey,
+        channel,
+      });
+      if (!error) return true;
+      if ((error as { code?: string }).code === '23505') return false;
+      throw new Error('Storage unavailable');
+    },
+    async listDispatchTargets(nowIso = new Date().toISOString()) {
+      const [prefsRes, subsRes, accountsRes, apptsRes, docentesRes] = await Promise.all([
+        client
+          .from('notification_preferences')
+          .select('account_id,enabled,lead_minutes,notify_classes,notify_appointments')
+          .eq('enabled', true)
+          .returns<
+            {
+              account_id: string;
+              enabled: boolean;
+              lead_minutes: NotificationPreferences['leadMinutes'];
+              notify_classes: boolean;
+              notify_appointments: boolean;
+            }[]
+          >(),
+        client
+          .from('push_subscriptions')
+          .select('id,account_id,endpoint,p256dh,auth')
+          .returns<StoredPushSubscription[]>(),
+        client
+          .from('portal_accounts')
+          .select('id,snapshot')
+          .returns<{ id: string; snapshot: AcademicSnapshot }[]>(),
+        client
+          .from('teacher_appointments')
+          .select('*')
+          .in('status', ['pending', 'confirmed', 'rescheduled'])
+          .gte('starts_at', nowIso)
+          .returns<AppointmentRow[]>(),
+        client
+          .schema('public')
+          .from('docentes')
+          .select('id,nombre,ubicacion')
+          .returns<Pick<DocenteMetaRow, 'id' | 'nombre' | 'ubicacion'>[]>(),
+      ]);
+
+      if (
+        prefsRes.error ||
+        subsRes.error ||
+        accountsRes.error ||
+        apptsRes.error ||
+        docentesRes.error
+      ) {
+        throw new Error('Storage unavailable');
+      }
+
+      const subsByAccount = new Map<string, StoredPushSubscription[]>();
+      for (const sub of subsRes.data ?? []) {
+        const list = subsByAccount.get(sub.account_id) ?? [];
+        list.push(sub);
+        subsByAccount.set(sub.account_id, list);
+      }
+
+      const snapshotByAccount = new Map<string, AcademicSnapshot>();
+      for (const acc of accountsRes.data ?? []) {
+        snapshotByAccount.set(acc.id, acc.snapshot);
+      }
+
+      const apptsByAccount = new Map<string, AppointmentRow[]>();
+      for (const appt of apptsRes.data ?? []) {
+        const list = apptsByAccount.get(appt.student_number) ?? [];
+        list.push(appt);
+        apptsByAccount.set(appt.student_number, list);
+      }
+
+      const docentesById = new Map<
+        string,
+        Pick<DocenteMetaRow, 'id' | 'nombre' | 'ubicacion'>
+      >();
+      for (const doc of docentesRes.data ?? []) {
+        docentesById.set(doc.id, doc);
+      }
+
+      const accounts = (prefsRes.data ?? []).map((pref) => ({
+        accountId: pref.account_id,
+        preferences: {
+          enabled: pref.enabled,
+          leadMinutes: pref.lead_minutes,
+          notifyClasses: pref.notify_classes,
+          notifyAppointments: pref.notify_appointments,
+        } satisfies NotificationPreferences,
+        subscriptions: subsByAccount.get(pref.account_id) ?? [],
+        snapshot: snapshotByAccount.get(pref.account_id) ?? null,
+        appointments: apptsByAccount.get(pref.account_id) ?? [],
+      }));
+
+      return { accounts, docentesById };
     },
   };
 }
