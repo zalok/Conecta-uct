@@ -9,7 +9,7 @@ import { CourseCard } from './course-card';
 import { AcademicSummary } from './academic-summary';
 
 import { CourseDetail } from './course-detail';
-import { renderMallaToPngBlob } from './export-malla-image';
+import { renderMallaToPngFile } from './export-malla-image';
 import { MallaHelp } from './malla-help';
 import type { MallaData } from './malla-data';
 import { belongsToMention } from './route-planner';
@@ -189,9 +189,8 @@ export function MallaView({ planner }: { planner: MallaData }) {
   </div>
     <ShareSpeedDial
       label="Compartir malla curricular"
-      title="Malla curricular · Ingeniería Civil Informática"
       filename="malla-curricular-uct.png"
-      renderImage={() => renderMallaToPngBlob(planner)}
+      renderImage={() => renderMallaToPngFile(planner, 'malla-curricular-uct.png')}
     />
   </>;
 }

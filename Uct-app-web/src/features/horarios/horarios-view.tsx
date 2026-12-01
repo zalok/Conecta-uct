@@ -17,11 +17,10 @@ import type { WeeklySchedule, WeeklyScheduleClass } from '@/types/schedule';
 import { AppointmentDetailDialog } from './components/appointment-detail-dialog';
 import { ClassDetailDialog } from './components/class-detail-dialog';
 import { WeeklyCalendarGrid } from './components/weekly-calendar-grid';
-import { renderScheduleToPngBlob } from './export-schedule-image';
+import { renderScheduleToPngFile } from './export-schedule-image';
 import {
   addDaysToIso,
   calendarVisibleAppointments,
-  formatScheduleAsText,
   formatWeekRangeLabel,
   getSantiagoClockKey,
   getWeekStartIso,
@@ -274,16 +273,27 @@ export function HorariosView() {
         onClose={() => setSelectedAppointment(null)}
       />
 
-      {/* Speed Dial FAB para compartir abajo a la derecha */}
-      {schedule && schedule.classes.length > 0 && (
-        <ShareSpeedDial
-          label="Compartir horario semanal"
-          title="Horario semanal UCT"
-          filename={`horario-uct-${schedule.academicYear}-s${schedule.semester}.png`}
-          renderImage={() => renderScheduleToPngBlob(schedule, program?.name)}
-          formatText={() => formatScheduleAsText(schedule, program?.name)}
-        />
-      )}
+      {/* FAB para compartir horario abajo a la derecha */}
+      {hasCalendarContent && (() => {
+        const scheduleFilename =
+          weekOffset !== 0 && weekStartIso
+            ? `horario-uct-${weekStartIso}.png`
+            : `horario-uct-${effectiveSchedule.academicYear}-s${effectiveSchedule.semester}.png`;
+        return (
+          <ShareSpeedDial
+            label="Compartir horario semanal"
+            filename={scheduleFilename}
+            renderImage={() =>
+              renderScheduleToPngFile(effectiveSchedule, scheduleFilename, {
+                programName: program?.name,
+                weekStartIso,
+                weekRangeLabel,
+                appointments: calendarAppointments,
+              })
+            }
+          />
+        );
+      })()}
     </div>
   );
 }
