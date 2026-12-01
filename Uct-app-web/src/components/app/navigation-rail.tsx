@@ -8,6 +8,7 @@ import { MdMenu, MdMenuOpen, MdOutlineSettings, MdSettings } from "react-icons/m
 import { cn } from "@/lib/utils";
 import { useUserAvatar } from "@/features/perfil/hooks/use-profile";
 import { isNavItemActive, primaryNavItems } from "./tab-bar";
+import { TourButton } from "./tour-button";
 import { UserAvatar } from "./user-avatar";
 
 const railLinkBaseClass =
@@ -60,6 +61,7 @@ export function NavigationRail({ overlay = false }: { overlay?: boolean }) {
 
   return (
     <nav
+      data-tour="navigation"
       ref={railRef}
       onClick={(event) => { if (overlayOpen && event.target instanceof Element && event.target.closest('a')) setOverlayOpen(false); }}
       onKeyDown={(event) => {
@@ -175,6 +177,7 @@ export function NavigationRail({ overlay = false }: { overlay?: boolean }) {
       </ul>
 
       <div className="mt-3 border-t border-white/15 pt-3">
+        <TourButton key={pathname} pathname={pathname} className="mx-auto mb-1" />
         <Link
           href="/configuracion"
           prefetch

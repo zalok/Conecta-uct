@@ -21,7 +21,7 @@ export function AnnualAvailability({ planner, onDetail }: { planner: Planner; on
     return () => observer.disconnect();
   }, []);
   return <section id="ramos-disponibles" aria-labelledby="available-heading" className="@container scroll-mt-24 space-y-4">
-    <h2 id="available-heading" className="font-heading text-lg font-bold">Próximos dos semestres</h2>
+    <h2 data-tour="malla-next" id="available-heading" className="font-heading text-lg font-bold">Próximos dos semestres</h2>
     {!periods.length && <p className="text-sm text-uct-text-secondary">Tu cuenta todavía no tiene un período académico guardado.</p>}
     {periods.length > 0 && !planner.options.hasHistory && <p className="text-sm text-uct-text-secondary">Falta tu historial de aprobaciones para calcular qué ramos puedes cursar.</p>}
     <div ref={observeColumns} className="grid min-w-0 grid-cols-1 items-start gap-y-2 @min-[44rem]:grid-cols-2 @min-[44rem]:gap-x-5">{periods.map(({ year, term, courses }, index) => {

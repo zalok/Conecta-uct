@@ -170,6 +170,7 @@ export function HorariosView() {
       {hasCalendarContent && (
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div
+            data-tour="week"
             role="group"
             aria-label="Navegar entre semanas del calendario"
             className="inline-flex items-center gap-1 rounded-xl border border-uct-border bg-uct-card p-1 shadow-2xs"
@@ -290,7 +291,7 @@ export function HorariosView() {
 
 function EmptySchedule({ title, message }: { title: string; message: string }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-2xl border border-uct-border bg-uct-card p-8 text-center shadow-xs">
+    <div data-tour="empty-schedule" className="flex flex-col items-center justify-center rounded-2xl border border-uct-border bg-uct-card p-8 text-center shadow-xs">
       <div className="mb-3 flex size-12 items-center justify-center rounded-full bg-uct-bg text-uct-primary">
         <MdEventNote aria-hidden="true" className="size-6" />
       </div>

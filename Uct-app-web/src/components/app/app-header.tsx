@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { MdArrowBack, MdOutlineSettings, MdSettings } from "react-icons/md";
+import { TourButton } from "./tour-button";
 import { cn } from "@/lib/utils";
 
 type HeaderMeta =
@@ -128,6 +129,7 @@ export function AppHeader() {
           </span>
         </div>
 
+        <TourButton key={pathname} pathname={pathname} className="ml-auto" />
         <Link
           href="/configuracion"
           aria-label="Configuración"

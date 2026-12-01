@@ -113,7 +113,7 @@ function CampusContent() {
     if (!canCloseRoom && !canCloseBuilding) return;
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return;
+      if (event.key !== 'Escape' || document.body.classList.contains('driver-active')) return;
       event.preventDefault();
       if (canCloseRoom) {
         setSelectedSalaId(null);
@@ -327,7 +327,7 @@ function CampusContent() {
       </p>
 
       {/* Capa 0: Mapa protagonista full-screen en móvil, tablet y escritorio */}
-      <div className="absolute inset-0 z-0">
+      <div data-tour="map" className="absolute inset-0 z-0">
         <CampusMapWrapper
           selectedBuildingId={mapSelectedBuildingId}
           campus={campus}
@@ -343,6 +343,7 @@ function CampusContent() {
       <div className="absolute top-3 inset-x-3 z-10 flex items-center gap-2 md:hidden">
         <button
           type="button"
+          data-tour="campus-launcher"
           onClick={() => setIsMobileSearchOpen(true)}
           aria-expanded={isMobileSearchOpen}
           aria-label={
@@ -438,6 +439,7 @@ function CampusContent() {
           >
             <button
               type="button"
+              data-tour="campus-launcher"
               onClick={() => setUserPanelOpen(true)}
               aria-expanded={false}
               aria-controls="campus-floating-panel-body"
@@ -461,6 +463,8 @@ function CampusContent() {
       <AnimatePresence mode="wait">
         {(resolvedSelectedLocation || selectedBuilding) && (
           <motion.div
+            data-tour="campus-detail"
+            data-building={mapSelectedBuildingId}
             key={
               resolvedSelectedLocation
                 ? `room-${resolvedSelectedLocation.displayCode}`

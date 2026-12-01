@@ -226,11 +226,24 @@ export default function CampusLeafletMap({
       }).addTo(map);
 
       const markerElement = marker.getElement();
+      if (markerElement) {
+        markerElement.dataset.tour = 'campus-marker';
+        markerElement.addEventListener('keydown', (event) => {
+          if (event.key !== 'Enter' && event.key !== ' ') return;
+          event.preventDefault();
+          event.stopPropagation();
+          markerElement.click();
+        });
+      }
       markerElement?.setAttribute('aria-label', `Edificio ${bld.id}, ${bld.nombre}`);
       markerElement?.setAttribute('aria-pressed', String(isSelected));
 
       marker.on('click', () => {
         onSelectBuildingRef.current?.(bld.id);
+        markerElement?.dispatchEvent(new CustomEvent('campus:building-selected', {
+          bubbles: true,
+          detail: bld.id,
+        }));
         setViewWithInset(
           map,
           [bld.coordenadas.lat, bld.coordenadas.lng],
