@@ -21,6 +21,7 @@ const diagnosticStages = [
   'academic_grade_courses', 'academic_grades',
   'cache_write', 'session_read', 'session_write', 'session_revoke',
   'appointments_read', 'appointments_write',
+  'notifications_read', 'notifications_write', 'notifications_send',
 ] as const;
 export type DiagnosticStage = typeof diagnosticStages[number];
 // Static route labels only: never log URL paths, IDs or query strings.
@@ -30,6 +31,7 @@ export type ApiRoute =
   | '/api/campus'
   | '/api/atencion/appointments'
   | '/api/atencion/appointments/*'
+  | '/api/notifications/*'
   | '/api/*';
 
 export function apiError(

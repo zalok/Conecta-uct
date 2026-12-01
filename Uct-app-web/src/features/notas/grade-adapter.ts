@@ -42,7 +42,9 @@ export function computeAttendanceStats(attendanceRows?: string[][]): { percentag
   };
 }
 
-export function getEnrichedGradesFromProgram(program?: AcademicProgram | null): EnrichedCourseGrade[] {
+export function getEnrichedGradesFromProgram(
+  program?: (Pick<AcademicProgram, 'grades'> & Partial<Pick<AcademicProgram, 'courses'>>) | null
+): EnrichedCourseGrade[] {
   if (!program?.grades || program.grades.length === 0) {
     return [];
   }
