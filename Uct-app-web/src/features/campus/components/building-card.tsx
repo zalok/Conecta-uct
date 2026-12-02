@@ -139,7 +139,7 @@ export function BuildingDirectory({
         type="button"
         onClick={onToggleOpen}
         aria-expanded={isOpen}
-        aria-controls={panelId}
+        aria-controls={isOpen ? panelId : undefined}
         className="w-full min-h-12 px-4 py-3 flex items-center justify-between gap-3 text-left hover:bg-uct-primary/5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-uct-primary transition-colors cursor-pointer"
       >
         <div className="flex items-center gap-2.5 min-w-0">

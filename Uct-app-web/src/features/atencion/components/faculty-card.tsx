@@ -94,26 +94,27 @@ export function FacultyCard({
         {docente.buildingId && (
           <Link
             href={`/campus?building=${docente.buildingId}`}
-            className="min-h-11 inline-flex items-center px-2 py-1 rounded-lg text-xs text-uct-primary-text font-semibold hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary shrink-0"
-            aria-label={`Ver ubicación de ${docente.nombre} en el mapa del campus`}
+            className="min-h-11 inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs text-uct-primary-text font-semibold hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary shrink-0"
+            aria-label={`Ver en mapa ubicación de ${docente.nombre}`}
           >
-            Ver en mapa ↗
+            <span>Ver en mapa</span>
+            <span aria-hidden="true">↗</span>
           </Link>
         )}
       </div>
 
       {/* Áreas de atención - Assist Chips */}
       {docente.areas.length > 0 && (
-        <div className="flex flex-wrap gap-1.5" aria-label="Áreas de especialidad">
+        <ul className="flex flex-wrap gap-1.5" aria-label="Áreas de especialidad">
           {docente.areas.map((area) => (
-            <span
+            <li
               key={area}
               className="text-xs px-2.5 py-1 rounded-lg bg-uct-border/30 text-uct-text-secondary font-medium"
             >
               {area}
-            </span>
+            </li>
           ))}
-        </div>
+        </ul>
       )}
 
       {/* Footer y botón de agendar - WCAG 2.2 touch target >= 44px */}
@@ -156,7 +157,7 @@ export function FacultyCard({
           type="button"
           onClick={() => onSelectDocente(docente)}
           aria-pressed={isSelected}
-          aria-label={`Agendar consulta con ${docente.nombre}`}
+          aria-label={`Agendar hora con ${docente.nombre}`}
           className="min-h-11 px-4 rounded-xl bg-uct-primary text-white text-xs font-semibold hover:bg-uct-primary-hover active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary transition-colors flex items-center gap-1.5 shadow-xs shrink-0 cursor-pointer"
         >
           <span>Agendar hora</span>

@@ -307,7 +307,7 @@ export function WeeklyCalendarGrid({
                             <button
                               type="button"
                               onClick={() => onSelectAppointment?.(appointment)}
-                              aria-label={`${day.name}, ${appointment.horaInicio} a ${appointment.horaFin}, Cita con ${appointment.docenteNombre}, estado ${appointment.estado}`}
+                              aria-label={`${tone.tag} ${appointment.docenteNombre}, ${day.name} de ${appointment.horaInicio} a ${appointment.horaFin}, estado ${appointment.estado}`}
                               title={`Cita: ${appointment.docenteNombre} · ${appointment.horarioTexto} (${appointment.estado})`}
                               className={cn(
                                 'group relative flex h-full min-h-7 w-full cursor-pointer flex-col justify-between overflow-hidden rounded-lg border py-1 pl-2 pr-1 text-left transition-colors focus-visible:z-20 focus-visible:outline-2 focus-visible:outline-uct-primary active:scale-98 motion-reduce:transition-none md:py-1.5 md:pl-3 md:pr-2',

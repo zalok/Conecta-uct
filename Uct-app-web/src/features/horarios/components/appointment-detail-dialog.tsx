@@ -143,31 +143,29 @@ export function AppointmentDetailDialog({
           </div>
 
           <dl className="space-y-2.5 rounded-xl border border-uct-border bg-uct-bg p-3.5 text-xs">
-            <div className="flex items-start gap-2">
-              <MdAccessTime
-                aria-hidden="true"
-                className="mt-0.5 size-4 shrink-0 text-uct-primary-text"
-              />
-              <div>
-                <dt className="sr-only">Fecha y horario</dt>
-                <dd className="font-semibold tabular-nums text-uct-base-text">
-                  {appointment.fechaTexto} · {appointment.horarioTexto}
-                </dd>
-              </div>
-            </div>
-
-            {appointment.ubicacion && (
-              <div className="flex items-start gap-2">
-                <MdPlace
+            <div>
+              <dt className="sr-only">Fecha y horario</dt>
+              <dd className="flex items-start gap-2 font-semibold tabular-nums text-uct-base-text">
+                <MdAccessTime
                   aria-hidden="true"
                   className="mt-0.5 size-4 shrink-0 text-uct-primary-text"
                 />
-                <div>
-                  <dt className="sr-only">Ubicación</dt>
-                  <dd className="text-uct-text-secondary">
-                    {appointment.ubicacion}
-                  </dd>
-                </div>
+                <span>
+                  {appointment.fechaTexto} · {appointment.horarioTexto}
+                </span>
+              </dd>
+            </div>
+
+            {appointment.ubicacion && (
+              <div>
+                <dt className="sr-only">Ubicación</dt>
+                <dd className="flex items-start gap-2 text-uct-text-secondary">
+                  <MdPlace
+                    aria-hidden="true"
+                    className="mt-0.5 size-4 shrink-0 text-uct-primary-text"
+                  />
+                  <span>{appointment.ubicacion}</span>
+                </dd>
               </div>
             )}
           </dl>

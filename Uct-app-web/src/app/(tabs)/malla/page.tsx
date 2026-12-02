@@ -1,7 +1,13 @@
+import type { Metadata } from 'next';
 import { cookies } from 'next/headers';
 import { authProxyConfig, proxyAuth } from '@/features/auth/server';
 import { mapCurriculum, type MallaData, type MallaResponse } from '@/features/malla/malla-data';
 import { MallaView } from '@/features/malla/malla-view';
+
+export const metadata: Metadata = {
+  title: 'Mi malla · Conecta UCT',
+  description: 'Malla curricular interactiva, avance académico y prerrequisitos.',
+};
 
 export default async function MallaPage() {
   const token = (await cookies()).get('uct-session')?.value;

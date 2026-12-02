@@ -232,7 +232,7 @@ export function AtencionView() {
             role="tab"
             id="tab-directorio"
             aria-selected={activeTab === 'directorio'}
-            aria-controls="panel-directorio"
+            aria-controls={activeTab === 'directorio' ? 'panel-directorio' : undefined}
             tabIndex={activeTab === 'directorio' ? 0 : -1}
             onClick={() => {
               setActiveTab('directorio');
@@ -259,7 +259,7 @@ export function AtencionView() {
             role="tab"
             id="tab-solicitudes"
             aria-selected={activeTab === 'solicitudes'}
-            aria-controls="panel-solicitudes"
+            aria-controls={activeTab === 'solicitudes' ? 'panel-solicitudes' : undefined}
             tabIndex={activeTab === 'solicitudes' ? 0 : -1}
             onClick={() => {
               setActiveTab('solicitudes');

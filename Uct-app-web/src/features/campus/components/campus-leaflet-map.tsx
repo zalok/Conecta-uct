@@ -326,7 +326,7 @@ export default function CampusLeafletMap({
       <button
         type="button"
         onClick={handleResetView}
-        aria-label="Centrar mapa en el campus"
+        aria-label="Centrar Campus en el mapa"
         title="Centrar Campus"
         className="absolute top-19 right-14 md:top-2.5 z-10 min-h-11 min-w-11 px-3 md:px-3.5 rounded-xl bg-uct-card/95 backdrop-blur-md border border-uct-border text-uct-base-text text-xs font-semibold shadow-sm flex items-center justify-center gap-1.5 hover:bg-uct-primary-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary transition-colors active:scale-95 cursor-pointer"
       >

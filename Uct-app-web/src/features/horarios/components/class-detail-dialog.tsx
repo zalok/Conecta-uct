@@ -87,38 +87,40 @@ export function ClassDetailDialog({
       {block && (
         <>
           <dl className="space-y-3 text-sm text-uct-base-text">
-            <div className="flex items-start gap-2.5">
-              <MdAccessTime
-                aria-hidden="true"
-                className="mt-0.5 size-4 shrink-0 text-uct-primary-text"
-              />
-              <div>
-                <dt className="sr-only">Día y horario</dt>
-                <dd className="font-semibold tabular-nums">
-                  {dayName} · {block.startTime} – {block.endTime}
-                </dd>
-                {(block.periodStart || block.periodEnd) && (
-                  <dd className="mt-0.5 text-xs text-uct-text-secondary">
-                    Período: {block.periodStart || 'Inicio no informado'} –{' '}
-                    {block.periodEnd || 'Término no informado'}
-                  </dd>
-                )}
-              </div>
-            </div>
-
-            {teacher && (
-              <div className="flex items-start gap-2.5">
-                <MdPersonOutline
+            <div>
+              <dt className="sr-only">Día y horario</dt>
+              <dd className="flex items-start gap-2.5">
+                <MdAccessTime
                   aria-hidden="true"
                   className="mt-0.5 size-4 shrink-0 text-uct-primary-text"
                 />
-                <div>
-                  <dt className="sr-only">Docente</dt>
-                  <dd className="text-uct-text-secondary">
+                <div className="min-w-0">
+                  <p className="font-semibold tabular-nums">
+                    {dayName} · {block.startTime} – {block.endTime}
+                  </p>
+                  {(block.periodStart || block.periodEnd) && (
+                    <p className="mt-0.5 text-xs text-uct-text-secondary">
+                      Período: {block.periodStart || 'Inicio no informado'} –{' '}
+                      {block.periodEnd || 'Término no informado'}
+                    </p>
+                  )}
+                </div>
+              </dd>
+            </div>
+
+            {teacher && (
+              <div>
+                <dt className="sr-only">Docente</dt>
+                <dd className="flex items-start gap-2.5 text-uct-text-secondary">
+                  <MdPersonOutline
+                    aria-hidden="true"
+                    className="mt-0.5 size-4 shrink-0 text-uct-primary-text"
+                  />
+                  <span>
                     Docente:{' '}
                     <span className="font-medium text-uct-base-text">{teacher}</span>
-                  </dd>
-                </div>
+                  </span>
+                </dd>
               </div>
             )}
           </dl>

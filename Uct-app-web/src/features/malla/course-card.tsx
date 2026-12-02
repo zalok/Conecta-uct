@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from 'react';
+import { MdSubdirectoryArrowRight } from 'react-icons/md';
 import type { Course } from '@/types/malla';
 import { cn } from '@/lib/utils';
 import { courseStatus, type CourseRelation } from './next-semester';
@@ -78,6 +79,14 @@ export function CourseCard({ course, planner, focused, relation, dimmed, onFocus
       <span className="malla-card-meta flex shrink-0 items-center justify-between gap-1 text-xs font-medium"><span>{course.code}</span><span className="tabular-nums font-bold">{credits ?? '—'} cr{course.credits === null && credits !== null ? '*' : ''}</span></span>
       <span className="malla-card-name min-h-0 line-clamp-5 font-heading text-sm font-bold leading-snug wrap-break-word">{course.name}</span>
       <span className="malla-card-status mt-auto flex shrink-0 flex-col gap-1 text-xs font-semibold">
+        {dependent && relation && (
+          <span className="inline-flex items-center gap-0.5 text-(length:--uct-font-size-10) font-bold leading-none">
+            <MdSubdirectoryArrowRight aria-hidden="true" className="size-3 shrink-0" />
+            <span className="truncate">
+              {relation.kind === 'blocked' ? 'Depende' : 'Habilita'}
+            </span>
+          </span>
+        )}
         <span className="flex flex-wrap items-center justify-between gap-1">
           <span>{status.label}</span>
           {grade !== undefined && <span className="font-bold tabular-nums">{grade.toFixed(1)}</span>}

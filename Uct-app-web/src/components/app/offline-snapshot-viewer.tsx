@@ -220,7 +220,7 @@ export function OfflineSnapshotViewer() {
               role="tab"
               type="button"
               aria-selected={selected}
-              aria-controls={`offline-panel-${tab.id}`}
+              aria-controls={selected ? `offline-panel-${tab.id}` : undefined}
               tabIndex={selected ? 0 : -1}
               onClick={() => setActiveTab(tab.id)}
               onKeyDown={(event) => handleTabKeyDown(event, index)}

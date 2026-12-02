@@ -177,7 +177,7 @@ export function ScheduleSlotPicker({
         <button
           type="button"
           onClick={onBack}
-          aria-label="Volver al directorio de docentes"
+          aria-label="Volver a búsqueda de docentes"
           className="lg:hidden min-h-11 px-3 -ml-2 rounded-xl text-xs font-semibold text-uct-text-secondary hover:text-uct-primary-text hover:bg-uct-primary/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary transition-colors flex items-center gap-1.5 cursor-pointer"
         >
           <MdArrowBack className="size-4" aria-hidden="true" />

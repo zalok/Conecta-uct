@@ -472,7 +472,6 @@ function CampusContent() {
               type="button"
               onClick={() => setUserPanelOpen(true)}
               aria-expanded={false}
-              aria-controls="campus-floating-panel-body"
               aria-label="Mostrar buscador de salas y edificios"
               className="min-h-11 px-3.5 py-2 flex items-center gap-2 rounded-2xl border border-uct-border bg-uct-card/95 backdrop-blur-md shadow-lg text-xs font-semibold text-uct-base-text hover:bg-uct-primary-light/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary transition-colors cursor-pointer"
             >
