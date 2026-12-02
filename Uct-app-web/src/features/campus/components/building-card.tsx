@@ -1,7 +1,8 @@
 "use client";
 
 import { useId } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { AnimatePresence, motion } from 'motion/react';
+import { usePrefersReducedMotion } from '@/components/theme-provider';
 import {
   MdChevronRight,
   MdClose,
@@ -130,7 +131,7 @@ export function BuildingDirectory({
   onSelectBuilding,
 }: BuildingDirectoryProps) {
   const panelId = useId();
-  const reducedMotion = useReducedMotion();
+  const reducedMotion = usePrefersReducedMotion();
 
   return (
     <div className="rounded-xl bg-uct-card border border-uct-border shadow-xs overflow-hidden">

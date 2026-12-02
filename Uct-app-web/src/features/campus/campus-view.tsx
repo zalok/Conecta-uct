@@ -2,7 +2,7 @@
 
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState, useSyncExternalStore, Suspense } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   MdChevronLeft,
   MdChevronRight,
@@ -11,6 +11,7 @@ import {
   MdSearch,
   MdSearchOff,
 } from 'react-icons/md';
+import { isReducedMotionActive, usePrefersReducedMotion } from '@/components/theme-provider';
 import { SheetDialog } from '@/components/ui/sheet-dialog';
 import { RoomLocationCard } from '@/components/campus/room-location-card';
 import { fromCampusSala } from '@/lib/campus-room';
@@ -25,13 +26,6 @@ import { ROOMS_PER_PAGE } from './room-pagination';
 
 const TABLET_QUERY = '(min-width: 768px)';
 const DESKTOP_QUERY = '(min-width: 1024px)';
-
-function prefersReducedMotion(): boolean {
-  return (
-    typeof window !== 'undefined' &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  );
-}
 
 function subscribeMedia(query: string, callback: () => void) {
   if (typeof window === 'undefined') return () => {};
@@ -67,7 +61,7 @@ function CampusContent() {
     () => false
   );
   const isDesktopLg = useSyncExternalStore(subscribeDesktopLg, getIsDesktopLg, () => false);
-  const reducedMotion = useReducedMotion();
+  const reducedMotion = usePrefersReducedMotion();
 
   const [userPanelOpen, setUserPanelOpen] = useState<boolean | null>(null);
   const isSidePanelOpen = userPanelOpen ?? isDesktopLg;
@@ -77,6 +71,8 @@ function CampusContent() {
   const [paginationAnnouncement, setPaginationAnnouncement] = useState('');
   const resultsSectionRef = useRef<HTMLDivElement | null>(null);
   const resultsHeadingRef = useRef<HTMLSpanElement | null>(null);
+  const lastDetailTriggerRef = useRef<HTMLElement | null>(null);
+  const mobileSearchTriggerRef = useRef<HTMLButtonElement | null>(null);
 
   const {
     query,
@@ -106,6 +102,28 @@ function CampusContent() {
   const mapSelectedBuildingId = salaSeleccionada?.edificio.id ?? selectedEdificioId;
   const hasDetailCardOpen = Boolean(resolvedSelectedLocation || selectedBuilding);
 
+  const captureDetailTrigger = () => {
+    if (typeof document === 'undefined') return;
+    lastDetailTriggerRef.current =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  };
+
+  const restoreDetailFocus = () => {
+    const trigger = lastDetailTriggerRef.current;
+    lastDetailTriggerRef.current = null;
+    window.requestAnimationFrame(() => {
+      if (trigger?.isConnected) {
+        trigger.focus({ preventScroll: true });
+        return;
+      }
+      if (!getIsTabletOrDesktop()) {
+        mobileSearchTriggerRef.current?.focus();
+      } else {
+        resultsHeadingRef.current?.focus({ preventScroll: true });
+      }
+    });
+  };
+
   useEffect(() => {
     if (isMobileSearchOpen) return;
     const canCloseRoom = Boolean(salaSeleccionada);
@@ -122,6 +140,7 @@ function CampusContent() {
         setSelectedEdificioId(null);
         setStatusMessage('Detalle de edificio cerrado');
       }
+      restoreDetailFocus();
     };
 
     window.addEventListener('keydown', handleKeyDown);
@@ -135,6 +154,9 @@ function CampusContent() {
   ]);
 
   const handleSelectBuildingFromMap = (buildingId: string | null) => {
+    if (buildingId) {
+      captureDetailTrigger();
+    }
     setSelectedSalaId(null);
     setSelectedEdificioId(buildingId);
     if (buildingId) {
@@ -150,6 +172,7 @@ function CampusContent() {
   };
 
   const handleSelectBuildingFromDirectory = (buildingId: string) => {
+    captureDetailTrigger();
     setSelectedSalaId(null);
     setSelectedEdificioId(buildingId);
     setIsDirectoryOpen(false);
@@ -176,7 +199,7 @@ function CampusContent() {
     );
 
     resultsSectionRef.current?.scrollIntoView({
-      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+      behavior: isReducedMotionActive() ? 'auto' : 'smooth',
       block: 'start',
     });
 
@@ -216,6 +239,13 @@ function CampusContent() {
       <p role="status" aria-live="polite" className="sr-only">
         {paginationAnnouncement}
       </p>
+      {closeAfterSelect === !isTabletOrDesktop && (
+        <p role="status" aria-live="polite" className="sr-only">
+          {hasActiveFilter
+            ? `${totalFilteredSalas} ${totalFilteredSalas === 1 ? 'sala encontrada' : 'salas encontradas'}.`
+            : ''}
+        </p>
+      )}
 
       <ClassroomSearch
         query={query}
@@ -254,6 +284,7 @@ function CampusContent() {
                   sala={sala}
                   isSelected={salaSeleccionada?.id === sala.id}
                   onSelect={(s) => {
+                    captureDetailTrigger();
                     setSelectedSalaId(s.id);
                     setStatusMessage(`Detalle de sala ${s.codigo} abierto, edificio ${s.edificio.id}`);
                     if (closeAfterSelect) {
@@ -342,6 +373,7 @@ function CampusContent() {
       {/* Capa 1A: Barra buscadora flotante en móvil (< 768 px) */}
       <div className="absolute top-3 inset-x-3 z-10 flex items-center gap-2 md:hidden">
         <button
+          ref={mobileSearchTriggerRef}
           type="button"
           onClick={() => setIsMobileSearchOpen(true)}
           aria-expanded={isMobileSearchOpen}
@@ -500,6 +532,7 @@ function CampusContent() {
                     onClick={() => {
                       setSelectedSalaId(null);
                       setStatusMessage('Detalle de sala cerrado');
+                      restoreDetailFocus();
                     }}
                     className="size-11 -mr-2 -mt-1 shrink-0 rounded-xl flex items-center justify-center text-uct-text-secondary hover:text-uct-base-text hover:bg-uct-primary/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary transition-colors cursor-pointer"
                     aria-label={`Cerrar detalle de sala ${resolvedSelectedLocation.displayCode}`}
@@ -515,7 +548,11 @@ function CampusContent() {
                 <BuildingDetailCard
                   edificio={selectedBuilding}
                   roomCount={roomCountByBuilding[selectedBuilding.id] ?? 0}
-                  onClose={() => handleSelectBuildingFromMap(null)}
+                  onClose={() => {
+                    setSelectedEdificioId(null);
+                    setStatusMessage('Detalle de edificio cerrado');
+                    restoreDetailFocus();
+                  }}
                   showViewRooms={!isTabletOrDesktop || !isSidePanelOpen}
                   onViewRooms={(buildingId) => {
                     setSelectedSalaId(null);
@@ -559,16 +596,16 @@ export function CampusView() {
     <Suspense
       fallback={
         <div className="campus-surface relative flex-1 min-h-0 w-full overflow-hidden">
-          <div className="h-full w-full bg-uct-primary-light/60 animate-pulse flex items-center justify-center">
+          <div className="h-full w-full bg-uct-primary-light/60 animate-pulse motion-reduce:animate-none flex items-center justify-center">
             <span role="status" className="text-xs font-medium text-uct-text-secondary">
               Cargando campus…
             </span>
           </div>
           <div className="absolute top-3 inset-x-3 h-12 rounded-2xl border border-uct-border bg-uct-card/95 shadow-lg md:hidden" />
           <div className="hidden lg:block lg:absolute lg:top-4 lg:left-4 lg:bottom-4 lg:w-88 xl:w-96 rounded-2xl border border-uct-border bg-uct-card/95 p-4 space-y-3 shadow-xl">
-            <div className="h-10 w-full rounded-xl bg-uct-primary-light/60 animate-pulse" />
-            <div className="h-24 w-full rounded-2xl bg-uct-primary-light/60 animate-pulse" />
-            <div className="h-24 w-full rounded-2xl bg-uct-primary-light/60 animate-pulse" />
+            <div className="h-10 w-full rounded-xl bg-uct-primary-light/60 animate-pulse motion-reduce:animate-none" />
+            <div className="h-24 w-full rounded-2xl bg-uct-primary-light/60 animate-pulse motion-reduce:animate-none" />
+            <div className="h-24 w-full rounded-2xl bg-uct-primary-light/60 animate-pulse motion-reduce:animate-none" />
           </div>
         </div>
       }

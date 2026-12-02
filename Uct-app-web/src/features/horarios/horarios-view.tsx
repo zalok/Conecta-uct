@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useSyncExternalStore } from 'react';
+import { useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import {
   MdChevronLeft,
   MdChevronRight,
@@ -47,9 +47,11 @@ export function HorariosView() {
   const { solicitudes, hasLoaded } = useAppointments();
   const [registration, setRegistration] = useState('');
   const [weekOffset, setWeekOffset] = useState(0);
+  const [weekAnnouncement, setWeekAnnouncement] = useState('');
   const [selectedClass, setSelectedClass] = useState<WeeklyScheduleClass | null>(null);
   const [selectedAppointment, setSelectedAppointment] =
     useState<SolicitudAtencion | null>(null);
+  const prevWeekBtnRef = useRef<HTMLButtonElement>(null);
 
   const clockKey = useSyncExternalStore(
     subscribeSantiagoClock,
@@ -76,6 +78,24 @@ export function HorariosView() {
   const lastDayVal =
     visibleWeekdays(effectiveSchedule, hasSundayAppt).at(-1)?.value ?? 6;
   const weekRangeLabel = formatWeekRangeLabel(weekStartIso, lastDayVal);
+
+  function navigateWeek(nextOffset: number, restoreFocus = false) {
+    setWeekOffset(nextOffset);
+    if (clock) {
+      const nextStartIso = getWeekStartIso(clock.isoDate, nextOffset);
+      const nextSundayIso = addDaysToIso(nextStartIso, 6);
+      const nextHasSundayAppt = calendarAppointments.some(
+        (a) => a.fechaIso === nextSundayIso
+      );
+      const nextLastDayVal =
+        visibleWeekdays(effectiveSchedule, nextHasSundayAppt).at(-1)?.value ?? 6;
+      const nextRangeLabel = formatWeekRangeLabel(nextStartIso, nextLastDayVal);
+      setWeekAnnouncement(`Semana mostrada: ${nextRangeLabel}.`);
+    }
+    if (restoreFocus) {
+      window.requestAnimationFrame(() => prevWeekBtnRef.current?.focus());
+    }
+  }
 
   const nextOutOfWeekAppointment = useMemo(() => {
     if (!weekStartIso || !clock) return null;
@@ -128,6 +148,9 @@ export function HorariosView() {
 
   return (
     <div className="space-y-4">
+      <p role="status" aria-live="polite" className="sr-only">
+        {weekAnnouncement}
+      </p>
       {/* Cabecera unificada y asertiva */}
       <header className="flex flex-col gap-1.5 md:flex-row md:items-end md:justify-between md:gap-4">
         <div className="flex items-center gap-2">
@@ -188,8 +211,9 @@ export function HorariosView() {
             className="inline-flex items-center gap-1 rounded-xl border border-uct-border bg-uct-card p-1 shadow-2xs"
           >
             <button
+              ref={prevWeekBtnRef}
               type="button"
-              onClick={() => setWeekOffset((prev) => prev - 1)}
+              onClick={() => navigateWeek(weekOffset - 1)}
               aria-label="Semana anterior"
               className="inline-flex size-11 items-center justify-center rounded-lg text-uct-text-secondary transition-colors hover:bg-uct-primary/10 hover:text-uct-base-text focus-visible:outline-2 focus-visible:outline-uct-primary cursor-pointer"
             >
@@ -202,7 +226,7 @@ export function HorariosView() {
 
             <button
               type="button"
-              onClick={() => setWeekOffset((prev) => prev + 1)}
+              onClick={() => navigateWeek(weekOffset + 1)}
               aria-label="Semana siguiente"
               className="inline-flex size-11 items-center justify-center rounded-lg text-uct-text-secondary transition-colors hover:bg-uct-primary/10 hover:text-uct-base-text focus-visible:outline-2 focus-visible:outline-uct-primary cursor-pointer"
             >
@@ -212,7 +236,7 @@ export function HorariosView() {
             {weekOffset !== 0 && (
               <button
                 type="button"
-                onClick={() => setWeekOffset(0)}
+                onClick={() => navigateWeek(0, true)}
                 className="inline-flex min-h-11 items-center gap-1 rounded-lg bg-uct-primary/10 px-3 text-xs font-semibold text-uct-primary-text transition-colors hover:bg-uct-primary/15 focus-visible:outline-2 focus-visible:outline-uct-primary cursor-pointer"
               >
                 <MdToday className="size-4 shrink-0" aria-hidden="true" />
@@ -225,11 +249,12 @@ export function HorariosView() {
             <button
               type="button"
               onClick={() =>
-                setWeekOffset(
+                navigateWeek(
                   weekOffsetForIsoDate(
                     clock.isoDate,
                     nextOutOfWeekAppointment.fechaIso!
-                  )
+                  ),
+                  true
                 )
               }
               className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-uct-primary/30 bg-uct-primary/10 px-3.5 text-xs font-semibold text-uct-primary-text transition-colors hover:bg-uct-primary/15 focus-visible:outline-2 focus-visible:outline-uct-primary cursor-pointer"

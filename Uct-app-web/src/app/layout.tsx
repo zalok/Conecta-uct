@@ -46,7 +46,7 @@ export const viewport: Viewport = {
   themeColor: "#003855",
 };
 
-const accessibilityInitScript = `try{var s=localStorage.getItem("uct.text-size"),v=s===null?(localStorage.getItem("uct.large-text")==="true"?112.5:100):Number(s);if(!Number.isFinite(v)||v<100||v>200||(v-100)%12.5!==0)v=100;document.documentElement.style.setProperty("--uct-text-scale",String(v/100));if(localStorage.getItem("uct.underline-links")==="true")document.documentElement.setAttribute("data-underline-links","");}catch{}`;
+const accessibilityInitScript = `try{var s=localStorage.getItem("uct.text-size"),v=s===null?(localStorage.getItem("uct.large-text")==="true"?112.5:100):Number(s);if(!Number.isFinite(v)||v<100||v>200||(v-100)%12.5!==0)v=100;document.documentElement.style.setProperty("--uct-text-scale",String(v/100));if(localStorage.getItem("uct.underline-links")==="true")document.documentElement.setAttribute("data-underline-links","");if(localStorage.getItem("uct.reduce-motion")==="true")document.documentElement.setAttribute("data-reduce-motion","");}catch{}`;
 const pwaPromptInitScript = `window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__uctDeferredPrompt=e;});`;
 
 export default function RootLayout({

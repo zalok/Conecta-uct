@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useRef } from 'react';
+import { useState, useMemo, useRef, type Ref } from 'react';
 import {
   MdEventBusy,
   MdAccessTime,
@@ -19,6 +19,7 @@ interface ScheduleSlotPickerProps {
   docente: Docente;
   bloques: BloqueHorario[];
   isLoadingGoogleSlots?: boolean;
+  containerRef?: Ref<HTMLDivElement>;
   onSelectSlot: (bloque: BloqueHorario) => void;
   onBack: () => void;
 }
@@ -27,6 +28,7 @@ export function ScheduleSlotPicker({
   docente,
   bloques,
   isLoadingGoogleSlots = false,
+  containerRef,
   onSelectSlot,
   onBack,
 }: ScheduleSlotPickerProps) {
@@ -55,7 +57,17 @@ export function ScheduleSlotPicker({
 
   if (isLoadingGoogleSlots && bloques.length === 0) {
     return (
-      <div className="space-y-4 animate-in fade-in duration-150" aria-busy="true" aria-label="Cargando horarios disponibles">
+      <div
+        ref={containerRef}
+        tabIndex={-1}
+        role="status"
+        className="space-y-4 focus:outline-none motion-safe:animate-in motion-safe:fade-in motion-safe:duration-150"
+        aria-busy="true"
+        aria-label="Cargando horarios disponibles"
+      >
+        <span className="sr-only">
+          Cargando horarios disponibles de {docente.nombre}…
+        </span>
         {/* Cabecera Volver Skeleton */}
         <div className="flex items-center justify-between">
           <div className="h-9 w-32 rounded-xl bg-uct-primary-light animate-pulse motion-reduce:animate-none" />
@@ -109,7 +121,11 @@ export function ScheduleSlotPicker({
   // Caso Borde: Sin horarios disponibles
   if (bloques.length === 0) {
     return (
-      <div className="p-6 rounded-2xl bg-uct-card border border-uct-border text-center flex flex-col items-center gap-4 animate-in fade-in">
+      <div
+        ref={containerRef}
+        tabIndex={-1}
+        className="p-6 rounded-2xl bg-uct-card border border-uct-border text-center flex flex-col items-center gap-4 focus:outline-none motion-safe:animate-in motion-safe:fade-in"
+      >
         <div className="size-12 rounded-full bg-amber-500/10 text-amber-800 dark:text-amber-300 flex items-center justify-center">
           <MdEventBusy className="size-6" aria-hidden="true" />
         </div>
@@ -151,7 +167,11 @@ export function ScheduleSlotPicker({
     .join('');
 
   return (
-    <div className="space-y-4 animate-in fade-in duration-200">
+    <div
+      ref={containerRef}
+      tabIndex={-1}
+      className="space-y-4 focus:outline-none motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200"
+    >
       {/* Botón Volver y Paso */}
       <div className="flex items-center justify-between gap-2">
         <button

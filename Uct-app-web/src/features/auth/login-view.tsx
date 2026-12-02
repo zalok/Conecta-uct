@@ -5,7 +5,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, CircleAlert, Eye, EyeOff, LogOut } from "lucide-react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
+import { usePrefersReducedMotion } from "@/components/theme-provider";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -16,7 +17,7 @@ import { clearOfflineSnapshot } from "@/lib/offline-snapshot";
 
 export function LoginView() {
   const router = useRouter();
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = usePrefersReducedMotion();
   const [session, setSession] = useState<PortalSession | null>(null);
   const [phase, setPhase] = useState<"checking" | "idle" | "login" | "logout">("checking");
   const [showPassword, setShowPassword] = useState(false);
@@ -85,8 +86,8 @@ export function LoginView() {
         role="status" aria-live="polite" aria-label="Cargando tus datos"
       >
         <motion.div initial={{ y: reduceMotion ? 0 : 12 }} animate={{ y: 0 }} transition={{ duration: reduceMotion ? 0 : 0.3, ease: "easeOut" }} className="flex flex-col items-center gap-6">
-          <Image src="/images/uct_animated_logo.gif" alt="" width={240} height={240} unoptimized className="size-60 max-w-full object-contain motion-reduce:hidden" />
-          <div className="hidden rounded-xl bg-uct-navy p-4 motion-reduce:block"><Image src="/images/logouct_blanco.png" alt="" width={180} height={52} className="h-auto w-44" /></div>
+          <Image src="/images/uct_animated_logo.gif" alt="" width={240} height={240} unoptimized className={cn("size-60 max-w-full object-contain motion-reduce:hidden", reduceMotion && "hidden")} />
+          <div className={cn("hidden rounded-xl bg-uct-navy p-4 motion-reduce:block", reduceMotion && "block")}><Image src="/images/logouct_blanco.png" alt="" width={180} height={52} className="h-auto w-44" /></div>
           <p aria-hidden="true" className="font-heading text-lg font-semibold">Cargando tus datos…</p>
         </motion.div>
       </motion.div>}

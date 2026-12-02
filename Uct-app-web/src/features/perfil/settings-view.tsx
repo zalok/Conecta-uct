@@ -2,7 +2,7 @@
 
 import { useRef, useState, useSyncExternalStore, type KeyboardEvent } from "react";
 import Link from "next/link";
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
 import { useTheme } from "next-themes";
 import {
   MdAdd,
@@ -19,6 +19,7 @@ import {
   minTextSize,
   textSizeStep,
   useAccessibility,
+  usePrefersReducedMotion,
 } from "@/components/theme-provider";
 import { Button } from "@/components/ui/button";
 import { authRequest } from "@/features/auth/client";
@@ -188,21 +189,31 @@ function AccountGroup() {
 function DisplayAndReadingGroup() {
   const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
   const { theme, setTheme } = useTheme();
-  const { textSize, setTextSize, underlineLinks, setUnderlineLinks } = useAccessibility();
-  const reducedMotion = useReducedMotion();
+  const {
+    textSize,
+    setTextSize,
+    underlineLinks,
+    setUnderlineLinks,
+    reduceMotion: reduceMotionPref,
+    setReduceMotion,
+  } = useAccessibility();
+  const reducedMotion = usePrefersReducedMotion();
   const radioRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   const [themeAnnouncement, setThemeAnnouncement] = useState("");
   const [textSaveFailed, setTextSaveFailed] = useState(false);
   const [linksSaveFailed, setLinksSaveFailed] = useState(false);
+  const [motionSaveFailed, setMotionSaveFailed] = useState(false);
   const [textAnnouncement, setTextAnnouncement] = useState("");
   const [linksAnnouncement, setLinksAnnouncement] = useState("");
+  const [motionAnnouncement, setMotionAnnouncement] = useState("");
 
   const activeIndex = mounted ? themes.findIndex((t) => t.id === theme) : -1;
   const focusIndex = activeIndex >= 0 ? activeIndex : 0;
   const currentTextSize = mounted ? textSize : minTextSize;
   const displayedTextSize = textSizeFormat.format(currentTextSize);
   const isUnderlined = mounted && underlineLinks;
+  const isMotionReduced = mounted && reduceMotionPref;
 
   function changeTheme(value: string, label: string) {
     if (theme === value) return;
@@ -252,6 +263,15 @@ function DisplayAndReadingGroup() {
     setLinksSaveFailed(!setUnderlineLinks(checked));
     setLinksAnnouncement(
       checked ? "Subrayado de enlaces activado." : "Subrayado de enlaces desactivado.",
+    );
+  }
+
+  function handleMotionChange(checked: boolean) {
+    setMotionSaveFailed(!setReduceMotion(checked));
+    setMotionAnnouncement(
+      checked
+        ? "Reducción de animaciones activada."
+        : "Reducción de animaciones desactivada.",
     );
   }
 
@@ -389,11 +409,12 @@ function DisplayAndReadingGroup() {
         <p role="status" aria-live="polite" className="sr-only">
           {textAnnouncement}
         </p>
-        {textSaveFailed && (
-          <p role="status" className="text-xs font-medium text-uct-danger-text">
-            El cambio se aplicó, pero el navegador no pudo guardarlo.
-          </p>
-        )}
+        <p
+          role="alert"
+          className={textSaveFailed ? "text-xs font-medium text-uct-danger-text" : "sr-only"}
+        >
+          {textSaveFailed ? "El cambio se aplicó, pero el navegador no pudo guardarlo." : ""}
+        </p>
       </div>
 
       <div className="space-y-1.5 p-4 sm:p-5">
@@ -417,11 +438,41 @@ function DisplayAndReadingGroup() {
         <p role="status" aria-live="polite" className="sr-only">
           {linksAnnouncement}
         </p>
-        {linksSaveFailed && (
-          <p role="status" className="text-xs font-medium text-uct-danger-text">
-            El cambio se aplicó, pero el navegador no pudo guardarlo.
-          </p>
-        )}
+        <p
+          role="alert"
+          className={linksSaveFailed ? "text-xs font-medium text-uct-danger-text" : "sr-only"}
+        >
+          {linksSaveFailed ? "El cambio se aplicó, pero el navegador no pudo guardarlo." : ""}
+        </p>
+      </div>
+
+      <div className="space-y-1.5 p-4 sm:p-5">
+        <div className="flex items-center justify-between gap-4">
+          <div className="min-w-0 flex-1">
+            <p id="settings-motion-label" className="text-sm font-semibold text-uct-base-text">
+              Reducir animaciones
+            </p>
+            <p id="settings-motion-description" className="text-xs text-uct-text-secondary">
+              Minimiza transiciones y efectos de movimiento en la aplicación.
+            </p>
+          </div>
+          <SettingsSwitch
+            checked={isMotionReduced}
+            disabled={!mounted}
+            ariaLabelledBy="settings-motion-label"
+            ariaDescribedBy="settings-motion-description"
+            onChange={handleMotionChange}
+          />
+        </div>
+        <p role="status" aria-live="polite" className="sr-only">
+          {motionAnnouncement}
+        </p>
+        <p
+          role="alert"
+          className={motionSaveFailed ? "text-xs font-medium text-uct-danger-text" : "sr-only"}
+        >
+          {motionSaveFailed ? "El cambio se aplicó, pero el navegador no pudo guardarlo." : ""}
+        </p>
       </div>
     </div>
   );
@@ -526,17 +577,25 @@ function AppAndDataGroup() {
         <p
           role="status"
           aria-live="polite"
-          hidden={localDataStatus === "idle"}
-          className={cn(
-            "text-xs font-medium",
-            localDataStatus === "failed"
-              ? "text-uct-danger-text"
-              : "text-uct-success-text",
-          )}
+          className={
+            localDataStatus === "cleared"
+              ? "text-xs font-medium text-uct-success-text"
+              : "sr-only"
+          }
         >
-          {localDataStatus === "cleared" && "Datos locales eliminados."}
-          {localDataStatus === "failed" &&
-            "No pudimos eliminar todos los datos locales."}
+          {localDataStatus === "cleared" ? "Datos locales eliminados." : ""}
+        </p>
+        <p
+          role="alert"
+          className={
+            localDataStatus === "failed"
+              ? "text-xs font-medium text-uct-danger-text"
+              : "sr-only"
+          }
+        >
+          {localDataStatus === "failed"
+            ? "No pudimos eliminar todos los datos locales."
+            : ""}
         </p>
       </div>
     </div>

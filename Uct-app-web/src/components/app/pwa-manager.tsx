@@ -67,8 +67,6 @@ export function PwaManager() {
     };
   }, []);
 
-  if (!waitingWorker) return null;
-
   function applyUpdate() {
     if (!waitingWorker) return;
     userRequestedUpdate.current = true;
@@ -76,30 +74,37 @@ export function PwaManager() {
   }
 
   return (
-    <div
-      role="status"
-      aria-live="polite"
-      className="fixed right-4 bottom-24 left-4 z-50 mx-auto flex max-w-md flex-col gap-3 rounded-2xl border border-uct-accent bg-uct-navy p-4 text-white md:bottom-6 md:left-auto"
-    >
-      <p className="text-sm font-medium leading-snug">
-        Hay una nueva versión de Conecta UCT disponible.
+    <>
+      <p role="status" aria-live="polite" className="sr-only">
+        {waitingWorker ? "Hay una nueva versión de Conecta UCT disponible." : ""}
       </p>
-      <div className="flex items-center justify-end gap-2">
-        <button
-          type="button"
-          onClick={() => setWaitingWorker(null)}
-          className="min-h-11 rounded-xl border border-white/25 px-3.5 text-xs font-semibold text-white transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-accent motion-reduce:transition-none cursor-pointer"
+      {waitingWorker && (
+        <div
+          role="region"
+          aria-label="Actualización disponible"
+          className="fixed right-4 bottom-24 left-4 z-50 mx-auto flex max-w-md flex-col gap-3 rounded-2xl border border-uct-accent bg-uct-navy p-4 text-white md:bottom-6 md:left-auto"
         >
-          Más tarde
-        </button>
-        <button
-          type="button"
-          onClick={applyUpdate}
-          className="min-h-11 rounded-xl bg-uct-accent px-4 text-xs font-bold text-uct-navy transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-accent motion-reduce:transition-none cursor-pointer"
-        >
-          Actualizar
-        </button>
-      </div>
-    </div>
+          <p className="text-sm font-medium leading-snug">
+            Hay una nueva versión de Conecta UCT disponible.
+          </p>
+          <div className="flex items-center justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => setWaitingWorker(null)}
+              className="min-h-11 rounded-xl border border-white/25 px-3.5 text-xs font-semibold text-white transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-accent motion-reduce:transition-none cursor-pointer"
+            >
+              Más tarde
+            </button>
+            <button
+              type="button"
+              onClick={applyUpdate}
+              className="min-h-11 rounded-xl bg-uct-accent px-4 text-xs font-bold text-uct-navy transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-accent motion-reduce:transition-none cursor-pointer"
+            >
+              Actualizar
+            </button>
+          </div>
+        </div>
+      )}
+    </>
   );
 }

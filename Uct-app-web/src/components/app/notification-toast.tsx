@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import {
   MdArrowForward,
   MdClose,
@@ -12,6 +12,7 @@ import {
   MdSchedule,
 } from "react-icons/md";
 import { toast } from "sonner";
+import { usePrefersReducedMotion } from "@/components/theme-provider";
 import { cn } from "@/lib/utils";
 import {
   parseReminderDetails,
@@ -31,7 +32,7 @@ export function showAcademicNotificationToast(options: {
         onNavigate={onNavigate}
       />
     ),
-    { duration: 9000, className: "!h-auto" },
+    { duration: Infinity, className: "!h-auto" },
   );
 }
 
@@ -44,7 +45,7 @@ function IslandNotificationToast({
   reminder: NotificationReminderItem;
   onNavigate?: (url: string) => void;
 }) {
-  const reducedMotion = Boolean(useReducedMotion());
+  const reducedMotion = usePrefersReducedMotion();
   const [expanded, setExpanded] = useState(true);
   const details = parseReminderDetails(reminder);
   const targetUrl = reminder.url.startsWith("/") ? reminder.url : "/horarios";
@@ -62,8 +63,8 @@ function IslandNotificationToast({
 
   return (
     <motion.div
-      role="status"
-      aria-live="polite"
+      role="region"
+      aria-label={details.subject}
       initial={reducedMotion ? false : { opacity: 0, y: -18, scale: 0.94 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       transition={
@@ -79,6 +80,9 @@ function IslandNotificationToast({
       }}
       className="mx-auto w-full max-w-[23rem] overflow-hidden rounded-3xl bg-uct-navy text-white shadow-[0_18px_40px_-12px_rgba(0,35,53,0.55)]"
     >
+      <p role="status" aria-live="polite" className="sr-only">
+        {`${details.subject}. ${details.leadLabel}, ${details.eventTime}. ${details.location}`}
+      </p>
       <div className="flex items-center gap-2.5 px-3 py-2">
         <div className="grid size-9 shrink-0 place-items-center rounded-full bg-uct-accent text-[#212529]">
           {isAppointment ? (

@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
+import { usePrefersReducedMotion } from "@/components/theme-provider";
 import {
   MdHome,
   MdOutlineHome,
@@ -36,7 +37,7 @@ export function isNavItemActive(pathname: string, href: string): boolean {
 
 export function TabBar() {
   const pathname = usePathname();
-  const reducedMotion = useReducedMotion();
+  const reducedMotion = usePrefersReducedMotion();
   const avatar = useUserAvatar();
   const activeIndex = primaryNavItems.findIndex((tab) => isNavItemActive(pathname, tab.href));
 

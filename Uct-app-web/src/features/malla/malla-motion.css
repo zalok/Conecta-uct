@@ -217,3 +217,16 @@
   .malla-dialog[data-starting-style],
   .malla-dialog[data-ending-style] { scale: 1; }
 }
+
+html[data-reduce-motion] .malla-dialog,
+html[data-reduce-motion] .malla-backdrop { animation: none; }
+html[data-reduce-motion] .malla-card::after { transition: none; }
+html[data-reduce-motion] .malla-card[data-dependent] { animation: none; }
+html[data-reduce-motion] .malla-card[data-holding] .malla-hold-progress { animation: none; transform: scaleX(1); }
+html[data-reduce-motion] .malla-surface { animation-name: malla-feedback; }
+html[data-reduce-motion] .malla-surface button,
+html[data-reduce-motion] .malla-dialog button { scale: 1 !important; }
+html[data-reduce-motion] .malla-disclosure-panel { transition: opacity 150ms ease-out; }
+html[data-reduce-motion] .malla-dialog { transition: opacity 150ms ease-out; }
+html[data-reduce-motion] .malla-dialog[data-starting-style],
+html[data-reduce-motion] .malla-dialog[data-ending-style] { scale: 1; }

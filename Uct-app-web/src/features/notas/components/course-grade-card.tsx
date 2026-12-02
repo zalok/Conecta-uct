@@ -1,7 +1,8 @@
 "use client";
 
 import { useId, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
+import { usePrefersReducedMotion } from "@/components/theme-provider";
 import { MdPersonOutline, MdCheckCircleOutline, MdExpandMore, MdDateRange } from "react-icons/md";
 import { Chip } from "@/components/ui/chip";
 import { cn } from "@/lib/utils";
@@ -14,7 +15,7 @@ interface CourseGradeCardProps {
 export function CourseGradeCard({ course }: CourseGradeCardProps) {
   const [isOpen, setIsOpen] = useState(true);
   const panelId = useId();
-  const reducedMotion = useReducedMotion();
+  const reducedMotion = usePrefersReducedMotion();
 
   const average = course.average;
   const hasEvaluations = course.rawEvaluations.length > 0;

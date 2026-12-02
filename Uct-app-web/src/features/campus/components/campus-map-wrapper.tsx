@@ -8,7 +8,7 @@ const CampusLeafletMap = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="w-full h-full bg-uct-primary-light/60 animate-pulse flex items-center justify-center">
+      <div className="w-full h-full bg-uct-primary-light/60 animate-pulse motion-reduce:animate-none flex items-center justify-center">
         <span role="status" className="text-xs font-medium text-uct-text-secondary">
           Cargando mapa del campus…
         </span>

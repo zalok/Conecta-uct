@@ -182,7 +182,9 @@ export function TodayAgenda({
               aria-hidden="true"
               className={cn(
                 'size-2 rounded-full',
-                isLive ? 'animate-pulse bg-uct-accent' : 'bg-uct-primary',
+                isLive
+                  ? 'animate-[pulse_1.5s_ease-in-out_3] motion-reduce:animate-none bg-uct-accent'
+                  : 'bg-uct-primary',
               )}
             />
             {isLive ? 'En curso' : 'Próxima clase'}

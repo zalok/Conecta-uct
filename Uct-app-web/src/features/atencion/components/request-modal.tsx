@@ -63,7 +63,7 @@ export function RequestModal({
         {isSubmitting ? (
           <>
             <div
-              className="size-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin"
+              className="size-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin motion-reduce:animate-none"
               aria-hidden="true"
             />
             <span>Enviando solicitud…</span>

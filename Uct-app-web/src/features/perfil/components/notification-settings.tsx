@@ -429,43 +429,33 @@ export function NotificationSettings() {
                 <span>Enviar prueba</span>
               </Button>
             </div>
-
-            {statusMessage && (
-              <p
-                role="status"
-                aria-live="polite"
-                className="text-xs font-medium text-uct-success-text"
-              >
-                {statusMessage}
-              </p>
-            )}
-            {errorMessage && (
-              <p role="alert" className="text-xs font-medium text-uct-danger-text">
-                {errorMessage}
-              </p>
-            )}
           </div>
         </>
       )}
 
-      {!prefs.enabled && (statusMessage || errorMessage) && (
-        <div className="p-4 sm:px-5">
-          {statusMessage && (
-            <p
-              role="status"
-              aria-live="polite"
-              className="text-xs font-medium text-uct-success-text"
-            >
-              {statusMessage}
-            </p>
-          )}
-          {errorMessage && (
-            <p role="alert" className="text-xs font-medium text-uct-danger-text">
-              {errorMessage}
-            </p>
-          )}
-        </div>
-      )}
+      <div
+        className={cn(
+          statusMessage || errorMessage ? "space-y-1.5 p-4 sm:px-5" : "sr-only",
+        )}
+      >
+        <p
+          role="status"
+          aria-live="polite"
+          className={
+            statusMessage ? "text-xs font-medium text-uct-success-text" : "sr-only"
+          }
+        >
+          {statusMessage}
+        </p>
+        <p
+          role="alert"
+          className={
+            errorMessage ? "text-xs font-medium text-uct-danger-text" : "sr-only"
+          }
+        >
+          {errorMessage}
+        </p>
+      </div>
     </div>
   );
 }

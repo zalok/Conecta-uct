@@ -41,8 +41,35 @@ export function MyRequestsList({
   onGoToDirectory,
 }: MyRequestsListProps) {
   const [cancellingId, setCancellingId] = useState<string | null>(null);
+  const [actionAnnouncement, setActionAnnouncement] = useState('');
   const filterRadioRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const cancelTriggerRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const noButtonRef = useRef<HTMLButtonElement | null>(null);
   const [filter, setFilter] = useState<RequestFilter>('todas');
+
+  const filterItems = [
+    { id: 'todas' as const, label: 'Todas' },
+    { id: 'activas' as const, label: 'Activas' },
+    { id: 'historial' as const, label: 'Historial' },
+  ];
+  const activeFilterIndex = Math.max(0, filterItems.findIndex((item) => item.id === filter));
+
+  function handleOpenCancel(id: string) {
+    setCancellingId(id);
+    window.requestAnimationFrame(() => noButtonRef.current?.focus());
+  }
+
+  function handleDismissCancel(id: string) {
+    setCancellingId(null);
+    window.requestAnimationFrame(() => cancelTriggerRefs.current[id]?.focus());
+  }
+
+  function handleConfirmCancel(req: SolicitudAtencion) {
+    setCancellingId(null);
+    setActionAnnouncement(`Cancelando cita con ${req.docenteNombre}.`);
+    void onCancelRequest(req.id);
+    window.requestAnimationFrame(() => filterRadioRefs.current[activeFilterIndex]?.focus());
+  }
 
   const counts = useMemo(() => {
     let activas = 0;
@@ -113,22 +140,24 @@ export function MyRequestsList({
     );
   }
 
-  const filterItems = [
+  const filterCountedItems = [
     { id: 'todas' as const, label: `Todas (${counts.todas})` },
     { id: 'activas' as const, label: `Activas (${counts.activas})` },
     { id: 'historial' as const, label: `Historial (${counts.historial})` },
   ];
-  const activeFilterIndex = Math.max(0, filterItems.findIndex((item) => item.id === filter));
 
   return (
     <div className="space-y-4">
+      <p role="status" aria-live="polite" className="sr-only">
+        {actionAnnouncement}
+      </p>
       <div className="flex items-center justify-between gap-2">
         <div
           role="radiogroup"
           aria-label="Filtrar citas por estado"
           className="flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto py-0.5 scrollbar-none"
         >
-          {filterItems.map((item, index) => {
+          {filterCountedItems.map((item, index) => {
             const isSelected = filter === item.id;
             return (
               <button
@@ -142,10 +171,10 @@ export function MyRequestsList({
                 tabIndex={index === activeFilterIndex ? 0 : -1}
                 onClick={() => setFilter(item.id)}
                 onKeyDown={(event) => {
-                  const nextIndex = getNextRadioIndex(event.key, index, filterItems.length);
+                  const nextIndex = getNextRadioIndex(event.key, index, filterCountedItems.length);
                   if (nextIndex === null) return;
                   event.preventDefault();
-                  setFilter(filterItems[nextIndex].id);
+                  setFilter(filterCountedItems[nextIndex].id);
                   filterRadioRefs.current[nextIndex]?.focus();
                 }}
                 className={cn(
@@ -224,25 +253,29 @@ export function MyRequestsList({
               cardAction = isConfirming ? (
                 <div
                   className="flex items-center gap-2"
-                  role="alertdialog"
+                  role="group"
                   aria-label="Confirmar cancelación de cita"
+                  onKeyDown={(event) => {
+                    if (event.key === 'Escape') {
+                      event.preventDefault();
+                      handleDismissCancel(req.id);
+                    }
+                  }}
                 >
                   <span className="text-xs font-semibold text-uct-danger-text">
                     ¿Cancelar?
                   </span>
                   <button
                     type="button"
-                    onClick={() => {
-                      setCancellingId(null);
-                      void onCancelRequest(req.id);
-                    }}
+                    onClick={() => handleConfirmCancel(req)}
                     className="min-h-11 px-3.5 rounded-xl bg-red-600 text-white font-semibold text-xs hover:bg-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 transition-colors motion-reduce:transition-none cursor-pointer"
                   >
                     Sí
                   </button>
                   <button
+                    ref={noButtonRef}
                     type="button"
-                    onClick={() => setCancellingId(null)}
+                    onClick={() => handleDismissCancel(req.id)}
                     className="min-h-11 px-3.5 rounded-xl bg-uct-bg hover:bg-uct-border/60 text-uct-base-text text-xs font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary transition-colors motion-reduce:transition-none cursor-pointer"
                   >
                     No
@@ -250,8 +283,11 @@ export function MyRequestsList({
                 </div>
               ) : (
                 <button
+                  ref={(el) => {
+                    cancelTriggerRefs.current[req.id] = el;
+                  }}
                   type="button"
-                  onClick={() => setCancellingId(req.id)}
+                  onClick={() => handleOpenCancel(req.id)}
                   aria-label={`Cancelar cita con ${req.docenteNombre}`}
                   className="min-h-11 px-2.5 -mr-2 rounded-xl text-uct-text-secondary hover:text-uct-danger-text hover:bg-red-500/10 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500 cursor-pointer"
                 >

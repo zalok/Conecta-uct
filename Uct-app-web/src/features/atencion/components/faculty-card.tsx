@@ -15,6 +15,7 @@ interface FacultyCardProps {
   bloques: BloqueHorario[];
   isLoadingSlots?: boolean;
   isSelected?: boolean;
+  triggerRef?: (el: HTMLButtonElement | null) => void;
   onSelectDocente: (docente: Docente) => void;
 }
 
@@ -23,6 +24,7 @@ export function FacultyCard({
   bloques,
   isLoadingSlots = false,
   isSelected = false,
+  triggerRef,
   onSelectDocente,
 }: FacultyCardProps) {
   const isJefatura = docente.cargo === 'Jefatura de Carrera';
@@ -150,6 +152,7 @@ export function FacultyCard({
         </div>
 
         <button
+          ref={triggerRef}
           type="button"
           onClick={() => onSelectDocente(docente)}
           aria-pressed={isSelected}

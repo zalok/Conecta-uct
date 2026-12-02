@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react';
 import { getImageProps } from 'next/image';
 import L from 'leaflet';
 import { MdMyLocation } from 'react-icons/md';
+import { isReducedMotionActive } from '@/components/theme-provider';
 import { campusNorte, edificiosCampusNorte } from '@/mocks/campus.mock';
 import { cn } from '@/lib/utils';
 import type { Campus, Edificio } from '@/types/campus';
@@ -19,13 +20,6 @@ interface CampusLeafletMapProps {
   bottomInsetPx?: number;
 }
 
-function prefersReducedMotion(): boolean {
-  return (
-    typeof window !== 'undefined' &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  );
-}
-
 function setViewWithInset(
   map: L.Map,
   latlng: L.LatLngExpression,
@@ -34,7 +28,7 @@ function setViewWithInset(
   bottomInsetPx: number,
   animateOverride?: boolean
 ) {
-  const animate = animateOverride ?? !prefersReducedMotion();
+  const animate = animateOverride ?? !isReducedMotionActive();
   const size = map.getSize();
   const clampedLeft =
     leftInsetPx > 0 ? Math.min(leftInsetPx, Math.max(0, size.x - 160)) : 0;
@@ -135,7 +129,7 @@ export default function CampusLeafletMap({
     if (!mapContainerRef.current) return;
 
     const initialCampus = campusRef.current;
-    const reducedMotion = prefersReducedMotion();
+    const reducedMotion = isReducedMotionActive();
     const map = L.map(mapContainerRef.current, {
       center: [initialCampus.center.lat, initialCampus.center.lng],
       zoom: initialCampus.zoom,
