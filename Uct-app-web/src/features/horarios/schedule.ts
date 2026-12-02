@@ -336,7 +336,9 @@ export function formatWeekRangeLabel(
 }
 
 const CALENDAR_APPOINTMENT_STATES = new Set<EstadoSolicitud>([
-  'Pendiente',
+  'Pendiente en Google',
+  'Registrada localmente',
+  'Enviada',
   'Confirmada',
   'Reprogramada por docente',
   'Realizada',

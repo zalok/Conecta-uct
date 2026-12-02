@@ -8,6 +8,7 @@ import {
 } from './notifications';
 import {
   AppointmentConflictError,
+  canTransitionStatus,
   resolveClockTransition,
   toAppointmentDto,
   type AppointmentDto,
@@ -16,6 +17,7 @@ import {
   type CreateAppointmentInput,
   type DocenteMetaRow,
   type OccupiedSlotDto,
+  type ReconcileAppointmentInput,
 } from './appointments';
 export type Account = { id: string; portal_subject: string; email: string; snapshot: AcademicSnapshot; synced_at: string };
 export type BackendConfig = { origin: string; supabaseUrl: string; secret: string };
@@ -212,7 +214,7 @@ export function academicStore(config: BackendConfig) {
         client
           .schema('public')
           .from('docentes')
-          .select('id,nombre,cargo,unidad_academica,email,ubicacion,building_id')
+          .select('id,nombre,cargo,unidad_academica,email,ubicacion,building_id,google_calendar_url')
           .returns<DocenteMetaRow[]>(),
         client
           .from('teacher_appointments')
@@ -256,7 +258,7 @@ export function academicStore(config: BackendConfig) {
       const { data: docenteRow, error: docenteError } = await client
         .schema('public')
         .from('docentes')
-        .select('id,nombre,cargo,unidad_academica,email,ubicacion,building_id')
+        .select('id,nombre,cargo,unidad_academica,email,ubicacion,building_id,google_calendar_url')
         .eq('id', input.docenteId)
         .eq('atencion_activa', true)
         .maybeSingle<DocenteMetaRow>();
@@ -276,6 +278,9 @@ export function academicStore(config: BackendConfig) {
           building_id: input.buildingId,
           reason: input.reason,
           status: 'pending',
+          google_event_id: input.googleEventId,
+          google_synced: false,
+          google_calendar_sync_url: input.googleCalendarSyncUrl,
         })
         .select('*')
         .single<AppointmentRow>();
@@ -305,6 +310,102 @@ export function academicStore(config: BackendConfig) {
       const docentesById = new Map<string, DocenteMetaRow>([[docenteRow.id, docenteRow]]);
       return toAppointmentDto(inserted, [eventRow], docentesById);
     },
+    async reconcileAppointment(
+      studentNumber: string,
+      appointmentId: string,
+      input: ReconcileAppointmentInput,
+      nowIso = new Date().toISOString()
+    ): Promise<AppointmentDto | null> {
+      const { data: row, error: fetchError } = await client
+        .from('teacher_appointments')
+        .select('*')
+        .eq('id', appointmentId)
+        .eq('student_number', studentNumber)
+        .maybeSingle<AppointmentRow>();
+      if (fetchError) throw new Error('Storage unavailable');
+      if (!row) return null;
+
+      const loadHydrated = async (target: AppointmentRow) => {
+        const [eventsRes, docRes] = await Promise.all([
+          client
+            .from('teacher_appointment_events')
+            .select('*')
+            .eq('appointment_id', target.id)
+            .order('occurred_at', { ascending: true })
+            .order('id', { ascending: true })
+            .returns<AppointmentEventRow[]>(),
+          client
+            .schema('public')
+            .from('docentes')
+            .select('id,nombre,cargo,unidad_academica,email,ubicacion,building_id,google_calendar_url')
+            .eq('id', target.docente_id)
+            .maybeSingle<DocenteMetaRow>(),
+        ]);
+        if (eventsRes.error || docRes.error) throw new Error('Storage unavailable');
+        const docentesById = new Map<string, DocenteMetaRow>();
+        if (docRes.data) docentesById.set(docRes.data.id, docRes.data);
+        return toAppointmentDto(target, eventsRes.data ?? [], docentesById);
+      };
+
+      const statusChanged = input.toStatus !== row.status;
+      if (statusChanged && !canTransitionStatus(row.status, input.toStatus)) {
+        return loadHydrated(row);
+      }
+
+      if (!statusChanged && input.googleSynced === row.google_synced) {
+        return loadHydrated(row);
+      }
+
+      const patch: Record<string, unknown> = {
+        status: input.toStatus,
+        google_synced: input.googleSynced,
+        updated_at: nowIso,
+      };
+      if (input.source === 'google_rsvp' || input.source === 'google_slots') {
+        patch.last_synced_at = nowIso;
+      }
+      if (input.toStatus === 'confirmed' && !row.confirmed_at) {
+        patch.confirmed_at = nowIso;
+      }
+      if (input.toStatus === 'completed' && !row.completed_at) {
+        patch.completed_at = row.ends_at;
+      }
+
+      const { data: updated, error: updateError } = await client
+        .from('teacher_appointments')
+        .update(patch)
+        .eq('id', row.id)
+        .eq('student_number', studentNumber)
+        .select('*')
+        .single<AppointmentRow>();
+      if (updateError) throw new Error('Storage unavailable');
+
+      if (statusChanged) {
+        const actorType = input.source === 'clock' ? 'system' : 'teacher';
+        const defaultNotes: Record<string, string> = {
+          confirmed: 'Cita confirmada por el docente',
+          declined: 'Cita declinada o liberada por el docente',
+          rescheduled: 'Cita reprogramada por el docente',
+          completed: 'Bloque horario concluido',
+          expired: 'Bloque vencido sin respuesta docente',
+          pending: 'Cita pendiente de confirmación docente',
+        };
+        const { error: eventError } = await client
+          .from('teacher_appointment_events')
+          .insert({
+            appointment_id: row.id,
+            from_status: row.status,
+            to_status: input.toStatus,
+            actor_type: actorType,
+            source: input.source,
+            note: input.note ?? defaultNotes[input.toStatus] ?? null,
+            metadata: input.metadata,
+          });
+        if (eventError) throw new Error('Storage unavailable');
+      }
+
+      return loadHydrated(updated);
+    },
     async cancelAppointment(
       studentNumber: string,
       appointmentId: string,
@@ -329,7 +430,7 @@ export function academicStore(config: BackendConfig) {
           .from('teacher_appointments')
           .update({
             status: 'cancelled',
-
+            google_synced: false,
             cancelled_at: nowIso,
             updated_at: nowIso,
           })
@@ -365,7 +466,7 @@ export function academicStore(config: BackendConfig) {
         client
           .schema('public')
           .from('docentes')
-          .select('id,nombre,cargo,unidad_academica,email,ubicacion,building_id')
+          .select('id,nombre,cargo,unidad_academica,email,ubicacion,building_id,google_calendar_url')
           .eq('id', targetRow.docente_id)
           .maybeSingle<DocenteMetaRow>(),
       ]);

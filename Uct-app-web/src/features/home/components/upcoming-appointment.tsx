@@ -8,7 +8,9 @@ import { useAppointments } from '@/hooks/use-appointments';
 import type { SolicitudAtencion } from '@/types/atencion';
 
 const ACTIVE_STATES = new Set<SolicitudAtencion['estado']>([
-  'Pendiente',
+  'Pendiente en Google',
+  'Registrada localmente',
+  'Enviada',
   'Confirmada',
   'Reprogramada por docente',
 ]);

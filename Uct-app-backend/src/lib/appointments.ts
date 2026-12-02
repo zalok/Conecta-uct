@@ -27,6 +27,10 @@ export interface AppointmentRow {
   building_id: string | null;
   reason: string;
   status: AppointmentStatus;
+  google_event_id: string | null;
+  google_synced: boolean;
+  google_calendar_sync_url: string | null;
+  last_synced_at: string | null;
   created_at: string;
   confirmed_at: string | null;
   completed_at: string | null;
@@ -54,6 +58,7 @@ export interface DocenteMetaRow {
   email: string;
   ubicacion: string;
   building_id: string | null;
+  google_calendar_url: string | null;
 }
 
 export interface AppointmentEventDto {
@@ -81,6 +86,10 @@ export interface AppointmentDto {
   buildingId: string | null;
   reason: string;
   status: AppointmentStatus;
+  googleEventId: string | null;
+  googleSynced: boolean;
+  googleCalendarSyncUrl: string | null;
+  lastSyncedAt: string | null;
   createdAt: string;
   confirmedAt: string | null;
   completedAt: string | null;
@@ -103,6 +112,16 @@ export interface CreateAppointmentInput {
   location: string;
   buildingId: string | null;
   reason: string;
+  googleEventId: string | null;
+  googleCalendarSyncUrl: string | null;
+}
+
+export interface ReconcileAppointmentInput {
+  toStatus: Exclude<AppointmentStatus, 'cancelled'>;
+  googleSynced: boolean;
+  source: Exclude<AppointmentSource, 'student_ui'>;
+  note: string | null;
+  metadata: Record<string, unknown>;
 }
 
 export class AppointmentConflictError extends Error {
@@ -119,6 +138,21 @@ const VALID_STATUSES = new Set<AppointmentStatus>([
   'declined',
   'cancelled',
   'expired',
+]);
+
+const RECONCILE_STATUSES = new Set<Exclude<AppointmentStatus, 'cancelled'>>([
+  'pending',
+  'confirmed',
+  'rescheduled',
+  'declined',
+  'completed',
+  'expired',
+]);
+
+const RECONCILE_SOURCES = new Set<Exclude<AppointmentSource, 'student_ui'>>([
+  'google_rsvp',
+  'google_slots',
+  'clock',
 ]);
 
 const TERMINAL_STATUSES = new Set<AppointmentStatus>([
@@ -179,6 +213,34 @@ export function parseCreateAppointmentInput(raw: unknown): CreateAppointmentInpu
     throw new TypeError('Invalid time window');
   }
 
+  let googleEventId: string | null = null;
+  if (raw.googleEventId !== undefined && raw.googleEventId !== null) {
+    if (typeof raw.googleEventId !== 'string') {
+      throw new TypeError('Invalid googleEventId');
+    }
+    const trimmedEventId = raw.googleEventId.trim();
+    if (trimmedEventId.length > 256) {
+      throw new TypeError('Invalid googleEventId');
+    }
+    googleEventId = trimmedEventId || null;
+  }
+
+  let googleCalendarSyncUrl: string | null = null;
+  if (
+    raw.googleCalendarSyncUrl !== undefined &&
+    raw.googleCalendarSyncUrl !== null &&
+    raw.googleCalendarSyncUrl !== ''
+  ) {
+    if (
+      typeof raw.googleCalendarSyncUrl !== 'string' ||
+      raw.googleCalendarSyncUrl.length > 2048 ||
+      !raw.googleCalendarSyncUrl.startsWith('https://calendar.google.com/')
+    ) {
+      throw new TypeError('Invalid googleCalendarSyncUrl');
+    }
+    googleCalendarSyncUrl = raw.googleCalendarSyncUrl;
+  }
+
   return {
     docenteId,
     slotKey,
@@ -188,6 +250,64 @@ export function parseCreateAppointmentInput(raw: unknown): CreateAppointmentInpu
     location,
     buildingId: normalizeBuildingId(raw.buildingId),
     reason,
+    googleEventId,
+    googleCalendarSyncUrl,
+  };
+}
+
+export function parseReconcileAppointmentInput(
+  raw: unknown
+): ReconcileAppointmentInput {
+  if (!isPlainObject(raw)) {
+    throw new TypeError('Invalid payload');
+  }
+
+  const toStatus = raw.toStatus;
+  if (
+    typeof toStatus !== 'string' ||
+    !RECONCILE_STATUSES.has(toStatus as Exclude<AppointmentStatus, 'cancelled'>)
+  ) {
+    throw new TypeError('Invalid toStatus');
+  }
+
+  const source = raw.source;
+  if (
+    typeof source !== 'string' ||
+    !RECONCILE_SOURCES.has(source as Exclude<AppointmentSource, 'student_ui'>)
+  ) {
+    throw new TypeError('Invalid source');
+  }
+
+  if (raw.googleSynced !== undefined && typeof raw.googleSynced !== 'boolean') {
+    throw new TypeError('Invalid googleSynced');
+  }
+  const googleSynced =
+    typeof raw.googleSynced === 'boolean'
+      ? raw.googleSynced
+      : toStatus === 'confirmed';
+
+  let note: string | null = null;
+  if (raw.note !== undefined && raw.note !== null) {
+    if (typeof raw.note !== 'string' || raw.note.trim().length > 200) {
+      throw new TypeError('Invalid note');
+    }
+    note = raw.note.trim() || null;
+  }
+
+  let metadata: Record<string, unknown> = {};
+  if (raw.metadata !== undefined) {
+    if (!isPlainObject(raw.metadata) || Object.keys(raw.metadata).length > 20) {
+      throw new TypeError('Invalid metadata');
+    }
+    metadata = raw.metadata;
+  }
+
+  return {
+    toStatus: toStatus as Exclude<AppointmentStatus, 'cancelled'>,
+    googleSynced,
+    source: source as Exclude<AppointmentSource, 'student_ui'>,
+    note,
+    metadata,
   };
 }
 
@@ -260,6 +380,10 @@ export function toAppointmentDto(
     buildingId: row.building_id ?? normalizeBuildingId(docente?.building_id),
     reason: row.reason,
     status: row.status,
+    googleEventId: row.google_event_id,
+    googleSynced: row.google_synced,
+    googleCalendarSyncUrl: row.google_calendar_sync_url,
+    lastSyncedAt: row.last_synced_at,
     createdAt: row.created_at,
     confirmedAt: row.confirmed_at,
     completedAt: row.completed_at,

@@ -5,6 +5,7 @@ import {
   MdCalendarMonth,
   MdDeleteOutline,
   MdEventRepeat,
+  MdSync,
 } from 'react-icons/md';
 import { AppointmentCard } from '@/components/atencion/appointment-card';
 import { cn } from '@/lib/utils';
@@ -13,8 +14,10 @@ import type { SolicitudAtencion } from '@/types/atencion';
 interface MyRequestsListProps {
   solicitudes: SolicitudAtencion[];
   isLoading?: boolean;
+  isSyncingGoogle?: boolean;
+  onSyncGoogle?: () => void;
   onRescheduleDocente?: (docenteId: string) => void;
-  onCancelRequest: (id: string) => Promise<void>;
+  onCancelRequest: (id: string) => void;
   onGoToDirectory: () => void;
 }
 
@@ -30,12 +33,13 @@ const HISTORICAL_STATES = new Set<SolicitudAtencion['estado']>([
 export function MyRequestsList({
   solicitudes,
   isLoading = false,
+  isSyncingGoogle = false,
+  onSyncGoogle,
   onRescheduleDocente,
   onCancelRequest,
   onGoToDirectory,
 }: MyRequestsListProps) {
   const [cancellingId, setCancellingId] = useState<string | null>(null);
-  const [requestInProgress, setRequestInProgress] = useState<string | null>(null);
   const [filter, setFilter] = useState<RequestFilter>('todas');
 
   const counts = useMemo(() => {
@@ -143,6 +147,28 @@ export function MyRequestsList({
           })}
         </div>
 
+        {onSyncGoogle && (
+          <button
+            type="button"
+            disabled={isSyncingGoogle}
+            onClick={onSyncGoogle}
+            title={isSyncingGoogle ? 'Actualizando citas…' : 'Actualizar estado de citas'}
+            aria-label={
+              isSyncingGoogle
+                ? 'Actualizando estado de citas'
+                : 'Actualizar estado de citas'
+            }
+            className="size-11 shrink-0 rounded-xl bg-uct-card border border-uct-border hover:bg-uct-primary/5 text-uct-primary inline-flex items-center justify-center transition-colors motion-reduce:transition-none active:scale-95 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary cursor-pointer"
+          >
+            <MdSync
+              className={cn(
+                'size-5',
+                isSyncingGoogle && 'animate-spin motion-reduce:animate-none'
+              )}
+              aria-hidden="true"
+            />
+          </button>
+        )}
       </div>
 
       {filteredSolicitudes.length === 0 ? (
@@ -192,11 +218,9 @@ export function MyRequestsList({
                   </span>
                   <button
                     type="button"
-                    disabled={requestInProgress !== null}
                     onClick={() => {
                       setCancellingId(null);
-                      setRequestInProgress(req.id);
-                      void onCancelRequest(req.id).finally(() => setRequestInProgress(null));
+                      void onCancelRequest(req.id);
                     }}
                     className="min-h-11 px-3.5 rounded-xl bg-red-600 text-white font-semibold text-xs hover:bg-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 transition-colors motion-reduce:transition-none cursor-pointer"
                   >
@@ -213,13 +237,12 @@ export function MyRequestsList({
               ) : (
                 <button
                   type="button"
-                  disabled={requestInProgress !== null}
                   onClick={() => setCancellingId(req.id)}
                   aria-label={`Cancelar cita con ${req.docenteNombre}`}
                   className="min-h-11 px-2.5 -mr-2 rounded-xl text-uct-text-secondary hover:text-uct-danger-text hover:bg-red-500/10 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500 cursor-pointer"
                 >
                   <MdDeleteOutline className="size-4" aria-hidden="true" />
-                  <span>{requestInProgress === req.id ? 'Cancelando…' : 'Cancelar'}</span>
+                  <span>Cancelar</span>
                 </button>
               );
             }
