@@ -45,7 +45,7 @@ export function academicStore(config: BackendConfig) {
     async malla(account: Account) {
       const program = account.snapshot.programs.find(({ code, plan }) => code === '154' && plan === '3');
       if (!program) return null;
-      const [prerequisites, catalog] = await Promise.all([
+      const [prerequisites, catalog, record] = await Promise.all([
         client.schema('public').from('prerrequisitos_malla')
           .select('asig_codigo,asig_codigo_prerrec,men_codigo', { count: 'exact' })
           .eq('carr_codigo', 154).eq('plan_codigo', 3).eq('prea_vigente', 'S'),
@@ -54,9 +54,13 @@ export function academicStore(config: BackendConfig) {
           .eq('courses.program_id', '154').eq('courses.curriculum_plan', '3')
           .order('semester').order('position')
           .returns<{ semester: number; display_row: number | null; requirement: unknown; courses: { course_code: string; name: string; credits: number } }[]>(),
+        client.from('malla_account_records').select('final_grades,in_progress_codes')
+          .eq('account_id', account.id)
+          .maybeSingle<{ final_grades: Record<string, number>; in_progress_codes: string[] }>(),
       ]);
       if (prerequisites.error || !prerequisites.data.length || prerequisites.data.length !== prerequisites.count ||
-          catalog.error || !catalog.data.length || catalog.data.length !== catalog.count) {
+          catalog.error || !catalog.data.length || catalog.data.length !== catalog.count ||
+          (record.error && record.error.code !== 'PGRST205')) {
         throw new Error('Curriculum unavailable');
       }
       const schedule = program.schedule;
@@ -74,10 +78,14 @@ export function academicStore(config: BackendConfig) {
       const period = schedule && (schedule.semester === 1 || schedule.semester === 2)
         ? { year: schedule.academicYear, term: schedule.semester }
         : null;
-      const scheduledCourses = schedule ? [...new Map(schedule.classes.map(({ courseCode, courseName }) => [
-        courseCode, { code: courseCode, name: courseName },
-      ])).values()] : null;
-      const grades = program.finalGrades;
+      const mallaRecord = record.data;
+      const scheduledCourses = mallaRecord
+        ? catalog.data.flatMap(({ courses }) => mallaRecord.in_progress_codes.includes(courses.course_code)
+          ? [{ code: courses.course_code, name: courses.name }] : [])
+        : schedule ? [...new Map(schedule.classes.map(({ courseCode, courseName }) => [
+          courseCode, { code: courseCode, name: courseName },
+        ])).values()] : null;
+      const grades = mallaRecord?.final_grades ?? program.finalGrades;
       const finalGrades = grades && typeof grades === 'object' && !Array.isArray(grades)
         ? Object.fromEntries(catalog.data.flatMap(({ courses }) => {
           const grade = grades[courses.course_code];

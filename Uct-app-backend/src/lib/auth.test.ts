@@ -26,6 +26,7 @@ function mockStore() {
   }));
   const sessions = new Map<string, { account_id: string; expires_at: string }>();
   const publicPrograms = new Map<string, Account['snapshot']['programs']>();
+  const mallaRecords = new Map<string, { final_grades: Record<string, number>; in_progress_codes: string[] }>();
   const requests: { url: URL; method: string }[] = [];
   let unavailable = false;
   fetchSpy = spyOn(globalThis, 'fetch').mockImplementation((async (input: RequestInfo | URL, init?: RequestInit) => {
@@ -85,9 +86,14 @@ function mockStore() {
         headers: { 'Content-Range': '0-0/1' },
       });
     }
+    if (url.pathname === '/rest/v1/malla_account_records') {
+      expect(method).toBe('GET');
+      const record = mallaRecords.get(url.searchParams.get('account_id')?.slice(3) ?? '');
+      return Response.json(record ? [record] : []);
+    }
     throw new Error('Unexpected storage request');
   }) as typeof fetch);
-  return { accounts, sessions, publicPrograms, requests, fail() { unavailable = true; } };
+  return { accounts, sessions, publicPrograms, mallaRecords, requests, fail() { unavailable = true; } };
 }
 afterEach(() => {
   for (const key of ['PROTOTYPE_PASSWORD', 'AUTH_ORIGIN', 'SUPABASE_URL', 'SUPABASE_SECRET_KEY']) {
@@ -160,6 +166,12 @@ test('the curriculum returns the signed-in account’s schedule and final grades
   const readCurriculum = async () => (await handleAuth(new Request(url, { headers: { Cookie: cookies[0] } }))).json();
   delete mock.accounts[0].snapshot.programs[1].schedule;
   expect(await readCurriculum()).toMatchObject({ mention: null, period: null, scheduledCourses: null });
+  mock.mallaRecords.set(mock.accounts[0].id, { final_grades: { INFO1184: 6.2 }, in_progress_codes: [] });
+  expect(await readCurriculum()).toMatchObject({ scheduledCourses: [], finalGrades: { INFO1184: 6.2 } });
+  mock.mallaRecords.set(mock.accounts[0].id, { final_grades: {}, in_progress_codes: ['INFO1184', 'OTHER_PLAN'] });
+  expect(await readCurriculum()).toMatchObject({ scheduledCourses: [{ code: 'INFO1184', name: 'Inteligencia de negocios' }] });
+  const other = await handleAuth(new Request(`${url}?accountId=${mock.accounts[0].id}`, { headers: { Cookie: cookies[1] } }));
+  expect(await other.json()).toMatchObject({ scheduledCourses: [{ code: 'COURSE1', name: 'Asignatura 1' }] });
   mock.accounts[0].snapshot.programs.pop();
   expect(await readCurriculum()).toBeNull();
 });
