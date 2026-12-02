@@ -67,12 +67,6 @@ function parseDateParts(solicitud: SolicitudAtencion) {
 
 function statusMeta(estado: SolicitudAtencion['estado']) {
   switch (estado) {
-    case 'Pendiente':
-      return {
-        label: estado,
-        badgeClass: 'bg-amber-500/14 text-amber-800 dark:text-amber-300',
-        Icon: MdSchedule,
-      };
     case 'Realizada':
       return {
         label: 'Realizada',

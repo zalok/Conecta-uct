@@ -34,7 +34,7 @@ export async function proxyAppointmentRequest(
   backendPath: string
 ): Promise<Response> {
   const method = request.method;
-  if (!['GET', 'POST', 'DELETE'].includes(method)) {
+  if (!['GET', 'POST', 'PATCH', 'DELETE'].includes(method)) {
     return proxyError(405);
   }
 
@@ -58,7 +58,7 @@ export async function proxyAppointmentRequest(
   }
 
   let body: string | undefined;
-  if (method === 'POST') {
+  if (method === 'POST' || method === 'PATCH') {
     if (request.headers.get('content-type')?.split(';')[0].trim() !== 'application/json') {
       return proxyError(415);
     }

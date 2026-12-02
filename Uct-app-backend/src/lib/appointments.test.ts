@@ -4,6 +4,7 @@ import {
   isUuid,
   normalizeBuildingId,
   parseCreateAppointmentInput,
+  parseReconcileAppointmentInput,
   resolveClockTransition,
   toAppointmentDto,
   type AppointmentRow,
@@ -28,18 +29,20 @@ describe('appointments domain rules', () => {
   test('parseCreateAppointmentInput normalizes timestamps and rejects bad input', () => {
     const parsed = parseCreateAppointmentInput({
       docenteId: 'doc-test-01',
-      slotKey: 'blk-1',
+      slotKey: 'gcal-doc-test-01-1795546800',
       startsAt: '2026-11-27T16:00:00-03:00',
       endsAt: '2026-11-27T16:30:00-03:00',
       modality: 'Presencial',
       location: 'Oficina 301',
       buildingId: 'bld-ct',
       reason: 'Revisión de avance proyecto de título',
+      googleCalendarSyncUrl: 'https://calendar.google.com/calendar/render?action=TEMPLATE',
     });
 
     expect(parsed.buildingId).toBeNull();
     expect(parsed.startsAt).toBe('2026-11-27T19:00:00.000Z');
     expect(parsed.endsAt).toBe('2026-11-27T19:30:00.000Z');
+    expect(parsed.googleEventId).toBeNull();
 
     expect(() =>
       parseCreateAppointmentInput({
@@ -62,6 +65,24 @@ describe('appointments domain rules', () => {
         modality: 'Presencial',
         location: 'Oficina 301',
         reason: 'Corto',
+      })
+    ).toThrow(TypeError);
+  });
+
+  test('parseReconcileAppointmentInput validates transitions and metadata', () => {
+    const parsed = parseReconcileAppointmentInput({
+      toStatus: 'confirmed',
+      source: 'google_rsvp',
+      note: 'Docente aceptó invitación',
+      metadata: { rsvpStatus: 'YES' },
+    });
+    expect(parsed.googleSynced).toBe(true);
+    expect(parsed.note).toBe('Docente aceptó invitación');
+
+    expect(() =>
+      parseReconcileAppointmentInput({
+        toStatus: 'cancelled',
+        source: 'google_rsvp',
       })
     ).toThrow(TypeError);
   });
@@ -112,6 +133,10 @@ describe('appointments domain rules', () => {
       building_id: null,
       reason: 'Orientación de convalidaciones',
       status: 'completed',
+      google_event_id: null,
+      google_synced: false,
+      google_calendar_sync_url: null,
+      last_synced_at: null,
       created_at: '2026-11-24T12:00:00.000Z',
       confirmed_at: '2026-11-24T12:10:00.000Z',
       completed_at: '2026-11-27T13:30:00.000Z',
@@ -129,6 +154,7 @@ describe('appointments domain rules', () => {
           email: 'docente1@example.invalid',
           ubicacion: 'Oficina 302',
           building_id: 'CJP08',
+          google_calendar_url: null,
         },
       ],
     ]);

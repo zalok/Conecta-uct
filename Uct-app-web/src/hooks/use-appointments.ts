@@ -31,6 +31,10 @@ interface AppointmentDto {
   buildingId: string | null;
   reason: string;
   status: AppointmentCanonicalStatus;
+  googleEventId: string | null;
+  googleSynced: boolean;
+  googleCalendarSyncUrl: string | null;
+  lastSyncedAt: string | null;
   createdAt: string;
   confirmedAt: string | null;
   completedAt: string | null;
@@ -47,6 +51,16 @@ export interface CreateAppointmentPayload {
   location: string;
   buildingId?: string | null;
   reason: string;
+  googleEventId?: string | null;
+  googleCalendarSyncUrl?: string | null;
+}
+
+export interface ReconcileAppointmentPayload {
+  toStatus: Exclude<AppointmentCanonicalStatus, 'cancelled'>;
+  googleSynced: boolean;
+  source: 'google_rsvp' | 'google_slots' | 'clock';
+  note?: string | null;
+  metadata?: Record<string, unknown>;
 }
 
 interface AppointmentsStoreState {
@@ -103,7 +117,11 @@ export function santiagoLocalToIso(fechaIso: string, hhmm: string): string {
   return new Date(candidateMs).toISOString();
 }
 
-export function canonicalStatusToEstado(status: AppointmentCanonicalStatus): EstadoSolicitud {
+export function canonicalStatusToEstado(
+  status: AppointmentCanonicalStatus,
+  slotKey: string,
+  googleEventId?: string | null
+): EstadoSolicitud {
   switch (status) {
     case 'confirmed':
       return 'Confirmada';
@@ -119,7 +137,9 @@ export function canonicalStatusToEstado(status: AppointmentCanonicalStatus): Est
       return 'Sin respuesta';
     case 'pending':
     default:
-      return 'Pendiente';
+      return slotKey.startsWith('gcal-') || Boolean(googleEventId)
+        ? 'Pendiente en Google'
+        : 'Registrada localmente';
   }
 }
 
@@ -173,6 +193,16 @@ export function dtoToSolicitud(dto: AppointmentDto): SolicitudAtencion {
     timeZone: SANTIAGO_TZ,
   });
 
+  const ultimaSincronizacion = dto.lastSyncedAt
+    ? new Date(dto.lastSyncedAt).toLocaleTimeString('es-CL', {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hourCycle: 'h23',
+        timeZone: SANTIAGO_TZ,
+      })
+    : undefined;
+
   return {
     id: dto.id,
     docenteId: dto.docenteId,
@@ -186,7 +216,10 @@ export function dtoToSolicitud(dto: AppointmentDto): SolicitudAtencion {
     modalidad: dto.modality,
     motivo: dto.reason,
     creadaEn,
-    estado: canonicalStatusToEstado(dto.status),
+    estado: canonicalStatusToEstado(dto.status, dto.slotKey, dto.googleEventId),
+    sincronizadaConGoogle: dto.googleSynced,
+    ultimaSincronizacion,
+    googleEventId: dto.googleEventId ?? undefined,
     reprogramadaPorDocente: dto.status === 'rescheduled',
     simulada: false,
     fechaIso,
@@ -200,6 +233,7 @@ export function dtoToSolicitud(dto: AppointmentDto): SolicitudAtencion {
     eventos: dto.events,
     docenteEmail: dto.docenteEmail,
     ubicacion: dto.location,
+    googleCalendarSyncUrl: dto.googleCalendarSyncUrl ?? undefined,
   };
 }
 
@@ -386,9 +420,7 @@ export function useAppointments() {
           return {
             ok: false,
             conflict: false,
-            message: res.status === 503
-              ? 'No pudimos comprobar la disponibilidad. Inténtalo de nuevo.'
-              : 'No pudimos guardar tu solicitud en el servidor.',
+            message: 'No pudimos guardar tu solicitud en el servidor.',
           };
         }
 
@@ -423,6 +455,34 @@ export function useAppointments() {
       }
     },
     [userKey]
+  );
+
+  const syncAppointmentStatus = useCallback(
+    async (
+      appointmentId: string,
+      payload: ReconcileAppointmentPayload
+    ): Promise<SolicitudAtencion | null> => {
+      try {
+        const res = await fetch(
+          `/api/atencion/appointments/${encodeURIComponent(appointmentId)}`,
+          {
+            method: 'PATCH',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          }
+        );
+        if (!res.ok) return null;
+        const data = (await res.json()) as { appointment?: AppointmentDto };
+        if (!data.appointment) return null;
+        const solicitud = dtoToSolicitud(data.appointment);
+        upsertSolicitud(solicitud);
+        return solicitud;
+      } catch {
+        return null;
+      }
+    },
+    []
   );
 
   const cancelAppointment = useCallback(
@@ -465,6 +525,7 @@ export function useAppointments() {
     error: state.error,
     refreshAppointments,
     createAppointment,
+    syncAppointmentStatus,
     cancelAppointment,
   };
 }

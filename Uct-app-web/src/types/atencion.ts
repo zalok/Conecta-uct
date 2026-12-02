@@ -22,7 +22,9 @@ export interface EventoTrazaSolicitud {
 }
 
 export type EstadoSolicitud =
-  | 'Pendiente'
+  | 'Registrada localmente'
+  | 'Pendiente en Google'
+  | 'Enviada'
   | 'Confirmada'
   | 'Declinada por docente'
   | 'Reprogramada por docente'
@@ -35,11 +37,12 @@ export interface Docente {
   nombre: string;
   cargo: CargoDocente;
   unidadAcademica: string;
-  email?: string;
+  email: string;
   ubicacion: string;
   buildingId?: string;
   areas: string[];
   modalidadHabitual: string;
+  googleCalendarUrl?: string | null;
 }
 
 export interface BloqueHorario {
@@ -52,6 +55,7 @@ export interface BloqueHorario {
   duracionMinutos: number;
   modalidad: ModalidadAtencion;
   disponible: boolean;
+  unixTimestamp?: number;
 }
 
 export interface SolicitudAtencion {
@@ -68,6 +72,9 @@ export interface SolicitudAtencion {
   motivo: string;
   creadaEn: string;
   estado: EstadoSolicitud;
+  sincronizadaConGoogle?: boolean;
+  ultimaSincronizacion?: string;
+  googleEventId?: string;
   reprogramadaPorDocente?: boolean;
   simulada?: boolean;
   fechaIso?: string;
@@ -81,6 +88,7 @@ export interface SolicitudAtencion {
   eventos?: EventoTrazaSolicitud[];
   docenteEmail?: string;
   ubicacion?: string;
+  googleCalendarSyncUrl?: string;
   estudianteNombre?: string;
   estudianteEmail?: string;
   estudianteCarrera?: string;
