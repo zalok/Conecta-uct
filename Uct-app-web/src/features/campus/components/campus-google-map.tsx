@@ -55,6 +55,24 @@ function createBuildingPin(buildingId: string) {
   return pin;
 }
 
+function applyViewWithInset(
+  targetMap: google.maps.Map,
+  center: google.maps.LatLngLiteral,
+  zoom: number,
+  leftInsetPx: number,
+  bottomInsetPx: number,
+) {
+  targetMap.moveCamera({ center, zoom });
+  const div = targetMap.getDiv();
+  const clampedLeft =
+    leftInsetPx > 0 ? Math.min(leftInsetPx, Math.max(0, div.clientWidth - 160)) : 0;
+  const clampedBottom =
+    bottomInsetPx > 0 ? Math.min(bottomInsetPx, Math.max(0, div.clientHeight - 220)) : 0;
+  if (clampedLeft > 0 || clampedBottom > 0) {
+    targetMap.panBy(-clampedLeft / 2, clampedBottom / 2);
+  }
+}
+
 function CampusMap({ campus, buildings, selectedBuildingId, onSelectBuilding, className,
   desktopLeftInsetPx, bottomInsetPx, dark }: CampusMapProps & { dark: boolean }) {
   const container = useRef<HTMLDivElement>(null);
@@ -126,7 +144,9 @@ function CampusMap({ campus, buildings, selectedBuildingId, onSelectBuilding, cl
   }, [map, campus, buildings]);
 
   function centerOnCampus() {
-    map?.moveCamera({ center: campus.center, zoom: campus.zoom });
+    if (map) {
+      applyViewWithInset(map, campus.center, campus.zoom, desktopLeftInsetPx, bottomInsetPx);
+    }
     onSelectBuilding(null);
   }
 
@@ -139,16 +159,25 @@ function CampusMap({ campus, buildings, selectedBuildingId, onSelectBuilding, cl
       marker.zIndex = selected ? 500 : 0;
       marker.setAttribute('aria-pressed', String(selected));
     });
-    map.moveCamera(target ? { center: target.coordenadas, zoom: 18 } : { center: campus.center, zoom: campus.zoom });
-    if (target && bottomInsetPx > 88) map.panBy(0, Math.min(bottomInsetPx - 88, map.getDiv().clientHeight / 2) / 2);
+    applyViewWithInset(
+      map,
+      target ? target.coordenadas : campus.center,
+      target ? 18 : campus.zoom,
+      desktopLeftInsetPx,
+      bottomInsetPx,
+    );
   }, [map, campus, buildings, selectedBuildingId, bottomInsetPx, desktopLeftInsetPx]);
 
   return (
     <div role="region" aria-label="Mapa interactivo del campus" className={cn('relative isolate h-full w-full bg-uct-card', className)}>
-      <div className="absolute inset-0 bottom-[calc(5.5rem+var(--uct-tab-bar-extra-height)+env(safe-area-inset-bottom))] md:bottom-0" style={{ left: desktopLeftInsetPx }}>
+      <div className="absolute inset-0">
         <div ref={container} className="size-full" />
         {(!key || failed || !map) && (
-          <p role="status" className="absolute inset-0 grid place-content-center bg-uct-card p-5 text-center text-sm text-uct-text-secondary">
+          <p
+            role="status"
+            style={desktopLeftInsetPx > 0 ? { paddingLeft: desktopLeftInsetPx + 20 } : undefined}
+            className="absolute inset-0 grid place-content-center bg-uct-card p-5 pb-[calc(6rem+var(--uct-tab-bar-extra-height)+env(safe-area-inset-bottom))] text-center text-sm text-uct-text-secondary md:pb-5"
+          >
             {!key || failed ? 'Mapa no disponible. Puedes buscar salas y edificios en el directorio.' : 'Cargando mapa del campus…'}
           </p>
         )}
