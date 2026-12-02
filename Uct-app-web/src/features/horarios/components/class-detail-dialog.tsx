@@ -56,7 +56,7 @@ export function ClassDetailDialog({
     <Link
       href={location.campusHref}
       onClick={onClose}
-      className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-uct-primary px-4 text-sm font-semibold text-white shadow-xs transition-all hover:opacity-90 active:scale-98 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary"
+      className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-uct-primary px-4 text-sm font-semibold text-white shadow-xs transition-all motion-reduce:transition-none hover:bg-uct-primary-hover active:scale-98 motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary"
     >
       <MdMap aria-hidden="true" className="size-4 shrink-0" />
       <span>{getCampusMapActionLabel(location)}</span>
@@ -87,38 +87,40 @@ export function ClassDetailDialog({
       {block && (
         <>
           <dl className="space-y-3 text-sm text-uct-base-text">
-            <div className="flex items-start gap-2.5">
-              <MdAccessTime
-                aria-hidden="true"
-                className="mt-0.5 size-4 shrink-0 text-uct-primary"
-              />
-              <div>
-                <dt className="sr-only">Día y horario</dt>
-                <dd className="font-semibold tabular-nums">
-                  {dayName} · {block.startTime} – {block.endTime}
-                </dd>
-                {(block.periodStart || block.periodEnd) && (
-                  <dd className="mt-0.5 text-xs text-uct-text-secondary">
-                    Período: {block.periodStart || 'Inicio no informado'} –{' '}
-                    {block.periodEnd || 'Término no informado'}
-                  </dd>
-                )}
-              </div>
+            <div>
+              <dt className="sr-only">Día y horario</dt>
+              <dd className="flex items-start gap-2.5">
+                <MdAccessTime
+                  aria-hidden="true"
+                  className="mt-0.5 size-4 shrink-0 text-uct-primary-text"
+                />
+                <div className="min-w-0">
+                  <p className="font-semibold tabular-nums">
+                    {dayName} · {block.startTime} – {block.endTime}
+                  </p>
+                  {(block.periodStart || block.periodEnd) && (
+                    <p className="mt-0.5 text-xs text-uct-text-secondary">
+                      Período: {block.periodStart || 'Inicio no informado'} –{' '}
+                      {block.periodEnd || 'Término no informado'}
+                    </p>
+                  )}
+                </div>
+              </dd>
             </div>
 
             {teacher && (
-              <div className="flex items-start gap-2.5">
-                <MdPersonOutline
-                  aria-hidden="true"
-                  className="mt-0.5 size-4 shrink-0 text-uct-primary"
-                />
-                <div>
-                  <dt className="sr-only">Docente</dt>
-                  <dd className="text-uct-text-secondary">
+              <div>
+                <dt className="sr-only">Docente</dt>
+                <dd className="flex items-start gap-2.5 text-uct-text-secondary">
+                  <MdPersonOutline
+                    aria-hidden="true"
+                    className="mt-0.5 size-4 shrink-0 text-uct-primary-text"
+                  />
+                  <span>
                     Docente:{' '}
                     <span className="font-medium text-uct-base-text">{teacher}</span>
-                  </dd>
-                </div>
+                  </span>
+                </dd>
               </div>
             )}
           </dl>
@@ -130,7 +132,7 @@ export function ClassDetailDialog({
               <div className="flex items-center gap-2 text-sm text-uct-text-secondary">
                 <MdMeetingRoom
                   aria-hidden="true"
-                  className="size-4 shrink-0 text-uct-primary"
+                  className="size-4 shrink-0 text-uct-primary-text"
                 />
                 <span>Sala no informada</span>
               </div>
@@ -141,7 +143,7 @@ export function ClassDetailDialog({
             <p className="flex items-start gap-2 rounded-xl border border-uct-border bg-uct-bg px-3 py-2.5 text-xs leading-relaxed text-uct-text-secondary">
               <MdInfoOutline
                 aria-hidden="true"
-                className="mt-0.5 size-4 shrink-0 text-uct-primary"
+                className="mt-0.5 size-4 shrink-0 text-uct-primary-text"
               />
               <span>
                 Horario marcado como provisional por el portal; su sala u horario podría cambiar.

@@ -17,6 +17,43 @@ import { NotificationMonitor } from "./notification-monitor";
 import { SessionCheckError } from "./session-check-error";
 
 const SessionContext = createContext<PortalSession | null>(null);
+const OfflineBannerContext = createContext<{
+  offline: boolean;
+  retrying: boolean;
+  retry: () => void;
+}>({
+  offline: false,
+  retrying: false,
+  retry: () => {},
+});
+
+export function OfflineStatusBanner() {
+  const { offline, retrying, retry } = useContext(OfflineBannerContext);
+  if (!offline) return null;
+
+  return (
+    <div className="border-b border-uct-border bg-uct-primary-light px-4 py-1.5 text-uct-base-text">
+      <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2 text-sm">
+        <span className="inline-flex items-center gap-2 font-medium">
+          <MdWifiOff
+            aria-hidden="true"
+            className="size-4 shrink-0 text-uct-primary-text dark:text-uct-on-navy-muted"
+          />
+          <span>Sin conexión — datos de hoy</span>
+        </span>
+        <button
+          type="button"
+          onClick={retry}
+          disabled={retrying}
+          aria-busy={retrying}
+          className="inline-flex min-h-11 items-center rounded-lg border border-uct-border bg-uct-card px-3 text-sm font-semibold text-uct-base-text transition-colors hover:bg-uct-bg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary disabled:opacity-60 motion-reduce:transition-none cursor-pointer"
+        >
+          {retrying ? "Comprobando…" : "Reintentar"}
+        </button>
+      </div>
+    </div>
+  );
+}
 
 export function useSession() {
   const session = useContext(SessionContext);
@@ -144,41 +181,22 @@ export function SessionProvider({
   }
   if (failed) return <SessionCheckError />;
 
+  function retryOfflineCheck() {
+    setRetrying(true);
+    recheckRef.current?.();
+  }
+
   return (
     <SessionContext value={session}>
-      <div key={session.user.id}>
-        {offline && (
-          <div
-            role="status"
-            aria-live="polite"
-            className="border-b border-uct-border bg-uct-primary-light px-4 py-1.5 text-uct-base-text"
-          >
-            <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2 text-sm">
-              <span className="inline-flex items-center gap-2 font-medium">
-                <MdWifiOff
-                  aria-hidden="true"
-                  className="size-4 shrink-0 text-uct-primary dark:text-uct-on-navy-muted"
-                />
-                <span>Sin conexión — datos de hoy</span>
-              </span>
-              <button
-                type="button"
-                onClick={() => {
-                  setRetrying(true);
-                  recheckRef.current?.();
-                }}
-                disabled={retrying}
-                aria-busy={retrying}
-                className="inline-flex min-h-11 items-center rounded-lg border border-uct-border bg-uct-card px-3 text-sm font-semibold text-uct-base-text transition-colors hover:bg-uct-bg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary disabled:opacity-60 motion-reduce:transition-none"
-              >
-                {retrying ? "Comprobando…" : "Reintentar"}
-              </button>
-            </div>
-          </div>
-        )}
-        <NotificationMonitor />
-        {children}
-      </div>
+      <OfflineBannerContext value={{ offline, retrying, retry: retryOfflineCheck }}>
+        <div key={session.user.id}>
+          <p role="status" aria-live="polite" className="sr-only">
+            {offline ? "Sin conexión. Mostrando datos de hoy." : ""}
+          </p>
+          <NotificationMonitor />
+          {children}
+        </div>
+      </OfflineBannerContext>
     </SessionContext>
   );
 }

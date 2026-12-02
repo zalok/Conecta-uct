@@ -5,6 +5,7 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { AppHeader } from "@/components/app/app-header";
 import { NavigationRail } from "@/components/app/navigation-rail";
+import { OfflineStatusBanner } from "@/components/app/session-provider";
 import { TabBar } from "@/components/app/tab-bar";
 import { cn } from "@/lib/utils";
 
@@ -48,6 +49,7 @@ export function TabsShell({ children }: { children: ReactNode }) {
         </div>
       )}
       <div className={cn("min-w-0 min-h-0 flex-1 flex flex-col", isMalla && "lg:ml-24")}>
+        <OfflineStatusBanner />
         <AppHeader />
         <main
           id="main-content"
@@ -58,6 +60,7 @@ export function TabsShell({ children }: { children: ReactNode }) {
               ? "max-w-none p-0 flex flex-col min-h-0"
               : cn(
                   "px-5 md:px-8 pt-5 md:pt-7 pb-[calc(7rem+var(--uct-tab-bar-extra-height)+env(safe-area-inset-bottom))] md:pb-10",
+                  (isMalla || isHorarios) && "md:pb-24",
                   isMalla
                     ? "max-w-lg md:max-w-5xl xl:max-w-7xl"
                     : isHorarios

@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
+import { usePrefersReducedMotion } from '@/components/theme-provider';
 import {
   MdPersonSearch,
   MdCalendarMonth,
@@ -17,11 +18,14 @@ import { FacultyCard } from './components/faculty-card';
 import { ScheduleSlotPicker } from './components/schedule-slot-picker';
 import { RequestModal } from './components/request-modal';
 import { MyRequestsList } from './components/my-requests-list';
+import { getNextRadioIndex } from './radio-keyboard';
 import type { Docente, BloqueHorario } from '@/types/atencion';
+
+const CARGO_FILTERS = ['Todos', 'Jefatura de Carrera', 'Profesor'] as const;
 
 export function AtencionView() {
   const student = useCurrentStudent();
-  const reducedMotion = useReducedMotion();
+  const reducedMotion = usePrefersReducedMotion();
   const [activeTab, setActiveTab] = useState<'directorio' | 'solicitudes'>('directorio');
   const [selectedDocente, setSelectedDocente] = useState<Docente | null>(null);
   const [selectedBloque, setSelectedBloque] = useState<BloqueHorario | null>(null);
@@ -29,6 +33,15 @@ export function AtencionView() {
   const [successToast, setSuccessToast] = useState<string | null>(null);
   const [bookingError, setBookingError] = useState<string | null>(null);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const cargoRadioRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const docenteButtonRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const pickerContainerRef = useRef<HTMLDivElement | null>(null);
+  const lastSelectedDocenteIdRef = useRef<string | null>(null);
+  const successToastTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+
+  useEffect(() => {
+    return () => clearTimeout(successToastTimerRef.current);
+  }, []);
 
   const {
     query,
@@ -51,12 +64,25 @@ export function AtencionView() {
   } = useAcademicAttention();
 
   const handleSelectDocente = (doc: Docente) => {
+    lastSelectedDocenteIdRef.current = doc.id;
     if (doc.googleCalendarUrl && selectedDocente?.id !== doc.id) {
       void refreshGoogleSlots(doc);
     }
     setSelectedDocente(doc);
     setSelectedBloque(null);
+    if (typeof window !== 'undefined' && !window.matchMedia('(min-width: 1024px)').matches) {
+      window.requestAnimationFrame(() => pickerContainerRef.current?.focus());
+    }
   };
+
+  const closeDocentePicker = useCallback(() => {
+    const returnId = lastSelectedDocenteIdRef.current ?? selectedDocente?.id ?? null;
+    setSelectedDocente(null);
+    setSelectedBloque(null);
+    if (returnId) {
+      window.requestAnimationFrame(() => docenteButtonRefs.current[returnId]?.focus());
+    }
+  }, [selectedDocente]);
 
   const handleRescheduleDocente = (docenteId: string) => {
     const doc = allDocentes.find((d) => d.id === docenteId);
@@ -71,12 +97,12 @@ export function AtencionView() {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return;
       event.preventDefault();
-      setSelectedDocente(null);
+      closeDocentePicker();
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [activeTab, selectedBloque, selectedDocente]);
+  }, [activeTab, closeDocentePicker, selectedBloque, selectedDocente]);
 
   const handleTabKeyDown = (event: ReactKeyboardEvent<HTMLButtonElement>, index: number) => {
     if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
@@ -172,7 +198,8 @@ export function AtencionView() {
           ? `Solicitud enviada a ${docName}. Queda pendiente hasta que el docente confirme la cita.`
           : `Solicitud registrada con ${docName}. Queda pendiente de confirmación.`
       );
-      setTimeout(() => setSuccessToast(null), 5000);
+      clearTimeout(successToastTimerRef.current);
+      successToastTimerRef.current = setTimeout(() => setSuccessToast(null), 10000);
     } finally {
       setIsSubmittingBooking(false);
     }
@@ -205,7 +232,7 @@ export function AtencionView() {
             role="tab"
             id="tab-directorio"
             aria-selected={activeTab === 'directorio'}
-            aria-controls="panel-directorio"
+            aria-controls={activeTab === 'directorio' ? 'panel-directorio' : undefined}
             tabIndex={activeTab === 'directorio' ? 0 : -1}
             onClick={() => {
               setActiveTab('directorio');
@@ -232,7 +259,7 @@ export function AtencionView() {
             role="tab"
             id="tab-solicitudes"
             aria-selected={activeTab === 'solicitudes'}
-            aria-controls="panel-solicitudes"
+            aria-controls={activeTab === 'solicitudes' ? 'panel-solicitudes' : undefined}
             tabIndex={activeTab === 'solicitudes' ? 0 : -1}
             onClick={() => {
               setActiveTab('solicitudes');
@@ -255,8 +282,8 @@ export function AtencionView() {
                 className={cn(
                   'text-xs px-2 py-0.5 rounded-full font-bold tabular-nums',
                   activeTab === 'solicitudes'
-                    ? 'bg-white/20 text-white'
-                    : 'bg-uct-primary/10 text-uct-primary'
+                    ? 'bg-uct-navy text-white'
+                    : 'bg-uct-primary/10 text-uct-primary-text'
                 )}
               >
                 {solicitudes.length}
@@ -267,14 +294,28 @@ export function AtencionView() {
       </div>
 
       {/* Mensaje de estado temporal accesible */}
+      <p role="status" aria-live="polite" className="sr-only">
+        {successToast ?? ''}
+      </p>
       {successToast && (
         <div
-          role="status"
-          aria-live="polite"
-          className="p-3.5 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-800 dark:text-emerald-300 text-xs font-semibold flex items-center gap-2.5 animate-in fade-in"
+          className="p-3.5 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-800 dark:text-emerald-300 text-xs font-semibold flex items-center justify-between gap-2.5 motion-safe:animate-in motion-safe:fade-in"
         >
-          <MdCheckCircle className="size-5 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
-          <span>{successToast}</span>
+          <div className="flex items-center gap-2.5 min-w-0">
+            <MdCheckCircle className="size-5 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+            <span>{successToast}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              clearTimeout(successToastTimerRef.current);
+              setSuccessToast(null);
+            }}
+            aria-label="Cerrar aviso"
+            className="size-11 -mr-2 rounded-xl flex items-center justify-center hover:bg-emerald-500/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary cursor-pointer shrink-0"
+          >
+            <MdClose className="size-4" aria-hidden="true" />
+          </button>
         </div>
       )}
 
@@ -292,7 +333,7 @@ export function AtencionView() {
               type="button"
               onClick={() => setBookingError(null)}
               aria-label="Cerrar aviso"
-              className="size-11 -mr-2 rounded-xl flex items-center justify-center hover:bg-red-500/10 cursor-pointer shrink-0"
+              className="size-11 -mr-2 rounded-xl flex items-center justify-center hover:bg-red-500/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary cursor-pointer shrink-0"
             >
               <MdClose className="size-4" aria-hidden="true" />
             </button>
@@ -352,7 +393,7 @@ export function AtencionView() {
                     onChange={(e) => setQuery(e.target.value)}
                     placeholder="Buscar profesor, jefatura o área..."
                     aria-label="Buscar profesor, jefatura o área"
-                    className="w-full h-12 pl-10 pr-12 rounded-2xl bg-uct-card border border-uct-border text-uct-base-text placeholder:text-uct-text-secondary text-sm font-sans focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary transition-colors shadow-2xs"
+                    className="w-full h-12 pl-10 pr-12 rounded-2xl bg-uct-card border border-uct-control-border text-uct-base-text placeholder:text-uct-text-secondary text-sm font-sans focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary transition-colors shadow-2xs"
                   />
                   {query && (
                     <button
@@ -372,15 +413,27 @@ export function AtencionView() {
                   aria-label="Filtrar docentes por rol"
                   className="flex items-center gap-2 overflow-x-auto pb-0.5 scrollbar-none shrink-0"
                 >
-                  {(['Todos', 'Jefatura de Carrera', 'Profesor'] as const).map((filtro) => {
+                  {CARGO_FILTERS.map((filtro, index) => {
                     const isSelected = cargoFilter === filtro;
+                    const activeCargoIndex = Math.max(0, CARGO_FILTERS.indexOf(cargoFilter));
                     return (
                       <button
                         key={filtro}
+                        ref={(el) => {
+                          cargoRadioRefs.current[index] = el;
+                        }}
                         type="button"
                         role="radio"
                         aria-checked={isSelected}
+                        tabIndex={index === activeCargoIndex ? 0 : -1}
                         onClick={() => setCargoFilter(filtro)}
+                        onKeyDown={(event) => {
+                          const nextIndex = getNextRadioIndex(event.key, index, CARGO_FILTERS.length);
+                          if (nextIndex === null) return;
+                          event.preventDefault();
+                          setCargoFilter(CARGO_FILTERS[nextIndex]);
+                          cargoRadioRefs.current[nextIndex]?.focus();
+                        }}
                         className={cn(
                           'min-h-11 px-3.5 rounded-full text-xs font-semibold shrink-0 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary cursor-pointer',
                           isSelected
@@ -397,6 +450,11 @@ export function AtencionView() {
 
               {/* Listado de docentes */}
               <div>
+                <p role="status" aria-live="polite" className="sr-only">
+                  {query || cargoFilter !== 'Todos'
+                    ? `${docentes.length} ${docentes.length === 1 ? 'docente encontrado' : 'docentes encontrados'}.`
+                    : ''}
+                </p>
                 <div className="flex items-center justify-between mb-3 text-xs">
                   <span className="font-bold text-uct-text-secondary uppercase tracking-wider">
                     {query || cargoFilter !== 'Todos' ? 'Docentes Encontrados' : 'Docentes y Jefaturas'}
@@ -420,13 +478,16 @@ export function AtencionView() {
                         bloques={getBloquesDocente(docente.id)}
                         isLoadingSlots={Boolean(loadingGoogleDocentes[docente.id])}
                         isSelected={selectedDocente?.id === docente.id}
+                        triggerRef={(el) => {
+                          docenteButtonRefs.current[docente.id] = el;
+                        }}
                         onSelectDocente={handleSelectDocente}
                       />
                     ))}
                   </div>
                 ) : (
                   <div className="p-8 rounded-2xl bg-uct-card border border-uct-border text-center flex flex-col items-center gap-3.5">
-                    <div className="size-12 rounded-2xl bg-uct-primary/10 text-uct-primary flex items-center justify-center">
+                    <div className="size-12 rounded-2xl bg-uct-primary/10 text-uct-primary-text flex items-center justify-center">
                       <MdSearch className="size-6" aria-hidden="true" />
                     </div>
                     <div>
@@ -443,7 +504,7 @@ export function AtencionView() {
                         setQuery('');
                         setCargoFilter('Todos');
                       }}
-                      className="min-h-11 px-4 rounded-xl bg-uct-primary text-white text-xs font-semibold hover:opacity-90 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary transition-colors shadow-xs cursor-pointer"
+                      className="min-h-11 px-4 rounded-xl bg-uct-primary text-white text-xs font-semibold hover:bg-uct-primary-hover active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary transition-colors shadow-xs cursor-pointer"
                     >
                       Restablecer filtros
                     </button>
@@ -472,11 +533,9 @@ export function AtencionView() {
                     docente={selectedDocente}
                     bloques={getBloquesDocente(selectedDocente.id)}
                     isLoadingGoogleSlots={Boolean(loadingGoogleDocentes[selectedDocente.id])}
+                    containerRef={pickerContainerRef}
                     onSelectSlot={(bloque) => setSelectedBloque(bloque)}
-                    onBack={() => {
-                      setSelectedDocente(null);
-                      setSelectedBloque(null);
-                    }}
+                    onBack={closeDocentePicker}
                   />
                 </motion.div>
               )}

@@ -34,7 +34,7 @@ export function ClassroomSearch({
           onChange={(e) => onQueryChange(e.target.value)}
           aria-label="Buscar sala, código o edificio"
           placeholder="Buscar sala, código o edificio (ej: CJP10_125, Waldo Marchant)..."
-          className="w-full h-12 pl-10 pr-12 rounded-xl bg-uct-card border border-uct-border text-uct-base-text placeholder:text-uct-text-secondary text-sm font-sans focus:outline-none focus:ring-2 focus:ring-uct-primary focus:border-transparent transition-all shadow-sm"
+          className="w-full h-12 pl-10 pr-12 rounded-xl bg-uct-card border border-uct-control-border text-uct-base-text placeholder:text-uct-text-secondary text-sm font-sans focus:outline-none focus:ring-2 focus:ring-uct-primary focus:border-transparent transition-all shadow-sm"
         />
         {query && (
           <button

@@ -16,7 +16,7 @@ interface RoomDetailDialogProps {
 }
 
 const primaryActionClassName =
-  'w-full min-h-11 rounded-xl bg-uct-primary px-4 text-sm font-semibold text-white hover:opacity-90 active:scale-98 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary transition-all inline-flex items-center justify-center gap-2 shadow-xs';
+  'w-full min-h-11 rounded-xl bg-uct-primary px-4 text-sm font-semibold text-white hover:bg-uct-primary-hover active:scale-98 motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary transition-all motion-reduce:transition-none inline-flex items-center justify-center gap-2 shadow-xs';
 
 export function RoomDetailDialog({
   location,
@@ -59,7 +59,7 @@ export function RoomDetailDialog({
       }}
       leading={
         <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-uct-primary-light text-uct-navy dark:text-uct-base-text">
-          <MdMeetingRoom aria-hidden="true" className="size-6 text-uct-primary" />
+          <MdMeetingRoom aria-hidden="true" className="size-6 text-uct-primary-text" />
         </span>
       }
       title={location?.displayCode ?? ''}

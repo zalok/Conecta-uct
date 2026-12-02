@@ -81,16 +81,16 @@ export function AppointmentDetailDialog({
         <Link
           href={`/campus?building=${appointment.buildingId}`}
           onClick={onClose}
-          className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl border border-uct-border bg-uct-card px-4 text-xs font-semibold text-uct-base-text transition-colors hover:bg-uct-primary/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary"
+          className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl border border-uct-border bg-uct-card px-4 text-xs font-semibold text-uct-base-text transition-colors motion-reduce:transition-none hover:bg-uct-primary/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary"
         >
-          <MdMap aria-hidden="true" className="size-4 shrink-0 text-uct-primary" />
+          <MdMap aria-hidden="true" className="size-4 shrink-0 text-uct-primary-text" />
           <span>Ver en mapa</span>
         </Link>
       )}
       <Link
         href="/atencion"
         onClick={onClose}
-        className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-uct-primary px-4 text-xs font-semibold text-white shadow-xs transition-colors hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary"
+        className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-uct-primary px-4 text-xs font-semibold text-white shadow-xs transition-colors motion-reduce:transition-none hover:bg-uct-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary"
       >
         <MdCalendarMonth aria-hidden="true" className="size-4 shrink-0" />
         <span>Gestionar en Atención</span>
@@ -130,7 +130,7 @@ export function AppointmentDetailDialog({
             <span className="inline-flex items-center gap-1 text-xs font-medium text-uct-text-secondary">
               {appointment.modalidad === 'Presencial' ? (
                 <>
-                  <MdPlace className="size-4 text-uct-primary" aria-hidden="true" />
+                  <MdPlace className="size-4 text-uct-primary-text" aria-hidden="true" />
                   <span>Presencial</span>
                 </>
               ) : (
@@ -143,31 +143,29 @@ export function AppointmentDetailDialog({
           </div>
 
           <dl className="space-y-2.5 rounded-xl border border-uct-border bg-uct-bg p-3.5 text-xs">
-            <div className="flex items-start gap-2">
-              <MdAccessTime
-                aria-hidden="true"
-                className="mt-0.5 size-4 shrink-0 text-uct-primary"
-              />
-              <div>
-                <dt className="sr-only">Fecha y horario</dt>
-                <dd className="font-semibold tabular-nums text-uct-base-text">
+            <div>
+              <dt className="sr-only">Fecha y horario</dt>
+              <dd className="flex items-start gap-2 font-semibold tabular-nums text-uct-base-text">
+                <MdAccessTime
+                  aria-hidden="true"
+                  className="mt-0.5 size-4 shrink-0 text-uct-primary-text"
+                />
+                <span>
                   {appointment.fechaTexto} · {appointment.horarioTexto}
-                </dd>
-              </div>
+                </span>
+              </dd>
             </div>
 
             {appointment.ubicacion && (
-              <div className="flex items-start gap-2">
-                <MdPlace
-                  aria-hidden="true"
-                  className="mt-0.5 size-4 shrink-0 text-uct-primary"
-                />
-                <div>
-                  <dt className="sr-only">Ubicación</dt>
-                  <dd className="text-uct-text-secondary">
-                    {appointment.ubicacion}
-                  </dd>
-                </div>
+              <div>
+                <dt className="sr-only">Ubicación</dt>
+                <dd className="flex items-start gap-2 text-uct-text-secondary">
+                  <MdPlace
+                    aria-hidden="true"
+                    className="mt-0.5 size-4 shrink-0 text-uct-primary-text"
+                  />
+                  <span>{appointment.ubicacion}</span>
+                </dd>
               </div>
             )}
           </dl>
@@ -183,9 +181,9 @@ export function AppointmentDetailDialog({
 
           {appointment.eventos && appointment.eventos.length > 0 && (
             <details className="rounded-xl border border-uct-border bg-uct-bg/60 text-xs">
-              <summary className="min-h-11 px-3 py-2 flex items-center justify-between gap-2 font-semibold text-uct-text-secondary cursor-pointer select-none rounded-xl">
+              <summary className="min-h-11 px-3 py-2 flex items-center justify-between gap-2 font-semibold text-uct-text-secondary cursor-pointer select-none rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary">
                 <span className="inline-flex items-center gap-1.5">
-                  <MdHistory className="size-4 text-uct-primary" aria-hidden="true" />
+                  <MdHistory className="size-4 text-uct-primary-text" aria-hidden="true" />
                   <span>Trazabilidad ({appointment.eventos.length})</span>
                 </span>
               </summary>

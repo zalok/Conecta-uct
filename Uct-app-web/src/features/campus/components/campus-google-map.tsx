@@ -153,9 +153,9 @@ function CampusMap({ campus, buildings, selectedBuildingId, onSelectBuilding, cl
           </p>
         )}
         {map && !failed && (
-          <button type="button" onClick={centerOnCampus} aria-label="Centrar mapa en el campus"
+          <button type="button" onClick={centerOnCampus} aria-label="Centrar Campus en el mapa"
             className="absolute top-19 right-3 md:top-3 flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-xl border border-uct-border bg-uct-card px-3 text-xs font-semibold text-uct-base-text shadow-sm focus-visible:outline-2 focus-visible:outline-uct-primary">
-            <MdMyLocation className="size-4 text-uct-primary" aria-hidden="true" />
+            <MdMyLocation className="size-4 text-uct-primary-text" aria-hidden="true" />
             <span className="hidden sm:inline">Centrar Campus</span>
           </button>
         )}

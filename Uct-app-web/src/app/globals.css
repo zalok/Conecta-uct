@@ -19,12 +19,15 @@
 
   /* UCT Brand & Interface Tokens */
   --color-uct-primary: #007dbc;
+  --color-uct-primary-text: var(--uct-primary-text);
+  --color-uct-primary-hover: var(--uct-primary-hover);
   --color-uct-navy: #003855;
   --color-uct-accent: #fec601;
   --color-uct-accent-text: var(--uct-accent-text);
   --color-uct-bg: var(--uct-bg);
   --color-uct-card: var(--uct-card);
   --color-uct-border: var(--uct-border);
+  --color-uct-control-border: var(--uct-control-border);
   --color-uct-base-text: var(--uct-base-text);
   --color-uct-text-secondary: var(--uct-text-secondary);
   --color-uct-text-muted: var(--uct-text-muted);
@@ -81,10 +84,13 @@
   --uct-bg: #f0f5f9;
   --uct-card: #ffffff;
   --uct-border: #d8e4ee;
+  --uct-control-border: #7890a4;
   --uct-base-text: #162430;
   --uct-text-secondary: #42586b;
-  --uct-text-muted: #adb5bd;
+  --uct-text-muted: #516677;
   --uct-accent-text: #725900;
+  --uct-primary-text: #00699e;
+  --uct-primary-hover: #00699e;
   --uct-primary-light: #e3f1fa;
   --uct-on-navy-muted: #c8dfee;
   --uct-success-text: #157347;
@@ -112,7 +118,7 @@
   --primary: #007dbc;
   --primary-foreground: #ffffff;
   --secondary: #e3f1fa;
-  --secondary-foreground: #007dbc;
+  --secondary-foreground: var(--uct-primary-text);
   --muted: #e2ebf2;
   --muted-foreground: #42586b;
   --accent: #fec601;
@@ -120,7 +126,7 @@
   --destructive: #dc3545;
   --destructive-foreground: #ffffff;
   --border: var(--uct-border);
-  --input: var(--uct-border);
+  --input: var(--uct-control-border);
   --ring: #007dbc;
   --radius: 0.75rem;
 }
@@ -130,10 +136,13 @@
   --uct-bg: #0b131a;
   --uct-card: #121e28;
   --uct-border: #223444;
+  --uct-control-border: #5c778d;
   --uct-base-text: #f1f5f9;
   --uct-text-secondary: #9fb3c4;
-  --uct-text-muted: #6c757d;
+  --uct-text-muted: #8ea4b8;
   --uct-accent-text: #fec601;
+  --uct-primary-text: #61aed5;
+  --uct-primary-hover: #00699e;
   --uct-primary-light: #003855;
   --uct-on-navy-muted: #c8dfee;
   --uct-success-text: #2fb95b;
@@ -174,8 +183,8 @@
   --destructive: #e4545a;
   --destructive-foreground: #ffffff;
   --border: var(--uct-border);
-  --input: var(--uct-border);
-  --ring: #007dbc;
+  --input: var(--uct-control-border);
+  --ring: var(--uct-primary-text);
 }
 
 @utility pb-safe {
@@ -213,18 +222,18 @@
   html {
     @apply font-sans;
     scroll-padding-top: 5rem;
-    scroll-padding-bottom: calc(7rem + var(--uct-tab-bar-extra-height) + env(safe-area-inset-bottom));
+    scroll-padding-bottom: calc(10.5rem + var(--uct-tab-bar-extra-height) + env(safe-area-inset-bottom));
     --uct-font-size-10: calc(0.625rem * var(--uct-text-scale, 1));
     --uct-font-size-11: calc(0.6875rem * var(--uct-text-scale, 1));
     --uct-font-size-button-sm: calc(0.8rem * var(--uct-text-scale, 1));
-    --uct-tab-bar-extra-height: calc((var(--uct-text-scale, 1) - 1) * 3rem);
+    --uct-tab-bar-extra-height: calc((var(--uct-text-scale, 1) - 1) * 4.5rem);
   }
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-heading), var(--font-sans);
   }
   @media (min-width: 768px) {
     html {
-      scroll-padding-bottom: 2rem;
+      scroll-padding-bottom: 5.5rem;
     }
   }
 }
@@ -244,8 +253,8 @@ html[data-underline-links] :is(main, [role="dialog"], [role="alertdialog"]) a[hr
   padding: 0 8px;
   border-radius: 9999px;
   background-color: var(--uct-card);
-  border: 2px solid var(--primary);
-  color: var(--primary);
+  border: 2px solid var(--uct-primary-text);
+  color: var(--uct-primary-text);
   font-weight: 800;
   font-size: 12px;
   font-variant-numeric: tabular-nums;
@@ -322,10 +331,9 @@ html[data-underline-links] :is(main, [role="dialog"], [role="alertdialog"]) a[hr
 }
 
 [data-tour="campus-marker"]:focus-visible .uct-marker-pin {
-  outline: 2px solid var(--primary);
+  outline: 2px solid var(--ring);
   outline-offset: 2px;
 }
-
 /* Transición suave para cambio de tema (View Transitions + Fallback) */
 ::view-transition-old(root),
 ::view-transition-new(root) {
@@ -365,6 +373,24 @@ html.theme-transitioning *::after {
   }
 }
 
+html[data-reduce-motion] *,
+html[data-reduce-motion] *::before,
+html[data-reduce-motion] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+html[data-reduce-motion]::view-transition-old(root),
+html[data-reduce-motion]::view-transition-new(root) {
+  animation-duration: 0.01ms !important;
+}
+
+html[data-reduce-motion] .uct-marker-pin.is-active {
+  transform: none;
+}
+
 /* El tutorial comparte los tokens y la escala de lectura del portal. */
 .driver-popover.uct-tour {
   @apply rounded-2xl border border-uct-border bg-uct-card p-4 font-sans text-uct-base-text shadow-lg;
@@ -394,7 +420,7 @@ html.theme-transitioning *::after {
   @apply size-11 text-uct-text-secondary;
 }
 .uct-tour .driver-popover-footer-btn {
-  @apply min-h-11 rounded-lg border border-uct-border bg-uct-card px-3 text-sm font-semibold text-uct-base-text;
+  @apply min-h-11 rounded-lg border border-uct-control-border bg-uct-card px-3 text-sm font-semibold text-uct-base-text;
 }
 .uct-tour .driver-popover-next-btn {
   @apply bg-uct-navy text-white;

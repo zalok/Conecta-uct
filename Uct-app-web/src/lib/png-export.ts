@@ -70,16 +70,19 @@ export function wrapTextLines(
   return lines.slice(0, maxLines);
 }
 
-export function canvasToPng(canvas: HTMLCanvasElement): Promise<Blob> {
-  return new Promise<Blob>((resolve, reject) => {
-    canvas.toBlob(blob => {
-      if (blob) {
-        resolve(blob);
-      } else {
-        reject(new Error('No pudimos generar la imagen'));
-      }
-    }, 'image/png');
-  });
+/** Convierte un Canvas en `File` PNG de forma síncrona para conservar el gesto de usuario. */
+export function canvasToPngFile(canvas: HTMLCanvasElement, filename: string): File {
+  const dataUrl = canvas.toDataURL('image/png');
+  const commaIndex = dataUrl.indexOf(',');
+  if (commaIndex < 0) {
+    throw new Error('No pudimos generar la imagen');
+  }
+  const binary = atob(dataUrl.slice(commaIndex + 1));
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i += 1) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return new File([bytes], filename, { type: 'image/png' });
 }
 
 export function downloadPng(blob: Blob, filename: string): void {

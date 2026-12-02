@@ -5,7 +5,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, CircleAlert, Eye, EyeOff, LogOut } from "lucide-react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
+import { usePrefersReducedMotion } from "@/components/theme-provider";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -16,7 +17,7 @@ import { clearOfflineSnapshot } from "@/lib/offline-snapshot";
 
 export function LoginView() {
   const router = useRouter();
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = usePrefersReducedMotion();
   const [session, setSession] = useState<PortalSession | null>(null);
   const [phase, setPhase] = useState<"checking" | "idle" | "login" | "logout">("checking");
   const [showPassword, setShowPassword] = useState(false);
@@ -85,8 +86,8 @@ export function LoginView() {
         role="status" aria-live="polite" aria-label="Cargando tus datos"
       >
         <motion.div initial={{ y: reduceMotion ? 0 : 12 }} animate={{ y: 0 }} transition={{ duration: reduceMotion ? 0 : 0.3, ease: "easeOut" }} className="flex flex-col items-center gap-6">
-          <Image src="/images/uct_animated_logo.gif" alt="" width={240} height={240} unoptimized className="size-60 max-w-full object-contain motion-reduce:hidden" />
-          <div className="hidden rounded-xl bg-uct-navy p-4 motion-reduce:block"><Image src="/images/logouct_blanco.png" alt="" width={180} height={52} className="h-auto w-44" /></div>
+          <Image src="/images/uct_animated_logo.gif" alt="" width={240} height={240} unoptimized className={cn("size-60 max-w-full object-contain motion-reduce:hidden", reduceMotion && "hidden")} />
+          <div className={cn("hidden rounded-xl bg-uct-navy p-4 motion-reduce:block", reduceMotion && "block")}><Image src="/images/logouct_blanco.png" alt="" width={180} height={52} className="h-auto w-44" /></div>
           <p aria-hidden="true" className="font-heading text-lg font-semibold">Cargando tus datos…</p>
         </motion.div>
       </motion.div>}
@@ -110,7 +111,7 @@ export function LoginView() {
       {showSplitLogin ? (
         <div className="rounded-2xl overflow-hidden bg-uct-card shadow-lg lg:grid lg:grid-cols-12">
           <div className="hidden lg:flex lg:col-span-5 flex-col justify-between bg-uct-navy p-8 text-white">
-            <Image src="/images/logouct_blanco.png" alt="Universidad Católica de Temuco" width={180} height={52} priority className="h-auto w-40" />
+            <Image src="/images/logouct_blanco.png" alt="" width={180} height={52} priority className="h-auto w-40" />
             <div className="space-y-3">
               <p className="font-heading text-2xl font-bold tracking-tight">Conecta UCT</p>
               <p className="text-sm text-white/85 leading-relaxed">
@@ -128,8 +129,8 @@ export function LoginView() {
               <fieldset disabled={busy} className="space-y-5">
                 <legend className="sr-only">Credenciales de acceso</legend>
                 <div className="space-y-2"><label htmlFor="login-email" className="block text-base font-medium">Correo institucional</label><Input id="login-email" name="email" type="email" autoComplete="username" autoCapitalize="none" spellCheck={false} required maxLength={120} className="h-12 rounded-xl border-uct-text-secondary px-3 md:text-base" /></div>
-                <div className="space-y-2"><label htmlFor="login-password" className="block text-base font-medium">Contraseña</label><div className="relative"><Input key={passwordRevision} id="login-password" name="password" type={showPassword ? "text" : "password"} autoComplete="current-password" required maxLength={1024} className="h-12 rounded-xl border-uct-text-secondary pl-3 pr-12 md:text-base" /><button type="button" onClick={() => setShowPassword(value => !value)} aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"} aria-pressed={showPassword} className="absolute inset-y-0 right-0 flex min-h-11 w-12 items-center justify-center rounded-xl text-uct-text-secondary focus-visible:outline-2 focus-visible:outline-uct-primary cursor-pointer">{showPassword ? <EyeOff className="size-5" aria-hidden="true" /> : <Eye className="size-5" aria-hidden="true" />}</button></div></div>
-                <Button type="submit" disabled={busy} className="h-12 w-full rounded-xl bg-uct-navy text-base font-semibold text-primary-foreground hover:bg-uct-navy/90 cursor-pointer">{phase === "login" ? "Validando tu cuenta…" : "Iniciar sesión"}</Button>
+                <div className="space-y-2"><label htmlFor="login-password" className="block text-base font-medium">Contraseña</label><div className="relative"><Input key={passwordRevision} id="login-password" name="password" type={showPassword ? "text" : "password"} autoComplete="current-password" required maxLength={1024} className="h-12 rounded-xl border-uct-text-secondary pl-3 pr-12 md:text-base" /><button type="button" onClick={() => setShowPassword(value => !value)} aria-label="Mostrar contraseña" aria-pressed={showPassword} className="absolute inset-y-0 right-0 flex min-h-11 w-12 items-center justify-center rounded-xl text-uct-text-secondary focus-visible:outline-2 focus-visible:outline-uct-primary cursor-pointer">{showPassword ? <EyeOff className="size-5" aria-hidden="true" /> : <Eye className="size-5" aria-hidden="true" />}</button></div></div>
+                <Button type="submit" disabled={busy} className="h-auto min-h-12 w-full whitespace-normal rounded-xl bg-uct-navy py-2.5 text-center text-base font-semibold text-primary-foreground hover:bg-uct-navy/90 cursor-pointer">{phase === "login" ? "Validando tu cuenta…" : "Iniciar sesión"}</Button>
               </fieldset>
               <p role="status" aria-live="polite" className="sr-only">{phase === "login" ? "Iniciando sesión…" : ""}</p>
             </form>
@@ -141,7 +142,7 @@ export function LoginView() {
             <CircleAlert className="mt-0.5 size-5 shrink-0 text-uct-danger-text" aria-hidden="true" /><div><p>{error.message}</p>{error.reference && <p className="mt-2 break-all text-xs text-uct-text-secondary">Referencia: {error.reference}</p>}</div>
           </div>}
           {phase === "checking" ? <div role="status" aria-label="Comprobando tu sesión" className="space-y-5"><Skeleton className="h-8 w-3/4 motion-reduce:animate-none" /><Skeleton className="h-4 w-full motion-reduce:animate-none" /><Skeleton className="h-12 w-full motion-reduce:animate-none" /><Skeleton className="h-12 w-full motion-reduce:animate-none" /><p className="text-sm text-uct-text-secondary">Comprobando tu sesión…</p></div>
-            : session ? <><AcademicResult session={session} headingRef={resultHeading} /><Button onClick={logout} disabled={busy} variant="outline" className="mt-6 min-h-12 w-full text-base cursor-pointer"><LogOut aria-hidden="true" />{phase === "logout" ? "Cerrando sesión…" : "Cerrar sesión"}</Button></>
+            : session ? <><AcademicResult session={session} headingRef={resultHeading} /><Button onClick={logout} disabled={busy} variant="outline" className="mt-6 h-auto min-h-12 w-full whitespace-normal py-2.5 text-center text-base cursor-pointer"><LogOut aria-hidden="true" />{phase === "logout" ? "Cerrando sesión…" : "Cerrar sesión"}</Button></>
               : null}
         </div>
       )}

@@ -21,7 +21,7 @@ export function MallaHelpDemo({ planner }: { planner: MallaData }) {
     <h3 id="help-demo-title" className="font-heading text-lg font-bold">Prueba con este ramo</h3>
     <div className="space-y-5 rounded-xl bg-uct-bg p-4 sm:p-5">
       <div className="grid items-center gap-5 sm:grid-cols-[13rem_minmax(0,1fr)]">
-        <div className="mx-auto w-52 max-w-full">
+        <div className="mx-auto w-52 max-w-full [&_.malla-card]:aspect-auto [&_.malla-card]:overflow-visible [&_.malla-card-content]:static">
           <CourseCard course={example} planner={planner} focused={selected} dimmed={false} desktopDetail onFocus={() => setSelected((current) => !current)} onDetail={setDetail} />
         </div>
         <dl className="grid grid-cols-3 gap-3 text-xs sm:grid-cols-1 sm:text-sm">
@@ -39,8 +39,8 @@ export function MallaHelpDemo({ planner }: { planner: MallaData }) {
       <p role="status" className="text-sm text-uct-text-secondary">{selected ? 'El dorado indica qué ramo depende del seleccionado. Toca de nuevo para quitar el destaque.' : 'Toca la tarjeta de arriba para ver qué ramo habilita.'}</p>
     </div>
     <div className="grid gap-4 sm:grid-cols-2">
-      <div className="flex items-start gap-3"><MdTouchApp aria-hidden className="mt-0.5 size-7 shrink-0 text-uct-primary" /><div><p className="text-sm font-semibold">Un toque: ver qué ramos habilita</p><p className="mt-1 text-sm text-uct-text-secondary">Se destacan el ramo seleccionado y los que habilita. Los demás se oscurecen.</p><p className="mt-2 text-xs text-uct-text-secondary">Teclado: Enter o Espacio.</p></div></div>
-      <div className="flex items-start gap-3"><MdTimer aria-hidden className="mt-0.5 size-7 shrink-0 text-uct-primary lg:hidden" /><MdInfoOutline aria-hidden className="mt-0.5 hidden size-7 shrink-0 text-uct-primary lg:block" /><div><p className="text-sm font-semibold">Abrir detalle</p><p className="mt-1 text-sm text-uct-text-secondary lg:hidden">Mantén presionada la tarjeta durante 0,6 segundos.</p><p className="mt-1 hidden text-sm text-uct-text-secondary lg:block">Selecciona la tarjeta y pulsa «Ver detalle».</p><p className="mt-2 text-xs text-uct-text-secondary">Teclado: F2.</p></div></div>
+      <div className="flex items-start gap-3"><MdTouchApp aria-hidden className="mt-0.5 size-7 shrink-0 text-uct-primary-text" /><div><p className="text-sm font-semibold">Un toque: ver qué ramos habilita</p><p className="mt-1 text-sm text-uct-text-secondary">Se destacan el ramo seleccionado y los que habilita. Los demás se oscurecen.</p><p className="mt-2 text-xs text-uct-text-secondary">Teclado: Enter o Espacio.</p></div></div>
+      <div className="flex items-start gap-3"><MdTimer aria-hidden className="mt-0.5 size-7 shrink-0 text-uct-primary-text lg:hidden" /><MdInfoOutline aria-hidden className="mt-0.5 hidden size-7 shrink-0 text-uct-primary-text lg:block" /><div><p className="text-sm font-semibold">Abrir detalle</p><p className="mt-1 text-sm text-uct-text-secondary lg:hidden">Mantén presionada la tarjeta durante 0,6 segundos.</p><p className="mt-1 hidden text-sm text-uct-text-secondary lg:block">Selecciona la tarjeta y pulsa «Ver detalle».</p><p className="mt-2 text-xs text-uct-text-secondary">Teclado: F2.</p></div></div>
     </div>
     {detail && <CourseDetail course={detail} planner={planner} onClose={() => setDetail(null)} />}
   </section>;

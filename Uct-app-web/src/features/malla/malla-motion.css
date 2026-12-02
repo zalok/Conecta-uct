@@ -96,22 +96,6 @@
     env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
 
-@media (orientation: portrait) {
-  .malla-panorama {
-    inset: auto;
-    top: 50%;
-    left: 50%;
-    width: 100dvh;
-    height: 100dvw;
-    max-width: none;
-    max-height: none;
-    translate: -50% -50%;
-    rotate: 90deg;
-    padding: env(safe-area-inset-right) env(safe-area-inset-bottom)
-      env(safe-area-inset-left) env(safe-area-inset-top);
-  }
-}
-
 .malla-disclosure-panel {
   height: var(--collapsible-panel-height);
   overflow: clip;
@@ -217,3 +201,16 @@
   .malla-dialog[data-starting-style],
   .malla-dialog[data-ending-style] { scale: 1; }
 }
+
+html[data-reduce-motion] .malla-dialog,
+html[data-reduce-motion] .malla-backdrop { animation: none; }
+html[data-reduce-motion] .malla-card::after { transition: none; }
+html[data-reduce-motion] .malla-card[data-dependent] { animation: none; }
+html[data-reduce-motion] .malla-card[data-holding] .malla-hold-progress { animation: none; transform: scaleX(1); }
+html[data-reduce-motion] .malla-surface { animation-name: malla-feedback; }
+html[data-reduce-motion] .malla-surface button,
+html[data-reduce-motion] .malla-dialog button { scale: 1 !important; }
+html[data-reduce-motion] .malla-disclosure-panel { transition: opacity 150ms ease-out; }
+html[data-reduce-motion] .malla-dialog { transition: opacity 150ms ease-out; }
+html[data-reduce-motion] .malla-dialog[data-starting-style],
+html[data-reduce-motion] .malla-dialog[data-ending-style] { scale: 1; }

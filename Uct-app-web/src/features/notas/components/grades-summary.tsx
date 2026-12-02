@@ -34,7 +34,13 @@ export function GradesSummary({ termGrades, courses }: GradesSummaryProps) {
     : "Sin calificaciones ingresadas";
 
   return (
-    <section className="bg-uct-card border border-uct-border rounded-2xl p-5 shadow-sm flex flex-col gap-4 md:flex-row md:items-center md:justify-between lg:flex-col lg:items-stretch">
+    <section
+      aria-labelledby="grades-summary-heading"
+      className="bg-uct-card border border-uct-border rounded-2xl p-5 shadow-sm flex flex-col gap-4 md:flex-row md:items-center md:justify-between lg:flex-col lg:items-stretch"
+    >
+      <h2 id="grades-summary-heading" className="sr-only">
+        Resumen de calificaciones
+      </h2>
       {/* Promedio Principal Hero */}
       <div className="flex items-start justify-between gap-3 md:flex-1 lg:flex-none">
         <div className="min-w-0">
@@ -42,7 +48,7 @@ export function GradesSummary({ termGrades, courses }: GradesSummaryProps) {
             {termGrades.termName}
           </span>
           <div className="flex flex-wrap items-baseline gap-2.5 mt-1">
-            <span className="text-4xl font-extrabold tabular-nums text-uct-primary font-heading tracking-tight">
+            <span className="text-4xl font-extrabold tabular-nums text-uct-primary-text font-heading tracking-tight">
               {average !== undefined ? average.toFixed(1) : (
                 <>
                   <span aria-hidden="true">—</span>
@@ -71,7 +77,7 @@ export function GradesSummary({ termGrades, courses }: GradesSummaryProps) {
         {/* Asignaturas */}
         <div className="p-2.5 rounded-xl bg-uct-bg/60 border border-uct-border/50">
           <div className="flex items-center justify-center gap-1 text-uct-text-secondary mb-0.5">
-            <MdOutlineClass aria-hidden="true" className="size-3.5 text-uct-primary shrink-0" />
+            <MdOutlineClass aria-hidden="true" className="size-3.5 text-uct-primary-text shrink-0" />
             <span className="text-xs font-semibold">Ramos</span>
           </div>
           <span className="text-base font-bold tabular-nums text-uct-base-text font-heading">

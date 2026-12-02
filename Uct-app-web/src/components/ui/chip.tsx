@@ -1,7 +1,7 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
 
-export interface ChipProps extends React.HTMLAttributes<HTMLDivElement> {
+export interface ChipProps extends React.HTMLAttributes<HTMLSpanElement> {
   variant?: "default" | "blue" | "gold" | "success" | "danger";
   label?: string;
   children?: React.ReactNode;
@@ -23,7 +23,7 @@ export function Chip({
   ...props
 }: ChipProps) {
   return (
-    <div
+    <span
       className={cn(
         "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold tracking-tight transition-colors",
         variantStyles[variant],
@@ -32,6 +32,6 @@ export function Chip({
       {...props}
     >
       {label ?? children}
-    </div>
+    </span>
   );
 }

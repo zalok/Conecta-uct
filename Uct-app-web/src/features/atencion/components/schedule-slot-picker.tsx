@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useRef, type Ref } from 'react';
 import {
   MdEventBusy,
   MdAccessTime,
@@ -12,12 +12,14 @@ import {
   MdClose,
 } from 'react-icons/md';
 import { cn } from '@/lib/utils';
+import { getNextRadioIndex } from '../radio-keyboard';
 import type { Docente, BloqueHorario } from '@/types/atencion';
 
 interface ScheduleSlotPickerProps {
   docente: Docente;
   bloques: BloqueHorario[];
   isLoadingGoogleSlots?: boolean;
+  containerRef?: Ref<HTMLDivElement>;
   onSelectSlot: (bloque: BloqueHorario) => void;
   onBack: () => void;
 }
@@ -26,10 +28,12 @@ export function ScheduleSlotPicker({
   docente,
   bloques,
   isLoadingGoogleSlots = false,
+  containerRef,
   onSelectSlot,
   onBack,
 }: ScheduleSlotPickerProps) {
   const [selectedBloqueId, setSelectedBloqueId] = useState<string | null>(null);
+  const dateRadioRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   // Agrupar bloques disponibles por fechaTexto preservando orden cronológico
   const bloquesPorFecha = useMemo(() => {
@@ -53,7 +57,17 @@ export function ScheduleSlotPicker({
 
   if (isLoadingGoogleSlots && bloques.length === 0) {
     return (
-      <div className="space-y-4 animate-in fade-in duration-150" aria-busy="true" aria-label="Cargando horarios disponibles">
+      <div
+        ref={containerRef}
+        tabIndex={-1}
+        role="status"
+        className="space-y-4 focus:outline-none motion-safe:animate-in motion-safe:fade-in motion-safe:duration-150"
+        aria-busy="true"
+        aria-label="Cargando horarios disponibles"
+      >
+        <span className="sr-only">
+          Cargando horarios disponibles de {docente.nombre}…
+        </span>
         {/* Cabecera Volver Skeleton */}
         <div className="flex items-center justify-between">
           <div className="h-9 w-32 rounded-xl bg-uct-primary-light animate-pulse motion-reduce:animate-none" />
@@ -107,7 +121,11 @@ export function ScheduleSlotPicker({
   // Caso Borde: Sin horarios disponibles
   if (bloques.length === 0) {
     return (
-      <div className="p-6 rounded-2xl bg-uct-card border border-uct-border text-center flex flex-col items-center gap-4 animate-in fade-in">
+      <div
+        ref={containerRef}
+        tabIndex={-1}
+        className="p-6 rounded-2xl bg-uct-card border border-uct-border text-center flex flex-col items-center gap-4 focus:outline-none motion-safe:animate-in motion-safe:fade-in"
+      >
         <div className="size-12 rounded-full bg-amber-500/10 text-amber-800 dark:text-amber-300 flex items-center justify-center">
           <MdEventBusy className="size-6" aria-hidden="true" />
         </div>
@@ -124,7 +142,7 @@ export function ScheduleSlotPicker({
         <button
           type="button"
           onClick={onBack}
-          className="min-h-11 px-4 rounded-xl bg-uct-primary text-white text-xs font-semibold hover:opacity-90 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary transition-colors flex items-center gap-2 cursor-pointer"
+          className="min-h-11 px-4 rounded-xl bg-uct-primary text-white text-xs font-semibold hover:bg-uct-primary-hover active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary transition-colors flex items-center gap-2 cursor-pointer"
         >
           <MdArrowBack className="size-4" aria-hidden="true" />
           <span>Volver al directorio</span>
@@ -149,20 +167,24 @@ export function ScheduleSlotPicker({
     .join('');
 
   return (
-    <div className="space-y-4 animate-in fade-in duration-200">
+    <div
+      ref={containerRef}
+      tabIndex={-1}
+      className="space-y-4 focus:outline-none motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200"
+    >
       {/* Botón Volver y Paso */}
       <div className="flex items-center justify-between gap-2">
         <button
           type="button"
           onClick={onBack}
-          aria-label="Volver al directorio de docentes"
-          className="lg:hidden min-h-11 px-3 -ml-2 rounded-xl text-xs font-semibold text-uct-text-secondary hover:text-uct-primary hover:bg-uct-primary/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary transition-colors flex items-center gap-1.5 cursor-pointer"
+          aria-label="Volver a búsqueda de docentes"
+          className="lg:hidden min-h-11 px-3 -ml-2 rounded-xl text-xs font-semibold text-uct-text-secondary hover:text-uct-primary-text hover:bg-uct-primary/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary transition-colors flex items-center gap-1.5 cursor-pointer"
         >
           <MdArrowBack className="size-4" aria-hidden="true" />
           <span>Volver a búsqueda</span>
         </button>
 
-        <span className="text-xs font-semibold text-uct-primary bg-uct-primary/10 px-2.5 py-1 rounded-full">
+        <span className="text-xs font-semibold text-uct-primary-text bg-uct-primary/10 px-2.5 py-1 rounded-full">
           Paso 1 de 2: Elegir Bloque
         </span>
 
@@ -180,7 +202,7 @@ export function ScheduleSlotPicker({
       <div className="p-3.5 rounded-2xl bg-uct-card border border-uct-border flex items-center gap-3 shadow-xs">
         <div
           aria-hidden="true"
-          className="size-11 rounded-2xl bg-uct-primary/10 text-uct-primary font-bold text-xs flex items-center justify-center shrink-0 select-none"
+          className="size-11 rounded-2xl bg-uct-primary/10 text-uct-primary-text font-bold text-xs flex items-center justify-center shrink-0 select-none"
         >
           {iniciales}
         </div>
@@ -218,20 +240,33 @@ export function ScheduleSlotPicker({
           aria-label="Seleccionar fecha de atención"
           className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1 snap-x scrollbar-none"
         >
-          {fechasDisponibles.map((fecha) => {
+          {fechasDisponibles.map((fecha, index) => {
             const count = bloquesPorFecha[fecha]?.length || 0;
             const isSelected = activeFecha === fecha;
+            const activeDateIndex = Math.max(0, fechasDisponibles.indexOf(activeFecha));
 
             return (
               <button
                 key={fecha}
+                ref={(el) => {
+                  dateRadioRefs.current[index] = el;
+                }}
                 type="button"
                 role="radio"
                 aria-checked={isSelected}
+                tabIndex={index === activeDateIndex ? 0 : -1}
                 aria-label={`${fecha}, ${count} ${count === 1 ? 'horario disponible' : 'horarios disponibles'}`}
                 onClick={() => {
                   setSelectedFecha(fecha);
                   setSelectedBloqueId(null);
+                }}
+                onKeyDown={(event) => {
+                  const nextIndex = getNextRadioIndex(event.key, index, fechasDisponibles.length);
+                  if (nextIndex === null) return;
+                  event.preventDefault();
+                  setSelectedFecha(fechasDisponibles[nextIndex]);
+                  setSelectedBloqueId(null);
+                  dateRadioRefs.current[nextIndex]?.focus();
                 }}
                 className={cn(
                   'min-h-12 py-2 px-3.5 rounded-xl border text-left shrink-0 transition-colors snap-start flex flex-col justify-center min-w-30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary cursor-pointer',
@@ -246,7 +281,7 @@ export function ScheduleSlotPicker({
                 <span
                   className={cn(
                     'text-xs font-medium mt-0.5 tabular-nums',
-                    isSelected ? 'text-white/85' : 'text-uct-text-secondary'
+                    isSelected ? 'text-white' : 'text-uct-text-secondary'
                   )}
                 >
                   {count} {count === 1 ? 'horario' : 'horarios'}
@@ -266,7 +301,7 @@ export function ScheduleSlotPicker({
           <div className="flex items-center gap-1.5 text-xs text-uct-text-secondary font-medium">
             <span className="flex items-center gap-1">
               {modalidadGlobal === 'Presencial' ? (
-                <MdPlace className="size-3.5 text-uct-primary" aria-hidden="true" />
+                <MdPlace className="size-3.5 text-uct-primary-text" aria-hidden="true" />
               ) : (
                 <MdVideocam className="size-3.5 text-emerald-600" aria-hidden="true" />
               )}
@@ -303,7 +338,7 @@ export function ScheduleSlotPicker({
                   <MdAccessTime
                     className={cn(
                       'size-4 shrink-0',
-                      isSelected ? 'text-uct-primary' : 'text-uct-text-secondary'
+                      isSelected ? 'text-uct-primary-text' : 'text-uct-text-secondary'
                     )}
                     aria-hidden="true"
                   />

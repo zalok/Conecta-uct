@@ -2,7 +2,7 @@
 
 import { useRef, useState, useSyncExternalStore, type KeyboardEvent } from "react";
 import Link from "next/link";
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
 import { useTheme } from "next-themes";
 import {
   MdAdd,
@@ -19,6 +19,7 @@ import {
   minTextSize,
   textSizeStep,
   useAccessibility,
+  usePrefersReducedMotion,
 } from "@/components/theme-provider";
 import { Button } from "@/components/ui/button";
 import { authRequest } from "@/features/auth/client";
@@ -60,7 +61,7 @@ export function SettingsPageContent() {
                   href={`#${id}`}
                   className="flex min-h-11 items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium text-uct-text-secondary transition-colors hover:bg-uct-bg hover:text-uct-base-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary motion-reduce:transition-none"
                 >
-                  <Icon aria-hidden="true" className="size-5 shrink-0 text-uct-primary" />
+                  <Icon aria-hidden="true" className="size-5 shrink-0 text-uct-primary-text" />
                   <span className="truncate">{title}</span>
                 </a>
               </li>
@@ -158,7 +159,7 @@ function AccountGroup() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Link
             href="/login"
-            className="inline-flex min-h-11 items-center rounded-lg px-1 text-sm font-semibold text-uct-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary"
+            className="inline-flex min-h-11 items-center rounded-lg px-1 text-sm font-semibold text-uct-primary-text underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary"
           >
             Ver datos de sesión
           </Link>
@@ -188,21 +189,31 @@ function AccountGroup() {
 function DisplayAndReadingGroup() {
   const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
   const { theme, setTheme } = useTheme();
-  const { textSize, setTextSize, underlineLinks, setUnderlineLinks } = useAccessibility();
-  const reducedMotion = useReducedMotion();
+  const {
+    textSize,
+    setTextSize,
+    underlineLinks,
+    setUnderlineLinks,
+    reduceMotion: reduceMotionPref,
+    setReduceMotion,
+  } = useAccessibility();
+  const reducedMotion = usePrefersReducedMotion();
   const radioRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   const [themeAnnouncement, setThemeAnnouncement] = useState("");
   const [textSaveFailed, setTextSaveFailed] = useState(false);
   const [linksSaveFailed, setLinksSaveFailed] = useState(false);
+  const [motionSaveFailed, setMotionSaveFailed] = useState(false);
   const [textAnnouncement, setTextAnnouncement] = useState("");
   const [linksAnnouncement, setLinksAnnouncement] = useState("");
+  const [motionAnnouncement, setMotionAnnouncement] = useState("");
 
   const activeIndex = mounted ? themes.findIndex((t) => t.id === theme) : -1;
   const focusIndex = activeIndex >= 0 ? activeIndex : 0;
   const currentTextSize = mounted ? textSize : minTextSize;
   const displayedTextSize = textSizeFormat.format(currentTextSize);
   const isUnderlined = mounted && underlineLinks;
+  const isMotionReduced = mounted && reduceMotionPref;
 
   function changeTheme(value: string, label: string) {
     if (theme === value) return;
@@ -255,6 +266,15 @@ function DisplayAndReadingGroup() {
     );
   }
 
+  function handleMotionChange(checked: boolean) {
+    setMotionSaveFailed(!setReduceMotion(checked));
+    setMotionAnnouncement(
+      checked
+        ? "Reducción de animaciones activada."
+        : "Reducción de animaciones desactivada.",
+    );
+  }
+
   return (
     <div className={groupSurfaceClass}>
       <div className="space-y-2.5 p-4 sm:p-5">
@@ -264,7 +284,7 @@ function DisplayAndReadingGroup() {
         <div
           role="radiogroup"
           aria-labelledby="settings-theme-legend"
-          className="grid grid-cols-3 gap-1 rounded-xl border border-uct-border bg-uct-bg p-1"
+          className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,calc(6.5rem*var(--uct-text-scale,1))),1fr))] gap-1 rounded-xl border border-uct-border bg-uct-bg p-1"
         >
           {themes.map(({ id, label, icon: Icon }, index) => {
             const selected = mounted && theme === id;
@@ -300,16 +320,16 @@ function DisplayAndReadingGroup() {
                     className="absolute inset-0 rounded-lg border border-uct-primary/40 bg-uct-primary-light"
                   />
                 )}
-                <span className="relative flex items-center justify-center gap-1.5 whitespace-nowrap">
+                <span className="relative flex flex-wrap items-center justify-center gap-1.5 text-center">
                   {selected ? (
                     <MdCheck
                       aria-hidden="true"
-                      className="size-4 shrink-0 text-uct-primary dark:text-uct-base-text"
+                      className="size-4 shrink-0 text-uct-primary-text dark:text-uct-base-text"
                     />
                   ) : (
                     <Icon aria-hidden="true" className="size-4 shrink-0" />
                   )}
-                  <span className="truncate">{label}</span>
+                  <span className="wrap-anywhere">{label}</span>
                 </span>
               </button>
             );
@@ -389,11 +409,12 @@ function DisplayAndReadingGroup() {
         <p role="status" aria-live="polite" className="sr-only">
           {textAnnouncement}
         </p>
-        {textSaveFailed && (
-          <p role="status" className="text-xs font-medium text-uct-danger-text">
-            El cambio se aplicó, pero el navegador no pudo guardarlo.
-          </p>
-        )}
+        <p
+          role="alert"
+          className={textSaveFailed ? "text-xs font-medium text-uct-danger-text" : "sr-only"}
+        >
+          {textSaveFailed ? "El cambio se aplicó, pero el navegador no pudo guardarlo." : ""}
+        </p>
       </div>
 
       <div className="space-y-1.5 p-4 sm:p-5">
@@ -417,11 +438,41 @@ function DisplayAndReadingGroup() {
         <p role="status" aria-live="polite" className="sr-only">
           {linksAnnouncement}
         </p>
-        {linksSaveFailed && (
-          <p role="status" className="text-xs font-medium text-uct-danger-text">
-            El cambio se aplicó, pero el navegador no pudo guardarlo.
-          </p>
-        )}
+        <p
+          role="alert"
+          className={linksSaveFailed ? "text-xs font-medium text-uct-danger-text" : "sr-only"}
+        >
+          {linksSaveFailed ? "El cambio se aplicó, pero el navegador no pudo guardarlo." : ""}
+        </p>
+      </div>
+
+      <div className="space-y-1.5 p-4 sm:p-5">
+        <div className="flex items-center justify-between gap-4">
+          <div className="min-w-0 flex-1">
+            <p id="settings-motion-label" className="text-sm font-semibold text-uct-base-text">
+              Reducir animaciones
+            </p>
+            <p id="settings-motion-description" className="text-xs text-uct-text-secondary">
+              Minimiza transiciones y efectos de movimiento en la aplicación.
+            </p>
+          </div>
+          <SettingsSwitch
+            checked={isMotionReduced}
+            disabled={!mounted}
+            ariaLabelledBy="settings-motion-label"
+            ariaDescribedBy="settings-motion-description"
+            onChange={handleMotionChange}
+          />
+        </div>
+        <p role="status" aria-live="polite" className="sr-only">
+          {motionAnnouncement}
+        </p>
+        <p
+          role="alert"
+          className={motionSaveFailed ? "text-xs font-medium text-uct-danger-text" : "sr-only"}
+        >
+          {motionSaveFailed ? "El cambio se aplicó, pero el navegador no pudo guardarlo." : ""}
+        </p>
       </div>
     </div>
   );
@@ -526,17 +577,25 @@ function AppAndDataGroup() {
         <p
           role="status"
           aria-live="polite"
-          hidden={localDataStatus === "idle"}
-          className={cn(
-            "text-xs font-medium",
-            localDataStatus === "failed"
-              ? "text-uct-danger-text"
-              : "text-uct-success-text",
-          )}
+          className={
+            localDataStatus === "cleared"
+              ? "text-xs font-medium text-uct-success-text"
+              : "sr-only"
+          }
         >
-          {localDataStatus === "cleared" && "Datos locales eliminados."}
-          {localDataStatus === "failed" &&
-            "No pudimos eliminar todos los datos locales."}
+          {localDataStatus === "cleared" ? "Datos locales eliminados." : ""}
+        </p>
+        <p
+          role="alert"
+          className={
+            localDataStatus === "failed"
+              ? "text-xs font-medium text-uct-danger-text"
+              : "sr-only"
+          }
+        >
+          {localDataStatus === "failed"
+            ? "No pudimos eliminar todos los datos locales."
+            : ""}
         </p>
       </div>
     </div>

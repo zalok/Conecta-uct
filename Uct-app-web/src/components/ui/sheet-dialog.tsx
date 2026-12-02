@@ -47,7 +47,7 @@ export function SheetDialog({
 
             <Dialog.Close
               aria-label={closeLabel}
-              className="grid size-11 -mr-2 -mt-1 shrink-0 place-items-center rounded-xl text-uct-text-secondary hover:bg-uct-primary/10 hover:text-uct-base-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary transition-colors"
+              className="grid size-11 -mr-2 -mt-1 shrink-0 place-items-center rounded-xl text-uct-text-secondary hover:bg-uct-primary/10 hover:text-uct-base-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary transition-colors motion-reduce:transition-none"
             >
               <MdClose aria-hidden="true" className="size-5" />
             </Dialog.Close>

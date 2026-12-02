@@ -15,6 +15,7 @@ interface FacultyCardProps {
   bloques: BloqueHorario[];
   isLoadingSlots?: boolean;
   isSelected?: boolean;
+  triggerRef?: (el: HTMLButtonElement | null) => void;
   onSelectDocente: (docente: Docente) => void;
 }
 
@@ -23,6 +24,7 @@ export function FacultyCard({
   bloques,
   isLoadingSlots = false,
   isSelected = false,
+  triggerRef,
   onSelectDocente,
 }: FacultyCardProps) {
   const isJefatura = docente.cargo === 'Jefatura de Carrera';
@@ -55,7 +57,7 @@ export function FacultyCard({
             'size-11 rounded-2xl flex items-center justify-center font-bold text-sm shrink-0 select-none',
             isJefatura
               ? 'bg-uct-primary text-white shadow-xs'
-              : 'bg-uct-primary/10 text-uct-primary'
+              : 'bg-uct-primary/10 text-uct-primary-text'
           )}
         >
           {iniciales}
@@ -66,7 +68,7 @@ export function FacultyCard({
             className={cn(
               'inline-block text-xs px-2 py-0.5 rounded-md font-bold uppercase tracking-wider',
               isJefatura
-                ? 'bg-uct-primary/10 text-uct-primary'
+                ? 'bg-uct-primary/10 text-uct-primary-text'
                 : 'bg-uct-border/40 text-uct-text-secondary'
             )}
           >
@@ -86,32 +88,33 @@ export function FacultyCard({
       {/* Ubicación física con deep-link a Campus */}
       <div className="p-2.5 rounded-xl bg-uct-bg border border-uct-border text-xs flex items-center justify-between gap-2">
         <div className="flex items-center gap-1.5 text-uct-text-secondary truncate">
-          <MdPlace className="size-4 text-uct-primary shrink-0" aria-hidden="true" />
+          <MdPlace className="size-4 text-uct-primary-text shrink-0" aria-hidden="true" />
           <span className="truncate">{docente.ubicacion}</span>
         </div>
         {docente.buildingId && (
           <Link
             href={`/campus?building=${docente.buildingId}`}
-            className="min-h-11 inline-flex items-center px-2 py-1 rounded-lg text-xs text-uct-primary font-semibold hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary shrink-0"
-            aria-label={`Ver ubicación de ${docente.nombre} en el mapa del campus`}
+            className="min-h-11 inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs text-uct-primary-text font-semibold hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary shrink-0"
+            aria-label={`Ver en mapa ubicación de ${docente.nombre}`}
           >
-            Ver en mapa ↗
+            <span>Ver en mapa</span>
+            <span aria-hidden="true">↗</span>
           </Link>
         )}
       </div>
 
       {/* Áreas de atención - Assist Chips */}
       {docente.areas.length > 0 && (
-        <div className="flex flex-wrap gap-1.5" aria-label="Áreas de especialidad">
+        <ul className="flex flex-wrap gap-1.5" aria-label="Áreas de especialidad">
           {docente.areas.map((area) => (
-            <span
+            <li
               key={area}
               className="text-xs px-2.5 py-1 rounded-lg bg-uct-border/30 text-uct-text-secondary font-medium"
             >
               {area}
-            </span>
+            </li>
           ))}
-        </div>
+        </ul>
       )}
 
       {/* Footer y botón de agendar - WCAG 2.2 touch target >= 44px */}
@@ -150,11 +153,12 @@ export function FacultyCard({
         </div>
 
         <button
+          ref={triggerRef}
           type="button"
           onClick={() => onSelectDocente(docente)}
           aria-pressed={isSelected}
-          aria-label={`Agendar consulta con ${docente.nombre}`}
-          className="min-h-11 px-4 rounded-xl bg-uct-primary text-white text-xs font-semibold hover:opacity-90 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary transition-colors flex items-center gap-1.5 shadow-xs shrink-0 cursor-pointer"
+          aria-label={`Agendar hora con ${docente.nombre}`}
+          className="min-h-11 px-4 rounded-xl bg-uct-primary text-white text-xs font-semibold hover:bg-uct-primary-hover active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary transition-colors flex items-center gap-1.5 shadow-xs shrink-0 cursor-pointer"
         >
           <span>Agendar hora</span>
           <MdArrowForward className="size-4" aria-hidden="true" />

@@ -1,7 +1,8 @@
 "use client";
 
 import { useId } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { AnimatePresence, motion } from 'motion/react';
+import { usePrefersReducedMotion } from '@/components/theme-provider';
 import {
   MdChevronRight,
   MdClose,
@@ -48,7 +49,6 @@ export function BuildingDetailCard({
 
   return (
     <section
-      role="region"
       aria-label={`Detalle de ${edificio.nombre}`}
       className={cn(
         'rounded-xl bg-uct-card border border-uct-primary/40 ring-1 ring-uct-primary/15 shadow-sm p-4 space-y-3',
@@ -62,7 +62,7 @@ export function BuildingDetailCard({
               {edificio.id}
             </span>
             <span className="text-xs font-medium text-uct-text-secondary flex items-center gap-1">
-              <MdPlace className="size-3.5 text-uct-primary shrink-0" aria-hidden="true" />
+              <MdPlace className="size-3.5 text-uct-primary-text shrink-0" aria-hidden="true" />
               <span>{edificio.sector}</span>
             </span>
           </div>
@@ -93,7 +93,7 @@ export function BuildingDetailCard({
 
       <div className="pt-3 border-t border-uct-border flex items-center justify-between gap-3">
         <span className="text-xs font-medium text-uct-text-secondary tabular-nums flex items-center gap-1.5">
-          <MdMeetingRoom className="size-4 text-uct-primary shrink-0" aria-hidden="true" />
+          <MdMeetingRoom className="size-4 text-uct-primary-text shrink-0" aria-hidden="true" />
           <span>{roomCount > 0 ? formatRoomsLabel(roomCount) : 'Sin salas registradas'}</span>
         </span>
 
@@ -101,7 +101,7 @@ export function BuildingDetailCard({
           <button
             type="button"
             onClick={() => onViewRooms(edificio.id)}
-            className="min-h-11 px-4 rounded-xl bg-uct-primary text-white text-xs font-semibold hover:opacity-90 active:scale-98 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary transition-colors inline-flex items-center gap-1.5 cursor-pointer"
+            className="min-h-11 px-4 rounded-xl bg-uct-primary text-white text-xs font-semibold hover:bg-uct-primary-hover active:scale-98 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary transition-colors inline-flex items-center gap-1.5 cursor-pointer"
           >
             <MdMeetingRoom className="size-4" aria-hidden="true" />
             <span>Ver salas</span>
@@ -130,7 +130,7 @@ export function BuildingDirectory({
   onSelectBuilding,
 }: BuildingDirectoryProps) {
   const panelId = useId();
-  const reducedMotion = useReducedMotion();
+  const reducedMotion = usePrefersReducedMotion();
 
   return (
     <div className="rounded-xl bg-uct-card border border-uct-border shadow-xs overflow-hidden">
@@ -139,11 +139,11 @@ export function BuildingDirectory({
         onClick={onToggleOpen}
         data-tour="directory"
         aria-expanded={isOpen}
-        aria-controls={panelId}
+        aria-controls={isOpen ? panelId : undefined}
         className="w-full min-h-12 px-4 py-3 flex items-center justify-between gap-3 text-left hover:bg-uct-primary/5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-uct-primary transition-colors cursor-pointer"
       >
         <div className="flex items-center gap-2.5 min-w-0">
-          <MdDomain className="size-5 text-uct-primary shrink-0" aria-hidden="true" />
+          <MdDomain className="size-5 text-uct-primary-text shrink-0" aria-hidden="true" />
           <span className="font-heading font-semibold text-sm text-uct-base-text">
             Edificios
           </span>

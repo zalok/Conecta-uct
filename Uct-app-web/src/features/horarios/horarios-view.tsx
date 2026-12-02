@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useSyncExternalStore } from 'react';
+import { useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import {
   MdChevronLeft,
   MdChevronRight,
@@ -10,6 +10,7 @@ import {
 import { useSession } from '@/components/app/session-provider';
 import { ShareSpeedDial } from '@/components/app/share-speed-dial';
 import { Chip } from '@/components/ui/chip';
+import { Skeleton } from '@/components/ui/skeleton';
 import { useAppointments } from '@/hooks/use-appointments';
 import { formatSantiagoDateTime } from '@/lib/date-format';
 import type { SolicitudAtencion } from '@/types/atencion';
@@ -17,15 +18,15 @@ import type { WeeklySchedule, WeeklyScheduleClass } from '@/types/schedule';
 import { AppointmentDetailDialog } from './components/appointment-detail-dialog';
 import { ClassDetailDialog } from './components/class-detail-dialog';
 import { WeeklyCalendarGrid } from './components/weekly-calendar-grid';
-import { renderScheduleToPngBlob } from './export-schedule-image';
+import { renderScheduleToPngFile } from './export-schedule-image';
 import {
   addDaysToIso,
   calendarVisibleAppointments,
-  formatScheduleAsText,
   formatWeekRangeLabel,
   getSantiagoClockKey,
   getWeekStartIso,
   parseSantiagoClockKey,
+  scheduleHourBounds,
   subscribeSantiagoClock,
   visibleWeekdays,
   weekOffsetForIsoDate,
@@ -43,12 +44,14 @@ const EMPTY_WEEKLY_SCHEDULE: WeeklySchedule = {
 
 export function HorariosView() {
   const { academics, syncedAt } = useSession();
-  const { solicitudes } = useAppointments();
+  const { solicitudes, hasLoaded } = useAppointments();
   const [registration, setRegistration] = useState('');
   const [weekOffset, setWeekOffset] = useState(0);
+  const [weekAnnouncement, setWeekAnnouncement] = useState('');
   const [selectedClass, setSelectedClass] = useState<WeeklyScheduleClass | null>(null);
   const [selectedAppointment, setSelectedAppointment] =
     useState<SolicitudAtencion | null>(null);
+  const prevWeekBtnRef = useRef<HTMLButtonElement>(null);
 
   const clockKey = useSyncExternalStore(
     subscribeSantiagoClock,
@@ -75,6 +78,24 @@ export function HorariosView() {
   const lastDayVal =
     visibleWeekdays(effectiveSchedule, hasSundayAppt).at(-1)?.value ?? 6;
   const weekRangeLabel = formatWeekRangeLabel(weekStartIso, lastDayVal);
+
+  function navigateWeek(nextOffset: number, restoreFocus = false) {
+    setWeekOffset(nextOffset);
+    if (clock) {
+      const nextStartIso = getWeekStartIso(clock.isoDate, nextOffset);
+      const nextSundayIso = addDaysToIso(nextStartIso, 6);
+      const nextHasSundayAppt = calendarAppointments.some(
+        (a) => a.fechaIso === nextSundayIso
+      );
+      const nextLastDayVal =
+        visibleWeekdays(effectiveSchedule, nextHasSundayAppt).at(-1)?.value ?? 6;
+      const nextRangeLabel = formatWeekRangeLabel(nextStartIso, nextLastDayVal);
+      setWeekAnnouncement(`Semana mostrada: ${nextRangeLabel}.`);
+    }
+    if (restoreFocus) {
+      window.requestAnimationFrame(() => prevWeekBtnRef.current?.focus());
+    }
+  }
 
   const nextOutOfWeekAppointment = useMemo(() => {
     if (!weekStartIso || !clock) return null;
@@ -112,9 +133,24 @@ export function HorariosView() {
   const hasCalendarContent =
     Boolean(schedule && schedule.classes.length > 0) ||
     calendarAppointments.length > 0;
+  const isCalendarLoading = !clock || !hasLoaded;
+  const skeletonHourCount =
+    schedule && schedule.classes.length > 0
+      ? Math.max(
+          6,
+          Math.min(
+            12,
+            scheduleHourBounds(schedule).endHour -
+              scheduleHourBounds(schedule).startHour
+          )
+        )
+      : 8;
 
   return (
     <div className="space-y-4">
+      <p role="status" aria-live="polite" className="sr-only">
+        {weekAnnouncement}
+      </p>
       {/* Cabecera unificada y asertiva */}
       <header className="flex flex-col gap-1.5 md:flex-row md:items-end md:justify-between md:gap-4">
         <div className="flex items-center gap-2">
@@ -140,7 +176,7 @@ export function HorariosView() {
                 setSelectedClass(null);
                 setRegistration(event.target.value);
               }}
-              className="min-h-11 rounded-lg border border-uct-border bg-uct-card px-2.5 text-xs font-medium text-uct-base-text focus-visible:outline-2 focus-visible:outline-uct-primary"
+              className="min-h-11 rounded-lg border border-uct-control-border bg-uct-card px-2.5 text-xs font-medium text-uct-base-text focus-visible:outline-2 focus-visible:outline-uct-primary"
             >
               {academics.programs.map((item) => (
                 <option key={item.registration} value={item.registration}>
@@ -167,7 +203,7 @@ export function HorariosView() {
       </header>
 
       {/* Navegación semanal compacta y acceso rápido a próximas citas */}
-      {hasCalendarContent && (
+      {!isCalendarLoading && hasCalendarContent && (
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div
             data-tour="week"
@@ -176,10 +212,11 @@ export function HorariosView() {
             className="inline-flex items-center gap-1 rounded-xl border border-uct-border bg-uct-card p-1 shadow-2xs"
           >
             <button
+              ref={prevWeekBtnRef}
               type="button"
-              onClick={() => setWeekOffset((prev) => prev - 1)}
+              onClick={() => navigateWeek(weekOffset - 1)}
               aria-label="Semana anterior"
-              className="inline-flex size-11 items-center justify-center rounded-lg text-uct-text-secondary transition-colors hover:bg-uct-primary/10 hover:text-uct-base-text focus-visible:outline-2 focus-visible:outline-uct-primary cursor-pointer"
+              className="inline-flex size-11 items-center justify-center rounded-lg text-uct-text-secondary transition-colors motion-reduce:transition-none hover:bg-uct-primary/10 hover:text-uct-base-text focus-visible:outline-2 focus-visible:outline-uct-primary cursor-pointer"
             >
               <MdChevronLeft className="size-5" aria-hidden="true" />
             </button>
@@ -190,9 +227,9 @@ export function HorariosView() {
 
             <button
               type="button"
-              onClick={() => setWeekOffset((prev) => prev + 1)}
+              onClick={() => navigateWeek(weekOffset + 1)}
               aria-label="Semana siguiente"
-              className="inline-flex size-11 items-center justify-center rounded-lg text-uct-text-secondary transition-colors hover:bg-uct-primary/10 hover:text-uct-base-text focus-visible:outline-2 focus-visible:outline-uct-primary cursor-pointer"
+              className="inline-flex size-11 items-center justify-center rounded-lg text-uct-text-secondary transition-colors motion-reduce:transition-none hover:bg-uct-primary/10 hover:text-uct-base-text focus-visible:outline-2 focus-visible:outline-uct-primary cursor-pointer"
             >
               <MdChevronRight className="size-5" aria-hidden="true" />
             </button>
@@ -200,8 +237,8 @@ export function HorariosView() {
             {weekOffset !== 0 && (
               <button
                 type="button"
-                onClick={() => setWeekOffset(0)}
-                className="inline-flex min-h-11 items-center gap-1 rounded-lg bg-uct-primary/10 px-3 text-xs font-semibold text-uct-primary transition-colors hover:bg-uct-primary/15 focus-visible:outline-2 focus-visible:outline-uct-primary cursor-pointer"
+                onClick={() => navigateWeek(0, true)}
+                className="inline-flex min-h-11 items-center gap-1 rounded-lg bg-uct-primary/10 px-3 text-xs font-semibold text-uct-primary-text transition-colors motion-reduce:transition-none hover:bg-uct-primary/15 focus-visible:outline-2 focus-visible:outline-uct-primary cursor-pointer"
               >
                 <MdToday className="size-4 shrink-0" aria-hidden="true" />
                 <span>Hoy</span>
@@ -213,14 +250,15 @@ export function HorariosView() {
             <button
               type="button"
               onClick={() =>
-                setWeekOffset(
+                navigateWeek(
                   weekOffsetForIsoDate(
                     clock.isoDate,
                     nextOutOfWeekAppointment.fechaIso!
-                  )
+                  ),
+                  true
                 )
               }
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-uct-primary/30 bg-uct-primary/10 px-3.5 text-xs font-semibold text-uct-primary transition-colors hover:bg-uct-primary/15 focus-visible:outline-2 focus-visible:outline-uct-primary cursor-pointer"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-uct-primary/30 bg-uct-primary/10 px-3.5 text-xs font-semibold text-uct-primary-text transition-colors motion-reduce:transition-none hover:bg-uct-primary/15 focus-visible:outline-2 focus-visible:outline-uct-primary cursor-pointer"
             >
               <span>
                 Próxima cita: {nextOutOfWeekAppointment.fechaTexto} · Ver semana
@@ -230,8 +268,10 @@ export function HorariosView() {
         </div>
       )}
 
-      {/* Calendario o estado vacío directo */}
-      {!program && calendarAppointments.length === 0 ? (
+      {/* Calendario, carga o estado vacío directo */}
+      {isCalendarLoading ? (
+        <CalendarSkeleton hourCount={skeletonHourCount} />
+      ) : !program && calendarAppointments.length === 0 ? (
         <EmptySchedule
           title="Sin carreras"
           message="No se encontraron carreras asociadas a esta cuenta."
@@ -275,16 +315,138 @@ export function HorariosView() {
         onClose={() => setSelectedAppointment(null)}
       />
 
-      {/* Speed Dial FAB para compartir abajo a la derecha */}
-      {schedule && schedule.classes.length > 0 && (
-        <ShareSpeedDial
-          label="Compartir horario semanal"
-          title="Horario semanal UCT"
-          filename={`horario-uct-${schedule.academicYear}-s${schedule.semester}.png`}
-          renderImage={() => renderScheduleToPngBlob(schedule, program?.name)}
-          formatText={() => formatScheduleAsText(schedule, program?.name)}
-        />
-      )}
+      {/* FAB para compartir horario abajo a la derecha */}
+      {!isCalendarLoading && hasCalendarContent && (() => {
+        const scheduleFilename =
+          weekOffset !== 0 && weekStartIso
+            ? `horario-uct-${weekStartIso}.png`
+            : `horario-uct-${effectiveSchedule.academicYear}-s${effectiveSchedule.semester}.png`;
+        return (
+          <ShareSpeedDial
+            label="Compartir horario semanal"
+            filename={scheduleFilename}
+            renderImage={() =>
+              renderScheduleToPngFile(effectiveSchedule, scheduleFilename, {
+                programName: program?.name,
+                weekStartIso,
+                weekRangeLabel,
+                appointments: calendarAppointments,
+              })
+            }
+          />
+        );
+      })()}
+    </div>
+  );
+}
+
+const CALENDAR_SKELETON_BLOCKS = [
+  { col: 0, topPct: 6, heightPct: 16 },
+  { col: 0, topPct: 44, heightPct: 18 },
+  { col: 1, topPct: 18, heightPct: 18 },
+  { col: 2, topPct: 8, heightPct: 16 },
+  { col: 2, topPct: 54, heightPct: 18 },
+  { col: 3, topPct: 24, heightPct: 20 },
+  { col: 4, topPct: 10, heightPct: 16 },
+] as const;
+
+function CalendarSkeleton({ hourCount }: { hourCount: number }) {
+  const rows = Array.from({ length: hourCount }, (_, idx) => idx);
+  const cols = Array.from({ length: 6 }, (_, idx) => idx);
+
+  return (
+    <div
+      role="status"
+      aria-busy="true"
+      aria-label="Cargando horario semanal"
+      className="space-y-4"
+    >
+      <span className="sr-only">Cargando horario semanal y citas…</span>
+
+      <div aria-hidden="true" className="flex items-center justify-between gap-2">
+        <div className="inline-flex items-center gap-1 rounded-xl border border-uct-border bg-uct-card p-1 shadow-2xs">
+          <Skeleton className="size-11 rounded-lg" />
+          <Skeleton className="mx-2 h-4 w-28 rounded-md" />
+          <Skeleton className="size-11 rounded-lg" />
+        </div>
+      </div>
+
+      <div
+        aria-hidden="true"
+        className="overflow-hidden rounded-2xl border border-uct-border bg-uct-card shadow-sm"
+      >
+        <div className="flex border-b border-uct-border bg-uct-bg/60">
+          <div className="w-[calc(3rem*var(--uct-text-scale,1))] shrink-0 border-r border-uct-border/70 sm:w-[calc(3.5rem*var(--uct-text-scale,1))] lg:w-[calc(4rem*var(--uct-text-scale,1))]" />
+          <div className="grid flex-1 grid-cols-6">
+            {cols.map((col) => (
+              <div
+                key={col}
+                className="flex min-h-11 min-w-0 items-center justify-center border-r border-uct-border/60 px-1 py-2 md:py-2.5 last:border-r-0"
+              >
+                <Skeleton className="h-5 w-full max-w-10 rounded-full sm:max-w-14" />
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="flex [--cal-hour-h:calc(3.75rem*var(--uct-text-scale,1))] sm:[--cal-hour-h:calc(4.25rem*var(--uct-text-scale,1))] lg:[--cal-hour-h:calc(4.75rem*var(--uct-text-scale,1))]">
+          <div
+            className="relative w-[calc(3rem*var(--uct-text-scale,1))] shrink-0 border-r border-uct-border/70 bg-uct-bg/35 sm:w-[calc(3.5rem*var(--uct-text-scale,1))] lg:w-[calc(4rem*var(--uct-text-scale,1))]"
+            style={{ height: `calc(${hourCount} * var(--cal-hour-h))` }}
+          >
+            {rows.map((row, idx) => (
+              <div
+                key={row}
+                className={
+                  idx > 0
+                    ? 'flex items-start justify-end border-t border-uct-border/60 pr-1.5 pt-2 sm:pr-2'
+                    : 'flex items-start justify-end pr-1.5 pt-2 sm:pr-2'
+                }
+                style={{ height: 'var(--cal-hour-h)' }}
+              >
+                <Skeleton className="h-2.5 w-7 rounded-sm sm:w-9" />
+              </div>
+            ))}
+          </div>
+
+          <div
+            className="relative grid flex-1 grid-cols-6"
+            style={{ height: `calc(${hourCount} * var(--cal-hour-h))` }}
+          >
+            <div className="pointer-events-none absolute inset-0">
+              {rows.map((row, idx) => (
+                <div
+                  key={row}
+                  className={idx > 0 ? 'border-t border-uct-border/60' : undefined}
+                  style={{ height: 'var(--cal-hour-h)' }}
+                />
+              ))}
+            </div>
+
+            {cols.map((col) => (
+              <div
+                key={col}
+                className="relative h-full min-w-0 border-r border-uct-border/60 last:border-r-0"
+              >
+                {CALENDAR_SKELETON_BLOCKS.filter((block) => block.col === col).map(
+                  (block, idx) => (
+                    <div
+                      key={idx}
+                      style={{
+                        top: `${block.topPct}%`,
+                        height: `${block.heightPct}%`,
+                      }}
+                      className="absolute inset-x-0.5 p-0.5 md:p-1"
+                    >
+                      <Skeleton className="h-full w-full rounded-lg bg-uct-primary-light/80" />
+                    </div>
+                  )
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
@@ -292,7 +454,7 @@ export function HorariosView() {
 function EmptySchedule({ title, message }: { title: string; message: string }) {
   return (
     <div data-tour="empty-schedule" className="flex flex-col items-center justify-center rounded-2xl border border-uct-border bg-uct-card p-8 text-center shadow-xs">
-      <div className="mb-3 flex size-12 items-center justify-center rounded-full bg-uct-bg text-uct-primary">
+      <div className="mb-3 flex size-12 items-center justify-center rounded-full bg-uct-bg text-uct-primary-text">
         <MdEventNote aria-hidden="true" className="size-6" />
       </div>
       <h2 className="font-heading text-base font-semibold text-uct-base-text">

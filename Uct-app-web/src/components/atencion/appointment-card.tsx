@@ -186,7 +186,7 @@ export function AppointmentCard({
             <dd className="flex items-start gap-1.5 text-xs leading-relaxed text-uct-text-secondary">
               {isPresencial ? (
                 <MdPlace
-                  className="mt-0.5 size-4 shrink-0 text-uct-primary"
+                  className="mt-0.5 size-4 shrink-0 text-uct-primary-text"
                   aria-hidden="true"
                 />
               ) : (
@@ -208,8 +208,8 @@ export function AppointmentCard({
           {canShowMap && (
             <Link
               href={`/campus?building=${solicitud.buildingId}`}
-              className="min-h-11 -ml-2 inline-flex items-center gap-1.5 rounded-xl px-2.5 text-xs font-semibold text-uct-primary transition-colors motion-reduce:transition-none hover:bg-uct-primary/8 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary"
-              aria-label={`Ver ubicación con ${solicitud.docenteNombre} en el mapa`}
+              className="min-h-11 -ml-2 inline-flex items-center gap-1.5 rounded-xl px-2.5 text-xs font-semibold text-uct-primary-text transition-colors motion-reduce:transition-none hover:bg-uct-primary/8 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary"
+              aria-label={`Ver mapa de cita con ${solicitud.docenteNombre}`}
             >
               <MdMap className="size-4 shrink-0" aria-hidden="true" />
               <span>Ver mapa</span>

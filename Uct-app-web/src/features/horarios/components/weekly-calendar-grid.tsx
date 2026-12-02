@@ -133,18 +133,71 @@ export function WeeklyCalendarGrid({
     nowMinutes !== null && nowMinutes >= minBound && nowMinutes <= endHour * 60;
   const nowOffsetPct = showNowLine ? ((nowMinutes - minBound) / totalMinutes) * 100 : 0;
 
+  const dayColumns = days.map((day) => {
+    const isToday =
+      todayIsoDate && day.isoDate
+        ? day.isoDate === todayIsoDate
+        : day.value === todayDay && !weekStartIso;
+
+    const dayClassItems: DayTimelineItem[] = classesForDay(
+      schedule,
+      day.value
+    ).map((block) => ({
+      kind: 'class',
+      block,
+      startMin: timeToMinutes(block.startTime),
+      endMin: timeToMinutes(block.endTime),
+      sortKey: `0-${block.startTime}-${block.courseCode}-${block.section}`,
+    }));
+
+    const dayAppointmentItems: DayTimelineItem[] = day.isoDate
+      ? weekAppointments
+          .filter((app) => app.fechaIso === day.isoDate)
+          .map((appointment) => ({
+            kind: 'appointment',
+            appointment,
+            startMin: timeToMinutes(appointment.horaInicio!),
+            endMin: timeToMinutes(appointment.horaFin!),
+            sortKey: `1-${appointment.horaInicio}-${appointment.id}`,
+          }))
+      : [];
+
+    return {
+      day,
+      isToday,
+      positioned: layoutDayTimeline([...dayClassItems, ...dayAppointmentItems]),
+    };
+  });
+
+  const maxColCount = Math.max(
+    1,
+    ...dayColumns.flatMap((col) => col.positioned.map((item) => item.colCount))
+  );
+
   return (
     <section
       aria-label="Calendario semanal de clases y citas"
       className="horarios-surface overflow-hidden rounded-2xl border border-uct-border bg-uct-card shadow-sm"
     >
-      <div className="overflow-x-auto focus-visible:outline-2 focus-visible:outline-uct-primary">
-        <div className={cn('min-w-0', days.length >= 6 && 'min-w-[480px] sm:min-w-0')}>
+      <div
+        tabIndex={0}
+        role="region"
+        aria-label="Grilla horaria semanal"
+        className="overflow-x-auto focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-uct-primary"
+      >
+        <div
+          className={cn(
+            'min-w-0',
+            maxColCount >= 2
+              ? 'min-w-[560px] md:min-w-0'
+              : days.length >= 6 && 'min-w-[480px] sm:min-w-0'
+          )}
+        >
           {/* Cabecera fija de días */}
           <div className="flex border-b border-uct-border bg-uct-bg/60">
             <div
               aria-hidden="true"
-              className="w-11 shrink-0 border-r border-uct-border/70 sm:w-14 lg:w-16"
+              className="w-[calc(3rem*var(--uct-text-scale,1))] shrink-0 border-r border-uct-border/70 sm:w-[calc(3.5rem*var(--uct-text-scale,1))] lg:w-[calc(4rem*var(--uct-text-scale,1))]"
             />
             <div className={cn('grid flex-1', gridColsClass)}>
               {days.map((day) => {
@@ -185,11 +238,11 @@ export function WeeklyCalendarGrid({
           </div>
 
           {/* Cuerpo proporcional de horas y bloques */}
-          <div className="flex [--cal-hour-h:58px] sm:[--cal-hour-h:68px] lg:[--cal-hour-h:76px]">
+          <div className="flex [--cal-hour-h:calc(3.75rem*var(--uct-text-scale,1))] sm:[--cal-hour-h:calc(4.25rem*var(--uct-text-scale,1))] lg:[--cal-hour-h:calc(4.75rem*var(--uct-text-scale,1))]">
             {/* Eje horario */}
             <div
               aria-hidden="true"
-              className="relative w-11 shrink-0 border-r border-uct-border/70 bg-uct-bg/35 sm:w-14 lg:w-16"
+              className="relative w-[calc(3rem*var(--uct-text-scale,1))] shrink-0 border-r border-uct-border/70 bg-uct-bg/35 sm:w-[calc(3.5rem*var(--uct-text-scale,1))] lg:w-[calc(4rem*var(--uct-text-scale,1))]"
               style={{ height: `calc(${totalHours} * var(--cal-hour-h))` }}
             >
               {hours.map((hour, idx) => (
@@ -222,40 +275,7 @@ export function WeeklyCalendarGrid({
                 ))}
               </div>
 
-              {days.map((day) => {
-                const isToday =
-                  todayIsoDate && day.isoDate
-                    ? day.isoDate === todayIsoDate
-                    : day.value === todayDay && !weekStartIso;
-
-                const dayClassItems: DayTimelineItem[] = classesForDay(
-                  schedule,
-                  day.value
-                ).map((block) => ({
-                  kind: 'class',
-                  block,
-                  startMin: timeToMinutes(block.startTime),
-                  endMin: timeToMinutes(block.endTime),
-                  sortKey: `0-${block.startTime}-${block.courseCode}-${block.section}`,
-                }));
-
-                const dayAppointmentItems: DayTimelineItem[] = day.isoDate
-                  ? weekAppointments
-                      .filter((app) => app.fechaIso === day.isoDate)
-                      .map((appointment) => ({
-                        kind: 'appointment',
-                        appointment,
-                        startMin: timeToMinutes(appointment.horaInicio!),
-                        endMin: timeToMinutes(appointment.horaFin!),
-                        sortKey: `1-${appointment.horaInicio}-${appointment.id}`,
-                      }))
-                  : [];
-
-                const positioned = layoutDayTimeline([
-                  ...dayClassItems,
-                  ...dayAppointmentItems,
-                ]);
-
+              {dayColumns.map(({ day, isToday, positioned }) => {
                 return (
                   <div
                     key={day.value}
@@ -287,7 +307,7 @@ export function WeeklyCalendarGrid({
                             <button
                               type="button"
                               onClick={() => onSelectAppointment?.(appointment)}
-                              aria-label={`${day.name}, ${appointment.horaInicio} a ${appointment.horaFin}, Cita con ${appointment.docenteNombre}, estado ${appointment.estado}`}
+                              aria-label={`${tone.tag} ${appointment.docenteNombre}, ${day.name} de ${appointment.horaInicio} a ${appointment.horaFin}, estado ${appointment.estado}`}
                               title={`Cita: ${appointment.docenteNombre} · ${appointment.horarioTexto} (${appointment.estado})`}
                               className={cn(
                                 'group relative flex h-full min-h-7 w-full cursor-pointer flex-col justify-between overflow-hidden rounded-lg border py-1 pl-2 pr-1 text-left transition-colors focus-visible:z-20 focus-visible:outline-2 focus-visible:outline-uct-primary active:scale-98 motion-reduce:transition-none md:py-1.5 md:pl-3 md:pr-2',

@@ -50,7 +50,7 @@ export function TodayAgenda({
           </h2>
           <Link
             href="/horarios"
-            className="inline-flex min-h-11 items-center gap-1 text-xs font-semibold text-uct-primary hover:underline focus-visible:outline-2 focus-visible:outline-uct-primary"
+            className="inline-flex min-h-11 items-center gap-1 text-xs font-semibold text-uct-primary-text hover:underline focus-visible:outline-2 focus-visible:outline-uct-primary"
           >
             <span>Ver semana</span>
             <MdArrowForward aria-hidden="true" className="size-3.5" />
@@ -64,7 +64,7 @@ export function TodayAgenda({
   if (!hasSchedule) {
     return (
       <section data-tour="agenda" className="space-y-3 rounded-2xl border border-uct-border bg-uct-card p-6 text-center">
-        <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-uct-bg text-uct-primary">
+        <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-uct-bg text-uct-primary-text">
           <MdEventNote aria-hidden="true" className="size-6" />
         </div>
         <div className="space-y-1">
@@ -77,7 +77,7 @@ export function TodayAgenda({
         </div>
         <Link
           href="/horarios"
-          className="inline-flex min-h-11 items-center gap-1 text-xs font-semibold text-uct-primary hover:underline focus-visible:outline-2 focus-visible:outline-uct-primary"
+          className="inline-flex min-h-11 items-center gap-1 text-xs font-semibold text-uct-primary-text hover:underline focus-visible:outline-2 focus-visible:outline-uct-primary"
         >
           <span>Ver horarios</span>
           <MdArrowForward aria-hidden="true" className="size-3.5" />
@@ -91,7 +91,7 @@ export function TodayAgenda({
   if (agenda.status === 'empty') {
     return (
       <section data-tour="agenda" className="space-y-3 rounded-2xl border border-uct-border bg-uct-card p-6 text-center">
-        <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-uct-bg text-uct-primary">
+        <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-uct-bg text-uct-primary-text">
           <MdCheckCircleOutline aria-hidden="true" className="size-6" />
         </div>
         <div className="space-y-1">
@@ -104,7 +104,7 @@ export function TodayAgenda({
         </div>
         <Link
           href="/horarios"
-          className="inline-flex min-h-11 items-center gap-1 text-xs font-semibold text-uct-primary hover:underline focus-visible:outline-2 focus-visible:outline-uct-primary"
+          className="inline-flex min-h-11 items-center gap-1 text-xs font-semibold text-uct-primary-text hover:underline focus-visible:outline-2 focus-visible:outline-uct-primary"
         >
           <span>Ver horario semanal</span>
           <MdArrowForward aria-hidden="true" className="size-3.5" />
@@ -175,14 +175,16 @@ export function TodayAgenda({
           <span
             className={cn(
               'flex items-center gap-1.5 text-xs font-semibold',
-              isLive ? 'text-uct-accent-text' : 'text-uct-primary',
+              isLive ? 'text-uct-accent-text' : 'text-uct-primary-text',
             )}
           >
             <span
               aria-hidden="true"
               className={cn(
                 'size-2 rounded-full',
-                isLive ? 'animate-pulse bg-uct-accent' : 'bg-uct-primary',
+                isLive
+                  ? 'animate-[pulse_1.5s_ease-in-out_3] motion-reduce:animate-none bg-uct-accent'
+                  : 'bg-uct-primary',
               )}
             />
             {isLive ? 'En curso' : 'Próxima clase'}
@@ -211,7 +213,7 @@ export function TodayAgenda({
             <div className="flex items-center gap-1.5 font-semibold text-uct-base-text tabular-nums">
               <MdAccessTime
                 aria-hidden="true"
-                className="size-4 shrink-0 text-uct-primary"
+                className="size-4 shrink-0 text-uct-primary-text"
               />
               <span>
                 {activeBlock.startTime} – {activeBlock.endTime}
@@ -223,9 +225,9 @@ export function TodayAgenda({
               <button
                 type="button"
                 onClick={() => setSelectedLocation(activeLocation)}
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 py-1 font-semibold text-uct-primary hover:bg-uct-primary/10 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 py-1 font-semibold text-uct-primary-text hover:bg-uct-primary/10 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary"
               >
-                <MdPlace aria-hidden="true" className="size-4 shrink-0 text-uct-primary" />
+                <MdPlace aria-hidden="true" className="size-4 shrink-0 text-uct-primary-text" />
                 <span className="tabular-nums">Sala {activeLocation.displayCode}</span>
                 {activeLocation.buildingName && (
                   <span className="font-normal text-uct-text-secondary">
@@ -277,9 +279,9 @@ export function TodayAgenda({
                 return (
                   <div
                     key={block.id}
-                    className="flex items-center justify-between gap-2.5 rounded-xl border border-uct-border bg-uct-bg/70 p-2.5 text-xs"
+                    className="flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-uct-border bg-uct-bg/70 p-2.5 text-xs"
                   >
-                    <div className="flex min-w-0 items-center gap-2">
+                    <div className="flex min-w-0 flex-1 items-center gap-2">
                       <span
                         aria-hidden="true"
                         className={cn('size-2 shrink-0 rounded-full', blockTone.accent)}
@@ -287,7 +289,7 @@ export function TodayAgenda({
                       <span className="shrink-0 font-semibold tabular-nums text-uct-text-secondary">
                         {block.startTime}
                       </span>
-                      <span className="truncate font-semibold text-uct-base-text">
+                      <span className="wrap-anywhere font-semibold leading-snug text-uct-base-text">
                         {block.courseName}
                       </span>
                     </div>
@@ -295,7 +297,7 @@ export function TodayAgenda({
                       <button
                         type="button"
                         onClick={() => setSelectedLocation(blockLocation)}
-                        className="inline-flex min-h-11 shrink-0 items-center rounded-lg px-2.5 font-medium text-uct-primary hover:bg-uct-primary/10 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary tabular-nums"
+                        className="inline-flex min-h-11 shrink-0 items-center rounded-lg px-2.5 font-medium text-uct-primary-text hover:bg-uct-primary/10 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary tabular-nums"
                       >
                         Sala {blockLocation.displayCode}
                       </button>
@@ -343,7 +345,7 @@ function AgendaSectionHeader({ count }: { count: number }) {
       </div>
       <Link
         href="/horarios"
-        className="inline-flex min-h-11 items-center gap-1 text-xs font-semibold text-uct-primary hover:underline focus-visible:outline-2 focus-visible:outline-uct-primary"
+        className="inline-flex min-h-11 items-center gap-1 text-xs font-semibold text-uct-primary-text hover:underline focus-visible:outline-2 focus-visible:outline-uct-primary"
       >
         <span>Ver semana</span>
         <MdArrowForward aria-hidden="true" className="size-3.5" />
@@ -361,9 +363,9 @@ function CompletedBlocksList({ blocks }: { blocks: ScheduleBlock[] }) {
         return (
           <li
             key={block.id}
-            className="flex items-center justify-between gap-2 rounded-lg bg-uct-bg/60 px-2.5 py-2 text-xs text-uct-text-secondary"
+            className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-uct-bg/60 px-2.5 py-2 text-xs text-uct-text-secondary"
           >
-            <div className="flex min-w-0 items-center gap-2">
+            <div className="flex min-w-0 flex-1 items-center gap-2">
               <span
                 aria-hidden="true"
                 className={cn('size-1.5 shrink-0 rounded-full', blockTone.accent)}
@@ -371,7 +373,7 @@ function CompletedBlocksList({ blocks }: { blocks: ScheduleBlock[] }) {
               <span className="shrink-0 tabular-nums">
                 {block.startTime}–{block.endTime}
               </span>
-              <span className="truncate font-medium text-uct-base-text/80">
+              <span className="wrap-anywhere font-medium leading-snug text-uct-base-text/80">
                 {block.courseName}
               </span>
             </div>

@@ -95,7 +95,7 @@ export function NotasView() {
               id="notas-program"
               value={program?.registration}
               onChange={(e) => setSelectedRegistration(e.target.value)}
-              className="min-h-11 w-full rounded-xl border border-uct-border bg-uct-card px-3 text-sm text-uct-base-text focus-visible:outline-2 focus-visible:outline-uct-primary"
+              className="min-h-11 w-full rounded-xl border border-uct-control-border bg-uct-card px-3 text-sm text-uct-base-text focus-visible:outline-2 focus-visible:outline-uct-primary"
             >
               {academics.programs.map((p) => (
                 <option key={p.registration} value={p.registration}>
@@ -123,7 +123,7 @@ export function NotasView() {
           {/* Barra de Filtros por Semestre (M3 Connected Button Group) */}
           <div className="flex flex-wrap items-center justify-between gap-2 pt-2 lg:pt-0">
             <div className="flex items-center gap-1.5 text-xs font-semibold text-uct-text-secondary">
-              <MdFilterList aria-hidden="true" className="size-4 text-uct-primary" />
+              <MdFilterList aria-hidden="true" className="size-4 text-uct-primary-text" />
               <span id="notas-filter-label">Filtrar período:</span>
             </div>
 

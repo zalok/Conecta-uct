@@ -1,4 +1,4 @@
-import { canvasToPng, drawRoundedRect, wrapTextLines } from '@/lib/png-export';
+import { canvasToPngFile, drawRoundedRect, wrapTextLines } from '@/lib/png-export';
 import type { Progress } from '@/types/malla';
 import type { MallaData } from './malla-data';
 import { belongsToMention } from './route-planner';
@@ -11,7 +11,7 @@ const courseTones: Record<Progress, { fill: string; label: string }> = {
   pending: { fill: '#ffffff', label: 'Pendiente' },
 };
 
-export async function renderMallaToPngBlob({ state, requirements, semesters, finalGrades, options }: MallaData): Promise<Blob> {
+export function renderMallaToPngFile({ state, requirements, semesters, finalGrades, options }: MallaData, filename: string): File {
   const columns = semesters.map(({ semester, courses }) => ({
     semester,
     courses: courses
@@ -105,5 +105,5 @@ export async function renderMallaToPngBlob({ state, requirements, semesters, fin
   ctx.fillStyle = '#303e4e';
   ctx.font = '14px Arial, sans-serif';
   ctx.fillText('Ingeniería Civil Informática · Conecta UCT', padding, footerTop);
-  return canvasToPng(canvas);
+  return canvasToPngFile(canvas, filename);
 }
