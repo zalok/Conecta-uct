@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import type { DriveStep, Driver } from "driver.js";
 import { MdOutlineHelpOutline } from "react-icons/md";
 import { toast } from "sonner";
+import { isReducedMotionActive } from "@/components/theme-provider";
 import { cn } from "@/lib/utils";
 
 type Tour = {
@@ -27,7 +28,7 @@ const tours: Record<string, Tour | undefined> = {
       ["week", "Cambia de semana", "Usa las flechas para consultar otra semana."],
       ["class", "Detalle de una clase", "Toca un bloque para consultar la asignatura, el horario y la sala cuando esté informada."],
       ["empty-schedule", "Disponibilidad del horario", "Aquí puedes ver si tu cuenta tiene una carrera y clases registradas para este período."],
-      ["share", "Comparte tu horario", "Abre este menú para compartir el horario como imagen o copiarlo como texto."],
+      ["share", "Comparte tu horario", "Toca este botón para compartir o descargar tu horario semanal como imagen."],
     ],
   },
   "/malla": {
@@ -37,7 +38,7 @@ const tours: Record<string, Tour | undefined> = {
       ["malla-courses", "Consulta un ramo", "Toca un ramo para destacar los que habilita. Para ver el detalle, mantén presionado en móvil o tablet, usa «Ver detalle» en escritorio o pulsa F2 con el teclado."],
       ["malla-next", "Próximos dos semestres", "Aquí puedes consultar los próximos períodos y la disponibilidad de ramos según tu historial."],
       ["malla-help", "Practica los gestos", "Esta ayuda incluye una tarjeta de ejemplo para practicar y una leyenda de los estados."],
-      ["share", "Comparte tu malla", "Abre este menú para compartir o descargar la malla completa como imagen."],
+      ["share", "Comparte tu malla", "Toca este botón para compartir o descargar la malla completa como imagen."],
       ["malla-status", "Disponibilidad de Mi malla", "Este aviso te indica si hay una malla para tu plan o si debes volver a intentarlo."],
     ],
   },
@@ -102,7 +103,7 @@ export function TourButton({ pathname, className }: { pathname: string; classNam
         return;
       }
 
-      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const reduceMotion = isReducedMotionActive();
       active.current = driver({
         steps,
         animate: !reduceMotion,
