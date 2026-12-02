@@ -13,8 +13,6 @@ import type { Docente, BloqueHorario } from '@/types/atencion';
 interface FacultyCardProps {
   docente: Docente;
   bloques: BloqueHorario[];
-  isLoadingSlots?: boolean;
-  slotsUnavailable?: boolean;
   isSelected?: boolean;
   onSelectDocente: (docente: Docente) => void;
 }
@@ -22,8 +20,6 @@ interface FacultyCardProps {
 export function FacultyCard({
   docente,
   bloques,
-  isLoadingSlots = false,
-  slotsUnavailable = false,
   isSelected = false,
   onSelectDocente,
 }: FacultyCardProps) {
@@ -119,18 +115,7 @@ export function FacultyCard({
       {/* Footer y botón de agendar - WCAG 2.2 touch target >= 44px */}
       <div className="pt-2 border-t border-uct-border flex items-center justify-between gap-2">
         <div className="flex items-center gap-1 text-xs">
-          {isLoadingSlots && !hasBloques ? (
-            <div
-              role="status"
-              aria-label="Verificando disponibilidad de horarios"
-              className="flex items-center gap-1.5 text-xs text-uct-text-secondary"
-              suppressHydrationWarning
-            >
-              <div className="size-4 rounded-full bg-uct-primary-light animate-pulse motion-reduce:animate-none shrink-0" aria-hidden="true" />
-              <div className="h-3.5 w-24 rounded-md bg-uct-primary-light animate-pulse motion-reduce:animate-none" aria-hidden="true" />
-              <span className="sr-only">Verificando disponibilidad de horarios</span>
-            </div>
-          ) : hasBloques ? (
+          {hasBloques ? (
             <span
               suppressHydrationWarning
               className="text-emerald-700 dark:text-emerald-300 font-semibold flex items-center gap-1.5"
@@ -146,7 +131,7 @@ export function FacultyCard({
               className="text-amber-800 dark:text-amber-300 font-medium flex items-center gap-1.5"
             >
               <MdEventBusy className="size-4 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
-              <span>{slotsUnavailable ? 'Disponibilidad sin verificar' : 'Sin bloques activos'}</span>
+              <span>Sin bloques activos</span>
             </span>
           )}
         </div>

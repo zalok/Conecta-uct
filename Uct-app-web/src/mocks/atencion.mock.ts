@@ -2,17 +2,6 @@ import type { Docente, BloqueHorario, SolicitudAtencion } from '@/types/atencion
 
 export const docentesUCT: Docente[] = [
   {
-    id: 'doc-test-01',
-    nombre: 'Mg. Docente Demo',
-    cargo: 'Profesor',
-    unidadAcademica: 'Ingeniería Civil en Informática',
-    email: 'docente@example.invalid',
-    ubicacion: 'Campus San Juan Pablo II · Edificio Adalberto Salas, Oficina 301',
-    buildingId: 'CJP08',
-    areas: ['Ingeniería de Software', 'Arquitectura Web', 'Proyecto de Título'],
-    modalidadHabitual: 'Presencial y Virtual',
-  },
-  {
     id: 'doc-01',
     nombre: 'Dr. Docente Ejemplo 1',
     cargo: 'Jefatura de Carrera',
@@ -198,8 +187,6 @@ export const solicitudesInicialesUCT: SolicitudAtencion[] = [
     horaFin: '10:30',
     docenteEmail: 'docente1@example.invalid',
     ubicacion: 'Campus San Juan Pablo II · Edificio CT, Oficina 302',
-    googleCalendarSyncUrl:
-      'https://calendar.google.com/calendar/render?action=TEMPLATE&text=Consulta+Docente%3A+Dr.+Docente+Ejemplo+1&dates=20261014T100000%2F20261014T103000&location=Campus+San+Juan+Pablo+II+%C2%B7+Edificio+CT%2C+Oficina+302&add=docente1%40example.invalid&details=Motivo%3A+Orientaci%C3%B3n+de+convalidaciones+y+avance+de+memoria+de+t%C3%ADtulo%0AUnidad%3A+Ingenier%C3%ADa+Civil+en+Inform%C3%A1tica%0AModalidad%3A+Presencial%0AAgendado+desde+Conecta+UCT',
   },
   {
     id: 'req-demo-02',
@@ -220,8 +207,6 @@ export const solicitudesInicialesUCT: SolicitudAtencion[] = [
     horaInicio: '14:30',
     horaFin: '15:00',
     docenteEmail: 'docente2@example.invalid',
-    ubicacion: 'Google Meet / Sesión Virtual UCT',
-    googleCalendarSyncUrl:
-      'https://calendar.google.com/calendar/render?action=TEMPLATE&text=Consulta+Docente%3A+Mg.+Docente+Ejemplo+2&dates=20261015T143000%2F20261015T150000&location=Google+Meet+%2F+Sesi%C3%B3n+Virtual+UCT&add=docente2%40example.invalid&details=Motivo%3A+Dudas+sobre+modelo+relacional+y+consultas+SQL+complejas%0AUnidad%3A+Departamento+de+Tecnolog%C3%ADas+de+Informaci%C3%B3n%0AModalidad%3A+Virtual%0AAgendado+desde+Conecta+UCT',
+    ubicacion: 'Sesión virtual',
   },
 ];
