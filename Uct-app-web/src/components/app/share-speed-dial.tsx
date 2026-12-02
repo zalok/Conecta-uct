@@ -61,6 +61,7 @@ export function ShareSpeedDial({ label, filename, renderImage }: ShareSpeedDialP
     <>
       <div className="fixed bottom-[calc(6.25rem+var(--uct-tab-bar-extra-height)+env(safe-area-inset-bottom))] right-5 z-40 sm:right-8 md:bottom-6 select-none">
         <button
+          data-tour="share"
           type="button"
           aria-label={label}
           title={label}

@@ -1,7 +1,8 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-@import "leaflet/dist/leaflet.css";
+
+@import "driver.js/dist/driver.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -243,12 +244,12 @@ html[data-underline-links] :is(main, [role="dialog"], [role="alertdialog"]) a[hr
   text-decoration-thickness: max(1px, 0.08em);
 }
 
-/* Leaflet UCT Pin Styles */
+/* Marcadores de Campus */
 .uct-marker-pin {
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 100%;
+  min-height: 44px;
   padding: 0 8px;
   border-radius: 9999px;
   background-color: var(--uct-card);
@@ -274,6 +275,8 @@ html[data-underline-links] :is(main, [role="dialog"], [role="alertdialog"]) a[hr
 
 .uct-marker-pin--photo,
 .uct-marker-pin--photo.is-active {
+  width: 52px;
+  height: 68px;
   position: relative;
   padding: 0;
   border: 0;
@@ -323,72 +326,14 @@ html[data-underline-links] :is(main, [role="dialog"], [role="alertdialog"]) a[hr
   font-size: 13px;
 }
 
-.leaflet-marker-icon:focus-visible {
+[data-tour="campus-marker"]:focus-visible {
   outline: none;
 }
 
-.leaflet-marker-icon:focus-visible .uct-marker-pin {
+[data-tour="campus-marker"]:focus-visible .uct-marker-pin {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
 }
-
-.dark .leaflet-tile-pane {
-  filter: brightness(0.8) invert(1) contrast(2.6) hue-rotate(200deg) saturate(0.4);
-}
-
-.campus-surface .leaflet-top.leaflet-right {
-  top: 4.125rem;
-}
-
-.campus-surface .leaflet-bottom.leaflet-right {
-  bottom: calc(6.25rem + var(--uct-tab-bar-extra-height) + env(safe-area-inset-bottom));
-}
-
-@media (min-width: 768px) {
-  .campus-surface .leaflet-top.leaflet-right {
-    top: 0;
-  }
-
-  .campus-surface .leaflet-bottom.leaflet-right {
-    bottom: 0;
-  }
-}
-
-.campus-surface .leaflet-control-zoom.leaflet-bar {
-  border: 1px solid var(--uct-control-border);
-  border-radius: 0.75rem;
-  overflow: hidden;
-  box-shadow: 0 4px 12px rgba(0, 56, 85, 0.14);
-}
-
-.campus-surface .leaflet-control-zoom.leaflet-bar a {
-  width: 44px;
-  height: 44px;
-  line-height: 44px;
-  font-size: 1.25rem;
-  background-color: var(--uct-card);
-  color: var(--uct-base-text);
-  border-bottom-color: var(--uct-border);
-}
-
-.campus-surface .leaflet-control-zoom.leaflet-bar a:hover {
-  background-color: var(--uct-primary-light);
-  color: var(--uct-primary-text);
-}
-
-.campus-surface .leaflet-control-zoom.leaflet-bar a:focus-visible {
-  outline: 2px solid var(--ring);
-  outline-offset: -2px;
-  position: relative;
-  z-index: 1;
-}
-
-.campus-surface .leaflet-control-zoom.leaflet-bar a.leaflet-disabled {
-  background-color: var(--uct-card);
-  color: var(--uct-text-secondary);
-  opacity: 0.55;
-}
-
 /* Transición suave para cambio de tema (View Transitions + Fallback) */
 ::view-transition-old(root),
 ::view-transition-new(root) {
@@ -444,4 +389,45 @@ html[data-reduce-motion]::view-transition-new(root) {
 
 html[data-reduce-motion] .uct-marker-pin.is-active {
   transform: none;
+}
+
+/* El tutorial comparte los tokens y la escala de lectura del portal. */
+.driver-popover.uct-tour {
+  @apply rounded-2xl border border-uct-border bg-uct-card p-4 font-sans text-uct-base-text shadow-lg;
+  width: min(22rem, calc(100vw - 2rem));
+  min-width: 0;
+  max-width: none;
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+}
+.uct-tour .driver-popover-title {
+  @apply pr-9 font-heading text-lg leading-tight;
+}
+.uct-tour .driver-popover-description {
+  @apply text-base;
+}
+.uct-tour .driver-popover-instruction {
+  @apply bg-uct-primary-light text-base text-uct-base-text;
+}
+.uct-tour .driver-popover-footer,
+.uct-tour .driver-popover-navigation-btns {
+  @apply flex-wrap gap-1;
+}
+.uct-tour .driver-popover-progress-text {
+  @apply text-sm text-uct-text-secondary;
+}
+.uct-tour .driver-popover-close-btn {
+  @apply size-11 text-uct-text-secondary;
+}
+.uct-tour .driver-popover-footer-btn {
+  @apply min-h-11 rounded-lg border border-uct-control-border bg-uct-card px-3 text-sm font-semibold text-uct-base-text;
+}
+.uct-tour .driver-popover-next-btn {
+  @apply bg-uct-navy text-white;
+}
+.uct-tour button:focus-visible {
+  @apply outline-2 -outline-offset-2 outline-uct-primary;
+}
+.uct-tour .driver-popover-arrow {
+  display: none;
 }

@@ -1,10 +1,10 @@
 "use client";
 
 import dynamic from 'next/dynamic';
-import type { Campus, Edificio } from '@/types/campus';
 
-const CampusLeafletMap = dynamic(
-  () => import('./campus-leaflet-map'),
+
+export const CampusMapWrapper = dynamic(
+  () => import('./campus-google-map'),
   {
     ssr: false,
     loading: () => (
@@ -16,35 +16,3 @@ const CampusLeafletMap = dynamic(
     ),
   }
 );
-
-interface CampusMapWrapperProps {
-  selectedBuildingId?: string | null;
-  onSelectBuilding?: (buildingId: string | null) => void;
-  className?: string;
-  campus?: Campus;
-  buildings?: Edificio[];
-  desktopLeftInsetPx?: number;
-  bottomInsetPx?: number;
-}
-
-export function CampusMapWrapper({
-  selectedBuildingId,
-  onSelectBuilding,
-  className,
-  campus,
-  buildings,
-  desktopLeftInsetPx,
-  bottomInsetPx,
-}: CampusMapWrapperProps) {
-  return (
-    <CampusLeafletMap
-      selectedBuildingId={selectedBuildingId}
-      onSelectBuilding={onSelectBuilding}
-      className={className}
-      campus={campus}
-      buildings={buildings}
-      desktopLeftInsetPx={desktopLeftInsetPx}
-      bottomInsetPx={bottomInsetPx}
-    />
-  );
-}

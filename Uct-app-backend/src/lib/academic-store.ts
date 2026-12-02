@@ -260,6 +260,7 @@ export function academicStore(config: BackendConfig) {
         .from('docentes')
         .select('id,nombre,cargo,unidad_academica,email,ubicacion,building_id,google_calendar_url')
         .eq('id', input.docenteId)
+        .eq('atencion_activa', true)
         .maybeSingle<DocenteMetaRow>();
       if (docenteError) throw new Error('Storage unavailable');
       if (!docenteRow) return null;

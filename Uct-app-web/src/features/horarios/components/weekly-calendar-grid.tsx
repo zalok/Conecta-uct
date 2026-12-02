@@ -355,6 +355,7 @@ export function WeeklyCalendarGrid({
                         >
                           <button
                             type="button"
+                            data-tour="class"
                             onClick={() => onSelectClass(block)}
                             aria-label={`${day.name}, ${block.startTime} a ${block.endTime}, ${block.courseName}, ${roomLabel ? `Sala ${roomLabel}` : 'Sala no informada'}`}
                             title={`${block.courseName} · ${block.startTime}–${block.endTime}${roomLabel ? ` · Sala ${roomLabel}` : ''}`}

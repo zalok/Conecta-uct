@@ -143,7 +143,7 @@ export function MallaView({ planner }: { planner: MallaData }) {
   return <><div className="malla-surface space-y-5">
     <header className="flex items-start justify-between gap-3">
       <div><h1 className="font-heading text-2xl font-bold text-uct-base-text">Mi malla</h1><p className="mt-1 text-sm text-uct-text-secondary">Ingeniería Civil Informática</p></div>
-      <button type="button" onClick={() => setHelp(true)} aria-label="Cómo funciona la malla" className="grid size-11 shrink-0 place-items-center rounded-xl bg-uct-primary-light text-uct-base-text focus-visible:outline-2 focus-visible:outline-uct-primary"><MdHelpOutline aria-hidden className="size-6" /></button>
+      <button data-tour="malla-help" type="button" onClick={() => setHelp(true)} aria-label="Cómo funciona la malla" className="grid size-11 shrink-0 place-items-center rounded-xl bg-uct-primary-light text-uct-base-text focus-visible:outline-2 focus-visible:outline-uct-primary"><MdHelpOutline aria-hidden className="size-6" /></button>
     </header>
       <AcademicSummary planner={planner} />
       <section aria-label="Asignaturas" className="@container/malla space-y-3">
@@ -152,7 +152,7 @@ export function MallaView({ planner }: { planner: MallaData }) {
         </p>
         <div className="flex items-center justify-between gap-2">
           <h2 className="font-heading text-sm font-bold sm:text-lg">Asignaturas</h2>
-          <div role="group" aria-label="Navegación por semestre" className="malla-semester-nav flex max-w-full min-w-0 items-center gap-1 sm:gap-2">
+          <div data-tour="malla-semester" role="group" aria-label="Navegación por semestre" className="malla-semester-nav flex max-w-full min-w-0 items-center gap-1 sm:gap-2">
             <button type="button" aria-label="Semestre anterior" aria-disabled={semester === 1} onClick={() => goToSemester(semester - 1)} className={semesterArrowClass}>
               <MdChevronLeft aria-hidden className="size-6" />
             </button>
@@ -164,7 +164,7 @@ export function MallaView({ planner }: { planner: MallaData }) {
             </button>
           </div>
         </div>
-        <div ref={attachMap} style={carouselStyle} data-semester={semester} tabIndex={0} role="region" aria-label="Malla por semestres"
+        <div data-tour="malla-courses" ref={attachMap} style={carouselStyle} data-semester={semester} tabIndex={0} role="region" aria-label="Malla por semestres"
           onPointerDown={startPan} onPointerMove={movePan} onPointerUp={stopPan} onPointerCancel={stopPan}
           onLostPointerCapture={(event) => { if (event.target === event.currentTarget) stopPan(event); }}
           onClickCapture={(event) => { if (event.detail !== 0 && suppressPanClick.current) event.stopPropagation(); }}

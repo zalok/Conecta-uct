@@ -43,7 +43,7 @@ export function TodayAgenda({
 
   if (nowMinutes === null) {
     return (
-      <section aria-label="Horario de hoy" className="space-y-3">
+      <section data-tour="agenda" aria-label="Horario de hoy" className="space-y-3">
         <div className="flex items-center justify-between">
           <h2 className="font-heading text-sm font-bold text-uct-base-text">
             Horario de hoy
@@ -63,7 +63,7 @@ export function TodayAgenda({
 
   if (!hasSchedule) {
     return (
-      <section className="space-y-3 rounded-2xl border border-uct-border bg-uct-card p-6 text-center">
+      <section data-tour="agenda" className="space-y-3 rounded-2xl border border-uct-border bg-uct-card p-6 text-center">
         <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-uct-bg text-uct-primary-text">
           <MdEventNote aria-hidden="true" className="size-6" />
         </div>
@@ -90,7 +90,7 @@ export function TodayAgenda({
 
   if (agenda.status === 'empty') {
     return (
-      <section className="space-y-3 rounded-2xl border border-uct-border bg-uct-card p-6 text-center">
+      <section data-tour="agenda" className="space-y-3 rounded-2xl border border-uct-border bg-uct-card p-6 text-center">
         <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-uct-bg text-uct-primary-text">
           <MdCheckCircleOutline aria-hidden="true" className="size-6" />
         </div>
@@ -115,7 +115,7 @@ export function TodayAgenda({
 
   if (agenda.status === 'finished') {
     return (
-      <section className="space-y-3">
+      <section data-tour="agenda" className="space-y-3">
         <AgendaSectionHeader count={blocks.length} />
         <div className="space-y-4 rounded-2xl border border-uct-border bg-uct-card p-5">
           <div className="flex items-center gap-3">
@@ -160,7 +160,7 @@ export function TodayAgenda({
   ].filter(Boolean);
 
   return (
-    <section className="space-y-3">
+    <section data-tour="agenda" className="space-y-3">
       <AgendaSectionHeader count={blocks.length} />
 
       <div className="relative overflow-hidden rounded-2xl border border-uct-border bg-uct-card p-5 space-y-3.5">
