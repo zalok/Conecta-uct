@@ -81,7 +81,7 @@ export function AppointmentDetailDialog({
         <Link
           href={`/campus?building=${appointment.buildingId}`}
           onClick={onClose}
-          className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl border border-uct-border bg-uct-card px-4 text-xs font-semibold text-uct-base-text transition-colors hover:bg-uct-primary/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary"
+          className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl border border-uct-border bg-uct-card px-4 text-xs font-semibold text-uct-base-text transition-colors motion-reduce:transition-none hover:bg-uct-primary/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary"
         >
           <MdMap aria-hidden="true" className="size-4 shrink-0 text-uct-primary-text" />
           <span>Ver en mapa</span>
@@ -90,7 +90,7 @@ export function AppointmentDetailDialog({
       <Link
         href="/atencion"
         onClick={onClose}
-        className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-uct-primary px-4 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-uct-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary"
+        className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-uct-primary px-4 text-xs font-semibold text-white shadow-xs transition-colors motion-reduce:transition-none hover:bg-uct-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary"
       >
         <MdCalendarMonth aria-hidden="true" className="size-4 shrink-0" />
         <span>Gestionar en Atención</span>

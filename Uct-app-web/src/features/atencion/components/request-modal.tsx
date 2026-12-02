@@ -33,6 +33,14 @@ export function RequestModal({
   const [motivo, setMotivo] = useState('');
   const [error, setError] = useState<string | null>(null);
 
+  const remaining = 200 - motivo.length;
+  const limitAnnouncement =
+    remaining === 0
+      ? 'Límite de 200 caracteres alcanzado.'
+      : remaining === 20 || remaining === 10 || remaining === 5
+        ? `Quedan ${remaining} caracteres disponibles.`
+        : '';
+
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     if (isSubmitting) return;
@@ -154,13 +162,13 @@ export function RequestModal({
             >
               Motivo de la consulta <span aria-hidden="true" className="text-uct-danger-text">*</span>
             </label>
-            <span
-              className="text-xs text-uct-text-secondary tabular-nums"
-              aria-live="polite"
-            >
+            <span className="text-xs text-uct-text-secondary tabular-nums">
               {motivo.length}/200
             </span>
           </div>
+          <span role="status" aria-live="polite" className="sr-only">
+            {limitAnnouncement}
+          </span>
           <textarea
             id="motivo-textarea"
             rows={3}

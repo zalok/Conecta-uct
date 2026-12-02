@@ -26,6 +26,7 @@ export function AcademicGlance({ grades }: AcademicGlanceProps) {
         </h2>
         <Link
           href="/notas"
+          aria-label="Ver detalle de notas y salud académica"
           className="inline-flex min-h-11 items-center gap-0.5 rounded-lg px-2 text-xs font-semibold text-uct-primary-text hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary"
         >
           <span>Ver detalle</span>

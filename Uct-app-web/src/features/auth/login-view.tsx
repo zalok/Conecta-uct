@@ -111,7 +111,7 @@ export function LoginView() {
       {showSplitLogin ? (
         <div className="rounded-2xl overflow-hidden bg-uct-card shadow-lg lg:grid lg:grid-cols-12">
           <div className="hidden lg:flex lg:col-span-5 flex-col justify-between bg-uct-navy p-8 text-white">
-            <Image src="/images/logouct_blanco.png" alt="Universidad Católica de Temuco" width={180} height={52} priority className="h-auto w-40" />
+            <Image src="/images/logouct_blanco.png" alt="" width={180} height={52} priority className="h-auto w-40" />
             <div className="space-y-3">
               <p className="font-heading text-2xl font-bold tracking-tight">Conecta UCT</p>
               <p className="text-sm text-white/85 leading-relaxed">

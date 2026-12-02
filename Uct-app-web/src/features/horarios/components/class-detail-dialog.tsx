@@ -56,7 +56,7 @@ export function ClassDetailDialog({
     <Link
       href={location.campusHref}
       onClick={onClose}
-      className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-uct-primary px-4 text-sm font-semibold text-white shadow-xs transition-all hover:bg-uct-primary-hover active:scale-98 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary"
+      className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-uct-primary px-4 text-sm font-semibold text-white shadow-xs transition-all motion-reduce:transition-none hover:bg-uct-primary-hover active:scale-98 motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary"
     >
       <MdMap aria-hidden="true" className="size-4 shrink-0" />
       <span>{getCampusMapActionLabel(location)}</span>

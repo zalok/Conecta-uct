@@ -16,7 +16,7 @@ interface RoomDetailDialogProps {
 }
 
 const primaryActionClassName =
-  'w-full min-h-11 rounded-xl bg-uct-primary px-4 text-sm font-semibold text-white hover:bg-uct-primary-hover active:scale-98 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary transition-all inline-flex items-center justify-center gap-2 shadow-xs';
+  'w-full min-h-11 rounded-xl bg-uct-primary px-4 text-sm font-semibold text-white hover:bg-uct-primary-hover active:scale-98 motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary transition-all motion-reduce:transition-none inline-flex items-center justify-center gap-2 shadow-xs';
 
 export function RoomDetailDialog({
   location,

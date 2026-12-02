@@ -65,17 +65,21 @@ export function PwaInstallCard({ embedded = false }: { embedded?: boolean }) {
       </div>
 
       {mode === "ios" && (
-        <ol className="space-y-1.5 text-xs text-uct-text-secondary">
-          <li className="flex items-center gap-2">
-            <MdIosShare aria-hidden="true" className="size-4 shrink-0 text-uct-primary-text" />
-            <span>
-              1. Toca <strong className="font-semibold text-uct-base-text">Compartir</strong> en Safari.
+        <ol className="list-decimal space-y-1.5 pl-4 text-xs text-uct-text-secondary">
+          <li>
+            <span className="inline-flex items-center gap-1.5 align-middle">
+              <MdIosShare aria-hidden="true" className="size-4 shrink-0 text-uct-primary-text" />
+              <span>
+                Toca <strong className="font-semibold text-uct-base-text">Compartir</strong> en Safari.
+              </span>
             </span>
           </li>
-          <li className="flex items-center gap-2">
-            <MdAddBox aria-hidden="true" className="size-4 shrink-0 text-uct-primary-text" />
-            <span>
-              2. Elige <strong className="font-semibold text-uct-base-text">Agregar a inicio</strong>.
+          <li>
+            <span className="inline-flex items-center gap-1.5 align-middle">
+              <MdAddBox aria-hidden="true" className="size-4 shrink-0 text-uct-primary-text" />
+              <span>
+                Elige <strong className="font-semibold text-uct-base-text">Agregar a inicio</strong>.
+              </span>
             </span>
           </li>
         </ol>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { MdSubdirectoryArrowRight } from 'react-icons/md';
 import type { Course } from '@/types/malla';
 import { cn } from '@/lib/utils';
@@ -24,6 +24,7 @@ type Props = {
 
 export function CourseCard({ course, planner, focused, relation, dimmed, onFocus, onDetail, desktopDetail, ref }: Props) {
   const [holding, setHolding] = useState(false);
+  const lastPointerTypeRef = useRef('');
   const gesture = useMemo(() => createTapGesture(() => {
     if (!window.matchMedia(desktop).matches) onDetail(course);
   }, setHolding), [course, onDetail]);
@@ -57,6 +58,7 @@ export function CourseCard({ course, planner, focused, relation, dimmed, onFocus
     data-dependent={dependent ? relation?.kind : undefined}
     aria-label={`${course.code} · ${course.name} · ${status.label}${grade !== undefined ? ` · Nota final ${grade.toFixed(1)}` : ''}${available ? ' · Disponible para el próximo semestre' : ''}${relation ? ` · Dependiente del ramo seleccionado · ${relation.label}` : ''}`}
     onPointerDown={(event) => {
+      lastPointerTypeRef.current = event.pointerType;
       if (!event.isPrimary || event.button !== 0) { gesture.cancel(); return; }
       gesture.start(event.clientX, event.clientY, !window.matchMedia(desktop).matches);
       event.currentTarget.setPointerCapture(event.pointerId);
@@ -66,7 +68,11 @@ export function CourseCard({ course, planner, focused, relation, dimmed, onFocus
     onPointerCancel={() => gesture.cancel()}
     onLostPointerCapture={() => gesture.lostCapture()}
     onBlur={() => gesture.cancel()}
-    onContextMenu={(event) => event.preventDefault()}
+    onContextMenu={(event) => {
+      if (lastPointerTypeRef.current === 'touch' || lastPointerTypeRef.current === 'pen') {
+        event.preventDefault();
+      }
+    }}
     onKeyDown={(event) => { if (event.key === 'F2') { event.preventDefault(); onDetail(course); } }}
     onClick={(event) => { if (event.detail === 0 || gesture.allowClick()) onFocus(course); }}
     className={cn('malla-card relative aspect-square min-h-11 w-full min-w-0 self-start overflow-hidden rounded-xl border-2 text-left touch-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary',

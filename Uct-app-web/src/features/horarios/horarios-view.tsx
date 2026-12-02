@@ -215,7 +215,7 @@ export function HorariosView() {
               type="button"
               onClick={() => navigateWeek(weekOffset - 1)}
               aria-label="Semana anterior"
-              className="inline-flex size-11 items-center justify-center rounded-lg text-uct-text-secondary transition-colors hover:bg-uct-primary/10 hover:text-uct-base-text focus-visible:outline-2 focus-visible:outline-uct-primary cursor-pointer"
+              className="inline-flex size-11 items-center justify-center rounded-lg text-uct-text-secondary transition-colors motion-reduce:transition-none hover:bg-uct-primary/10 hover:text-uct-base-text focus-visible:outline-2 focus-visible:outline-uct-primary cursor-pointer"
             >
               <MdChevronLeft className="size-5" aria-hidden="true" />
             </button>
@@ -228,7 +228,7 @@ export function HorariosView() {
               type="button"
               onClick={() => navigateWeek(weekOffset + 1)}
               aria-label="Semana siguiente"
-              className="inline-flex size-11 items-center justify-center rounded-lg text-uct-text-secondary transition-colors hover:bg-uct-primary/10 hover:text-uct-base-text focus-visible:outline-2 focus-visible:outline-uct-primary cursor-pointer"
+              className="inline-flex size-11 items-center justify-center rounded-lg text-uct-text-secondary transition-colors motion-reduce:transition-none hover:bg-uct-primary/10 hover:text-uct-base-text focus-visible:outline-2 focus-visible:outline-uct-primary cursor-pointer"
             >
               <MdChevronRight className="size-5" aria-hidden="true" />
             </button>
@@ -237,7 +237,7 @@ export function HorariosView() {
               <button
                 type="button"
                 onClick={() => navigateWeek(0, true)}
-                className="inline-flex min-h-11 items-center gap-1 rounded-lg bg-uct-primary/10 px-3 text-xs font-semibold text-uct-primary-text transition-colors hover:bg-uct-primary/15 focus-visible:outline-2 focus-visible:outline-uct-primary cursor-pointer"
+                className="inline-flex min-h-11 items-center gap-1 rounded-lg bg-uct-primary/10 px-3 text-xs font-semibold text-uct-primary-text transition-colors motion-reduce:transition-none hover:bg-uct-primary/15 focus-visible:outline-2 focus-visible:outline-uct-primary cursor-pointer"
               >
                 <MdToday className="size-4 shrink-0" aria-hidden="true" />
                 <span>Hoy</span>
@@ -257,7 +257,7 @@ export function HorariosView() {
                   true
                 )
               }
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-uct-primary/30 bg-uct-primary/10 px-3.5 text-xs font-semibold text-uct-primary-text transition-colors hover:bg-uct-primary/15 focus-visible:outline-2 focus-visible:outline-uct-primary cursor-pointer"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-uct-primary/30 bg-uct-primary/10 px-3.5 text-xs font-semibold text-uct-primary-text transition-colors motion-reduce:transition-none hover:bg-uct-primary/15 focus-visible:outline-2 focus-visible:outline-uct-primary cursor-pointer"
             >
               <span>
                 Próxima cita: {nextOutOfWeekAppointment.fechaTexto} · Ver semana

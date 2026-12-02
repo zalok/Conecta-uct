@@ -49,7 +49,6 @@ export function BuildingDetailCard({
 
   return (
     <section
-      role="region"
       aria-label={`Detalle de ${edificio.nombre}`}
       className={cn(
         'rounded-xl bg-uct-card border border-uct-primary/40 ring-1 ring-uct-primary/15 shadow-sm p-4 space-y-3',

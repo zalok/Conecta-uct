@@ -34,7 +34,13 @@ export function GradesSummary({ termGrades, courses }: GradesSummaryProps) {
     : "Sin calificaciones ingresadas";
 
   return (
-    <section className="bg-uct-card border border-uct-border rounded-2xl p-5 shadow-sm flex flex-col gap-4 md:flex-row md:items-center md:justify-between lg:flex-col lg:items-stretch">
+    <section
+      aria-labelledby="grades-summary-heading"
+      className="bg-uct-card border border-uct-border rounded-2xl p-5 shadow-sm flex flex-col gap-4 md:flex-row md:items-center md:justify-between lg:flex-col lg:items-stretch"
+    >
+      <h2 id="grades-summary-heading" className="sr-only">
+        Resumen de calificaciones
+      </h2>
       {/* Promedio Principal Hero */}
       <div className="flex items-start justify-between gap-3 md:flex-1 lg:flex-none">
         <div className="min-w-0">

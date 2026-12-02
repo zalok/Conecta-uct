@@ -505,7 +505,6 @@ function CampusContent() {
           >
             {resolvedSelectedLocation ? (
               <section
-                role="region"
                 aria-label={`Detalle de sala ${resolvedSelectedLocation.displayCode}`}
                 className="rounded-2xl bg-uct-card/95 backdrop-blur-md border border-uct-primary/40 ring-1 ring-uct-primary/15 shadow-xl p-4 space-y-3 max-h-[42dvh] md:max-h-[calc(100dvh-7.5rem)] overflow-y-auto"
               >

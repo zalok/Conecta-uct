@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { CampusView } from '@/features/campus/campus-view';
 
 export const metadata: Metadata = {
-  title: 'Campus | UCT Móvil',
+  title: 'Campus | Conecta UCT',
   description: 'Orientación y localización de salas en Campus San Juan Pablo II',
 };
 

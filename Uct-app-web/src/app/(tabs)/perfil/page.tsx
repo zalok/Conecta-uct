@@ -6,7 +6,7 @@ import { readSession } from '@/features/auth/session';
 import { PerfilView } from '@/features/perfil/perfil-view';
 
 export const metadata: Metadata = {
-  title: 'Mi Perfil | UCT Móvil',
+  title: 'Mi Perfil | Conecta UCT',
   description: 'Ficha académica y datos personales del estudiante',
 };
 
