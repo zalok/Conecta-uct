@@ -31,10 +31,6 @@ interface AppointmentDto {
   buildingId: string | null;
   reason: string;
   status: AppointmentCanonicalStatus;
-  googleEventId: string | null;
-  googleSynced: boolean;
-  googleCalendarSyncUrl: string | null;
-  lastSyncedAt: string | null;
   createdAt: string;
   confirmedAt: string | null;
   completedAt: string | null;
@@ -107,11 +103,7 @@ export function santiagoLocalToIso(fechaIso: string, hhmm: string): string {
   return new Date(candidateMs).toISOString();
 }
 
-export function canonicalStatusToEstado(
-  status: AppointmentCanonicalStatus,
-  slotKey: string,
-  googleEventId?: string | null
-): EstadoSolicitud {
+export function canonicalStatusToEstado(status: AppointmentCanonicalStatus): EstadoSolicitud {
   switch (status) {
     case 'confirmed':
       return 'Confirmada';
@@ -127,8 +119,7 @@ export function canonicalStatusToEstado(
       return 'Sin respuesta';
     case 'pending':
     default:
-      if (googleEventId && !googleEventId.startsWith('gcal-evt-')) return 'Pendiente en Google';
-      return slotKey.startsWith('gcal-api-') ? 'Envío pendiente' : 'Registrada localmente';
+      return 'Pendiente';
   }
 }
 
@@ -182,16 +173,6 @@ export function dtoToSolicitud(dto: AppointmentDto): SolicitudAtencion {
     timeZone: SANTIAGO_TZ,
   });
 
-  const ultimaSincronizacion = dto.lastSyncedAt
-    ? new Date(dto.lastSyncedAt).toLocaleTimeString('es-CL', {
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit',
-        hourCycle: 'h23',
-        timeZone: SANTIAGO_TZ,
-      })
-    : undefined;
-
   return {
     id: dto.id,
     docenteId: dto.docenteId,
@@ -205,10 +186,7 @@ export function dtoToSolicitud(dto: AppointmentDto): SolicitudAtencion {
     modalidad: dto.modality,
     motivo: dto.reason,
     creadaEn,
-    estado: canonicalStatusToEstado(dto.status, dto.slotKey, dto.googleEventId),
-    sincronizadaConGoogle: dto.googleSynced,
-    ultimaSincronizacion,
-    googleEventId: dto.googleEventId ?? undefined,
+    estado: canonicalStatusToEstado(dto.status),
     reprogramadaPorDocente: dto.status === 'rescheduled',
     simulada: false,
     fechaIso,
@@ -222,7 +200,6 @@ export function dtoToSolicitud(dto: AppointmentDto): SolicitudAtencion {
     eventos: dto.events,
     docenteEmail: dto.docenteEmail,
     ubicacion: dto.location,
-    googleCalendarSyncUrl: dto.googleCalendarSyncUrl ?? undefined,
   };
 }
 
@@ -448,31 +425,6 @@ export function useAppointments() {
     [userKey]
   );
 
-  const retryAppointment = useCallback(
-    async (appointmentId: string): Promise<SolicitudAtencion | null> => {
-      try {
-        const res = await fetch(
-          `/api/atencion/appointments/${encodeURIComponent(appointmentId)}`,
-          {
-            method: 'PATCH',
-            credentials: 'same-origin',
-            headers: { 'Content-Type': 'application/json' },
-            body: '{}',
-          }
-        );
-        if (!res.ok) return null;
-        const data = (await res.json()) as { appointment?: AppointmentDto };
-        if (!data.appointment) return null;
-        const solicitud = dtoToSolicitud(data.appointment);
-        upsertSolicitud(solicitud);
-        return solicitud;
-      } catch {
-        return null;
-      }
-    },
-    []
-  );
-
   const cancelAppointment = useCallback(
     async (appointmentId: string): Promise<SolicitudAtencion | null> => {
       try {
@@ -513,7 +465,6 @@ export function useAppointments() {
     error: state.error,
     refreshAppointments,
     createAppointment,
-    retryAppointment,
     cancelAppointment,
   };
 }

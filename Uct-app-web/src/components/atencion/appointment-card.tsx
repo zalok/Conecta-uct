@@ -67,11 +67,9 @@ function parseDateParts(solicitud: SolicitudAtencion) {
 
 function statusMeta(estado: SolicitudAtencion['estado']) {
   switch (estado) {
-    case 'Envío pendiente':
-    case 'Pendiente en Google':
-    case 'Registrada localmente':
+    case 'Pendiente':
       return {
-        label: estado === 'Pendiente en Google' ? 'Esperando al docente' : estado,
+        label: estado,
         badgeClass: 'bg-amber-500/14 text-amber-800 dark:text-amber-300',
         Icon: MdSchedule,
       };

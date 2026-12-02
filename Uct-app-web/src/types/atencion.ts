@@ -22,10 +22,7 @@ export interface EventoTrazaSolicitud {
 }
 
 export type EstadoSolicitud =
-  | 'Registrada localmente'
-  | 'Envío pendiente'
-  | 'Pendiente en Google'
-  | 'Enviada'
+  | 'Pendiente'
   | 'Confirmada'
   | 'Declinada por docente'
   | 'Reprogramada por docente'
@@ -55,7 +52,6 @@ export interface BloqueHorario {
   duracionMinutos: number;
   modalidad: ModalidadAtencion;
   disponible: boolean;
-  unixTimestamp?: number;
 }
 
 export interface SolicitudAtencion {
@@ -72,9 +68,6 @@ export interface SolicitudAtencion {
   motivo: string;
   creadaEn: string;
   estado: EstadoSolicitud;
-  sincronizadaConGoogle?: boolean;
-  ultimaSincronizacion?: string;
-  googleEventId?: string;
   reprogramadaPorDocente?: boolean;
   simulada?: boolean;
   fechaIso?: string;
@@ -88,7 +81,6 @@ export interface SolicitudAtencion {
   eventos?: EventoTrazaSolicitud[];
   docenteEmail?: string;
   ubicacion?: string;
-  googleCalendarSyncUrl?: string;
   estudianteNombre?: string;
   estudianteEmail?: string;
   estudianteCarrera?: string;

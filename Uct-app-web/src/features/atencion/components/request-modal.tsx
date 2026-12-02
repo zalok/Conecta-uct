@@ -71,7 +71,7 @@ export function RequestModal({
         ) : (
           <>
             <MdCheckCircle className="size-4 shrink-0" aria-hidden="true" />
-            <span>{bloque.unixTimestamp ? 'Enviar solicitud' : 'Guardar solicitud'}</span>
+            <span>Guardar solicitud</span>
           </>
         )}
       </button>
@@ -85,9 +85,7 @@ export function RequestModal({
         if (!open) onCancel();
       }}
       title="Solicitar cita académica"
-      description={bloque.unixTimestamp
-        ? 'El docente recibirá una invitación en Google Calendar para responder.'
-        : 'La solicitud se guardará en Conecta UCT.'}
+      description="La solicitud se guardará en Conecta UCT."
       closeLabel="Cerrar solicitud de cita"
       leading={
         <div

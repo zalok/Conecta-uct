@@ -16,8 +16,6 @@ import type { Docente, BloqueHorario } from '@/types/atencion';
 interface ScheduleSlotPickerProps {
   docente: Docente;
   bloques: BloqueHorario[];
-  isLoadingGoogleSlots?: boolean;
-  onRetrySlots?: () => void;
   onSelectSlot: (bloque: BloqueHorario) => void;
   onBack: () => void;
 }
@@ -25,8 +23,6 @@ interface ScheduleSlotPickerProps {
 export function ScheduleSlotPicker({
   docente,
   bloques,
-  isLoadingGoogleSlots = false,
-  onRetrySlots,
   onSelectSlot,
   onBack,
 }: ScheduleSlotPickerProps) {
@@ -52,59 +48,6 @@ export function ScheduleSlotPicker({
     ? selectedFecha
     : fechasDisponibles[0] || '';
 
-  if (isLoadingGoogleSlots && bloques.length === 0) {
-    return (
-      <div className="space-y-4 animate-in fade-in duration-150" aria-busy="true" aria-label="Cargando horarios disponibles">
-        {/* Cabecera Volver Skeleton */}
-        <div className="flex items-center justify-between">
-          <div className="h-9 w-32 rounded-xl bg-uct-primary-light animate-pulse motion-reduce:animate-none" />
-          <div className="h-6 w-36 rounded-full bg-uct-primary-light animate-pulse motion-reduce:animate-none" />
-        </div>
-
-        {/* Cabecera Docente Skeleton */}
-        <div className="p-4 rounded-2xl bg-uct-card border border-uct-border flex items-center gap-3">
-          <div className="size-11 rounded-2xl bg-uct-primary-light animate-pulse motion-reduce:animate-none shrink-0" />
-          <div className="flex-1 space-y-2 min-w-0">
-            <div className="h-4 w-44 rounded-md bg-uct-primary-light animate-pulse motion-reduce:animate-none" />
-            <div className="h-3 w-56 rounded-md bg-uct-primary-light/75 animate-pulse motion-reduce:animate-none" />
-          </div>
-        </div>
-
-        {/* Píldoras de Fecha Skeleton */}
-        <div className="space-y-2">
-          <div className="flex items-center justify-between">
-            <div className="h-4 w-32 rounded-md bg-uct-primary-light animate-pulse motion-reduce:animate-none" />
-            <div className="h-3 w-20 rounded-md bg-uct-primary-light/75 animate-pulse motion-reduce:animate-none" />
-          </div>
-          <div className="flex gap-2 overflow-x-hidden">
-            <div className="h-14 w-32 rounded-xl bg-uct-primary-light animate-pulse motion-reduce:animate-none shrink-0" />
-            <div className="h-14 w-32 rounded-xl bg-uct-primary-light/75 animate-pulse motion-reduce:animate-none shrink-0" />
-            <div className="h-14 w-32 rounded-xl bg-uct-primary-light/50 animate-pulse motion-reduce:animate-none shrink-0" />
-          </div>
-        </div>
-
-        {/* Matriz de Horas Skeleton */}
-        <div className="space-y-2.5 pt-1 border-t border-uct-border/60">
-          <div className="flex items-center justify-between">
-            <div className="h-4 w-36 rounded-md bg-uct-primary-light animate-pulse motion-reduce:animate-none" />
-            <div className="h-3 w-28 rounded-md bg-uct-primary-light/75 animate-pulse motion-reduce:animate-none" />
-          </div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3 gap-2">
-            <div className="h-12 rounded-xl bg-uct-primary-light animate-pulse motion-reduce:animate-none" />
-            <div className="h-12 rounded-xl bg-uct-primary-light animate-pulse motion-reduce:animate-none" />
-            <div className="h-12 rounded-xl bg-uct-primary-light animate-pulse motion-reduce:animate-none" />
-            <div className="h-12 rounded-xl bg-uct-primary-light animate-pulse motion-reduce:animate-none" />
-          </div>
-        </div>
-
-        {/* Botón Acción Skeleton */}
-        <div className="pt-2">
-          <div className="h-12 w-full rounded-xl bg-uct-primary-light/75 animate-pulse motion-reduce:animate-none" />
-        </div>
-      </div>
-    );
-  }
-
   // Caso Borde: Sin horarios disponibles
   if (bloques.length === 0) {
     return (
@@ -115,20 +58,20 @@ export function ScheduleSlotPicker({
 
         <div className="space-y-1" role="status">
           <h2 className="font-heading font-bold text-base text-uct-base-text">
-            {onRetrySlots ? 'No pudimos consultar las horas' : 'Sin horarios disponibles'}
+            Sin horarios disponibles
           </h2>
           <p className="text-xs text-uct-text-secondary max-w-xs leading-relaxed">
-            {onRetrySlots ? 'Vuelve a consultar la disponibilidad en Google Calendar.' : 'No quedan bloques disponibles en este momento.'}
+            No quedan bloques disponibles en este momento.
           </p>
         </div>
 
         <button
           type="button"
-          onClick={onRetrySlots ?? onBack}
+          onClick={onBack}
           className="min-h-11 px-4 rounded-xl bg-uct-primary text-white text-xs font-semibold hover:opacity-90 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary transition-colors flex items-center gap-2 cursor-pointer"
         >
-          {!onRetrySlots && <MdArrowBack className="size-4" aria-hidden="true" />}
-          <span>{onRetrySlots ? 'Volver a consultar' : 'Volver al directorio'}</span>
+          <MdArrowBack className="size-4" aria-hidden="true" />
+          <span>Volver al directorio</span>
         </button>
       </div>
     );

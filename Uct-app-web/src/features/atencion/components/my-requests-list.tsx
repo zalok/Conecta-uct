@@ -5,7 +5,6 @@ import {
   MdCalendarMonth,
   MdDeleteOutline,
   MdEventRepeat,
-  MdSync,
 } from 'react-icons/md';
 import { AppointmentCard } from '@/components/atencion/appointment-card';
 import { cn } from '@/lib/utils';
@@ -14,11 +13,8 @@ import type { SolicitudAtencion } from '@/types/atencion';
 interface MyRequestsListProps {
   solicitudes: SolicitudAtencion[];
   isLoading?: boolean;
-  isSyncingGoogle?: boolean;
-  onSyncGoogle?: () => void;
   onRescheduleDocente?: (docenteId: string) => void;
   onCancelRequest: (id: string) => Promise<void>;
-  onRetryInvitation: (id: string) => Promise<void>;
   onGoToDirectory: () => void;
 }
 
@@ -34,11 +30,8 @@ const HISTORICAL_STATES = new Set<SolicitudAtencion['estado']>([
 export function MyRequestsList({
   solicitudes,
   isLoading = false,
-  isSyncingGoogle = false,
-  onSyncGoogle,
   onRescheduleDocente,
   onCancelRequest,
-  onRetryInvitation,
   onGoToDirectory,
 }: MyRequestsListProps) {
   const [cancellingId, setCancellingId] = useState<string | null>(null);
@@ -150,28 +143,6 @@ export function MyRequestsList({
           })}
         </div>
 
-        {onSyncGoogle && (
-          <button
-            type="button"
-            disabled={isSyncingGoogle}
-            onClick={onSyncGoogle}
-            title={isSyncingGoogle ? 'Actualizando citas…' : 'Actualizar estado de citas'}
-            aria-label={
-              isSyncingGoogle
-                ? 'Actualizando estado de citas'
-                : 'Actualizar estado de citas'
-            }
-            className="size-11 shrink-0 rounded-xl bg-uct-card border border-uct-border hover:bg-uct-primary/5 text-uct-primary inline-flex items-center justify-center transition-colors motion-reduce:transition-none active:scale-95 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary cursor-pointer"
-          >
-            <MdSync
-              className={cn(
-                'size-5',
-                isSyncingGoogle && 'animate-spin motion-reduce:animate-none'
-              )}
-              aria-hidden="true"
-            />
-          </button>
-        )}
       </div>
 
       {filteredSolicitudes.length === 0 ? (
@@ -248,7 +219,7 @@ export function MyRequestsList({
                   className="min-h-11 px-2.5 -mr-2 rounded-xl text-uct-text-secondary hover:text-uct-danger-text hover:bg-red-500/10 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500 cursor-pointer"
                 >
                   <MdDeleteOutline className="size-4" aria-hidden="true" />
-                  <span>{requestInProgress === req.id && req.estado !== 'Envío pendiente' ? 'Cancelando…' : 'Cancelar'}</span>
+                  <span>{requestInProgress === req.id ? 'Cancelando…' : 'Cancelar'}</span>
                 </button>
               );
             }
@@ -258,22 +229,7 @@ export function MyRequestsList({
                 key={req.id}
                 solicitud={req}
                 headingAs="h2"
-                action={req.estado === 'Envío pendiente' && !isConfirming ? (
-                  <div className="flex flex-wrap items-center gap-2">
-                    <button
-                      type="button"
-                      disabled={requestInProgress !== null}
-                      onClick={() => {
-                        setRequestInProgress(req.id);
-                        void onRetryInvitation(req.id).finally(() => setRequestInProgress(null));
-                      }}
-                      className="min-h-11 rounded-xl bg-uct-primary/10 px-3 text-xs font-semibold text-uct-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary disabled:opacity-60"
-                    >
-                      {requestInProgress === req.id ? 'Procesando…' : 'Reintentar envío'}
-                    </button>
-                    {cardAction}
-                  </div>
-                ) : cardAction}
+                action={cardAction}
               />
             );
           })}

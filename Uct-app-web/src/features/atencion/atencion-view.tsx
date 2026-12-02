@@ -38,26 +38,16 @@ export function AtencionView() {
     docentes,
     allDocentes,
     totalDocentes,
-    pilotId,
     solicitudes,
     isLoadingAppointments,
     appointmentsError,
-    isSyncingGoogle,
-    loadingGoogleSlots,
-    googleSlotsError,
-    refreshGoogleSlots,
-    syncAllGoogleSlots,
     getBloquesDocente,
     registrarSolicitud,
     cancelAppointment,
-    retryAppointment,
   } = useAcademicAttention();
   const selectedDocente = allDocentes.find(({ id }) => id === selectedDocenteId) ?? null;
 
   const handleSelectDocente = (doc: Docente) => {
-    if (doc.id === pilotId && selectedDocente?.id !== doc.id) {
-      void refreshGoogleSlots();
-    }
     setSelectedDocente(doc.id);
     setSelectedBloque(null);
   };
@@ -99,12 +89,10 @@ export function AtencionView() {
     setBookingError(null);
     const docenteTarget = selectedDocente;
     const bloqueTarget = selectedBloque;
-    const tieneGoogle = docenteTarget.id === pilotId;
 
     setIsSubmittingBooking(true);
     try {
       const result = await registrarSolicitud(docenteTarget, bloqueTarget, motivo);
-      if (tieneGoogle) void refreshGoogleSlots();
 
       if (!result.ok) {
         setBookingError(result.message);
@@ -114,21 +102,10 @@ export function AtencionView() {
       setSelectedDocente(null);
       setSelectedBloque(null);
       setActiveTab('solicitudes');
-      setSuccessToast(
-        result.solicitud.googleEventId
-          ? 'Invitación enviada. Espera la respuesta del docente.'
-          : tieneGoogle ? 'Solicitud guardada. Puedes reintentar el envío en Mis solicitudes.' : 'Solicitud guardada en Conecta UCT.'
-      );
+      setSuccessToast('Solicitud guardada en Conecta UCT.');
       setTimeout(() => setSuccessToast(null), 5000);
     } finally {
       setIsSubmittingBooking(false);
-    }
-  };
-
-  const handleRetryInvitation = async (id: string) => {
-    setBookingError(null);
-    if (!await retryAppointment(id)) {
-      setBookingError('No pudimos enviar la invitación. Revisa el horario o inténtalo de nuevo.');
     }
   };
 
@@ -138,7 +115,6 @@ export function AtencionView() {
       setBookingError('No pudimos cancelar la cita. Inténtalo de nuevo.');
       return;
     }
-    void refreshGoogleSlots();
   };
 
   return (
@@ -150,7 +126,7 @@ export function AtencionView() {
             Agenda con Docentes
           </h1>
           <p className="text-xs text-uct-text-secondary leading-relaxed">
-            Reserva horas de consulta con tus profesores y jefaturas de carrera.
+            Consulta el directorio docente y registra solicitudes de prueba.
           </p>
         </header>
 
@@ -273,11 +249,11 @@ export function AtencionView() {
           <MyRequestsList
             solicitudes={solicitudes}
             isLoading={isLoadingAppointments}
-            isSyncingGoogle={isSyncingGoogle}
-            onSyncGoogle={() => void syncAllGoogleSlots()}
+
+
             onRescheduleDocente={handleRescheduleDocente}
             onCancelRequest={handleCancelAppointment}
-            onRetryInvitation={handleRetryInvitation}
+
             onGoToDirectory={() => setActiveTab('directorio')}
           />
         </section>
@@ -382,8 +358,8 @@ export function AtencionView() {
                         key={docente.id}
                         docente={docente}
                         bloques={getBloquesDocente(docente.id)}
-                        isLoadingSlots={docente.id === pilotId && loadingGoogleSlots}
-                        slotsUnavailable={docente.id === pilotId && googleSlotsError}
+
+
                         isSelected={selectedDocente?.id === docente.id}
                         onSelectDocente={handleSelectDocente}
                       />
@@ -436,8 +412,8 @@ export function AtencionView() {
                     key={selectedDocente.id}
                     docente={selectedDocente}
                     bloques={getBloquesDocente(selectedDocente.id)}
-                    isLoadingGoogleSlots={selectedDocente.id === pilotId && loadingGoogleSlots}
-                    onRetrySlots={selectedDocente.id === pilotId && googleSlotsError ? refreshGoogleSlots : undefined}
+
+
                     onSelectSlot={(bloque) => setSelectedBloque(bloque)}
                     onBack={() => {
                       setSelectedDocente(null);
