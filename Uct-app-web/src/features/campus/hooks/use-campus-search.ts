@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect, useLayoutEffect } from 'react';
 import { matchCampusRoom, normalizeCampusText } from '@/lib/campus-room';
 import { campusNorte, salasCampusNorte, edificiosCampusNorte, pisosCampusNorte } from '@/mocks/campus.mock';
 import type { Campus, Sala, Edificio, Piso } from '@/types/campus';
@@ -22,17 +22,18 @@ export function useCampusSearch(
   initialEdificioId?: string | null
 ) {
   const [query, setQuery] = useState(initialQuery);
-  const [selectedEdificioId, setSelectedEdificioId] = useState<string | null>(
-    initialEdificioId ?? null
-  );
+  const [buildingOverride, setSelectedEdificioId] = useState<string | null>();
+  const [roomOverride, setSelectedSalaId] = useState<string | null>();
+  const selectedEdificioId = buildingOverride === undefined ? initialEdificioId ?? null : buildingOverride;
+  const selectedSalaId = roomOverride === undefined ? initialSalaId?.trim() || null : roomOverride;
   const [rawPage, setRawPage] = useState(1);
 
-  const [prevEdificioId, setPrevEdificioId] = useState(initialEdificioId);
-  if (initialEdificioId !== prevEdificioId) {
-    setPrevEdificioId(initialEdificioId);
-    setSelectedEdificioId(initialEdificioId ?? null);
+  // Next conserva Campus oculto. Al salir o cambiar el destino, vuelve a mandar la URL.
+  useLayoutEffect(() => () => {
+    setSelectedEdificioId(undefined);
+    setSelectedSalaId(undefined);
     setRawPage(1);
-  }
+  }, [initialEdificioId, initialSalaId]);
 
   const updateQuery = (nextQuery: string) => {
     setQuery(nextQuery);
@@ -43,15 +44,6 @@ export function useCampusSearch(
     setSelectedEdificioId(nextEdificioId);
     setRawPage(1);
   };
-
-  const [selectedSalaId, setSelectedSalaId] = useState<string | null>(
-    initialSalaId?.trim() || null
-  );
-  const [prevSalaId, setPrevSalaId] = useState(initialSalaId);
-  if (initialSalaId !== prevSalaId) {
-    setPrevSalaId(initialSalaId);
-    setSelectedSalaId(initialSalaId?.trim() || null);
-  }
 
   const [campus, setCampus] = useState<Campus>(campusNorte);
   const [buildings, setBuildings] = useState<Edificio[]>(fallbackBuildings);

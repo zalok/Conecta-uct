@@ -21,7 +21,7 @@ export function ProfileQr({ value }: { value: string }) {
         overlayClassName="data-open:duration-240 data-closed:duration-180 motion-reduce:data-open:animate-none motion-reduce:data-closed:animate-none"
         className="max-h-[calc(100dvh-2rem)] overflow-y-auto bg-uct-card text-uct-base-text ease-[cubic-bezier(0.22,1,0.36,1)] data-open:duration-300 data-closed:duration-180 motion-reduce:data-open:animate-none motion-reduce:data-closed:animate-none"
       >
-        <DialogTitle className="sr-only">QR del correo institucional</DialogTitle>
+        <DialogTitle className="text-center">QR de mi perfil</DialogTitle>
         <QRCodeSVG
           value={value}
           size={256}
@@ -29,7 +29,7 @@ export function ProfileQr({ value }: { value: string }) {
           level="M"
           role="img"
           title="Código QR del correo institucional"
-          className="mx-auto block h-auto max-w-full rounded-sm"
+          className="mx-auto block h-auto w-full max-w-[min(16rem,55dvh)] rounded-sm"
         />
         <DialogClose render={<Button className={qrButtonClass} />}>
           Cerrar

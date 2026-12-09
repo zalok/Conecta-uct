@@ -13,7 +13,6 @@ import { CourseDetail } from './course-detail';
 import { renderMallaToPngFile } from './export-malla-image';
 import { MallaHelp } from './malla-help';
 import type { MallaData } from './malla-data';
-import { belongsToMention } from './route-planner';
 import { courseRelations } from './next-semester';
 import { AnnualAvailability } from './next-semester-controls';
 import './malla-motion.css';
@@ -30,13 +29,9 @@ function semesterScrollLeft(map: HTMLDivElement, number: number) {
 
 export function MallaView({ planner }: { planner: MallaData }) {
   const { semesters } = planner;
-  const visibleSemesters = semesters.map(({ semester, courses }) => ({
-    semester,
-    courses: courses.filter(({ code }) => belongsToMention(code, planner.state, planner.requirements)),
-  }));
-  const maxCourses = Math.max(1, ...visibleSemesters.map(({ courses }) => courses.length));
+  const maxCourses = Math.max(1, ...semesters.map(({ courses }) => courses.length));
   const carouselStyle = {
-    '--malla-semesters': Math.max(1, visibleSemesters.length),
+    '--malla-semesters': Math.max(1, semesters.length),
     '--malla-mobile-rows': Math.ceil(maxCourses / 2),
     '--malla-wide-rows': maxCourses,
   } as CSSProperties;
@@ -173,7 +168,7 @@ export function MallaView({ planner }: { planner: MallaData }) {
             if (scrollSettleTimer.current !== undefined) syncWhenScrollSettles(currentTarget);
             else syncVisibleSemester(currentTarget);
           }} className="malla-scroll relative grid snap-x snap-proximity gap-2 overflow-x-auto px-1.5 scroll-px-1.5 pb-4 pt-1 focus-visible:outline-2 focus-visible:outline-uct-primary sm:gap-3 [scrollbar-color:var(--uct-text-secondary)_var(--uct-bg)]">
-          {visibleSemesters.map((block) => <section key={block.semester} data-semester-column={block.semester} aria-label={semesterLabel(block.semester)} className="malla-semester grid min-w-0 snap-start">
+          {semesters.map((block) => <section key={block.semester} data-semester-column={block.semester} aria-label={semesterLabel(block.semester)} className="malla-semester grid min-w-0 snap-start">
             <h3 className="font-heading text-base font-bold">{semesterLabel(block.semester)}</h3>
             <div className="malla-semester-courses grid grid-cols-2 gap-x-2 sm:gap-x-3">
               {block.courses.map((course) => {

@@ -76,6 +76,7 @@ const sessionData = mapCurriculum({
   catalog: [
     { code: 'T', name: 'En curso', credits: 6, semester: 1, requirement: { none: true } },
     { code: 'M', name: 'De otra mención', credits: 6, semester: 1, requirement: { mention: 'information' } },
+    { code: 'S', name: 'De software', credits: 6, semester: 1, requirement: { mention: 'software' } },
   ],
   prerequisites: [row('M', 'T')],
   mention: null,
@@ -83,7 +84,7 @@ const sessionData = mapCurriculum({
   scheduledCourses: [{ code: 'T', name: 'En curso' }, { code: 'X', name: 'RAMO FUERA DEL PLAN' }],
 });
 assert.ok(sessionData);
-assert.deepEqual(sessionData.effectiveCatalog.map(({ code }) => code), ['T']);
+assert.deepEqual(sessionData.effectiveCatalog.map(({ code }) => code), ['T', 'M', 'S']);
 assert.deepEqual(sessionData.taking?.map(({ code, credits }) => ({ code, credits })), [{ code: 'T', credits: 6 }, { code: 'X', credits: null }]);
 assert.equal(sessionData.finalGrades, undefined);
 assert.equal(courseStatus('A', sessionData.state, sessionData.options, blocks, rules).label, 'Estado por confirmar');

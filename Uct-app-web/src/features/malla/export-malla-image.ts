@@ -1,7 +1,6 @@
 import { canvasToPngFile, drawRoundedRect, wrapTextLines } from '@/lib/png-export';
 import type { Progress } from '@/types/malla';
 import type { MallaData } from './malla-data';
-import { belongsToMention } from './route-planner';
 
 const yearLabels = ['Primer año', 'Segundo año', 'Tercer año', 'Cuarto año', 'Quinto año'];
 const courseTones: Record<Progress, { fill: string; label: string }> = {
@@ -11,12 +10,10 @@ const courseTones: Record<Progress, { fill: string; label: string }> = {
   pending: { fill: '#ffffff', label: 'Pendiente' },
 };
 
-export function renderMallaToPngFile({ state, requirements, semesters, finalGrades, options }: MallaData, filename: string): File {
+export function renderMallaToPngFile({ state, semesters, finalGrades, options }: MallaData, filename: string): File {
   const columns = semesters.map(({ semester, courses }) => ({
     semester,
-    courses: courses
-      .filter(({ code }) => belongsToMention(code, state, requirements))
-      .map((course, index) => ({ ...course, row: course.row ?? index + 1 })),
+    courses: courses.map((course, index) => ({ ...course, row: state.mention ? course.row ?? index + 1 : index + 1 })),
   }));
   const yearCount = Math.ceil(columns.length / 2);
   const rows = Math.max(...columns.flatMap(({ courses }) => courses.map(({ row }) => row)));

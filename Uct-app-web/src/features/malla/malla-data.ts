@@ -29,7 +29,7 @@ export function mapCurriculum({ catalog, mention, period, prerequisites, schedul
   const blocks = new Map<number, Course[]>();
   for (const { semester, requirement, name, ...course } of catalog) {
     if (!blocks.has(semester)) blocks.set(semester, []);
-    if (!requirement.mention || requirement.mention === mention) {
+    if (!mention || !requirement.mention || requirement.mention === mention) {
       blocks.get(semester)!.push({ ...course, name: formatCourseName(name) });
     }
   }

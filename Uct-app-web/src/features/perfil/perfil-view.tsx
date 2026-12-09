@@ -3,12 +3,8 @@
 import { useProfile } from './hooks/use-profile';
 import { ProfileHero } from './components/profile-hero';
 import { ProfileQr } from './components/profile-qr';
-import { useSession } from '@/components/app/session-provider';
-import { formatSantiagoDateTime } from '@/lib/date-format';
 
 export function PerfilView({ configuredQr }: { configuredQr?: { ownerId: string; ownerEmail: string; value: string } }) {
-  const session = useSession();
-
   const {
     user,
     photoUrl,
@@ -16,7 +12,9 @@ export function PerfilView({ configuredQr }: { configuredQr?: { ownerId: string;
     copyToClipboard,
     copiedField,
   } = useProfile();
-  const canGenerateQr = configuredQr?.ownerId === user.id && configuredQr.ownerEmail === user.email.toLowerCase();
+  const qrValue = configuredQr?.ownerId === user.id && configuredQr.ownerEmail === user.email.toLowerCase()
+    ? configuredQr.value
+    : user.email;
 
   return (
     <div className="space-y-5 max-w-2xl lg:max-w-3xl mx-auto">
@@ -38,13 +36,8 @@ export function PerfilView({ configuredQr }: { configuredQr?: { ownerId: string;
           onCopy={copyToClipboard}
           copiedField={copiedField}
         />
-        {canGenerateQr && <ProfileQr value={configuredQr.value} />}
+        <ProfileQr value={qrValue} />
       </div>
-
-      <p className="text-xs text-uct-text-secondary">
-        Última sincronización:{' '}
-        <time dateTime={session.syncedAt}>{formatSantiagoDateTime(session.syncedAt)}</time>.
-      </p>
 
       {/* Footer Informativo */}
       <footer className="text-center py-2 space-y-1">

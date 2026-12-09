@@ -1,7 +1,7 @@
 "use client";
 
 import { useSearchParams } from 'next/navigation';
-import { useEffect, useRef, useState, useSyncExternalStore, Suspense } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, Suspense } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   MdChevronLeft,
@@ -73,6 +73,11 @@ function CampusContent() {
   const resultsHeadingRef = useRef<HTMLSpanElement | null>(null);
   const lastDetailTriggerRef = useRef<HTMLElement | null>(null);
   const mobileSearchTriggerRef = useRef<HTMLButtonElement | null>(null);
+
+  useLayoutEffect(() => () => {
+    setIsMobileSearchOpen(false);
+    lastDetailTriggerRef.current = null;
+  }, [buildingParam, salaParam]);
 
   const {
     query,
@@ -491,7 +496,7 @@ function CampusContent() {
       </AnimatePresence>
 
       {/* Capa 2: Tarjeta flotante de detalle sobre el mapa en todas las pantallas */}
-      <AnimatePresence mode="wait">
+      <AnimatePresence key={JSON.stringify([buildingParam, salaParam])} mode="wait">
         {(resolvedSelectedLocation || selectedBuilding) && (
           <motion.div
             data-tour="campus-detail"
