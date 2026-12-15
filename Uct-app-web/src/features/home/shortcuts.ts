@@ -7,6 +7,7 @@ import {
   MdLocationOn,
   MdMenuBook,
   MdPersonSearch,
+  MdRateReview,
   MdSchool,
 } from "react-icons/md";
 
@@ -26,6 +27,7 @@ export const shortcutGroups = [
       { title: "Atención docente", subtitle: "Agendar cita", href: "/atencion", icon: MdPersonSearch },
       { title: "Malla curricular", subtitle: "Avance y ramos", href: "/malla", icon: MdSchool },
       { title: "Mis horarios", subtitle: "Semana y salas", href: "/horarios", icon: MdEvent },
+      { title: "Validar app", subtitle: "Encuesta prueba", href: "/validacion", icon: MdRateReview },
     ],
   },
   {

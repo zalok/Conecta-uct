@@ -27,6 +27,9 @@ function resolveHeaderMeta(pathname: string): HeaderMeta {
   if (pathname.startsWith("/configuracion")) {
     return { title: "Configuración", backHref: "/", backLabel: "Volver al inicio" };
   }
+  if (pathname.startsWith("/validacion")) {
+    return { title: "Validación", backHref: "/", backLabel: "Volver al inicio" };
+  }
   return { title: "Conecta UCT", backHref: "/", backLabel: "Volver al inicio" };
 }
 

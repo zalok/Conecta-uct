@@ -4,7 +4,14 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { MdMenu, MdMenuOpen, MdOutlineSettings, MdSettings } from "react-icons/md";
+import {
+  MdMenu,
+  MdMenuOpen,
+  MdOutlineRateReview,
+  MdOutlineSettings,
+  MdRateReview,
+  MdSettings,
+} from "react-icons/md";
 import { cn } from "@/lib/utils";
 import { useUserAvatar } from "@/features/perfil/hooks/use-profile";
 import { isNavItemActive, primaryNavItems } from "./tab-bar";
@@ -56,6 +63,8 @@ export function NavigationRail({ overlay = false }: { overlay?: boolean }) {
     };
   }, [overlay, overlayOpen]);
   const avatar = useUserAvatar();
+  const isValidation = pathname.startsWith("/validacion");
+  const ValidationIcon = isValidation ? MdRateReview : MdOutlineRateReview;
   const isSettings = pathname.startsWith("/configuracion");
   const SettingsIcon = isSettings ? MdSettings : MdOutlineSettings;
 
@@ -178,6 +187,25 @@ export function NavigationRail({ overlay = false }: { overlay?: boolean }) {
 
       <div className="mt-3 border-t border-white/15 pt-3">
         <TourButton key={pathname} pathname={pathname} className="mx-auto mb-1" />
+        <Link
+          href="/validacion"
+          prefetch
+          aria-current={isValidation ? "page" : undefined}
+          className={cn(
+            railLinkBaseClass,
+            !isCollapsed && railLinkExpandedClass,
+            railLinkStateClass(isValidation),
+          )}
+        >
+          <ValidationIcon
+            aria-hidden="true"
+            className={cn(
+              "size-5 shrink-0",
+              isValidation ? "text-uct-accent" : "text-uct-on-navy-muted group-hover:text-white",
+            )}
+          />
+          <span className={railLabelClass(isValidation, isCollapsed)}>Validación</span>
+        </Link>
         <Link
           href="/configuracion"
           prefetch

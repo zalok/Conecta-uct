@@ -15,7 +15,8 @@
     "check:notas": "bun src/features/notas/grade-adapter.check.ts",
     "check:notifications": "bun src/lib/notifications.check.ts",
     "check:perfil": "bun src/features/perfil/avatar.check.ts",
-    "check:pwa": "bun src/lib/pwa.check.ts"
+    "check:pwa": "bun src/lib/pwa.check.ts",
+    "check:validacion": "bun src/features/validacion/device-telemetry.check.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

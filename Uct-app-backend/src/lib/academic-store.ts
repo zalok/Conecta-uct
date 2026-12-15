@@ -6,6 +6,7 @@ import {
   type PushSubscriptionInput,
   type StoredPushSubscription,
 } from './notifications';
+import type { ValidationFeedbackInput } from './validation-feedback';
 import {
   AppointmentConflictError,
   canTransitionStatus,
@@ -715,6 +716,50 @@ export function academicStore(config: BackendConfig) {
       }));
 
       return { accounts, docentesById };
+    },
+    async getValidationFeedbackStats(accountId: string): Promise<{
+      submittedCount: number;
+      lastSubmittedAt: string | null;
+    }> {
+      const { data, count, error } = await client
+        .from('validation_feedback')
+        .select('created_at', { count: 'exact' })
+        .eq('account_id', accountId)
+        .order('created_at', { ascending: false })
+        .limit(1)
+        .returns<{ created_at: string }[]>();
+      if (error) throw new Error('Storage unavailable');
+      return {
+        submittedCount: count ?? 0,
+        lastSubmittedAt: data?.[0]?.created_at ?? null,
+      };
+    },
+    async createValidationFeedback(
+      accountId: string,
+      input: ValidationFeedbackInput
+    ): Promise<{ id: string; createdAt: string }> {
+      const { data, error } = await client
+        .from('validation_feedback')
+        .insert({
+          account_id: accountId,
+          participant_role: input.participantRole,
+          device_label: input.deviceLabel,
+          tested_modules: input.testedModules,
+          overall_rating: input.overallRating,
+          usability_rating: input.usabilityRating,
+          visual_clarity_rating: input.visualClarityRating,
+          performance_rating: input.performanceRating,
+          usefulness_rating: input.usefulnessRating,
+          would_use: input.wouldUse,
+          worked_well: input.workedWell,
+          issues_found: input.issuesFound,
+          suggestions: input.suggestions,
+          device_info: input.deviceInfo,
+        })
+        .select('id,created_at')
+        .single<{ id: string; created_at: string }>();
+      if (error || !data) throw new Error('Storage unavailable');
+      return { id: data.id, createdAt: data.created_at };
     },
   };
 }

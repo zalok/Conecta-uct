@@ -21,6 +21,7 @@ const diagnosticStages = [
   'academic_grade_courses', 'academic_grades',
   'cache_write', 'session_read', 'session_write', 'session_revoke',
   'appointments_read', 'appointments_write',
+  'validation_read', 'validation_write',
   'notifications_read', 'notifications_write', 'notifications_send',
 ] as const;
 export type DiagnosticStage = typeof diagnosticStages[number];
@@ -32,6 +33,7 @@ export type ApiRoute =
   | '/api/atencion/appointments'
   | '/api/atencion/appointments/*'
   | '/api/atencion/google-book'
+  | '/api/validacion'
   | '/api/notifications/*'
   | '/api/*';
 
