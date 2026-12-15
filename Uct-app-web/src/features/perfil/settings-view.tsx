@@ -23,6 +23,7 @@ import {
 } from "@/components/theme-provider";
 import { Button } from "@/components/ui/button";
 import { authRequest } from "@/features/auth/client";
+import { clearAppointmentsStore } from "@/hooks/use-appointments";
 import { clearOfflineSnapshot } from "@/lib/offline-snapshot";
 import { cn } from "@/lib/utils";
 import { NotificationSettings } from "./components/notification-settings";
@@ -133,6 +134,7 @@ function AccountGroup() {
     try {
       await authRequest("logout");
       clearOfflineSnapshot();
+      clearAppointmentsStore();
       window.location.replace("/login");
     } catch {
       setLogoutStatus("failed");

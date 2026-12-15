@@ -1,10 +1,15 @@
 import { describe, expect, test } from 'bun:test';
 import {
   canTransitionStatus,
+  forgetOwnedGoogleEvent,
+  hasRecentOwnedGoogleEvent,
   isUuid,
   normalizeBuildingId,
   parseCreateAppointmentInput,
+  parseGoogleBookCreateInput,
+  parseGoogleEventId,
   parseReconcileAppointmentInput,
+  rememberOwnedGoogleEvent,
   resolveClockTransition,
   toAppointmentDto,
   type AppointmentRow,
@@ -115,6 +120,9 @@ describe('appointments domain rules', () => {
   test('canTransitionStatus protects terminal states', () => {
     expect(canTransitionStatus('pending', 'confirmed')).toBe(true);
     expect(canTransitionStatus('confirmed', 'declined')).toBe(true);
+    expect(canTransitionStatus('declined', 'pending')).toBe(false);
+    expect(canTransitionStatus('declined', 'confirmed')).toBe(false);
+    expect(canTransitionStatus('declined', 'cancelled')).toBe(false);
     expect(canTransitionStatus('completed', 'declined')).toBe(false);
     expect(canTransitionStatus('expired', 'confirmed')).toBe(false);
     expect(canTransitionStatus('cancelled', 'pending')).toBe(false);
@@ -163,5 +171,49 @@ describe('appointments domain rules', () => {
     expect(dto.docenteNombre).toBe('Dr. Docente Ejemplo 1');
     expect(dto.docenteCargo).toBe('Jefatura de Carrera');
     expect(dto.buildingId).toBe('CJP08');
+  });
+
+  test('parseGoogleBookCreateInput validates bounds and ignores client student fields', () => {
+    const parsed = parseGoogleBookCreateInput({
+      unixTimestamp: 1797625800,
+      durationMinutes: 45,
+      docenteNombre: 'Mg. Docente Demo',
+      docenteEmail: 'demo@uct.cl',
+      ubicacion: 'Oficina 301',
+      motivo: 'Revisión de avance',
+      studentEmail: 'attacker@alu.uct.cl',
+      studentName: 'Spoofed',
+    });
+
+    expect(parsed).toEqual({
+      unixTimestamp: 1797625800,
+      durationMinutes: 45,
+      docenteNombre: 'Mg. Docente Demo',
+      docenteEmail: 'demo@uct.cl',
+      ubicacion: 'Oficina 301',
+      motivo: 'Revisión de avance',
+    });
+    expect(Object.keys(parsed)).not.toContain('studentEmail');
+
+    expect(() => parseGoogleBookCreateInput({ unixTimestamp: 100 })).toThrow(TypeError);
+    expect(() =>
+      parseGoogleBookCreateInput({ unixTimestamp: 1797625800, durationMinutes: 3 })
+    ).toThrow(TypeError);
+    expect(() => parseGoogleEventId('')).toThrow(TypeError);
+    expect(() => parseGoogleEventId('x'.repeat(257))).toThrow(TypeError);
+    expect(parseGoogleEventId(' evt-123@google.com ')).toBe('evt-123@google.com');
+  });
+
+  test('recent google event ownership isolates accounts and expires cleanly', () => {
+    const t0 = 1_797_625_800_000;
+    rememberOwnedGoogleEvent('acc-a', 'evt-owned-1', t0);
+
+    expect(hasRecentOwnedGoogleEvent('acc-a', 'evt-owned-1', t0 + 1000)).toBe(true);
+    expect(hasRecentOwnedGoogleEvent('acc-b', 'evt-owned-1', t0 + 1000)).toBe(false);
+    expect(hasRecentOwnedGoogleEvent('acc-a', 'evt-owned-1', t0 + 120_001)).toBe(false);
+
+    rememberOwnedGoogleEvent('acc-a', 'evt-owned-2', t0);
+    forgetOwnedGoogleEvent('evt-owned-2');
+    expect(hasRecentOwnedGoogleEvent('acc-a', 'evt-owned-2', t0 + 1000)).toBe(false);
   });
 });

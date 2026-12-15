@@ -277,6 +277,21 @@ function getServerSnapshot(): AppointmentsStoreState {
   return SERVER_STATE;
 }
 
+export function clearAppointmentsStore() {
+  inFlightFetch = null;
+  initializedForUser = null;
+  if (
+    storeState.userKey !== null ||
+    storeState.solicitudes.length > 0 ||
+    storeState.occupiedSlots.length > 0 ||
+    storeState.hasLoaded ||
+    storeState.isLoading ||
+    storeState.error !== null
+  ) {
+    setStoreState({ ...SERVER_STATE });
+  }
+}
+
 function upsertSolicitud(next: SolicitudAtencion) {
   const exists = storeState.solicitudes.some((item) => item.id === next.id);
   const solicitudes = exists
@@ -292,7 +307,7 @@ async function fetchAppointmentsForUser(userKey: string): Promise<void> {
 
   setStoreState({ userKey, isLoading: true, error: null });
 
-  const run = (async () => {
+  async function executeFetch() {
     try {
       const res = await fetch('/api/atencion/appointments', {
         cache: 'no-store',
@@ -342,10 +357,13 @@ async function fetchAppointmentsForUser(userKey: string): Promise<void> {
         });
       }
     } finally {
-      inFlightFetch = null;
+      if (inFlightFetch === run) {
+        inFlightFetch = null;
+      }
     }
-  })();
+  }
 
+  const run = executeFetch();
   inFlightFetch = run;
   return run;
 }
@@ -399,6 +417,7 @@ export function useAppointments() {
 
   const createAppointment = useCallback(
     async (payload: CreateAppointmentPayload): Promise<CreateAppointmentResult> => {
+      const requestUserKey = userKey;
       try {
         const res = await fetch('/api/atencion/appointments', {
           method: 'POST',
@@ -408,7 +427,9 @@ export function useAppointments() {
         });
 
         if (res.status === 409) {
-          if (userKey) void fetchAppointmentsForUser(userKey);
+          if (requestUserKey && storeState.userKey === requestUserKey) {
+            void fetchAppointmentsForUser(requestUserKey);
+          }
           return {
             ok: false,
             conflict: true,
@@ -434,17 +455,19 @@ export function useAppointments() {
         }
 
         const solicitud = dtoToSolicitud(data.appointment);
-        upsertSolicitud(solicitud);
-        setStoreState({
-          occupiedSlots: [
-            ...storeState.occupiedSlots,
-            {
-              docenteId: payload.docenteId,
-              slotKey: payload.slotKey,
-              startsAt: payload.startsAt,
-            },
-          ],
-        });
+        if (requestUserKey && storeState.userKey === requestUserKey) {
+          upsertSolicitud(solicitud);
+          setStoreState({
+            occupiedSlots: [
+              ...storeState.occupiedSlots,
+              {
+                docenteId: payload.docenteId,
+                slotKey: payload.slotKey,
+                startsAt: payload.startsAt,
+              },
+            ],
+          });
+        }
         return { ok: true, solicitud };
       } catch {
         return {
@@ -462,6 +485,7 @@ export function useAppointments() {
       appointmentId: string,
       payload: ReconcileAppointmentPayload
     ): Promise<SolicitudAtencion | null> => {
+      const requestUserKey = userKey;
       try {
         const res = await fetch(
           `/api/atencion/appointments/${encodeURIComponent(appointmentId)}`,
@@ -476,17 +500,20 @@ export function useAppointments() {
         const data = (await res.json()) as { appointment?: AppointmentDto };
         if (!data.appointment) return null;
         const solicitud = dtoToSolicitud(data.appointment);
-        upsertSolicitud(solicitud);
+        if (requestUserKey && storeState.userKey === requestUserKey) {
+          upsertSolicitud(solicitud);
+        }
         return solicitud;
       } catch {
         return null;
       }
     },
-    []
+    [userKey]
   );
 
   const cancelAppointment = useCallback(
     async (appointmentId: string): Promise<SolicitudAtencion | null> => {
+      const requestUserKey = userKey;
       try {
         const res = await fetch(
           `/api/atencion/appointments/${encodeURIComponent(appointmentId)}`,
@@ -499,30 +526,34 @@ export function useAppointments() {
         const data = (await res.json()) as { appointment?: AppointmentDto };
         if (!data.appointment) return null;
         const solicitud = dtoToSolicitud(data.appointment);
-        upsertSolicitud(solicitud);
-        setStoreState({
-          occupiedSlots: storeState.occupiedSlots.filter(
-            (slot) =>
-              !(
-                slot.docenteId === solicitud.docenteId &&
-                slot.slotKey === solicitud.bloqueId
-              )
-          ),
-        });
+        if (requestUserKey && storeState.userKey === requestUserKey) {
+          upsertSolicitud(solicitud);
+          setStoreState({
+            occupiedSlots: storeState.occupiedSlots.filter(
+              (slot) =>
+                !(
+                  slot.docenteId === solicitud.docenteId &&
+                  slot.slotKey === solicitud.bloqueId
+                )
+            ),
+          });
+        }
         return solicitud;
       } catch {
         return null;
       }
     },
-    []
+    [userKey]
   );
 
+  const isCurrentUser = Boolean(userKey) && state.userKey === userKey;
+
   return {
-    solicitudes: state.solicitudes,
-    occupiedSlots: state.occupiedSlots,
-    isLoading: state.isLoading,
-    hasLoaded: state.hasLoaded,
-    error: state.error,
+    solicitudes: isCurrentUser ? state.solicitudes : [],
+    occupiedSlots: isCurrentUser ? state.occupiedSlots : [],
+    isLoading: isCurrentUser ? state.isLoading : Boolean(userKey),
+    hasLoaded: isCurrentUser ? state.hasLoaded : false,
+    error: isCurrentUser ? state.error : null,
     refreshAppointments,
     createAppointment,
     syncAppointmentStatus,

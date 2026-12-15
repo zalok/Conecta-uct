@@ -158,6 +158,7 @@ const RECONCILE_SOURCES = new Set<Exclude<AppointmentSource, 'student_ui'>>([
 const TERMINAL_STATUSES = new Set<AppointmentStatus>([
   'cancelled',
   'completed',
+  'declined',
   'expired',
 ]);
 
@@ -428,4 +429,145 @@ export async function readBoundedJson(
     reader.releaseLock();
   }
   return JSON.parse(Buffer.concat(chunks).toString('utf8'));
+}
+
+export interface GoogleBookCreateInput {
+  unixTimestamp: number;
+  durationMinutes: number;
+  docenteNombre: string;
+  docenteEmail: string;
+  ubicacion: string;
+  motivo: string;
+}
+
+function optionalTrimmedString(
+  value: unknown,
+  fallback: string,
+  maxLength: number,
+  field: string
+): string {
+  if (value === undefined || value === null) return fallback;
+  if (typeof value !== 'string') {
+    throw new TypeError(`Invalid ${field}`);
+  }
+  const trimmed = value.trim();
+  if (trimmed.length > maxLength) {
+    throw new TypeError(`Invalid ${field}`);
+  }
+  return trimmed || fallback;
+}
+
+export function parseGoogleBookCreateInput(raw: unknown): GoogleBookCreateInput {
+  if (!isPlainObject(raw)) {
+    throw new TypeError('Invalid payload');
+  }
+
+  const unixTimestamp = raw.unixTimestamp;
+  if (
+    typeof unixTimestamp !== 'number' ||
+    !Number.isFinite(unixTimestamp) ||
+    !Number.isInteger(unixTimestamp) ||
+    unixTimestamp <= 1_000_000_000
+  ) {
+    throw new TypeError('Invalid unixTimestamp');
+  }
+
+  const durationMinutes =
+    raw.durationMinutes === undefined ? 30 : raw.durationMinutes;
+  if (
+    typeof durationMinutes !== 'number' ||
+    !Number.isFinite(durationMinutes) ||
+    !Number.isInteger(durationMinutes) ||
+    durationMinutes < 5 ||
+    durationMinutes > 240
+  ) {
+    throw new TypeError('Invalid durationMinutes');
+  }
+
+  return {
+    unixTimestamp,
+    durationMinutes,
+    docenteNombre: optionalTrimmedString(
+      raw.docenteNombre,
+      'Docente UCT',
+      120,
+      'docenteNombre'
+    ),
+    docenteEmail: optionalTrimmedString(
+      raw.docenteEmail,
+      '',
+      160,
+      'docenteEmail'
+    ),
+    ubicacion: optionalTrimmedString(
+      raw.ubicacion,
+      'Oficina Docente',
+      200,
+      'ubicacion'
+    ),
+    motivo: optionalTrimmedString(
+      raw.motivo,
+      'Consulta académica',
+      200,
+      'motivo'
+    ),
+  };
+}
+
+export function parseGoogleEventId(value: unknown): string {
+  if (typeof value !== 'string') {
+    throw new TypeError('Invalid googleEventId');
+  }
+  const trimmed = value.trim();
+  if (!trimmed || trimmed.length > 256) {
+    throw new TypeError('Invalid googleEventId');
+  }
+  return trimmed;
+}
+
+// ponytail: registro en memoria de 2 min para rollback 409 antes del INSERT en DB; mover a store compartido si hay múltiples instancias.
+const RECENT_GOOGLE_EVENT_TTL_MS = 2 * 60 * 1000;
+const recentOwnedGoogleEvents = new Map<
+  string,
+  { accountId: string; expiresAt: number }
+>();
+
+function pruneRecentOwnedGoogleEvents(nowMs: number) {
+  for (const [eventId, entry] of recentOwnedGoogleEvents) {
+    if (entry.expiresAt <= nowMs) {
+      recentOwnedGoogleEvents.delete(eventId);
+    }
+  }
+}
+
+export function rememberOwnedGoogleEvent(
+  accountId: string,
+  eventId: string,
+  nowMs = Date.now()
+) {
+  pruneRecentOwnedGoogleEvents(nowMs);
+  if (recentOwnedGoogleEvents.size >= 500) {
+    const oldestKey = recentOwnedGoogleEvents.keys().next().value;
+    if (oldestKey) recentOwnedGoogleEvents.delete(oldestKey);
+  }
+  recentOwnedGoogleEvents.set(eventId, {
+    accountId,
+    expiresAt: nowMs + RECENT_GOOGLE_EVENT_TTL_MS,
+  });
+}
+
+export function hasRecentOwnedGoogleEvent(
+  accountId: string,
+  eventId: string,
+  nowMs = Date.now()
+): boolean {
+  pruneRecentOwnedGoogleEvents(nowMs);
+  const entry = recentOwnedGoogleEvents.get(eventId);
+  return Boolean(
+    entry && entry.accountId === accountId && entry.expiresAt > nowMs
+  );
+}
+
+export function forgetOwnedGoogleEvent(eventId: string) {
+  recentOwnedGoogleEvents.delete(eventId);
 }

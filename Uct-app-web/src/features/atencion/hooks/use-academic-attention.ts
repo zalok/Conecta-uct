@@ -81,6 +81,7 @@ export function useAcademicAttention() {
           req.docenteId === docenteId &&
           req.bloqueId.startsWith('gcal-') &&
           req.estado !== 'Cancelada' &&
+          req.estado !== 'Declinada por docente' &&
           req.estado !== 'Realizada' &&
           req.estado !== 'Sin respuesta' &&
           isRealGoogleEventId(req.googleEventId)
@@ -95,7 +96,7 @@ export function useAcademicAttention() {
             const params = new URLSearchParams({ eventId: req.googleEventId });
             const res = await fetch(
               `/api/atencion/google-book?${params.toString()}`,
-              { cache: 'no-store' }
+              { cache: 'no-store', credentials: 'same-origin' }
             );
             if (!res.ok) return;
             const payload = (await res.json()) as GoogleEventCheck;
@@ -125,7 +126,13 @@ export function useAcademicAttention() {
       });
 
       const targets = solicitudesRef.current.filter(
-        (req) => req.docenteId === docenteId && req.bloqueId.startsWith('gcal-')
+        (req) =>
+          req.docenteId === docenteId &&
+          req.bloqueId.startsWith('gcal-') &&
+          req.estado !== 'Cancelada' &&
+          req.estado !== 'Declinada por docente' &&
+          req.estado !== 'Realizada' &&
+          req.estado !== 'Sin respuesta'
       );
 
       await Promise.all(
@@ -424,6 +431,7 @@ export function useAcademicAttention() {
         try {
           await fetch('/api/atencion/google-book', {
             method: 'DELETE',
+            credentials: 'same-origin',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ googleEventId: target.googleEventId }),
           });

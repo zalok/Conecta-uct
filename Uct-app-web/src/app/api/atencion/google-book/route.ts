@@ -1,91 +1,37 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextResponse } from 'next/server';
+import { proxyAppointmentRequest } from '@/lib/appointment-proxy';
 
-const BACKEND_ORIGIN =
-  process.env.AUTH_BACKEND_ORIGIN || 'http://localhost:3001';
-
-export async function POST(req: NextRequest) {
-  let bodyText: string;
-  try {
-    bodyText = await req.text();
-  } catch {
-    return NextResponse.json({ error: 'Solicitud inválida' }, { status: 400 });
-  }
-
-  try {
-    const res = await fetch(`${BACKEND_ORIGIN}/api/atencion/google-book`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Origin: BACKEND_ORIGIN,
-      },
-      body: bodyText,
-    });
-
-    const data = await res.json();
-    return NextResponse.json(data, { status: res.status });
-  } catch {
-    return NextResponse.json({
-      bookedInGoogle: false,
-      reason: 'Backend de reserva no disponible temporalmente',
-    });
-  }
-}
-
-export async function DELETE(req: NextRequest) {
-  let bodyText: string;
-  try {
-    bodyText = await req.text();
-  } catch {
-    return NextResponse.json({ error: 'Solicitud inválida' }, { status: 400 });
-  }
-
-  try {
-    const res = await fetch(`${BACKEND_ORIGIN}/api/atencion/google-book`, {
-      method: 'DELETE',
-      headers: {
-        'Content-Type': 'application/json',
-        Origin: BACKEND_ORIGIN,
-      },
-      body: bodyText,
-    });
-
-    const data = await res.json();
-    return NextResponse.json(data, { status: res.status });
-  } catch {
-    return NextResponse.json({
-      deletedInGoogle: false,
-      reason: 'Backend de cancelación no disponible temporalmente',
-    });
-  }
-}
-
-const NO_STORE_HEADERS = {
-  'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0',
+const SAFE_HEADERS = {
+  'Cache-Control': 'no-store',
+  'X-Content-Type-Options': 'nosniff',
+  'Referrer-Policy': 'no-referrer',
 };
 
-export async function GET(req: NextRequest) {
-  const eventId = req.nextUrl.searchParams.get('eventId');
-  if (!eventId) {
-    return NextResponse.json({ error: 'Falta eventId' }, { status: 400 });
+export async function POST(request: Request) {
+  return proxyAppointmentRequest(request, '/api/atencion/google-book');
+}
+
+export async function DELETE(request: Request) {
+  return proxyAppointmentRequest(request, '/api/atencion/google-book');
+}
+
+export async function GET(request: Request) {
+  const eventId = new URL(request.url).searchParams.get('eventId')?.trim();
+  if (!eventId || eventId.length > 256) {
+    return NextResponse.json(
+      {
+        error: {
+          code: 'REQUEST_FAILED',
+          message: 'No se pudo completar la solicitud.',
+          requestId: crypto.randomUUID(),
+        },
+      },
+      { status: 400, headers: SAFE_HEADERS }
+    );
   }
 
-  try {
-    const res = await fetch(
-      `${BACKEND_ORIGIN}/api/atencion/google-book?eventId=${encodeURIComponent(eventId)}`,
-      {
-        cache: 'no-store',
-        headers: { Origin: BACKEND_ORIGIN },
-      }
-    );
-    const data = await res.json();
-    return NextResponse.json(data, {
-      status: res.status,
-      headers: NO_STORE_HEADERS,
-    });
-  } catch {
-    return NextResponse.json(
-      { exists: true, status: 'active' },
-      { headers: NO_STORE_HEADERS }
-    );
-  }
+  return proxyAppointmentRequest(
+    request,
+    `/api/atencion/google-book?eventId=${encodeURIComponent(eventId)}`
+  );
 }

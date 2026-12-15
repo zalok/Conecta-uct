@@ -31,6 +31,7 @@ export type ApiRoute =
   | '/api/campus'
   | '/api/atencion/appointments'
   | '/api/atencion/appointments/*'
+  | '/api/atencion/google-book'
   | '/api/notifications/*'
   | '/api/*';
 

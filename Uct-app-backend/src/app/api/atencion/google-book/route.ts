@@ -1,50 +1,58 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { academicStore, backendConfig } from '@/lib/academic-store';
+import { apiError, withApiErrors } from '@/lib/api-errors';
+import {
+  forgetOwnedGoogleEvent,
+  hasRecentOwnedGoogleEvent,
+  parseGoogleBookCreateInput,
+  parseGoogleEventId,
+  readBoundedJson,
+  rememberOwnedGoogleEvent,
+  type GoogleBookCreateInput,
+} from '@/lib/appointments';
+import { hashToken, sessionToken } from '@/lib/auth';
 
-interface GoogleBookBody {
-  scheduleUrl?: string;
-  unixTimestamp?: number;
-  durationMinutes?: number;
-  docenteNombre?: string;
-  docenteEmail?: string;
-  ubicacion?: string;
-  studentName?: string;
-  studentEmail?: string;
-  studentRut?: string;
-  studentProgram?: string;
-  motivo?: string;
-}
+export const dynamic = 'force-dynamic';
+export const runtime = 'nodejs';
 
-export async function POST(req: NextRequest) {
-  let body: GoogleBookBody;
+const SAFE_HEADERS = {
+  'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0',
+  'X-Content-Type-Options': 'nosniff',
+  'Referrer-Policy': 'no-referrer',
+};
+
+const ROUTE = '/api/atencion/google-book' as const;
+const BRIDGE_TIMEOUT_MS = 15_000;
+
+export const POST = withApiErrors(ROUTE, async (request) => {
+  const config = backendConfig();
+  if (!config) return apiError(503, request, ROUTE, undefined, 'configuration');
+  if (request.headers.get('origin') !== config.origin) {
+    return apiError(400, request, ROUTE);
+  }
+
+  const token = sessionToken(request);
+  const store = academicStore(config);
+  const account = token ? await store.session(hashToken(token)) : null;
+  if (!account) return apiError(401, request, ROUTE, undefined, 'session_read');
+
+  let input: GoogleBookCreateInput;
   try {
-    body = (await req.json()) as GoogleBookBody;
+    const raw = await readBoundedJson(request);
+    input = parseGoogleBookCreateInput(raw);
   } catch {
-    return NextResponse.json({ error: 'JSON inválido' }, { status: 400 });
+    return apiError(400, request, ROUTE);
   }
 
-  const {
-    unixTimestamp,
-    durationMinutes = 30,
-    docenteNombre = 'Docente UCT',
-    docenteEmail = '',
-    ubicacion = 'Oficina Docente',
-    studentName = 'Estudiante UCT',
-    studentEmail = 'estudiante@alu.uct.cl',
-    studentRut = '',
-    studentProgram = '',
-    motivo = 'Consulta académica',
-  } = body;
+  const studentEmail = account.email;
+  const studentName = account.snapshot.student?.fullName?.trim() || 'Estudiante UCT';
+  const studentRut = account.snapshot.student?.rut || '';
+  const studentProgram = account.snapshot.programs[0]?.name || '';
 
-  if (!unixTimestamp) {
-    return NextResponse.json(
-      { error: 'Falta unixTimestamp' },
-      { status: 400 }
-    );
-  }
-
-  const startIso = new Date(unixTimestamp * 1000).toISOString();
-  const endIso = new Date((unixTimestamp + durationMinutes * 60) * 1000).toISOString();
-  const title = `Consulta Académica: ${studentName} - ${docenteNombre}`;
+  const startIso = new Date(input.unixTimestamp * 1000).toISOString();
+  const endIso = new Date(
+    (input.unixTimestamp + input.durationMinutes * 60) * 1000
+  ).toISOString();
+  const title = `Consulta Académica: ${studentName} - ${input.docenteNombre}`;
 
   const bridgeUrl = process.env.GOOGLE_CALENDAR_BRIDGE_URL;
 
@@ -58,57 +66,85 @@ export async function POST(req: NextRequest) {
           title,
           startIso,
           endIso,
-          location: ubicacion,
-          docenteNombre,
-          docenteEmail,
+          location: input.ubicacion,
+          docenteNombre: input.docenteNombre,
+          docenteEmail: input.docenteEmail,
           studentName,
           studentEmail,
           studentRut,
           studentProgram,
-          motivo,
+          motivo: input.motivo,
         }),
+        signal: AbortSignal.timeout(BRIDGE_TIMEOUT_MS),
       });
 
       if (res.ok) {
         const data = (await res.json()) as {
           success?: boolean;
           bookedInGoogle?: boolean;
-          googleEventId?: string;
+          googleEventId?: unknown;
         };
-        return NextResponse.json({
-          bookedInGoogle: Boolean(data.bookedInGoogle ?? data.success),
-          googleEventId: data.googleEventId,
-          startIso,
-          endIso,
-        });
+        const googleEventId =
+          typeof data.googleEventId === 'string' && data.googleEventId.trim()
+            ? data.googleEventId.trim()
+            : undefined;
+        if (googleEventId) {
+          rememberOwnedGoogleEvent(account.id, googleEventId);
+        }
+        return Response.json(
+          {
+            bookedInGoogle: Boolean(data.bookedInGoogle ?? data.success),
+            googleEventId,
+            startIso,
+            endIso,
+          },
+          { headers: SAFE_HEADERS }
+        );
       }
     } catch {
       // Fallback a simulación
     }
   }
 
-  // Modo directo / simulación sin bridge desplegado
-  const simulatedEventId = `gcal-evt-${unixTimestamp}-${Date.now().toString(36)}`;
-  return NextResponse.json({
-    bookedInGoogle: true,
-    googleEventId: simulatedEventId,
-    startIso,
-    endIso,
-    simulated: !bridgeUrl,
-  });
-}
+  const simulatedEventId = `gcal-evt-${input.unixTimestamp}-${Date.now().toString(36)}`;
+  rememberOwnedGoogleEvent(account.id, simulatedEventId);
+  return Response.json(
+    {
+      bookedInGoogle: true,
+      googleEventId: simulatedEventId,
+      startIso,
+      endIso,
+      simulated: !bridgeUrl,
+    },
+    { headers: SAFE_HEADERS }
+  );
+});
 
-export async function DELETE(req: NextRequest) {
-  let body: { googleEventId?: string };
-  try {
-    body = (await req.json()) as { googleEventId?: string };
-  } catch {
-    return NextResponse.json({ error: 'JSON inválido' }, { status: 400 });
+export const DELETE = withApiErrors(ROUTE, async (request) => {
+  const config = backendConfig();
+  if (!config) return apiError(503, request, ROUTE, undefined, 'configuration');
+  if (request.headers.get('origin') !== config.origin) {
+    return apiError(400, request, ROUTE);
   }
 
-  const { googleEventId } = body;
-  if (!googleEventId) {
-    return NextResponse.json({ error: 'Falta googleEventId' }, { status: 400 });
+  const token = sessionToken(request);
+  const store = academicStore(config);
+  const account = token ? await store.session(hashToken(token)) : null;
+  if (!account) return apiError(401, request, ROUTE, undefined, 'session_read');
+
+  let googleEventId: string;
+  try {
+    const raw = (await readBoundedJson(request)) as { googleEventId?: unknown } | null;
+    googleEventId = parseGoogleEventId(raw?.googleEventId);
+  } catch {
+    return apiError(400, request, ROUTE);
+  }
+
+  const isOwner =
+    hasRecentOwnedGoogleEvent(account.id, googleEventId) ||
+    (await store.ownsGoogleEvent(account.id, googleEventId));
+  if (!isOwner) {
+    return apiError(404, request, ROUTE, undefined, 'appointments_write');
   }
 
   const bridgeUrl = process.env.GOOGLE_CALENDAR_BRIDGE_URL;
@@ -122,30 +158,52 @@ export async function DELETE(req: NextRequest) {
           action: 'cancel',
           googleEventId,
         }),
+        signal: AbortSignal.timeout(BRIDGE_TIMEOUT_MS),
       });
       if (res.ok) {
-        return NextResponse.json({ success: true, deletedInGoogle: true });
+        forgetOwnedGoogleEvent(googleEventId);
+        return Response.json(
+          { success: true, deletedInGoogle: true },
+          { headers: SAFE_HEADERS }
+        );
       }
     } catch {
       // Fallback
     }
   }
 
-  return NextResponse.json({
-    success: true,
-    deletedInGoogle: true,
-    simulated: !bridgeUrl,
-  });
-}
+  forgetOwnedGoogleEvent(googleEventId);
+  return Response.json(
+    {
+      success: true,
+      deletedInGoogle: true,
+      simulated: !bridgeUrl,
+    },
+    { headers: SAFE_HEADERS }
+  );
+});
 
-const NO_STORE_HEADERS = {
-  'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0',
-};
+export const GET = withApiErrors(ROUTE, async (request) => {
+  const config = backendConfig();
+  if (!config) return apiError(503, request, ROUTE, undefined, 'configuration');
 
-export async function GET(req: NextRequest) {
-  const eventId = req.nextUrl.searchParams.get('eventId');
-  if (!eventId) {
-    return NextResponse.json({ error: 'Falta eventId' }, { status: 400 });
+  const token = sessionToken(request);
+  const store = academicStore(config);
+  const account = token ? await store.session(hashToken(token)) : null;
+  if (!account) return apiError(401, request, ROUTE, undefined, 'session_read');
+
+  let eventId: string;
+  try {
+    eventId = parseGoogleEventId(new URL(request.url).searchParams.get('eventId'));
+  } catch {
+    return apiError(400, request, ROUTE);
+  }
+
+  const isOwner =
+    hasRecentOwnedGoogleEvent(account.id, eventId) ||
+    (await store.ownsGoogleEvent(account.id, eventId));
+  if (!isOwner) {
+    return apiError(404, request, ROUTE, undefined, 'appointments_read');
   }
 
   const bridgeUrl = process.env.GOOGLE_CALENDAR_BRIDGE_URL;
@@ -154,21 +212,24 @@ export async function GET(req: NextRequest) {
     try {
       const targetUrl = new URL(bridgeUrl);
       targetUrl.searchParams.set('eventId', eventId);
-      const res = await fetch(targetUrl, { cache: 'no-store' });
+      const res = await fetch(targetUrl, {
+        cache: 'no-store',
+        signal: AbortSignal.timeout(BRIDGE_TIMEOUT_MS),
+      });
       if (res.ok) {
         const data = await res.json();
-        return NextResponse.json(data, { headers: NO_STORE_HEADERS });
+        return Response.json(data, { headers: SAFE_HEADERS });
       }
     } catch {
       // Fallback
     }
   }
 
-  return NextResponse.json(
+  return Response.json(
     {
       exists: true,
       status: 'active',
     },
-    { headers: NO_STORE_HEADERS }
+    { headers: SAFE_HEADERS }
   );
-}
+});

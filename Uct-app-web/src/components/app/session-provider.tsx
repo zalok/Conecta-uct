@@ -12,6 +12,7 @@ import {
   clearOfflineSnapshot,
   saveOfflineSnapshot,
 } from "@/lib/offline-snapshot";
+import { clearAppointmentsStore } from "@/hooks/use-appointments";
 import { isOfflineSessionError } from "@/lib/pwa";
 import { NotificationMonitor } from "./notification-monitor";
 import { SessionCheckError } from "./session-check-error";
@@ -99,6 +100,7 @@ export function SessionProvider({
         if (controller.signal.aborted) return;
         if (!value) {
           clearOfflineSnapshot();
+          clearAppointmentsStore();
           setExpired(true);
           router.replace("/login");
           return;
@@ -114,6 +116,7 @@ export function SessionProvider({
           (cause.status === 401 || cause.status === 403)
         ) {
           clearOfflineSnapshot();
+          clearAppointmentsStore();
           setExpired(true);
           router.replace("/login");
           return;

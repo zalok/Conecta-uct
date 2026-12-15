@@ -77,6 +77,7 @@ export function reconcileSolicitudWithGoogle(
   if (
     !req.bloqueId.startsWith('gcal-') ||
     req.estado === 'Cancelada' ||
+    req.estado === 'Declinada por docente' ||
     req.estado === 'Realizada' ||
     req.estado === 'Sin respuesta'
   ) {
@@ -105,9 +106,6 @@ export function reconcileSolicitudWithGoogle(
   const sigueLibreEnGoogle = freeSlotIds.has(req.bloqueId);
 
   if (!sigueLibreEnGoogle) {
-    if (req.estado === 'Declinada por docente') {
-      return { ...req, ultimaSincronizacion: syncTimestamp };
-    }
     return withSyncStatus(req, 'Confirmada', true, syncTimestamp);
   }
 

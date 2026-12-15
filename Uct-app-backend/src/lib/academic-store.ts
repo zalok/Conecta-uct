@@ -432,6 +432,7 @@ export function academicStore(config: BackendConfig) {
       if (
         row.status !== 'cancelled' &&
         row.status !== 'completed' &&
+        row.status !== 'declined' &&
         row.status !== 'expired'
       ) {
         const { data: updated, error: updateError } = await client
@@ -482,6 +483,20 @@ export function academicStore(config: BackendConfig) {
       const docentesById = new Map<string, DocenteMetaRow>();
       if (docRes.data) docentesById.set(docRes.data.id, docRes.data);
       return toAppointmentDto(targetRow, eventsRes.data ?? [], docentesById);
+    },
+    async ownsGoogleEvent(
+      studentNumber: string,
+      googleEventId: string
+    ): Promise<boolean> {
+      const { data, error } = await client
+        .from('teacher_appointments')
+        .select('id')
+        .eq('student_number', studentNumber)
+        .eq('google_event_id', googleEventId)
+        .limit(1)
+        .maybeSingle<{ id: string }>();
+      if (error) throw new Error('Storage unavailable');
+      return Boolean(data?.id);
     },
     async getNotificationPreferences(accountId: string): Promise<NotificationPreferences> {
       const { data, error } = await client
