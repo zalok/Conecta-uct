@@ -3,6 +3,7 @@ import {
   computeSusMetrics,
   computeTaskMetrics,
   computeUeqShortMetrics,
+  normalizeAndValidateChileanRut,
   parseValidationFeedbackInput,
   sanitizeDeviceInfo,
 } from './validation-feedback';
@@ -10,6 +11,10 @@ import {
 function validPayload(overrides: Record<string, unknown> = {}) {
   return {
     consentAccepted: true,
+    participantFirstName: ' Camila ',
+    participantLastName: ' Soto ',
+    participantRut: '111111111',
+    participantCareer: ' Ingeniería Civil en Informática ',
     participantRole: 'estudiante',
     mobilePortalFrequency: 'semanal',
     deviceLabel: ' iPhone 13 ',
@@ -109,10 +114,26 @@ describe('validation-feedback psychometric scoring and parser', () => {
     });
   });
 
+  test('normalizeAndValidateChileanRut validates modulo 11 and formats canonical RUT', () => {
+    expect(normalizeAndValidateChileanRut('111111111')).toBe('11.111.111-1');
+    expect(normalizeAndValidateChileanRut('12.345.678-5')).toBe('12.345.678-5');
+    expect(normalizeAndValidateChileanRut(' 11111112k ')).toBe('11.111.112-K');
+    expect(normalizeAndValidateChileanRut('100000008')).toBe('10.000.000-8');
+
+    expect(() => normalizeAndValidateChileanRut('11.111.111-2')).toThrow(TypeError);
+    expect(() => normalizeAndValidateChileanRut('12345-1')).toThrow(TypeError);
+    expect(() => normalizeAndValidateChileanRut('0000000-0')).toThrow(TypeError);
+    expect(() => normalizeAndValidateChileanRut('')).toThrow(TypeError);
+  });
+
   test('parseValidationFeedbackInput validates full v2 payload, strips seq on no_probada, and computes scores', () => {
     const parsed = parseValidationFeedbackInput(validPayload());
 
     expect(parsed.formVersion).toBe('v2-iso-seq-sus-ueqs-tam');
+    expect(parsed.participantFirstName).toBe('Camila');
+    expect(parsed.participantLastName).toBe('Soto');
+    expect(parsed.participantRut).toBe('11.111.111-1');
+    expect(parsed.participantCareer).toBe('Ingeniería Civil en Informática');
     expect(parsed.deviceLabel).toBe('iPhone 13');
     expect(parsed.tasks.atencion).toEqual({ status: 'no_probada', seq: null });
     expect(parsed.workedWell).toBe('Muy clara la vista de horarios');
@@ -137,6 +158,18 @@ describe('validation-feedback psychometric scoring and parser', () => {
   test('parseValidationFeedbackInput rejects missing consent, invalid tasks, wrong tuple lengths, and out-of-range ratings', () => {
     expect(() =>
       parseValidationFeedbackInput(validPayload({ consentAccepted: false }))
+    ).toThrow(TypeError);
+
+    expect(() =>
+      parseValidationFeedbackInput(validPayload({ participantFirstName: 'A' }))
+    ).toThrow(TypeError);
+
+    expect(() =>
+      parseValidationFeedbackInput(validPayload({ participantLastName: ' ' }))
+    ).toThrow(TypeError);
+
+    expect(() =>
+      parseValidationFeedbackInput(validPayload({ participantRut: '11.111.111-9' }))
     ).toThrow(TypeError);
 
     expect(() =>

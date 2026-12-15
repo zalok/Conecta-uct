@@ -14,6 +14,7 @@ import {
   MdArrowForward,
   MdCheck,
   MdCheckCircle,
+  MdClose,
   MdDevices,
   MdErrorOutline,
   MdExpandMore,
@@ -26,6 +27,8 @@ import {
   formatTelemetryRows,
   type DeviceTelemetry,
 } from './device-telemetry';
+import { formatRutInput, isValidChileanRut } from './rut';
+import { filterUctCareers } from './uct-careers';
 
 type WizardStep = 1 | 2 | 3 | 4;
 type ParticipantRole = 'estudiante' | 'docente' | 'evaluador';
@@ -192,6 +195,12 @@ export function ValidacionView() {
 
   const [step, setStep] = useState<WizardStep>(1);
   const [consentAccepted, setConsentAccepted] = useState(false);
+  const [participantFirstName, setParticipantFirstName] = useState('');
+  const [participantLastName, setParticipantLastName] = useState('');
+  const [participantRut, setParticipantRut] = useState('');
+  const [participantCareer, setParticipantCareer] = useState('');
+  const [careerOpen, setCareerOpen] = useState(false);
+  const [careerHighlight, setCareerHighlight] = useState(-1);
   const [participantRole, setParticipantRole] =
     useState<ParticipantRole>('estudiante');
   const [mobileFrequency, setMobileFrequency] =
@@ -251,6 +260,14 @@ export function ValidacionView() {
     [susItems]
   );
 
+  const filteredCareers = useMemo(
+    () => filterUctCareers(participantCareer),
+    [participantCareer]
+  );
+
+  const rutCleanLength = participantRut.replace(/[^0-9kK]/g, '').length;
+  const rutValid = isValidChileanRut(participantRut);
+
   function focusError(message: string) {
     setErrorMessage(message);
     window.requestAnimationFrame(() => errorBoxRef.current?.focus());
@@ -269,6 +286,15 @@ export function ValidacionView() {
     if (current === 1) {
       if (!consentAccepted) {
         return 'Debes aceptar el consentimiento informado para continuar.';
+      }
+      if (participantFirstName.trim().length < 2) {
+        return 'Ingresa tu nombre (mínimo 2 caracteres).';
+      }
+      if (participantLastName.trim().length < 2) {
+        return 'Ingresa tu apellido (mínimo 2 caracteres).';
+      }
+      if (!isValidChileanRut(participantRut)) {
+        return 'Ingresa un RUT chileno válido con dígito verificador.';
       }
       if (!mobileFrequency) {
         return 'Indica con qué frecuencia usas portales UCT desde tu celular.';
@@ -327,6 +353,12 @@ export function ValidacionView() {
     startedAtRef.current = Date.now();
     setStep(1);
     setConsentAccepted(false);
+    setParticipantFirstName('');
+    setParticipantLastName('');
+    setParticipantRut('');
+    setParticipantCareer('');
+    setCareerOpen(false);
+    setCareerHighlight(-1);
     setMobileFrequency(null);
     setTasks(INITIAL_TASKS);
     setSusItems(INITIAL_SUS);
@@ -365,6 +397,10 @@ export function ValidacionView() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           consentAccepted,
+          participantFirstName: participantFirstName.trim(),
+          participantLastName: participantLastName.trim(),
+          participantRut: participantRut.trim(),
+          participantCareer: participantCareer.trim() || null,
           participantRole,
           mobilePortalFrequency: mobileFrequency,
           deviceLabel: deviceLabel.trim() || null,
@@ -436,7 +472,7 @@ export function ValidacionView() {
               Evaluación registrada
             </h1>
             <p className="mx-auto max-w-md text-sm text-uct-text-secondary leading-relaxed">
-              Muchas gracias por participar en la validación de Conecta UCT. Tus respuestas y el contexto técnico del dispositivo quedaron guardados de forma seudonimizada.
+              Muchas gracias por participar en la validación de Conecta UCT. Tus respuestas y el contexto técnico del dispositivo quedaron guardados de forma confidencial.
             </p>
             {submittedCount !== null && submittedCount > 0 && (
               <p className="text-xs font-medium text-uct-text-secondary tabular-nums">
@@ -530,7 +566,7 @@ export function ValidacionView() {
                 {STEP_TITLES[1]}
               </h2>
               <p className="text-sm text-uct-text-secondary leading-relaxed">
-                Esta evaluación forma parte de un proyecto de título en la Universidad Católica de Temuco. Las respuestas son voluntarias, se almacenan sin tu nombre ni correo y se usan únicamente para evaluar usabilidad y experiencia de uso.
+                Esta evaluación forma parte de un proyecto de título en la Universidad Católica de Temuco. Dado que se utilizan cuentas de prueba compartidas, registramos tus datos básicos de identificación de forma confidencial únicamente para validar las sesiones de prueba; los resultados de la tesis se reportan de manera agregada.
               </p>
 
               <label
@@ -551,13 +587,255 @@ export function ValidacionView() {
                   )}
                 />
                 <span className="leading-snug">
-                  Participo voluntariamente y autorizo el uso académico de mis respuestas y datos técnicos del dispositivo.{' '}
+                  Participo voluntariamente y autorizo el uso académico confidencial de mis respuestas y datos técnicos del dispositivo.{' '}
                   <span aria-hidden="true" className="text-uct-danger-text">*</span>
                 </span>
               </label>
             </div>
 
             <div className="p-4 sm:p-5 space-y-4">
+              <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+                <div className="space-y-1.5">
+                  <label
+                    htmlFor="participant-first-name"
+                    className="block text-sm font-semibold text-uct-base-text"
+                  >
+                    Nombre <span aria-hidden="true" className="text-uct-danger-text">*</span>
+                  </label>
+                  <input
+                    id="participant-first-name"
+                    type="text"
+                    autoComplete="given-name"
+                    maxLength={60}
+                    required
+                    value={participantFirstName}
+                    onChange={(e) => {
+                      setParticipantFirstName(e.target.value);
+                      if (errorMessage) setErrorMessage(null);
+                    }}
+                    placeholder="Ej. Camila"
+                    className={cn(
+                      'h-11 w-full rounded-xl border border-uct-control-border bg-uct-bg px-3.5 text-sm text-uct-base-text placeholder:text-uct-text-secondary transition-colors motion-reduce:transition-none',
+                      focusRingClass
+                    )}
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <label
+                    htmlFor="participant-last-name"
+                    className="block text-sm font-semibold text-uct-base-text"
+                  >
+                    Apellido <span aria-hidden="true" className="text-uct-danger-text">*</span>
+                  </label>
+                  <input
+                    id="participant-last-name"
+                    type="text"
+                    autoComplete="family-name"
+                    maxLength={60}
+                    required
+                    value={participantLastName}
+                    onChange={(e) => {
+                      setParticipantLastName(e.target.value);
+                      if (errorMessage) setErrorMessage(null);
+                    }}
+                    placeholder="Ej. Soto"
+                    className={cn(
+                      'h-11 w-full rounded-xl border border-uct-control-border bg-uct-bg px-3.5 text-sm text-uct-base-text placeholder:text-uct-text-secondary transition-colors motion-reduce:transition-none',
+                      focusRingClass
+                    )}
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+                <div className="space-y-1.5">
+                  <label
+                    htmlFor="participant-rut"
+                    className="block text-sm font-semibold text-uct-base-text"
+                  >
+                    RUT <span aria-hidden="true" className="text-uct-danger-text">*</span>
+                  </label>
+                  <input
+                    id="participant-rut"
+                    type="text"
+                    inputMode="text"
+                    autoCapitalize="characters"
+                    maxLength={12}
+                    required
+                    value={participantRut}
+                    onChange={(e) => {
+                      setParticipantRut(formatRutInput(e.target.value));
+                      if (errorMessage) setErrorMessage(null);
+                    }}
+                    aria-invalid={rutCleanLength >= 8 && !rutValid}
+                    aria-describedby="participant-rut-hint"
+                    placeholder="12.345.678-9"
+                    className={cn(
+                      'h-11 w-full rounded-xl border bg-uct-bg px-3.5 text-sm text-uct-base-text tabular-nums placeholder:text-uct-text-secondary transition-colors motion-reduce:transition-none',
+                      rutCleanLength >= 8 && !rutValid
+                        ? 'border-red-500'
+                        : 'border-uct-control-border',
+                      focusRingClass
+                    )}
+                  />
+                  <p
+                    id="participant-rut-hint"
+                    className={cn(
+                      'text-xs font-medium',
+                      rutCleanLength >= 8
+                        ? rutValid
+                          ? 'text-uct-success-text'
+                          : 'text-uct-danger-text'
+                        : 'text-uct-text-secondary'
+                    )}
+                  >
+                    {rutCleanLength >= 8
+                      ? rutValid
+                        ? 'RUT válido'
+                        : 'Dígito verificador no válido'
+                      : 'Se formatea automáticamente al escribir.'}
+                  </p>
+                </div>
+
+                <div className="relative space-y-1.5">
+                  <label
+                    htmlFor="participant-career"
+                    className="block text-sm font-semibold text-uct-base-text"
+                  >
+                    Carrera UCT (opcional)
+                  </label>
+                  <div className="relative">
+                    <input
+                      id="participant-career"
+                      type="text"
+                      role="combobox"
+                      aria-autocomplete="list"
+                      aria-expanded={careerOpen}
+                      aria-controls="career-listbox"
+                      aria-activedescendant={
+                        careerOpen && careerHighlight >= 0 && filteredCareers[careerHighlight]
+                          ? `career-option-${careerHighlight}`
+                          : undefined
+                      }
+                      maxLength={120}
+                      value={participantCareer}
+                      onFocus={() => {
+                        setCareerOpen(true);
+                        setCareerHighlight(-1);
+                      }}
+                      onBlur={() => {
+                        setCareerOpen(false);
+                        setCareerHighlight(-1);
+                      }}
+                      onChange={(e) => {
+                        setParticipantCareer(e.target.value);
+                        setCareerOpen(true);
+                        setCareerHighlight(-1);
+                        if (errorMessage) setErrorMessage(null);
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Escape') {
+                          setCareerOpen(false);
+                          setCareerHighlight(-1);
+                          return;
+                        }
+                        if (e.key === 'ArrowDown') {
+                          e.preventDefault();
+                          if (!careerOpen) setCareerOpen(true);
+                          if (filteredCareers.length > 0) {
+                            setCareerHighlight((prev) =>
+                              prev < filteredCareers.length - 1 ? prev + 1 : 0
+                            );
+                          }
+                          return;
+                        }
+                        if (e.key === 'ArrowUp') {
+                          e.preventDefault();
+                          if (careerOpen && filteredCareers.length > 0) {
+                            setCareerHighlight((prev) =>
+                              prev > 0 ? prev - 1 : filteredCareers.length - 1
+                            );
+                          }
+                          return;
+                        }
+                        if (e.key === 'Enter' && careerOpen && careerHighlight >= 0) {
+                          const chosen = filteredCareers[careerHighlight];
+                          if (chosen) {
+                            e.preventDefault();
+                            setParticipantCareer(chosen.name);
+                            setCareerOpen(false);
+                            setCareerHighlight(-1);
+                          }
+                        }
+                      }}
+                      placeholder="Escribe para buscar o escribir otra…"
+                      className={cn(
+                        'h-11 w-full rounded-xl border border-uct-control-border bg-uct-bg pl-3.5 pr-11 text-sm text-uct-base-text placeholder:text-uct-text-secondary transition-colors motion-reduce:transition-none',
+                        focusRingClass
+                      )}
+                    />
+                    {participantCareer && (
+                      <button
+                        type="button"
+                        onMouseDown={(e) => e.preventDefault()}
+                        onClick={() => {
+                          setParticipantCareer('');
+                          setCareerOpen(true);
+                          setCareerHighlight(-1);
+                        }}
+                        aria-label="Limpiar carrera"
+                        className={cn(
+                          'absolute inset-y-0 right-0 inline-flex size-11 items-center justify-center rounded-xl text-uct-text-secondary hover:text-uct-base-text cursor-pointer',
+                          focusRingClass
+                        )}
+                      >
+                        <MdClose className="size-4" aria-hidden="true" />
+                      </button>
+                    )}
+                  </div>
+
+                  {careerOpen && filteredCareers.length > 0 && (
+                    <ul
+                      id="career-listbox"
+                      role="listbox"
+                      aria-label="Carreras UCT"
+                      className="absolute left-0 right-0 top-full z-20 mt-1 max-h-60 overflow-y-auto rounded-xl border border-uct-border bg-uct-card p-1 shadow-md"
+                    >
+                      {filteredCareers.map((item, idx) => {
+                        const highlighted = idx === careerHighlight;
+                        return (
+                          <li
+                            key={`${item.faculty}-${item.name}`}
+                            id={`career-option-${idx}`}
+                            role="option"
+                            aria-selected={participantCareer === item.name}
+                            onMouseDown={(e) => e.preventDefault()}
+                            onClick={() => {
+                              setParticipantCareer(item.name);
+                              setCareerOpen(false);
+                              setCareerHighlight(-1);
+                            }}
+                            className={cn(
+                              'flex min-h-11 cursor-pointer flex-col justify-center rounded-lg px-3 py-1.5 text-left transition-colors motion-reduce:transition-none',
+                              highlighted || participantCareer === item.name
+                                ? 'bg-uct-primary/12 text-uct-base-text'
+                                : 'text-uct-base-text hover:bg-uct-primary/8'
+                            )}
+                          >
+                            <span className="text-xs font-semibold leading-snug">
+                              {item.name}
+                            </span>
+                            <span className="text-xs text-uct-text-secondary leading-tight">
+                              {item.faculty}
+                            </span>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  )}
+                </div>
+              </div>
               <fieldset className="space-y-2.5">
                 <legend className="text-sm font-semibold text-uct-base-text">
                   Perfil de quien evalúa

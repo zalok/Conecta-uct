@@ -3,6 +3,8 @@ import {
   formatTelemetryRows,
   parseUserAgentSummary,
 } from './device-telemetry';
+import { formatRutInput, isValidChileanRut } from './rut';
+import { UCT_CAREER_GROUPS, filterUctCareers } from './uct-careers';
 
 // 1. iOS Safari en iPhone
 {
@@ -76,4 +78,29 @@ import {
   );
 }
 
-console.log('OK: device-telemetry.check.ts (5 checks)');
+// 6. Autoformateo y validación Módulo 11 de RUT chileno
+{
+  assert.equal(formatRutInput('1'), '1');
+  assert.equal(formatRutInput('111111111'), '11.111.111-1');
+  assert.equal(formatRutInput('11111112k'), '11.111.112-K');
+  assert.equal(isValidChileanRut('11.111.111-1'), true);
+  assert.equal(isValidChileanRut('11.111.112-K'), true);
+  assert.equal(isValidChileanRut('12.345.678-5'), true);
+  assert.equal(isValidChileanRut('11.111.111-2'), false);
+  assert.equal(isValidChileanRut('12345-1'), false);
+}
+
+// 7. Catálogo de 58 carreras UCT + filtro normalizado sin tildes
+{
+  const totalCareers = UCT_CAREER_GROUPS.reduce(
+    (sum, g) => sum + g.careers.length,
+    0
+  );
+  assert.equal(totalCareers, 58);
+
+  const infoMatches = filterUctCareers('informatica').map((c) => c.name);
+  assert.equal(infoMatches.includes('Ingeniería Civil en Informática'), true);
+  assert.equal(infoMatches.includes('Técnico Universitario en Informática'), true);
+}
+
+console.log('OK: device-telemetry.check.ts (7 checks)');

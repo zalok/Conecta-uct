@@ -131,6 +131,10 @@ export interface TaskMetrics {
 export interface ParsedValidationFeedback {
   formVersion: typeof VALIDATION_FORM_VERSION;
   consentAccepted: true;
+  participantFirstName: string;
+  participantLastName: string;
+  participantRut: string;
+  participantCareer: string | null;
   participantRole: ParticipantRole;
   mobilePortalFrequency: MobilePortalFrequency;
   deviceLabel: string | null;
@@ -245,6 +249,55 @@ function parseOptionalText(
     throw new TypeError(`Invalid ${field}`);
   }
   return trimmed;
+}
+
+function parseRequiredName(
+  value: unknown,
+  field: string
+): string {
+  if (typeof value !== 'string') {
+    throw new TypeError(`Invalid ${field}`);
+  }
+  const trimmed = value.trim();
+  if (trimmed.length < 2 || trimmed.length > 60) {
+    throw new TypeError(`Invalid ${field}`);
+  }
+  return trimmed;
+}
+
+export function computeChileanRutDv(bodyDigits: string): string {
+  let sum = 0;
+  let multiplier = 2;
+  for (let i = bodyDigits.length - 1; i >= 0; i -= 1) {
+    sum += Number(bodyDigits[i]) * multiplier;
+    multiplier = multiplier === 7 ? 2 : multiplier + 1;
+  }
+  const remainder = 11 - (sum % 11);
+  if (remainder === 11) return '0';
+  if (remainder === 10) return 'K';
+  return String(remainder);
+}
+
+export function normalizeAndValidateChileanRut(raw: unknown): string {
+  if (typeof raw !== 'string') {
+    throw new TypeError('Invalid participantRut');
+  }
+  const cleaned = raw.replace(/[.\-\s]/g, '').toUpperCase();
+  const match = cleaned.match(/^(\d{6,8})([\dK])$/);
+  if (!match) {
+    throw new TypeError('Invalid participantRut');
+  }
+
+  const [, body, dv] = match;
+  if (Number(body) < 100_000) {
+    throw new TypeError('Invalid participantRut');
+  }
+  if (dv !== computeChileanRutDv(body)) {
+    throw new TypeError('Invalid participantRut');
+  }
+
+  const dotted = body.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  return `${dotted}-${dv}`;
 }
 
 function parseIntTuple(
@@ -413,6 +466,24 @@ export function parseValidationFeedbackInput(
     throw new TypeError('Consent required');
   }
 
+  const participantFirstName = parseRequiredName(
+    raw.participantFirstName,
+    'participantFirstName'
+  );
+  const participantLastName = parseRequiredName(
+    raw.participantLastName,
+    'participantLastName'
+  );
+  const participantRut = normalizeAndValidateChileanRut(raw.participantRut);
+  const participantCareer = parseOptionalText(
+    raw.participantCareer,
+    120,
+    'participantCareer'
+  );
+  if (participantCareer !== null && participantCareer.length < 2) {
+    throw new TypeError('Invalid participantCareer');
+  }
+
   const participantRole = raw.participantRole;
   if (typeof participantRole !== 'string' || !VALID_ROLES.has(participantRole)) {
     throw new TypeError('Invalid participantRole');
@@ -462,6 +533,10 @@ export function parseValidationFeedbackInput(
   return {
     formVersion: VALIDATION_FORM_VERSION,
     consentAccepted: true,
+    participantFirstName,
+    participantLastName,
+    participantRut,
+    participantCareer,
     participantRole: participantRole as ParticipantRole,
     mobilePortalFrequency: mobilePortalFrequency as MobilePortalFrequency,
     deviceLabel: parseOptionalText(raw.deviceLabel, 80, 'deviceLabel'),
