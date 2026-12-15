@@ -4,7 +4,7 @@ import { readBoundedJson } from '@/lib/appointments';
 import { hashToken, sessionToken } from '@/lib/auth';
 import {
   parseValidationFeedbackInput,
-  type ValidationFeedbackInput,
+  type ParsedValidationFeedback,
 } from '@/lib/validation-feedback';
 
 export const dynamic = 'force-dynamic';
@@ -18,6 +18,10 @@ const SAFE_HEADERS = {
 
 const ROUTE = '/api/validacion' as const;
 
+function pseudonymizeAccount(accountId: string): string {
+  return hashToken(`uct-validation-v2:${accountId}`);
+}
+
 export const GET = withApiErrors(ROUTE, async (request) => {
   const config = backendConfig();
   if (!config) return apiError(503, request, ROUTE, undefined, 'configuration');
@@ -28,7 +32,9 @@ export const GET = withApiErrors(ROUTE, async (request) => {
   if (!account) return apiError(401, request, ROUTE, undefined, 'session_read');
 
   try {
-    const stats = await store.getValidationFeedbackStats(account.id);
+    const stats = await store.getValidationFeedbackStats(
+      pseudonymizeAccount(account.id)
+    );
     return Response.json(stats, { headers: SAFE_HEADERS });
   } catch {
     return apiError(503, request, ROUTE, undefined, 'validation_read');
@@ -47,7 +53,7 @@ export const POST = withApiErrors(ROUTE, async (request) => {
   const account = token ? await store.session(hashToken(token)) : null;
   if (!account) return apiError(401, request, ROUTE, undefined, 'session_read');
 
-  let input: ValidationFeedbackInput;
+  let input: ParsedValidationFeedback;
   try {
     const raw = await readBoundedJson(request, 16_384);
     input = parseValidationFeedbackInput(raw);
@@ -56,7 +62,10 @@ export const POST = withApiErrors(ROUTE, async (request) => {
   }
 
   try {
-    const submission = await store.createValidationFeedback(account.id, input);
+    const submission = await store.createValidationFeedback(
+      pseudonymizeAccount(account.id),
+      input
+    );
     return Response.json(
       { submission },
       { status: 201, headers: SAFE_HEADERS }

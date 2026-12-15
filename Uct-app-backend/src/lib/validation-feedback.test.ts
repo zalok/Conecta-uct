@@ -1,20 +1,28 @@
 import { describe, expect, test } from 'bun:test';
 import {
+  computeSusMetrics,
+  computeTaskMetrics,
+  computeUeqShortMetrics,
   parseValidationFeedbackInput,
   sanitizeDeviceInfo,
 } from './validation-feedback';
 
 function validPayload(overrides: Record<string, unknown> = {}) {
   return {
+    consentAccepted: true,
     participantRole: 'estudiante',
+    mobilePortalFrequency: 'semanal',
     deviceLabel: ' iPhone 13 ',
-    testedModules: ['inicio', 'horarios', 'inicio', 'atencion'],
-    overallRating: 5,
-    usabilityRating: 4,
-    visualClarityRating: 5,
-    performanceRating: 4,
-    usefulnessRating: 5,
-    wouldUse: 'si',
+    tasks: {
+      horarios: { status: 'completada', seq: 7 },
+      campus: { status: 'con_dificultad', seq: 5 },
+      malla: { status: 'completada', seq: 6 },
+      notas: { status: 'no_completada', seq: 2 },
+      atencion: { status: 'no_probada', seq: 4 },
+    },
+    susItems: [5, 1, 5, 1, 5, 1, 5, 1, 5, 1],
+    ueqItems: [6, 5, 6, 5, 5, 6, 5, 4],
+    tamBiItems: [5, 4],
     workedWell: '  Muy clara la vista de horarios  ',
     issuesFound: '   ',
     suggestions: '',
@@ -27,8 +35,8 @@ function validPayload(overrides: Record<string, unknown> = {}) {
       displayMode: 'standalone',
       online: true,
       textScalePercent: 112.5,
-      formDurationSeconds: 42,
-      languages: ['es-CL', 'es', 'en'],
+      formDurationSeconds: 145,
+      languages: ['es-CL', 'es'],
       unknownSecretKey: 'should-be-stripped',
       hardwareConcurrency: 9999,
     },
@@ -36,67 +44,151 @@ function validPayload(overrides: Record<string, unknown> = {}) {
   };
 }
 
-describe('validation-feedback parser', () => {
-  test('normalizes valid input, deduplicates modules, and sanitizes deviceInfo', () => {
+describe('validation-feedback psychometric scoring and parser', () => {
+  test('computeSusMetrics matches Brooke (1996), Lewis & Sauro (2009), and Bangor et al. (2009)', () => {
+    expect(computeSusMetrics([5, 1, 5, 1, 5, 1, 5, 1, 5, 1])).toEqual({
+      score: 100,
+      usability: 100,
+      learnability: 100,
+      grade: 'Excelente',
+    });
+
+    expect(computeSusMetrics([3, 3, 3, 3, 3, 3, 3, 3, 3, 3])).toEqual({
+      score: 50,
+      usability: 50,
+      learnability: 50,
+      grade: 'Deficiente',
+    });
+
+    // Mixto: impares 4, pares 2 => cada item aporta 3 => 30 * 2.5 = 75 (Bueno)
+    expect(computeSusMetrics([4, 2, 4, 2, 4, 2, 4, 2, 4, 2])).toEqual({
+      score: 75,
+      usability: 75,
+      learnability: 75,
+      grade: 'Bueno',
+    });
+
+    // Benchmark borde 68..72.5 => Sobre promedio
+    // [4,2,4,2,4,2,3,3,4,2] => aportes [3,3,3,3,3,3,2,2,3,3] = 28 * 2.5 = 70
+    expect(computeSusMetrics([4, 2, 4, 2, 4, 2, 3, 3, 4, 2])).toEqual({
+      score: 70,
+      usability: 68.75,
+      learnability: 75,
+      grade: 'Sobre promedio',
+    });
+  });
+
+  test('computeUeqShortMetrics maps 1..7 raw values into [-3, +3] pragmatic, hedonic, and overall', () => {
+    expect(computeUeqShortMetrics([7, 7, 7, 7, 1, 1, 1, 1])).toEqual({
+      pragmatic: 3,
+      hedonic: -3,
+      overall: 0,
+    });
+
+    expect(computeUeqShortMetrics([6, 5, 6, 5, 5, 6, 5, 4])).toEqual({
+      pragmatic: 1.5,
+      hedonic: 1,
+      overall: 1.25,
+    });
+  });
+
+  test('computeTaskMetrics computes ISO 9241-11 completion rate and SEQ mean across attempted tasks', () => {
+    const metrics = computeTaskMetrics({
+      horarios: { status: 'completada', seq: 7 },
+      campus: { status: 'con_dificultad', seq: 5 },
+      malla: { status: 'completada', seq: 6 },
+      notas: { status: 'no_completada', seq: 2 },
+      atencion: { status: 'no_probada', seq: null },
+    });
+
+    expect(metrics).toEqual({
+      tasksAttemptedCount: 4,
+      tasksCompletedCount: 3,
+      taskCompletionRate: 75,
+      seqMean: 5,
+    });
+  });
+
+  test('parseValidationFeedbackInput validates full v2 payload, strips seq on no_probada, and computes scores', () => {
     const parsed = parseValidationFeedbackInput(validPayload());
 
-    expect(parsed.participantRole).toBe('estudiante');
+    expect(parsed.formVersion).toBe('v2-iso-seq-sus-ueqs-tam');
     expect(parsed.deviceLabel).toBe('iPhone 13');
-    expect(parsed.testedModules).toEqual(['inicio', 'horarios', 'atencion']);
+    expect(parsed.tasks.atencion).toEqual({ status: 'no_probada', seq: null });
     expect(parsed.workedWell).toBe('Muy clara la vista de horarios');
     expect(parsed.issuesFound).toBeNull();
     expect(parsed.suggestions).toBeNull();
-    expect(parsed.deviceInfo).toEqual({
-      os: 'iOS',
-      browser: 'Safari',
-      viewportWidth: 390,
-      viewportHeight: 844,
-      devicePixelRatio: 3,
-      displayMode: 'standalone',
-      online: true,
-      textScalePercent: 112.5,
-      formDurationSeconds: 42,
-      languages: ['es-CL', 'es', 'en'],
+    expect(parsed.formDurationSeconds).toBe(145);
+    expect(parsed.scores).toEqual({
+      sus: { score: 100, usability: 100, learnability: 100, grade: 'Excelente' },
+      ueq: { pragmatic: 1.5, hedonic: 1, overall: 1.25 },
+      tasks: {
+        tasksAttemptedCount: 4,
+        tasksCompletedCount: 3,
+        taskCompletionRate: 75,
+        seqMean: 5,
+      },
+      tamBiMean: 4.5,
     });
     expect(Object.keys(parsed.deviceInfo)).not.toContain('unknownSecretKey');
     expect(Object.keys(parsed.deviceInfo)).not.toContain('hardwareConcurrency');
   });
 
-  test('rejects invalid enums, modules, ratings, lengths, and deviceInfo shapes', () => {
+  test('parseValidationFeedbackInput rejects missing consent, invalid tasks, wrong tuple lengths, and out-of-range ratings', () => {
     expect(() =>
-      parseValidationFeedbackInput(validPayload({ participantRole: 'admin' }))
+      parseValidationFeedbackInput(validPayload({ consentAccepted: false }))
     ).toThrow(TypeError);
 
     expect(() =>
-      parseValidationFeedbackInput(validPayload({ testedModules: [] }))
+      parseValidationFeedbackInput(
+        validPayload({ mobilePortalFrequency: 'siempre' })
+      )
+    ).toThrow(TypeError);
+
+    // Ninguna tarea probada
+    expect(() =>
+      parseValidationFeedbackInput(
+        validPayload({
+          tasks: {
+            horarios: { status: 'no_probada', seq: null },
+            campus: { status: 'no_probada', seq: null },
+            malla: { status: 'no_probada', seq: null },
+            notas: { status: 'no_probada', seq: null },
+            atencion: { status: 'no_probada', seq: null },
+          },
+        })
+      )
+    ).toThrow(TypeError);
+
+    // Tarea probada sin SEQ o fuera de rango 1..7
+    expect(() =>
+      parseValidationFeedbackInput(
+        validPayload({
+          tasks: {
+            horarios: { status: 'completada', seq: 8 },
+            campus: { status: 'no_probada', seq: null },
+            malla: { status: 'no_probada', seq: null },
+            notas: { status: 'no_probada', seq: null },
+            atencion: { status: 'no_probada', seq: null },
+          },
+        })
+      )
     ).toThrow(TypeError);
 
     expect(() =>
-      parseValidationFeedbackInput(validPayload({ testedModules: ['secreto'] }))
+      parseValidationFeedbackInput(
+        validPayload({ susItems: [5, 1, 5, 1, 5, 1, 5, 1, 5] })
+      )
     ).toThrow(TypeError);
 
     expect(() =>
-      parseValidationFeedbackInput(validPayload({ overallRating: 6 }))
+      parseValidationFeedbackInput(
+        validPayload({ ueqItems: [8, 5, 6, 5, 5, 6, 5, 4] })
+      )
     ).toThrow(TypeError);
 
     expect(() =>
-      parseValidationFeedbackInput(validPayload({ usabilityRating: 3.5 }))
-    ).toThrow(TypeError);
-
-    expect(() =>
-      parseValidationFeedbackInput(validPayload({ wouldUse: 'nunca' }))
-    ).toThrow(TypeError);
-
-    expect(() =>
-      parseValidationFeedbackInput(validPayload({ deviceLabel: 'a'.repeat(81) }))
-    ).toThrow(TypeError);
-
-    expect(() =>
-      parseValidationFeedbackInput(validPayload({ suggestions: 'x'.repeat(1001) }))
-    ).toThrow(TypeError);
-
-    expect(() =>
-      parseValidationFeedbackInput(validPayload({ deviceInfo: ['bad'] }))
+      parseValidationFeedbackInput(validPayload({ tamBiItems: [0, 5] }))
     ).toThrow(TypeError);
 
     expect(sanitizeDeviceInfo(undefined)).toEqual({});

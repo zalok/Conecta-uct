@@ -1,20 +1,72 @@
+export const VALIDATION_FORM_VERSION = 'v2-iso-seq-sus-ueqs-tam' as const;
+
 export const PARTICIPANT_ROLES = ['estudiante', 'docente', 'evaluador'] as const;
 export type ParticipantRole = (typeof PARTICIPANT_ROLES)[number];
 
-export const TESTED_MODULES = [
-  'inicio',
-  'horarios',
-  'notas',
-  'malla',
-  'campus',
-  'atencion',
-  'perfil',
-  'configuracion_pwa',
+export const MOBILE_PORTAL_FREQUENCIES = [
+  'diario',
+  'semanal',
+  'ocasional',
+  'nunca',
 ] as const;
-export type TestedModule = (typeof TESTED_MODULES)[number];
+export type MobilePortalFrequency = (typeof MOBILE_PORTAL_FREQUENCIES)[number];
 
-export const WOULD_USE_OPTIONS = ['si', 'tal_vez', 'no'] as const;
-export type WouldUseOption = (typeof WOULD_USE_OPTIONS)[number];
+export const VALIDATION_TASK_IDS = [
+  'horarios',
+  'campus',
+  'malla',
+  'notas',
+  'atencion',
+] as const;
+export type ValidationTaskId = (typeof VALIDATION_TASK_IDS)[number];
+
+export const TASK_STATUSES = [
+  'completada',
+  'con_dificultad',
+  'no_completada',
+  'no_probada',
+] as const;
+export type TaskStatus = (typeof TASK_STATUSES)[number];
+
+export type SusGrade =
+  | 'Excelente'
+  | 'Bueno'
+  | 'Sobre promedio'
+  | 'Aceptable marginal'
+  | 'Deficiente';
+
+export interface TaskEvaluation {
+  status: TaskStatus;
+  seq: number | null;
+}
+
+export type TaskEvaluationsMap = Record<ValidationTaskId, TaskEvaluation>;
+
+export type SusItems = readonly [
+  number,
+  number,
+  number,
+  number,
+  number,
+  number,
+  number,
+  number,
+  number,
+  number,
+];
+
+export type UeqItems = readonly [
+  number,
+  number,
+  number,
+  number,
+  number,
+  number,
+  number,
+  number,
+];
+
+export type TamBiItems = readonly [number, number];
 
 export interface ValidationDeviceInfo {
   os?: string;
@@ -56,25 +108,52 @@ export interface ValidationDeviceInfo {
   formDurationSeconds?: number;
 }
 
-export interface ValidationFeedbackInput {
+export interface SusMetrics {
+  score: number;
+  usability: number;
+  learnability: number;
+  grade: SusGrade;
+}
+
+export interface UeqShortMetrics {
+  pragmatic: number;
+  hedonic: number;
+  overall: number;
+}
+
+export interface TaskMetrics {
+  tasksAttemptedCount: number;
+  tasksCompletedCount: number;
+  taskCompletionRate: number;
+  seqMean: number;
+}
+
+export interface ParsedValidationFeedback {
+  formVersion: typeof VALIDATION_FORM_VERSION;
+  consentAccepted: true;
   participantRole: ParticipantRole;
+  mobilePortalFrequency: MobilePortalFrequency;
   deviceLabel: string | null;
-  testedModules: TestedModule[];
-  overallRating: number;
-  usabilityRating: number;
-  visualClarityRating: number;
-  performanceRating: number;
-  usefulnessRating: number;
-  wouldUse: WouldUseOption;
+  tasks: TaskEvaluationsMap;
+  susItems: SusItems;
+  ueqItems: UeqItems;
+  tamBiItems: TamBiItems;
   workedWell: string | null;
   issuesFound: string | null;
   suggestions: string | null;
   deviceInfo: ValidationDeviceInfo;
+  formDurationSeconds: number | null;
+  scores: {
+    sus: SusMetrics;
+    ueq: UeqShortMetrics;
+    tasks: TaskMetrics;
+    tamBiMean: number;
+  };
 }
 
 const VALID_ROLES = new Set<string>(PARTICIPANT_ROLES);
-const VALID_MODULES = new Set<string>(TESTED_MODULES);
-const VALID_WOULD_USE = new Set<string>(WOULD_USE_OPTIONS);
+const VALID_FREQUENCIES = new Set<string>(MOBILE_PORTAL_FREQUENCIES);
+const VALID_TASK_STATUSES = new Set<string>(TASK_STATUSES);
 
 const DEVICE_STRING_LIMITS: ReadonlyArray<
   [keyof ValidationDeviceInfo, number]
@@ -125,17 +204,26 @@ const DEVICE_NUMBER_BOUNDS: ReadonlyArray<
   ['formDurationSeconds', 0, 86_400],
 ];
 
+export function round2(value: number): number {
+  return Math.round(value * 100) / 100;
+}
+
 function isPlainObject(value: unknown): value is Record<string, unknown> {
   return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 }
 
-function parseRating(value: unknown, field: string): number {
+function parseIntInRange(
+  value: unknown,
+  min: number,
+  max: number,
+  field: string
+): number {
   if (
     typeof value !== 'number' ||
     !Number.isFinite(value) ||
     !Number.isInteger(value) ||
-    value < 1 ||
-    value > 5
+    value < min ||
+    value > max
   ) {
     throw new TypeError(`Invalid ${field}`);
   }
@@ -157,6 +245,110 @@ function parseOptionalText(
     throw new TypeError(`Invalid ${field}`);
   }
   return trimmed;
+}
+
+function parseIntTuple(
+  value: unknown,
+  expectedLength: number,
+  min: number,
+  max: number,
+  field: string
+): number[] {
+  if (!Array.isArray(value) || value.length !== expectedLength) {
+    throw new TypeError(`Invalid ${field}`);
+  }
+  return value.map((item, idx) =>
+    parseIntInRange(item, min, max, `${field}[${idx}]`)
+  );
+}
+
+/**
+ * Calcula puntaje SUS global (Brooke, 1996), subescalas Usabilidad/Aprendibilidad
+ * (Lewis & Sauro, 2009) y adjetivo Bangor, Kortum & Miller (2009).
+ */
+export function computeSusMetrics(items: SusItems): SusMetrics {
+  const contributions = items.map((val, idx) =>
+    idx % 2 === 0 ? val - 1 : 5 - val
+  );
+
+  const total = contributions.reduce((acc, n) => acc + n, 0);
+  const score = round2(total * 2.5);
+
+  const usabilitySum =
+    contributions[0] +
+    contributions[1] +
+    contributions[2] +
+    contributions[4] +
+    contributions[5] +
+    contributions[6] +
+    contributions[7] +
+    contributions[8];
+  const learnabilitySum = contributions[3] + contributions[9];
+
+  const usability = round2(usabilitySum * 3.125);
+  const learnability = round2(learnabilitySum * 12.5);
+
+  const grade: SusGrade =
+    score >= 85
+      ? 'Excelente'
+      : score >= 73
+        ? 'Bueno'
+        : score >= 68
+          ? 'Sobre promedio'
+          : score >= 51
+            ? 'Aceptable marginal'
+            : 'Deficiente';
+
+  return { score, usability, learnability, grade };
+}
+
+/**
+ * Calcula Calidad Pragmática, Hedónica y Global UEQ-S en escala [-3, +3]
+ * a partir de las respuestas crudas [1..7] compatibles con ueq-online.org.
+ */
+export function computeUeqShortMetrics(items: UeqItems): UeqShortMetrics {
+  const centered = items.map((val) => val - 4);
+  const pragmatic = round2(
+    (centered[0] + centered[1] + centered[2] + centered[3]) / 4
+  );
+  const hedonic = round2(
+    (centered[4] + centered[5] + centered[6] + centered[7]) / 4
+  );
+  const overall = round2(centered.reduce((acc, n) => acc + n, 0) / 8);
+
+  return { pragmatic, hedonic, overall };
+}
+
+/**
+ * Calcula tasa de completitud (ISO 9241-11) y promedio SEQ (Sauro & Dumas, 2009).
+ */
+export function computeTaskMetrics(tasks: TaskEvaluationsMap): TaskMetrics {
+  const attempted = VALIDATION_TASK_IDS.filter(
+    (id) => tasks[id].status !== 'no_probada'
+  );
+  if (attempted.length === 0) {
+    throw new TypeError('At least one attempted task is required');
+  }
+
+  const completed = attempted.filter(
+    (id) =>
+      tasks[id].status === 'completada' || tasks[id].status === 'con_dificultad'
+  );
+  const seqTotal = attempted.reduce(
+    (acc, id) => acc + (tasks[id].seq ?? 0),
+    0
+  );
+
+  return {
+    tasksAttemptedCount: attempted.length,
+    tasksCompletedCount: completed.length,
+    taskCompletionRate: round2((completed.length / attempted.length) * 100),
+    seqMean: round2(seqTotal / attempted.length),
+  };
+}
+
+export function computeTamBiMean(items: TamBiItems): number {
+  return round2((items[0] + items[1]) / 2);
 }
 
 export function sanitizeDeviceInfo(raw: unknown): ValidationDeviceInfo {
@@ -212,9 +404,13 @@ export function sanitizeDeviceInfo(raw: unknown): ValidationDeviceInfo {
 
 export function parseValidationFeedbackInput(
   raw: unknown
-): ValidationFeedbackInput {
+): ParsedValidationFeedback {
   if (!isPlainObject(raw)) {
     throw new TypeError('Invalid payload');
+  }
+
+  if (raw.consentAccepted !== true) {
+    throw new TypeError('Consent required');
   }
 
   const participantRole = raw.participantRole;
@@ -222,43 +418,67 @@ export function parseValidationFeedbackInput(
     throw new TypeError('Invalid participantRole');
   }
 
-  const wouldUse = raw.wouldUse;
-  if (typeof wouldUse !== 'string' || !VALID_WOULD_USE.has(wouldUse)) {
-    throw new TypeError('Invalid wouldUse');
+  const mobilePortalFrequency = raw.mobilePortalFrequency;
+  if (
+    typeof mobilePortalFrequency !== 'string' ||
+    !VALID_FREQUENCIES.has(mobilePortalFrequency)
+  ) {
+    throw new TypeError('Invalid mobilePortalFrequency');
   }
 
-  if (!Array.isArray(raw.testedModules) || raw.testedModules.length === 0) {
-    throw new TypeError('Invalid testedModules');
+  if (!isPlainObject(raw.tasks)) {
+    throw new TypeError('Invalid tasks');
   }
 
-  const uniqueModules = new Set<TestedModule>();
-  for (const item of raw.testedModules) {
-    if (typeof item !== 'string' || !VALID_MODULES.has(item)) {
-      throw new TypeError('Invalid testedModules');
+  const tasks = {} as TaskEvaluationsMap;
+  for (const taskId of VALIDATION_TASK_IDS) {
+    const entry = raw.tasks[taskId];
+    if (!isPlainObject(entry)) {
+      throw new TypeError(`Invalid task ${taskId}`);
     }
-    uniqueModules.add(item as TestedModule);
+    const status = entry.status;
+    if (typeof status !== 'string' || !VALID_TASK_STATUSES.has(status)) {
+      throw new TypeError(`Invalid status for ${taskId}`);
+    }
+    if (status === 'no_probada') {
+      tasks[taskId] = { status: 'no_probada', seq: null };
+    } else {
+      const seq = parseIntInRange(entry.seq, 1, 7, `tasks.${taskId}.seq`);
+      tasks[taskId] = { status: status as TaskStatus, seq };
+    }
   }
 
-  if (uniqueModules.size === 0 || uniqueModules.size > TESTED_MODULES.length) {
-    throw new TypeError('Invalid testedModules');
-  }
+  const taskMetrics = computeTaskMetrics(tasks);
+  const susItems = parseIntTuple(raw.susItems, 10, 1, 5, 'susItems') as unknown as SusItems;
+  const ueqItems = parseIntTuple(raw.ueqItems, 8, 1, 7, 'ueqItems') as unknown as UeqItems;
+  const tamBiItems = parseIntTuple(raw.tamBiItems, 2, 1, 5, 'tamBiItems') as unknown as TamBiItems;
+
+  const deviceInfo = sanitizeDeviceInfo(raw.deviceInfo);
+  const formDurationSeconds =
+    typeof deviceInfo.formDurationSeconds === 'number'
+      ? Math.round(deviceInfo.formDurationSeconds)
+      : null;
 
   return {
+    formVersion: VALIDATION_FORM_VERSION,
+    consentAccepted: true,
     participantRole: participantRole as ParticipantRole,
+    mobilePortalFrequency: mobilePortalFrequency as MobilePortalFrequency,
     deviceLabel: parseOptionalText(raw.deviceLabel, 80, 'deviceLabel'),
-    testedModules: Array.from(uniqueModules),
-    overallRating: parseRating(raw.overallRating, 'overallRating'),
-    usabilityRating: parseRating(raw.usabilityRating, 'usabilityRating'),
-    visualClarityRating: parseRating(
-      raw.visualClarityRating,
-      'visualClarityRating'
-    ),
-    performanceRating: parseRating(raw.performanceRating, 'performanceRating'),
-    usefulnessRating: parseRating(raw.usefulnessRating, 'usefulnessRating'),
-    wouldUse: wouldUse as WouldUseOption,
+    tasks,
+    susItems,
+    ueqItems,
+    tamBiItems,
     workedWell: parseOptionalText(raw.workedWell, 1000, 'workedWell'),
     issuesFound: parseOptionalText(raw.issuesFound, 1000, 'issuesFound'),
     suggestions: parseOptionalText(raw.suggestions, 1000, 'suggestions'),
-    deviceInfo: sanitizeDeviceInfo(raw.deviceInfo),
+    deviceInfo,
+    formDurationSeconds,
+    scores: {
+      sus: computeSusMetrics(susItems),
+      ueq: computeUeqShortMetrics(ueqItems),
+      tasks: taskMetrics,
+      tamBiMean: computeTamBiMean(tamBiItems),
+    },
   };
 }

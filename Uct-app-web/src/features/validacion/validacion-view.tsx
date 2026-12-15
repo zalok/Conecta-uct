@@ -10,6 +10,8 @@ import {
 } from 'react';
 import Link from 'next/link';
 import {
+  MdArrowBack,
+  MdArrowForward,
   MdCheck,
   MdCheckCircle,
   MdDevices,
@@ -25,17 +27,25 @@ import {
   type DeviceTelemetry,
 } from './device-telemetry';
 
+type WizardStep = 1 | 2 | 3 | 4;
 type ParticipantRole = 'estudiante' | 'docente' | 'evaluador';
-type WouldUseOption = 'si' | 'tal_vez' | 'no';
-type TestedModule =
-  | 'inicio'
-  | 'horarios'
-  | 'notas'
-  | 'malla'
-  | 'campus'
-  | 'atencion'
-  | 'perfil'
-  | 'configuracion_pwa';
+type MobileFrequency = 'diario' | 'semanal' | 'ocasional' | 'nunca';
+type TaskId = 'horarios' | 'campus' | 'malla' | 'notas' | 'atencion';
+type TaskStatus = 'completada' | 'con_dificultad' | 'no_completada' | 'no_probada';
+
+interface TaskState {
+  status: TaskStatus;
+  seq: number | null;
+}
+
+type TasksMap = Record<TaskId, TaskState>;
+
+const STEP_TITLES: Record<WizardStep, string> = {
+  1: 'Consentimiento y contexto',
+  2: 'Tareas probadas',
+  3: 'Cuestionario de usabilidad (SUS)',
+  4: 'Experiencia (UEQ-S) y comentarios',
+};
 
 const ROLE_OPTIONS: ReadonlyArray<{ value: ParticipantRole; label: string }> = [
   { value: 'estudiante', label: 'Estudiante UCT' },
@@ -43,43 +53,102 @@ const ROLE_OPTIONS: ReadonlyArray<{ value: ParticipantRole; label: string }> = [
   { value: 'evaluador', label: 'Invitado / Evaluador' },
 ];
 
-const MODULE_OPTIONS: ReadonlyArray<{ value: TestedModule; label: string }> = [
-  { value: 'inicio', label: 'Inicio' },
-  { value: 'horarios', label: 'Horarios' },
-  { value: 'notas', label: 'Notas' },
-  { value: 'malla', label: 'Malla' },
-  { value: 'campus', label: 'Campus' },
-  { value: 'atencion', label: 'Atención docente' },
-  { value: 'perfil', label: 'Perfil' },
-  { value: 'configuracion_pwa', label: 'Configuración / PWA' },
+const FREQUENCY_OPTIONS: ReadonlyArray<{ value: MobileFrequency; label: string }> = [
+  { value: 'diario', label: 'Todos los días' },
+  { value: 'semanal', label: 'Algunas veces por semana' },
+  { value: 'ocasional', label: 'Ocasionalmente' },
+  { value: 'nunca', label: 'Nunca desde el celular' },
 ];
 
-const RATING_DIMENSIONS = [
-  { key: 'overallRating', label: 'Experiencia general' },
-  { key: 'usabilityRating', label: 'Facilidad de uso y navegación' },
-  { key: 'visualClarityRating', label: 'Claridad visual y lectura' },
-  { key: 'performanceRating', label: 'Rapidez y fluidez' },
-  { key: 'usefulnessRating', label: 'Utilidad para la vida UCT' },
+const TASK_LIST: ReadonlyArray<{ id: TaskId; title: string; hint: string }> = [
+  {
+    id: 'horarios',
+    title: 'Consultar tu horario semanal y ubicar la próxima clase',
+    hint: 'Inicio y Horarios',
+  },
+  {
+    id: 'campus',
+    title: 'Buscar una sala o edificio en el mapa del Campus',
+    hint: 'Campus',
+  },
+  {
+    id: 'malla',
+    title: 'Revisar tu avance curricular o prerrequisitos en Mi malla',
+    hint: 'Mi malla',
+  },
+  {
+    id: 'notas',
+    title: 'Consultar tus notas parciales o asistencia',
+    hint: 'Mis notas',
+  },
+  {
+    id: 'atencion',
+    title: 'Explorar docentes y revisar o solicitar una hora de atención',
+    hint: 'Atención docente',
+  },
+];
+
+const TASK_STATUS_OPTIONS: ReadonlyArray<{ value: TaskStatus; label: string }> = [
+  { value: 'completada', label: 'Completada' },
+  { value: 'con_dificultad', label: 'Con dificultad' },
+  { value: 'no_completada', label: 'No completada' },
+  { value: 'no_probada', label: 'No la probé' },
+];
+
+const SEQ_SCALE = [1, 2, 3, 4, 5, 6, 7] as const;
+
+const SUS_ITEMS: readonly string[] = [
+  'Creo que me gustaría utilizar esta aplicación con frecuencia.',
+  'Encontré la aplicación innecesariamente compleja.',
+  'Pensé que la aplicación era fácil de usar.',
+  'Creo que necesitaría el apoyo de una persona técnica para poder utilizar esta aplicación.',
+  'Encontré que las diversas funciones de esta aplicación estaban bien integradas.',
+  'Pensé que había demasiada inconsistencia en esta aplicación.',
+  'Imagino que la mayoría de las personas aprenderían a utilizar esta aplicación muy rápidamente.',
+  'Encontré la aplicación muy incómoda de usar.',
+  'Me sentí muy seguro al utilizar la aplicación.',
+  'Necesité aprender muchas cosas antes de poder empezar a utilizar esta aplicación.',
+];
+
+const LIKERT_5 = [1, 2, 3, 4, 5] as const;
+
+const UEQ_PAIRS: ReadonlyArray<{ left: string; right: string }> = [
+  { left: 'Obstruidor', right: 'De apoyo' },
+  { left: 'Complicado', right: 'Fácil' },
+  { left: 'Ineficiente', right: 'Eficiente' },
+  { left: 'Confuso', right: 'Claro' },
+  { left: 'Aburrido', right: 'Emocionante' },
+  { left: 'Poco interesante', right: 'Interesante' },
+  { left: 'Convencional', right: 'Inventivo' },
+  { left: 'Habitual', right: 'Vanguardista' },
+];
+
+const UEQ_SCALE = [
+  { value: 1, display: '-3' },
+  { value: 2, display: '-2' },
+  { value: 3, display: '-1' },
+  { value: 4, display: '0' },
+  { value: 5, display: '+1' },
+  { value: 6, display: '+2' },
+  { value: 7, display: '+3' },
 ] as const;
 
-type RatingKey = (typeof RATING_DIMENSIONS)[number]['key'];
-type RatingsState = Record<RatingKey, number | null>;
-
-const INITIAL_RATINGS: RatingsState = {
-  overallRating: null,
-  usabilityRating: null,
-  visualClarityRating: null,
-  performanceRating: null,
-  usefulnessRating: null,
-};
-
-const WOULD_USE_OPTIONS: ReadonlyArray<{ value: WouldUseOption; label: string }> = [
-  { value: 'si', label: 'Sí, la usaría' },
-  { value: 'tal_vez', label: 'Tal vez' },
-  { value: 'no', label: 'No la usaría' },
+const TAM_BI_ITEMS: readonly string[] = [
+  'Si estuviera disponible oficialmente, usaría Conecta UCT regularmente durante el semestre.',
+  'Recomendaría Conecta UCT a otros estudiantes de la universidad.',
 ];
 
-const RATING_SCALE = [1, 2, 3, 4, 5] as const;
+const INITIAL_TASKS: TasksMap = {
+  horarios: { status: 'no_probada', seq: null },
+  campus: { status: 'no_probada', seq: null },
+  malla: { status: 'no_probada', seq: null },
+  notas: { status: 'no_probada', seq: null },
+  atencion: { status: 'no_probada', seq: null },
+};
+
+const INITIAL_SUS: Array<number | null> = Array.from({ length: 10 }, () => null);
+const INITIAL_UEQ: Array<number | null> = Array.from({ length: 8 }, () => null);
+const INITIAL_TAM: Array<number | null> = [null, null];
 
 function nextRadioIndex(key: string, index: number, length: number): number | null {
   if (key === 'ArrowRight' || key === 'ArrowDown') return (index + 1) % length;
@@ -94,23 +163,46 @@ const focusRingClass =
 
 export function ValidacionView() {
   const startedAtRef = useRef<number>(0);
+  const stepHeadingRef = useRef<HTMLHeadingElement>(null);
   const errorBoxRef = useRef<HTMLDivElement>(null);
-  const roleRefs = useRef<(HTMLButtonElement | null)[]>([]);
-  const wouldUseRefs = useRef<(HTMLButtonElement | null)[]>([]);
-  const ratingRefs = useRef<Record<RatingKey, (HTMLButtonElement | null)[]>>({
-    overallRating: [],
-    usabilityRating: [],
-    visualClarityRating: [],
-    performanceRating: [],
-    usefulnessRating: [],
-  });
 
+  const roleRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const freqRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const taskStatusRefs = useRef<Record<TaskId, (HTMLButtonElement | null)[]>>({
+    horarios: [],
+    campus: [],
+    malla: [],
+    notas: [],
+    atencion: [],
+  });
+  const seqRefs = useRef<Record<TaskId, (HTMLButtonElement | null)[]>>({
+    horarios: [],
+    campus: [],
+    malla: [],
+    notas: [],
+    atencion: [],
+  });
+  const susRefs = useRef<(HTMLButtonElement | null)[][]>(
+    Array.from({ length: 10 }, () => [])
+  );
+  const ueqRefs = useRef<(HTMLButtonElement | null)[][]>(
+    Array.from({ length: 8 }, () => [])
+  );
+  const tamRefs = useRef<(HTMLButtonElement | null)[][]>([[], []]);
+
+  const [step, setStep] = useState<WizardStep>(1);
+  const [consentAccepted, setConsentAccepted] = useState(false);
   const [participantRole, setParticipantRole] =
     useState<ParticipantRole>('estudiante');
+  const [mobileFrequency, setMobileFrequency] =
+    useState<MobileFrequency | null>(null);
   const [deviceLabel, setDeviceLabel] = useState('');
-  const [testedModules, setTestedModules] = useState<TestedModule[]>([]);
-  const [ratings, setRatings] = useState<RatingsState>(INITIAL_RATINGS);
-  const [wouldUse, setWouldUse] = useState<WouldUseOption | null>(null);
+
+  const [tasks, setTasks] = useState<TasksMap>(INITIAL_TASKS);
+  const [susItems, setSusItems] = useState<Array<number | null>>(INITIAL_SUS);
+  const [ueqItems, setUeqItems] = useState<Array<number | null>>(INITIAL_UEQ);
+  const [tamBiItems, setTamBiItems] = useState<Array<number | null>>(INITIAL_TAM);
+
   const [workedWell, setWorkedWell] = useState('');
   const [issuesFound, setIssuesFound] = useState('');
   const [suggestions, setSuggestions] = useState('');
@@ -154,23 +246,92 @@ export function ValidacionView() {
     [telemetry]
   );
 
-  function toggleModule(mod: TestedModule) {
-    setTestedModules((prev) =>
-      prev.includes(mod) ? prev.filter((item) => item !== mod) : [...prev, mod]
-    );
-    if (errorMessage) setErrorMessage(null);
-  }
+  const susAnsweredCount = useMemo(
+    () => susItems.filter((val) => val !== null).length,
+    [susItems]
+  );
 
   function focusError(message: string) {
     setErrorMessage(message);
     window.requestAnimationFrame(() => errorBoxRef.current?.focus());
   }
 
+  function goToStep(nextStep: WizardStep) {
+    setErrorMessage(null);
+    setStep(nextStep);
+    window.requestAnimationFrame(() => {
+      stepHeadingRef.current?.focus();
+      stepHeadingRef.current?.scrollIntoView({ behavior: 'auto', block: 'nearest' });
+    });
+  }
+
+  function validateStep(current: WizardStep): string | null {
+    if (current === 1) {
+      if (!consentAccepted) {
+        return 'Debes aceptar el consentimiento informado para continuar.';
+      }
+      if (!mobileFrequency) {
+        return 'Indica con qué frecuencia usas portales UCT desde tu celular.';
+      }
+      return null;
+    }
+
+    if (current === 2) {
+      const attempted = TASK_LIST.filter(
+        ({ id }) => tasks[id].status !== 'no_probada'
+      );
+      if (attempted.length === 0) {
+        return 'Marca el resultado de al menos una tarea que hayas probado.';
+      }
+      const missingSeq = attempted.find(({ id }) => tasks[id].seq === null);
+      if (missingSeq) {
+        return `Califica del 1 al 7 qué tan fácil fue "${missingSeq.title}".`;
+      }
+      return null;
+    }
+
+    if (current === 3) {
+      const missingIdx = susItems.findIndex((val) => val === null);
+      if (missingIdx >= 0) {
+        return `Responde la afirmación ${missingIdx + 1} de 10 del cuestionario SUS.`;
+      }
+      return null;
+    }
+
+    const missingUeq = ueqItems.findIndex((val) => val === null);
+    if (missingUeq >= 0) {
+      const pair = UEQ_PAIRS[missingUeq];
+      return `Marca un valor en la escala "${pair.left} — ${pair.right}".`;
+    }
+
+    const missingTam = tamBiItems.findIndex((val) => val === null);
+    if (missingTam >= 0) {
+      return `Responde las dos preguntas finales de intención de uso.`;
+    }
+
+    return null;
+  }
+
+  function handleNextStep() {
+    const err = validateStep(step);
+    if (err) {
+      focusError(err);
+      return;
+    }
+    if (step < 4) {
+      goToStep((step + 1) as WizardStep);
+    }
+  }
+
   function resetForm() {
     startedAtRef.current = Date.now();
-    setTestedModules([]);
-    setRatings(INITIAL_RATINGS);
-    setWouldUse(null);
+    setStep(1);
+    setConsentAccepted(false);
+    setMobileFrequency(null);
+    setTasks(INITIAL_TASKS);
+    setSusItems(INITIAL_SUS);
+    setUeqItems(INITIAL_UEQ);
+    setTamBiItems(INITIAL_TAM);
     setWorkedWell('');
     setIssuesFound('');
     setSuggestions('');
@@ -183,23 +344,9 @@ export function ValidacionView() {
     event.preventDefault();
     if (submitting) return;
 
-    if (testedModules.length === 0) {
-      focusError('Selecciona al menos un módulo que hayas probado.');
-      return;
-    }
-
-    const missingDimension = RATING_DIMENSIONS.find(
-      ({ key }) => ratings[key] === null
-    );
-    if (missingDimension) {
-      focusError(
-        `Asigna un puntaje de 1 a 5 en "${missingDimension.label}".`
-      );
-      return;
-    }
-
-    if (!wouldUse) {
-      focusError('Indica si usarías Conecta UCT en el día a día.');
+    const err = validateStep(4);
+    if (err) {
+      focusError(err);
       return;
     }
 
@@ -217,15 +364,14 @@ export function ValidacionView() {
         credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          consentAccepted,
           participantRole,
+          mobilePortalFrequency: mobileFrequency,
           deviceLabel: deviceLabel.trim() || null,
-          testedModules,
-          overallRating: ratings.overallRating,
-          usabilityRating: ratings.usabilityRating,
-          visualClarityRating: ratings.visualClarityRating,
-          performanceRating: ratings.performanceRating,
-          usefulnessRating: ratings.usefulnessRating,
-          wouldUse,
+          tasks,
+          susItems,
+          ueqItems,
+          tamBiItems,
           workedWell: workedWell.trim() || null,
           issuesFound: issuesFound.trim() || null,
           suggestions: suggestions.trim() || null,
@@ -240,7 +386,7 @@ export function ValidacionView() {
 
       if (!res.ok) {
         focusError(
-          'No pudimos guardar tu respuesta en este momento. Tus datos siguen en pantalla para reintentar.'
+          'No pudimos guardar tu evaluación en este momento. Tus respuestas siguen en pantalla para reintentar.'
         );
         return;
       }
@@ -259,7 +405,7 @@ export function ValidacionView() {
     }
   }
 
-  function handleRadioGroupKeyDown<T>(
+  function handleGroupKeyDown<T>(
     event: KeyboardEvent<HTMLButtonElement>,
     index: number,
     options: ReadonlyArray<{ value: T }>,
@@ -270,6 +416,7 @@ export function ValidacionView() {
     if (nextIdx === null) return;
     event.preventDefault();
     onSelect(options[nextIdx].value);
+    if (errorMessage) setErrorMessage(null);
     refs[nextIdx]?.focus();
   }
 
@@ -286,14 +433,14 @@ export function ValidacionView() {
           </div>
           <div className="space-y-1.5">
             <h1 className="font-heading text-2xl font-bold tracking-tight text-uct-base-text">
-              Validación registrada
+              Evaluación registrada
             </h1>
             <p className="mx-auto max-w-md text-sm text-uct-text-secondary leading-relaxed">
-              Gracias por probar Conecta UCT. Tu evaluación y los datos técnicos del equipo quedaron guardados.
+              Muchas gracias por participar en la validación de Conecta UCT. Tus respuestas y el contexto técnico del dispositivo quedaron guardados de forma seudonimizada.
             </p>
             {submittedCount !== null && submittedCount > 0 && (
               <p className="text-xs font-medium text-uct-text-secondary tabular-nums">
-                Respuestas enviadas desde esta cuenta: {submittedCount}
+                Evaluaciones enviadas desde esta cuenta: {submittedCount}
               </p>
             )}
           </div>
@@ -302,9 +449,9 @@ export function ValidacionView() {
               type="button"
               variant="outline"
               onClick={resetForm}
-              className="min-h-11 rounded-xl"
+              className="min-h-11 rounded-xl cursor-pointer"
             >
-              Enviar otra respuesta
+              Enviar otra evaluación
             </Button>
             <Link
               href="/"
@@ -323,7 +470,7 @@ export function ValidacionView() {
 
   return (
     <div className="mx-auto max-w-2xl space-y-5">
-      <header className="space-y-1.5">
+      <header className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h1 className="font-heading text-2xl font-bold tracking-[-0.02em] text-uct-base-text">
             Validación de Conecta UCT
@@ -334,9 +481,26 @@ export function ValidacionView() {
             </span>
           )}
         </div>
-        <p className="text-sm text-uct-text-secondary leading-relaxed">
-          Evalúa tu experiencia usando la app. Toma menos de 2 minutos y adjunta datos técnicos del equipo para detectar fallos por dispositivo.
-        </p>
+
+        <div className="space-y-1.5">
+          <div className="flex items-center justify-between text-xs font-semibold text-uct-text-secondary tabular-nums">
+            <span>Paso {step} de 4</span>
+            <span>{Math.round((step / 4) * 100)}%</span>
+          </div>
+          <div
+            role="progressbar"
+            aria-label="Progreso del formulario de validación"
+            aria-valuemin={1}
+            aria-valuemax={4}
+            aria-valuenow={step}
+            className="h-2 w-full overflow-hidden rounded-full bg-uct-border"
+          >
+            <div
+              className="h-full rounded-full bg-uct-primary transition-[width] duration-200 motion-reduce:transition-none"
+              style={{ width: `${(step / 4) * 100}%` }}
+            />
+          </div>
+        </div>
       </header>
 
       {errorMessage && (
@@ -355,343 +519,741 @@ export function ValidacionView() {
       )}
 
       <form onSubmit={handleSubmit} className="space-y-5" noValidate>
-        {/* Contexto de prueba */}
-        <section className="rounded-2xl border border-uct-border bg-uct-card divide-y divide-uct-border">
-          <div className="p-4 sm:p-5 space-y-3">
-            <fieldset className="space-y-2.5">
-              <legend className="font-heading text-base font-semibold text-uct-base-text">
-                Perfil de quien evalúa
-              </legend>
-              <div
-                role="radiogroup"
-                aria-label="Perfil de quien evalúa"
-                className="flex flex-wrap gap-2"
+        {step === 1 && (
+          <section className="rounded-2xl border border-uct-border bg-uct-card divide-y divide-uct-border">
+            <div className="p-4 sm:p-5 space-y-3">
+              <h2
+                ref={stepHeadingRef}
+                tabIndex={-1}
+                className="font-heading text-lg font-bold tracking-tight text-uct-base-text outline-none"
               >
-                {ROLE_OPTIONS.map((option, index) => {
-                  const isSelected = participantRole === option.value;
-                  const activeIndex = Math.max(
-                    0,
-                    ROLE_OPTIONS.findIndex((o) => o.value === participantRole)
-                  );
-                  return (
-                    <button
-                      key={option.value}
-                      ref={(el) => {
-                        roleRefs.current[index] = el;
-                      }}
-                      type="button"
-                      role="radio"
-                      aria-checked={isSelected}
-                      tabIndex={index === activeIndex ? 0 : -1}
-                      onClick={() => setParticipantRole(option.value)}
-                      onKeyDown={(e) =>
-                        handleRadioGroupKeyDown(
-                          e,
-                          index,
-                          ROLE_OPTIONS,
-                          setParticipantRole,
-                          roleRefs.current
-                        )
-                      }
-                      className={cn(
-                        'min-h-11 rounded-full px-4 text-xs font-semibold transition-colors motion-reduce:transition-none cursor-pointer',
-                        focusRingClass,
-                        isSelected
-                          ? 'bg-uct-primary text-white'
-                          : 'border border-uct-control-border bg-uct-bg text-uct-base-text hover:bg-uct-primary/8'
-                      )}
-                    >
-                      {option.label}
-                    </button>
-                  );
-                })}
-              </div>
-            </fieldset>
-          </div>
+                {STEP_TITLES[1]}
+              </h2>
+              <p className="text-sm text-uct-text-secondary leading-relaxed">
+                Esta evaluación forma parte de un proyecto de título en la Universidad Católica de Temuco. Las respuestas son voluntarias, se almacenan sin tu nombre ni correo y se usan únicamente para evaluar usabilidad y experiencia de uso.
+              </p>
 
-          <div className="p-4 sm:p-5 space-y-1.5">
-            <label
-              htmlFor="device-label-input"
-              className="block text-sm font-semibold text-uct-base-text"
-            >
-              Equipo utilizado (opcional)
-            </label>
-            <input
-              id="device-label-input"
-              type="text"
-              maxLength={80}
-              value={deviceLabel}
-              onChange={(e) => setDeviceLabel(e.target.value)}
-              placeholder="Ej. iPhone 13, Galaxy A54, MacBook Air"
-              className={cn(
-                'h-11 w-full rounded-xl border border-uct-control-border bg-uct-bg px-3.5 text-sm text-uct-base-text placeholder:text-uct-text-secondary transition-colors motion-reduce:transition-none',
-                focusRingClass
-              )}
-            />
-            <p className="text-xs text-uct-text-secondary">
-              Útil en iPhone o iPad, donde Safari oculta el modelo exacto.
-            </p>
-          </div>
-        </section>
-
-        {/* Módulos probados */}
-        <section className="rounded-2xl border border-uct-border bg-uct-card p-4 sm:p-5 space-y-3">
-          <div className="space-y-0.5">
-            <h2 className="font-heading text-base font-semibold text-uct-base-text">
-              Módulos que probaste <span aria-hidden="true" className="text-uct-danger-text">*</span>
-            </h2>
-            <p className="text-xs text-uct-text-secondary">
-              Marca todas las secciones que alcanzaste a revisar.
-            </p>
-          </div>
-          <div
-            role="group"
-            aria-label="Módulos probados"
-            className="flex flex-wrap gap-2"
-          >
-            {MODULE_OPTIONS.map((mod) => {
-              const selected = testedModules.includes(mod.value);
-              return (
-                <button
-                  key={mod.value}
-                  type="button"
-                  aria-pressed={selected}
-                  onClick={() => toggleModule(mod.value)}
+              <label
+                htmlFor="consent-checkbox"
+                className="flex min-h-11 cursor-pointer items-start gap-3 rounded-xl bg-uct-bg p-3.5 text-sm text-uct-base-text"
+              >
+                <input
+                  id="consent-checkbox"
+                  type="checkbox"
+                  checked={consentAccepted}
+                  onChange={(e) => {
+                    setConsentAccepted(e.target.checked);
+                    if (errorMessage) setErrorMessage(null);
+                  }}
                   className={cn(
-                    'inline-flex min-h-11 items-center gap-1.5 rounded-xl border px-3.5 text-xs font-semibold transition-colors motion-reduce:transition-none cursor-pointer',
-                    focusRingClass,
-                    selected
-                      ? 'border-uct-primary bg-uct-primary text-white'
-                      : 'border-uct-control-border bg-uct-bg text-uct-base-text hover:border-uct-primary/50 hover:bg-uct-primary/8'
+                    'mt-0.5 size-5 shrink-0 accent-uct-primary rounded cursor-pointer',
+                    focusRingClass
                   )}
+                />
+                <span className="leading-snug">
+                  Participo voluntariamente y autorizo el uso académico de mis respuestas y datos técnicos del dispositivo.{' '}
+                  <span aria-hidden="true" className="text-uct-danger-text">*</span>
+                </span>
+              </label>
+            </div>
+
+            <div className="p-4 sm:p-5 space-y-4">
+              <fieldset className="space-y-2.5">
+                <legend className="text-sm font-semibold text-uct-base-text">
+                  Perfil de quien evalúa
+                </legend>
+                <div
+                  role="radiogroup"
+                  aria-label="Perfil de quien evalúa"
+                  className="flex flex-wrap gap-2"
                 >
-                  {selected && <MdCheck className="size-4 shrink-0" aria-hidden="true" />}
-                  <span>{mod.label}</span>
-                </button>
-              );
-            })}
-          </div>
-        </section>
-
-        {/* Valoración 1 a 5 */}
-        <section className="rounded-2xl border border-uct-border bg-uct-card p-4 sm:p-5 space-y-4">
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 className="font-heading text-base font-semibold text-uct-base-text">
-              Evalúa tu experiencia <span aria-hidden="true" className="text-uct-danger-text">*</span>
-            </h2>
-            <span className="text-xs text-uct-text-secondary">
-              1 Muy bajo · 5 Excelente
-            </span>
-          </div>
-
-          <div className="divide-y divide-uct-border">
-            {RATING_DIMENSIONS.map((dim) => {
-              const currentValue = ratings[dim.key];
-              const activeIndex = currentValue ? currentValue - 1 : 0;
-
-              return (
-                <fieldset
-                  key={dim.key}
-                  className="py-3.5 first:pt-1 last:pb-1 space-y-2.5 sm:flex sm:items-center sm:justify-between sm:gap-4 sm:space-y-0"
-                >
-                  <legend className="text-sm font-medium text-uct-base-text sm:max-w-xs">
-                    {dim.label}
-                  </legend>
-                  <div
-                    role="radiogroup"
-                    aria-label={dim.label}
-                    className="grid grid-cols-5 gap-2 sm:w-64 sm:shrink-0"
-                  >
-                    {RATING_SCALE.map((score, index) => {
-                      const isSelected = currentValue === score;
-                      return (
-                        <button
-                          key={score}
-                          ref={(el) => {
-                            ratingRefs.current[dim.key][index] = el;
-                          }}
-                          type="button"
-                          role="radio"
-                          aria-checked={isSelected}
-                          aria-label={`${score} de 5`}
-                          tabIndex={index === activeIndex ? 0 : -1}
-                          onClick={() => {
-                            setRatings((prev) => ({ ...prev, [dim.key]: score }));
-                            if (errorMessage) setErrorMessage(null);
-                          }}
-                          onKeyDown={(e) => {
-                            const nextIdx = nextRadioIndex(
-                              e.key,
-                              index,
-                              RATING_SCALE.length
-                            );
-                            if (nextIdx === null) return;
-                            e.preventDefault();
-                            const nextScore = RATING_SCALE[nextIdx];
-                            setRatings((prev) => ({
-                              ...prev,
-                              [dim.key]: nextScore,
-                            }));
-                            if (errorMessage) setErrorMessage(null);
-                            ratingRefs.current[dim.key][nextIdx]?.focus();
-                          }}
-                          className={cn(
-                            'min-h-11 rounded-xl border text-sm font-bold tabular-nums transition-colors motion-reduce:transition-none cursor-pointer',
-                            focusRingClass,
-                            isSelected
-                              ? 'border-uct-primary bg-uct-primary text-white'
-                              : 'border-uct-control-border bg-uct-bg text-uct-base-text hover:border-uct-primary/50 hover:bg-uct-primary/8'
-                          )}
-                        >
-                          {score}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </fieldset>
-              );
-            })}
-          </div>
-        </section>
-
-        {/* Intención de uso y comentarios */}
-        <section className="rounded-2xl border border-uct-border bg-uct-card p-4 sm:p-5 space-y-4">
-          <fieldset className="space-y-2.5">
-            <legend className="font-heading text-base font-semibold text-uct-base-text">
-              ¿Usarías Conecta UCT en tu semestre? <span aria-hidden="true" className="text-uct-danger-text">*</span>
-            </legend>
-            <div
-              role="radiogroup"
-              aria-label="¿Usarías Conecta UCT en tu semestre?"
-              className="grid grid-cols-1 gap-2 sm:grid-cols-3"
-            >
-              {WOULD_USE_OPTIONS.map((option, index) => {
-                const isSelected = wouldUse === option.value;
-                const activeIndex = wouldUse
-                  ? Math.max(
+                  {ROLE_OPTIONS.map((option, index) => {
+                    const isSelected = participantRole === option.value;
+                    const activeIndex = Math.max(
                       0,
-                      WOULD_USE_OPTIONS.findIndex((o) => o.value === wouldUse)
-                    )
-                  : 0;
-                return (
-                  <button
-                    key={option.value}
-                    ref={(el) => {
-                      wouldUseRefs.current[index] = el;
-                    }}
-                    type="button"
-                    role="radio"
-                    aria-checked={isSelected}
-                    tabIndex={index === activeIndex ? 0 : -1}
-                    onClick={() => {
-                      setWouldUse(option.value);
-                      if (errorMessage) setErrorMessage(null);
-                    }}
-                    onKeyDown={(e) =>
-                      handleRadioGroupKeyDown(
-                        e,
-                        index,
-                        WOULD_USE_OPTIONS,
-                        (val) => {
-                          setWouldUse(val);
+                      ROLE_OPTIONS.findIndex((o) => o.value === participantRole)
+                    );
+                    return (
+                      <button
+                        key={option.value}
+                        ref={(el) => {
+                          roleRefs.current[index] = el;
+                        }}
+                        type="button"
+                        role="radio"
+                        aria-checked={isSelected}
+                        tabIndex={index === activeIndex ? 0 : -1}
+                        onClick={() => setParticipantRole(option.value)}
+                        onKeyDown={(e) =>
+                          handleGroupKeyDown(
+                            e,
+                            index,
+                            ROLE_OPTIONS,
+                            setParticipantRole,
+                            roleRefs.current
+                          )
+                        }
+                        className={cn(
+                          'min-h-11 rounded-full px-4 text-xs font-semibold transition-colors motion-reduce:transition-none cursor-pointer',
+                          focusRingClass,
+                          isSelected
+                            ? 'bg-uct-primary text-white'
+                            : 'border border-uct-control-border bg-uct-bg text-uct-base-text hover:bg-uct-primary/8'
+                        )}
+                      >
+                        {option.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </fieldset>
+
+              <fieldset className="space-y-2.5">
+                <legend className="text-sm font-semibold text-uct-base-text">
+                  ¿Con qué frecuencia consultas portales UCT desde tu celular?{' '}
+                  <span aria-hidden="true" className="text-uct-danger-text">*</span>
+                </legend>
+                <div
+                  role="radiogroup"
+                  aria-label="Frecuencia de uso móvil de portales UCT"
+                  className="grid grid-cols-1 gap-2 sm:grid-cols-2"
+                >
+                  {FREQUENCY_OPTIONS.map((option, index) => {
+                    const isSelected = mobileFrequency === option.value;
+                    const activeIndex = mobileFrequency
+                      ? Math.max(
+                          0,
+                          FREQUENCY_OPTIONS.findIndex(
+                            (o) => o.value === mobileFrequency
+                          )
+                        )
+                      : 0;
+                    return (
+                      <button
+                        key={option.value}
+                        ref={(el) => {
+                          freqRefs.current[index] = el;
+                        }}
+                        type="button"
+                        role="radio"
+                        aria-checked={isSelected}
+                        tabIndex={index === activeIndex ? 0 : -1}
+                        onClick={() => {
+                          setMobileFrequency(option.value);
                           if (errorMessage) setErrorMessage(null);
-                        },
-                        wouldUseRefs.current
-                      )
-                    }
-                    className={cn(
-                      'min-h-11 rounded-xl border px-3 text-xs font-semibold transition-colors motion-reduce:transition-none cursor-pointer',
-                      focusRingClass,
-                      isSelected
-                        ? 'border-uct-primary bg-uct-primary text-white'
-                        : 'border-uct-control-border bg-uct-bg text-uct-base-text hover:border-uct-primary/50 hover:bg-uct-primary/8'
-                    )}
+                        }}
+                        onKeyDown={(e) =>
+                          handleGroupKeyDown(
+                            e,
+                            index,
+                            FREQUENCY_OPTIONS,
+                            setMobileFrequency,
+                            freqRefs.current
+                          )
+                        }
+                        className={cn(
+                          'min-h-11 rounded-xl border px-3.5 text-left text-xs font-semibold transition-colors motion-reduce:transition-none cursor-pointer',
+                          focusRingClass,
+                          isSelected
+                            ? 'border-uct-primary bg-uct-primary text-white'
+                            : 'border-uct-control-border bg-uct-bg text-uct-base-text hover:border-uct-primary/50 hover:bg-uct-primary/8'
+                        )}
+                      >
+                        {option.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </fieldset>
+
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="device-label-input"
+                  className="block text-sm font-semibold text-uct-base-text"
+                >
+                  Equipo utilizado (opcional)
+                </label>
+                <input
+                  id="device-label-input"
+                  type="text"
+                  maxLength={80}
+                  value={deviceLabel}
+                  onChange={(e) => setDeviceLabel(e.target.value)}
+                  placeholder="Ej. iPhone 13, Galaxy A54, MacBook Air"
+                  className={cn(
+                    'h-11 w-full rounded-xl border border-uct-control-border bg-uct-bg px-3.5 text-sm text-uct-base-text placeholder:text-uct-text-secondary transition-colors motion-reduce:transition-none',
+                    focusRingClass
+                  )}
+                />
+                <p className="text-xs text-uct-text-secondary">
+                  Útil en iPhone o iPad, donde Safari oculta el modelo exacto.
+                </p>
+              </div>
+            </div>
+          </section>
+        )}
+
+        {step === 2 && (
+          <section className="rounded-2xl border border-uct-border bg-uct-card p-4 sm:p-5 space-y-4">
+            <div className="space-y-1">
+              <h2
+                ref={stepHeadingRef}
+                tabIndex={-1}
+                className="font-heading text-lg font-bold tracking-tight text-uct-base-text outline-none"
+              >
+                {STEP_TITLES[2]}
+              </h2>
+              <p className="text-sm text-uct-text-secondary">
+                Indica el resultado de las tareas que probaste (al menos una) y qué tan fácil resultó cada una.
+              </p>
+            </div>
+
+            <div className="divide-y divide-uct-border">
+              {TASK_LIST.map((task) => {
+                const state = tasks[task.id];
+                const isAttempted = state.status !== 'no_probada';
+                const activeStatusIndex = Math.max(
+                  0,
+                  TASK_STATUS_OPTIONS.findIndex((o) => o.value === state.status)
+                );
+                const activeSeqIndex = state.seq ? state.seq - 1 : 0;
+
+                return (
+                  <div
+                    key={task.id}
+                    className="py-4 first:pt-1 last:pb-1 space-y-3"
                   >
-                    {option.label}
-                  </button>
+                    <fieldset className="space-y-2.5">
+                      <legend className="text-sm font-semibold text-uct-base-text">
+                        {task.title}{' '}
+                        <span className="font-normal text-xs text-uct-text-secondary">
+                          ({task.hint})
+                        </span>
+                      </legend>
+                      <div
+                        role="radiogroup"
+                        aria-label={`Resultado de tarea: ${task.title}`}
+                        className="grid grid-cols-2 gap-2 sm:grid-cols-4"
+                      >
+                        {TASK_STATUS_OPTIONS.map((opt, idx) => {
+                          const isSelected = state.status === opt.value;
+                          return (
+                            <button
+                              key={opt.value}
+                              ref={(el) => {
+                                taskStatusRefs.current[task.id][idx] = el;
+                              }}
+                              type="button"
+                              role="radio"
+                              aria-checked={isSelected}
+                              tabIndex={idx === activeStatusIndex ? 0 : -1}
+                              onClick={() => {
+                                setTasks((prev) => ({
+                                  ...prev,
+                                  [task.id]: {
+                                    status: opt.value,
+                                    seq:
+                                      opt.value === 'no_probada'
+                                        ? null
+                                        : prev[task.id].seq,
+                                  },
+                                }));
+                                if (errorMessage) setErrorMessage(null);
+                              }}
+                              onKeyDown={(e) =>
+                                handleGroupKeyDown(
+                                  e,
+                                  idx,
+                                  TASK_STATUS_OPTIONS,
+                                  (val) => {
+                                    setTasks((prev) => ({
+                                      ...prev,
+                                      [task.id]: {
+                                        status: val,
+                                        seq:
+                                          val === 'no_probada'
+                                            ? null
+                                            : prev[task.id].seq,
+                                      },
+                                    }));
+                                  },
+                                  taskStatusRefs.current[task.id]
+                                )
+                              }
+                              className={cn(
+                                'min-h-11 rounded-xl border px-2.5 text-xs font-semibold transition-colors motion-reduce:transition-none cursor-pointer',
+                                focusRingClass,
+                                isSelected
+                                  ? 'border-uct-primary bg-uct-primary text-white'
+                                  : 'border-uct-control-border bg-uct-bg text-uct-base-text hover:border-uct-primary/50 hover:bg-uct-primary/8'
+                              )}
+                            >
+                              {opt.label}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </fieldset>
+
+                    {isAttempted && (
+                      <fieldset className="space-y-2 rounded-xl bg-uct-bg p-3">
+                        <legend className="text-xs font-semibold text-uct-base-text">
+                          En general, ¿qué tan fácil o difícil fue completar esta tarea?
+                        </legend>
+                        <div className="flex items-center justify-between text-xs text-uct-text-secondary">
+                          <span>1 Muy difícil</span>
+                          <span>7 Muy fácil</span>
+                        </div>
+                        <div
+                          role="radiogroup"
+                          aria-label={`Dificultad de ${task.title} (1 muy difícil a 7 muy fácil)`}
+                          className="grid grid-cols-7 gap-1 sm:gap-2"
+                        >
+                          {SEQ_SCALE.map((score, idx) => {
+                            const isSelected = state.seq === score;
+                            return (
+                              <button
+                                key={score}
+                                ref={(el) => {
+                                  seqRefs.current[task.id][idx] = el;
+                                }}
+                                type="button"
+                                role="radio"
+                                aria-checked={isSelected}
+                                aria-label={`${score} de 7`}
+                                tabIndex={idx === activeSeqIndex ? 0 : -1}
+                                onClick={() => {
+                                  setTasks((prev) => ({
+                                    ...prev,
+                                    [task.id]: { ...prev[task.id], seq: score },
+                                  }));
+                                  if (errorMessage) setErrorMessage(null);
+                                }}
+                                onKeyDown={(e) => {
+                                  const nextIdx = nextRadioIndex(
+                                    e.key,
+                                    idx,
+                                    SEQ_SCALE.length
+                                  );
+                                  if (nextIdx === null) return;
+                                  e.preventDefault();
+                                  const nextScore = SEQ_SCALE[nextIdx];
+                                  setTasks((prev) => ({
+                                    ...prev,
+                                    [task.id]: {
+                                      ...prev[task.id],
+                                      seq: nextScore,
+                                    },
+                                  }));
+                                  if (errorMessage) setErrorMessage(null);
+                                  seqRefs.current[task.id][nextIdx]?.focus();
+                                }}
+                                className={cn(
+                                  'min-h-11 min-w-0 rounded-xl border px-0 text-xs font-bold tabular-nums transition-colors motion-reduce:transition-none sm:text-sm cursor-pointer',
+                                  focusRingClass,
+                                  isSelected
+                                    ? 'border-uct-primary bg-uct-primary text-white'
+                                    : 'border-uct-control-border bg-uct-card text-uct-base-text hover:border-uct-primary/50 hover:bg-uct-primary/8'
+                                )}
+                              >
+                                {score}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </fieldset>
+                    )}
+                  </div>
                 );
               })}
             </div>
-          </fieldset>
+          </section>
+        )}
 
-          <div className="space-y-3.5 border-t border-uct-border pt-4">
-            <TextareaField
-              id="worked-well-input"
-              label="¿Qué funcionó mejor o más te gustó?"
-              value={workedWell}
-              onChange={setWorkedWell}
-              placeholder="Ej. Encontré mis salas rápido, la malla se entiende bien…"
-            />
-            <TextareaField
-              id="issues-found-input"
-              label="¿Encontraste algún error o algo confuso?"
-              value={issuesFound}
-              onChange={setIssuesFound}
-              placeholder="Ej. Un botón quedó cortado, faltó información en…"
-            />
-            <TextareaField
-              id="suggestions-input"
-              label="¿Qué mejorarías o agregarías?"
-              value={suggestions}
-              onChange={setSuggestions}
-              placeholder="Ideas o cambios que harían más útil la app."
-            />
+        {step === 3 && (
+          <section className="rounded-2xl border border-uct-border bg-uct-card p-4 sm:p-5 space-y-4">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <div className="space-y-1">
+                <h2
+                  ref={stepHeadingRef}
+                  tabIndex={-1}
+                  className="font-heading text-lg font-bold tracking-tight text-uct-base-text outline-none"
+                >
+                  {STEP_TITLES[3]}
+                </h2>
+                <p className="text-xs text-uct-text-secondary">
+                  1 Totalmente en desacuerdo · 5 Totalmente de acuerdo
+                </p>
+              </div>
+              <span className="text-xs font-semibold text-uct-primary-text tabular-nums">
+                {susAnsweredCount} de 10 respondidas
+              </span>
+            </div>
+
+            <div className="divide-y divide-uct-border">
+              {SUS_ITEMS.map((statement, itemIdx) => {
+                const current = susItems[itemIdx];
+                const activeIndex = current ? current - 1 : 0;
+                return (
+                  <fieldset
+                    key={statement}
+                    className="py-3.5 first:pt-1 last:pb-1 space-y-2.5 sm:flex sm:items-center sm:justify-between sm:gap-4 sm:space-y-0"
+                  >
+                    <legend className="text-sm font-medium text-uct-base-text sm:flex-1 leading-snug">
+                      {itemIdx + 1}. {statement}
+                    </legend>
+                    <div
+                      role="radiogroup"
+                      aria-label={`Afirmación ${itemIdx + 1}: ${statement}`}
+                      className="grid grid-cols-5 gap-1.5 sm:w-56 sm:shrink-0"
+                    >
+                      {LIKERT_5.map((score, idx) => {
+                        const isSelected = current === score;
+                        return (
+                          <button
+                            key={score}
+                            ref={(el) => {
+                              susRefs.current[itemIdx][idx] = el;
+                            }}
+                            type="button"
+                            role="radio"
+                            aria-checked={isSelected}
+                            aria-label={`${score} de 5`}
+                            tabIndex={idx === activeIndex ? 0 : -1}
+                            onClick={() => {
+                              setSusItems((prev) =>
+                                prev.map((v, i) => (i === itemIdx ? score : v))
+                              );
+                              if (errorMessage) setErrorMessage(null);
+                            }}
+                            onKeyDown={(e) => {
+                              const nextIdx = nextRadioIndex(
+                                e.key,
+                                idx,
+                                LIKERT_5.length
+                              );
+                              if (nextIdx === null) return;
+                              e.preventDefault();
+                              const nextScore = LIKERT_5[nextIdx];
+                              setSusItems((prev) =>
+                                prev.map((v, i) => (i === itemIdx ? nextScore : v))
+                              );
+                              if (errorMessage) setErrorMessage(null);
+                              susRefs.current[itemIdx][nextIdx]?.focus();
+                            }}
+                            className={cn(
+                              'min-h-11 min-w-0 rounded-xl border px-0 text-sm font-bold tabular-nums transition-colors motion-reduce:transition-none cursor-pointer',
+                              focusRingClass,
+                              isSelected
+                                ? 'border-uct-primary bg-uct-primary text-white'
+                                : 'border-uct-control-border bg-uct-bg text-uct-base-text hover:border-uct-primary/50 hover:bg-uct-primary/8'
+                            )}
+                          >
+                            {score}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </fieldset>
+                );
+              })}
+            </div>
+          </section>
+        )}
+
+        {step === 4 && (
+          <div className="space-y-5">
+            {/* UEQ-S (8 pares en español) */}
+            <section className="rounded-2xl border border-uct-border bg-uct-card p-4 sm:p-5 space-y-4">
+              <div className="space-y-1">
+                <h2
+                  ref={stepHeadingRef}
+                  tabIndex={-1}
+                  className="font-heading text-lg font-bold tracking-tight text-uct-base-text outline-none"
+                >
+                  {STEP_TITLES[4]}
+                </h2>
+                <p className="text-sm text-uct-text-secondary">
+                  Marca el punto más cercano a la palabra que mejor describe tu impresión de Conecta UCT.
+                </p>
+              </div>
+
+              <div className="divide-y divide-uct-border">
+                {UEQ_PAIRS.map((pair, pairIdx) => {
+                  const current = ueqItems[pairIdx];
+                  const activeIndex = current ? current - 1 : 3;
+
+                  return (
+                    <fieldset
+                      key={`${pair.left}-${pair.right}`}
+                      className="py-3.5 first:pt-1 last:pb-1 space-y-2"
+                    >
+                      <legend className="sr-only">
+                        De {pair.left} a {pair.right}
+                      </legend>
+                      <div
+                        aria-hidden="true"
+                        className="flex items-center justify-between text-xs font-semibold text-uct-base-text"
+                      >
+                        <span>{pair.left}</span>
+                        <span>{pair.right}</span>
+                      </div>
+                      <div
+                        role="radiogroup"
+                        aria-label={`De ${pair.left} a ${pair.right}`}
+                        className="grid grid-cols-7 gap-1 sm:gap-2"
+                      >
+                        {UEQ_SCALE.map((item, idx) => {
+                          const isSelected = current === item.value;
+                          return (
+                            <button
+                              key={item.value}
+                              ref={(el) => {
+                                ueqRefs.current[pairIdx][idx] = el;
+                              }}
+                              type="button"
+                              role="radio"
+                              aria-checked={isSelected}
+                              aria-label={`${item.display} entre ${pair.left} y ${pair.right}`}
+                              tabIndex={idx === activeIndex ? 0 : -1}
+                              onClick={() => {
+                                setUeqItems((prev) =>
+                                  prev.map((v, i) =>
+                                    i === pairIdx ? item.value : v
+                                  )
+                                );
+                                if (errorMessage) setErrorMessage(null);
+                              }}
+                              onKeyDown={(e) => {
+                                const nextIdx = nextRadioIndex(
+                                  e.key,
+                                  idx,
+                                  UEQ_SCALE.length
+                                );
+                                if (nextIdx === null) return;
+                                e.preventDefault();
+                                const nextVal = UEQ_SCALE[nextIdx].value;
+                                setUeqItems((prev) =>
+                                  prev.map((v, i) =>
+                                    i === pairIdx ? nextVal : v
+                                  )
+                                );
+                                if (errorMessage) setErrorMessage(null);
+                                ueqRefs.current[pairIdx][nextIdx]?.focus();
+                              }}
+                              className={cn(
+                                'min-h-11 min-w-0 rounded-xl border px-0 text-xs font-bold tabular-nums transition-colors motion-reduce:transition-none sm:text-sm cursor-pointer',
+                                focusRingClass,
+                                isSelected
+                                  ? 'border-uct-primary bg-uct-primary text-white'
+                                  : 'border-uct-control-border bg-uct-bg text-uct-base-text hover:border-uct-primary/50 hover:bg-uct-primary/8'
+                              )}
+                            >
+                              {item.display}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </fieldset>
+                  );
+                })}
+              </div>
+            </section>
+
+            {/* Intención de uso TAM-BI + Abiertos */}
+            <section className="rounded-2xl border border-uct-border bg-uct-card p-4 sm:p-5 space-y-4">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <h3 className="font-heading text-base font-semibold text-uct-base-text">
+                  Intención de uso y comentarios
+                </h3>
+                <span className="text-xs text-uct-text-secondary">
+                  1 Muy en desacuerdo · 5 Muy de acuerdo
+                </span>
+              </div>
+
+              <div className="divide-y divide-uct-border">
+                {TAM_BI_ITEMS.map((statement, itemIdx) => {
+                  const current = tamBiItems[itemIdx];
+                  const activeIndex = current ? current - 1 : 0;
+
+                  return (
+                    <fieldset
+                      key={statement}
+                      className="py-3.5 first:pt-1 space-y-2.5 sm:flex sm:items-center sm:justify-between sm:gap-4 sm:space-y-0"
+                    >
+                      <legend className="text-sm font-medium text-uct-base-text sm:flex-1 leading-snug">
+                        {statement}
+                      </legend>
+                      <div
+                        role="radiogroup"
+                        aria-label={statement}
+                        className="grid grid-cols-5 gap-1.5 sm:w-56 sm:shrink-0"
+                      >
+                        {LIKERT_5.map((score, idx) => {
+                          const isSelected = current === score;
+                          return (
+                            <button
+                              key={score}
+                              ref={(el) => {
+                                tamRefs.current[itemIdx][idx] = el;
+                              }}
+                              type="button"
+                              role="radio"
+                              aria-checked={isSelected}
+                              aria-label={`${score} de 5`}
+                              tabIndex={idx === activeIndex ? 0 : -1}
+                              onClick={() => {
+                                setTamBiItems((prev) =>
+                                  prev.map((v, i) => (i === itemIdx ? score : v))
+                                );
+                                if (errorMessage) setErrorMessage(null);
+                              }}
+                              onKeyDown={(e) => {
+                                const nextIdx = nextRadioIndex(
+                                  e.key,
+                                  idx,
+                                  LIKERT_5.length
+                                );
+                                if (nextIdx === null) return;
+                                e.preventDefault();
+                                const nextScore = LIKERT_5[nextIdx];
+                                setTamBiItems((prev) =>
+                                  prev.map((v, i) =>
+                                    i === itemIdx ? nextScore : v
+                                  )
+                                );
+                                if (errorMessage) setErrorMessage(null);
+                                tamRefs.current[itemIdx][nextIdx]?.focus();
+                              }}
+                              className={cn(
+                                'min-h-11 min-w-0 rounded-xl border px-0 text-sm font-bold tabular-nums transition-colors motion-reduce:transition-none cursor-pointer',
+                                focusRingClass,
+                                isSelected
+                                  ? 'border-uct-primary bg-uct-primary text-white'
+                                  : 'border-uct-control-border bg-uct-bg text-uct-base-text hover:border-uct-primary/50 hover:bg-uct-primary/8'
+                              )}
+                            >
+                              {score}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </fieldset>
+                  );
+                })}
+              </div>
+
+              <div className="space-y-3.5 border-t border-uct-border pt-4">
+                <TextareaField
+                  id="worked-well-input"
+                  label="¿Qué funcionó mejor o valoraste más?"
+                  value={workedWell}
+                  onChange={setWorkedWell}
+                  placeholder="Ej. Encontré mis salas rápido, la malla se entiende bien…"
+                />
+                <TextareaField
+                  id="issues-found-input"
+                  label="¿Encontraste errores, bloqueos o problemas visuales?"
+                  value={issuesFound}
+                  onChange={setIssuesFound}
+                  placeholder="Ej. Un botón quedó cortado, faltó información en…"
+                />
+                <TextareaField
+                  id="suggestions-input"
+                  label="¿Qué mejorarías o agregarías antes del lanzamiento?"
+                  value={suggestions}
+                  onChange={setSuggestions}
+                  placeholder="Ideas o cambios que harían más útil la app."
+                />
+              </div>
+            </section>
+
+            {/* Transparencia técnica */}
+            <details className="group rounded-2xl border border-uct-border bg-uct-card">
+              <summary
+                className={cn(
+                  'flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-2xl px-4 py-3 text-sm font-semibold text-uct-base-text hover:bg-uct-primary/5',
+                  focusRingClass
+                )}
+              >
+                <span className="flex items-center gap-2">
+                  <MdDevices
+                    className="size-5 shrink-0 text-uct-primary-text"
+                    aria-hidden="true"
+                  />
+                  <span>Ver datos técnicos del dispositivo que se adjuntarán</span>
+                </span>
+                <MdExpandMore
+                  className="size-5 shrink-0 text-uct-text-secondary transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none"
+                  aria-hidden="true"
+                />
+              </summary>
+
+              <div className="border-t border-uct-border px-4 py-3.5">
+                {telemetryRows.length > 0 ? (
+                  <dl className="grid grid-cols-1 gap-2.5 text-xs sm:grid-cols-2">
+                    {telemetryRows.map((row) => (
+                      <div key={row.label} className="space-y-0.5">
+                        <dt className="font-semibold text-uct-text-secondary">
+                          {row.label}
+                        </dt>
+                        <dd className="text-uct-base-text tabular-nums wrap-break-word">
+                          {row.value}
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                ) : (
+                  <p className="text-xs text-uct-text-secondary">
+                    Leyendo información técnica del navegador…
+                  </p>
+                )}
+              </div>
+            </details>
           </div>
-        </section>
+        )}
 
-        {/* Transparencia técnica */}
-        <details className="group rounded-2xl border border-uct-border bg-uct-card">
-          <summary
-            className={cn(
-              'flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-2xl px-4 py-3 text-sm font-semibold text-uct-base-text hover:bg-uct-primary/5',
-              focusRingClass
-            )}
-          >
-            <span className="flex items-center gap-2">
-              <MdDevices
-                className="size-5 shrink-0 text-uct-primary-text"
-                aria-hidden="true"
-              />
-              <span>Ver datos técnicos del dispositivo que se adjuntarán</span>
-            </span>
-            <MdExpandMore
-              className="size-5 shrink-0 text-uct-text-secondary transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none"
-              aria-hidden="true"
-            />
-          </summary>
+        {/* Navegación del wizard */}
+        <div className="flex flex-col-reverse gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+          {step > 1 ? (
+            <Button
+              type="button"
+              variant="outline"
+              disabled={submitting}
+              onClick={() => goToStep((step - 1) as WizardStep)}
+              className="min-h-12 w-full rounded-xl sm:w-auto cursor-pointer"
+            >
+              <MdArrowBack className="size-4 shrink-0" aria-hidden="true" />
+              <span>Anterior</span>
+            </Button>
+          ) : (
+            <span className="hidden sm:block" aria-hidden="true" />
+          )}
 
-          <div className="border-t border-uct-border px-4 py-3.5">
-            {telemetryRows.length > 0 ? (
-              <dl className="grid grid-cols-1 gap-2.5 text-xs sm:grid-cols-2">
-                {telemetryRows.map((row) => (
-                  <div key={row.label} className="space-y-0.5">
-                    <dt className="font-semibold text-uct-text-secondary">
-                      {row.label}
-                    </dt>
-                    <dd className="text-uct-base-text tabular-nums wrap-break-word">
-                      {row.value}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-            ) : (
-              <p className="text-xs text-uct-text-secondary">
-                Leyendo información técnica del navegador…
-              </p>
-            )}
-          </div>
-        </details>
-
-        <div className="flex justify-end">
-          <Button
-            type="submit"
-            disabled={submitting}
-            aria-busy={submitting}
-            className="min-h-12 w-full rounded-xl bg-uct-primary px-6 text-sm font-semibold text-white hover:bg-uct-primary-hover sm:w-auto cursor-pointer"
-          >
-            <MdSend className="size-4 shrink-0" aria-hidden="true" />
-            <span>{submitting ? 'Enviando validación…' : 'Enviar validación'}</span>
-          </Button>
+          {step < 4 ? (
+            <Button
+              type="button"
+              onClick={handleNextStep}
+              className="min-h-12 w-full rounded-xl bg-uct-primary px-6 text-sm font-semibold text-white hover:bg-uct-primary-hover sm:w-auto cursor-pointer"
+            >
+              <span>Continuar</span>
+              <MdArrowForward className="size-4 shrink-0" aria-hidden="true" />
+            </Button>
+          ) : (
+            <Button
+              type="submit"
+              disabled={submitting}
+              aria-busy={submitting}
+              className="min-h-12 w-full rounded-xl bg-uct-primary px-6 text-sm font-semibold text-white hover:bg-uct-primary-hover sm:w-auto cursor-pointer"
+            >
+              {submitting ? (
+                <MdCheck className="size-4 shrink-0" aria-hidden="true" />
+              ) : (
+                <MdSend className="size-4 shrink-0" aria-hidden="true" />
+              )}
+              <span>{submitting ? 'Enviando evaluación…' : 'Enviar evaluación'}</span>
+            </Button>
+          )}
         </div>
       </form>
     </div>
