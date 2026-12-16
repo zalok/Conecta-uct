@@ -9,7 +9,7 @@ import {
   parsePushSubscriptionInput,
   parseUnsubscribeInput,
 } from './notifications';
-import type { AcademicSnapshot } from './portal';
+import type { AcademicSnapshot } from './academic-snapshot';
 
 const sampleSnapshot: AcademicSnapshot = {
   schemaVersion: 1,

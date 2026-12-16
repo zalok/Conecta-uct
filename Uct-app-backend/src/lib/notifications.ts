@@ -2,7 +2,7 @@ import crypto from 'node:crypto';
 import { sendNotification, setVapidDetails } from 'web-push';
 import { academicStore, backendConfig, type BackendConfig } from './academic-store';
 import type { AppointmentRow, DocenteMetaRow } from './appointments';
-import type { AcademicSnapshot } from './portal';
+import type { AcademicSnapshot } from './academic-snapshot';
 
 export const VALID_LEAD_MINUTES = [5, 10, 15, 30, 60] as const;
 export type LeadMinutes = (typeof VALID_LEAD_MINUTES)[number];

@@ -15,13 +15,7 @@ const categories = {
 
 export type ApiErrorStatus = keyof typeof categories;
 const diagnosticStages = [
-  'configuration', 'browser_capacity', 'browser_launch', 'browser_navigation', 'browser_form', 'browser_captcha',
-  'browser_submit', 'browser_response', 'portal_auth', 'cache_lookup', 'academic_sync', 'academic_entry',
-  'academic_registrations', 'academic_identity', 'academic_registration_selector', 'academic_registration_values',
-  'academic_program', 'academic_courses', 'academic_course_selector', 'academic_course_identity', 'academic_course_code',
-  'academic_course_label', 'academic_course_count', 'academic_attendance', 'academic_schedule_context', 'academic_schedule',
-  'academic_grade_courses', 'academic_grades',
-  'cache_write', 'session_read', 'session_write', 'session_revoke',
+  'configuration', 'cache_lookup', 'session_read', 'session_write', 'session_revoke',
   'appointments_read', 'appointments_write',
   'validation_read', 'validation_write',
   'notifications_read', 'notifications_write', 'notifications_send',
@@ -45,7 +39,6 @@ export function apiError(
   route: ApiRoute,
   allow?: string,
   stage?: DiagnosticStage,
-  upstreamStatus?: number,
 ): Response {
   const requestId = crypto.randomUUID();
   const method = /^(GET|HEAD|POST|PUT|PATCH|DELETE|OPTIONS)$/.test(request.method)
@@ -59,7 +52,6 @@ export function apiError(
     status,
     category: categories[status],
     ...(stage && diagnosticStages.includes(stage) ? { stage } : {}),
-    ...(Number.isInteger(upstreamStatus) && upstreamStatus! >= 100 && upstreamStatus! <= 599 ? { upstreamStatus } : {}),
   }));
 
   const headers: Record<string, string> = {

@@ -1,5 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
-import type { AcademicSnapshot } from './portal';
+import type { AcademicSnapshot } from './academic-snapshot';
 import {
   DEFAULT_NOTIFICATION_PREFERENCES,
   type NotificationPreferences,
