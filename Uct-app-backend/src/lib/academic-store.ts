@@ -103,7 +103,7 @@ export function academicStore(config: BackendConfig) {
         mention,
         period,
         scheduledCourses,
-        ...(finalGrades && Object.keys(finalGrades).length ? { finalGrades } : {}),
+        ...(finalGrades === undefined ? {} : { finalGrades }),
       };
     },
     async accountByEmail(email: string): Promise<Account | null> {

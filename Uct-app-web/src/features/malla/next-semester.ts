@@ -5,6 +5,20 @@ import { assumedRouteState, belongsToMention, canTake, nextPlanningPeriods, offe
 export type CourseRelation = { code: string; kind: 'unlocked' | 'blocked' | 'other-term'; label: string };
 type CourseContext = { startTerm?: 1 | 2; hasHistory?: boolean };
 
+export function pendingCourseRequirements(code: string, state: PlannerState, rules: Requirements) {
+  const rule = rules[code];
+  const isPending = (prerequisite: string) => state.progress[prerequisite] !== 'approved';
+  const mentionRequirements = state.mention ? rule?.byMention?.[state.mention] ?? [] : [];
+  const required = [...new Set([...(rule?.allOf ?? []), ...mentionRequirements])].filter(isPending);
+  const alternatives = rule?.anyOf?.every((code) => isPending(code) && !required.includes(code))
+    ? [...new Set(rule.anyOf)] : [];
+  return { required, alternatives };
+}
+
+export function pendingAssignmentsLabel(count: number) {
+  return count === 1 ? '1 asignatura pendiente' : `${count} asignaturas pendientes`;
+}
+
 /** Dos períodos consecutivos; solo la aprobación de lo cursado es condicional. */
 export function nextSemestersAvailability(state: PlannerState, currentPeriod: { year: number; term: 1 | 2 }, blocks: SemesterCatalog[], rules: Requirements) {
   const taking = Object.keys(state.progress).filter((code) => state.progress[code] === 'taking');
@@ -15,8 +29,12 @@ export function nextSemestersAvailability(state: PlannerState, currentPeriod: { 
     term,
     courses: catalog.flatMap((course) => {
       if (course.credits === null || !belongsToMention(course.code, state, rules)) return [];
-      if (canTake(course.code, state, rules, blocks, term)) return [{ course, conditional: false }];
-      if (canTake(course.code, projected, rules, blocks, term)) return [{ course, conditional: true }];
+      if (canTake(course.code, state, rules, blocks, term)) return [{ course, conditional: false, pendingCodes: [] }];
+      if (canTake(course.code, projected, rules, blocks, term)) {
+        const { required, alternatives } = pendingCourseRequirements(course.code, state, rules);
+        const pendingCodes = [...new Set([...required, ...alternatives])].filter((code) => projected.progress[code] === 'approved');
+        return [{ course, conditional: true, pendingCodes }];
+      }
       return [];
     }),
   }));

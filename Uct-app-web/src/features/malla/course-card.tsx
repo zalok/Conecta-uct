@@ -53,6 +53,7 @@ export function CourseCard({ course, planner, focused, relation, dimmed, onFocus
     type="button"
     aria-pressed={focused}
     aria-keyshortcuts="F2"
+    data-course-code={course.code}
     data-holding={holding || undefined}
     data-dimmed={dimmed || undefined}
     data-dependent={dependent ? relation?.kind : undefined}

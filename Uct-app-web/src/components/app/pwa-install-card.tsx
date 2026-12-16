@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import {
   MdAddBox,
   MdCheckCircle,
@@ -8,18 +8,25 @@ import {
   MdInstallMobile,
   MdIosShare,
 } from "react-icons/md";
+import { Button } from "@/components/ui/button";
 import { usePwaInstall } from "@/lib/pwa";
+import { cn } from "@/lib/utils";
 
 export function PwaInstallCard({ embedded = false }: { embedded?: boolean }) {
   const { mode, installing, promptInstall } = usePwaInstall();
   const [statusMessage, setStatusMessage] = useState("");
+  const headingId = useId();
+  const Heading = embedded ? "h3" : "h2";
 
   async function handleInstall() {
+    setStatusMessage("");
     const outcome = await promptInstall();
     if (outcome === "accepted") {
       setStatusMessage("Instalación iniciada.");
     } else if (outcome === "dismissed") {
-      setStatusMessage("Instalación cancelada. Puedes volver a intentarlo más tarde.");
+      setStatusMessage("Instalación cancelada.");
+    } else {
+      setStatusMessage("Intenta instalar la aplicación desde el menú del navegador.");
     }
   }
 
@@ -31,12 +38,12 @@ export function PwaInstallCard({ embedded = false }: { embedded?: boolean }) {
             <MdInstallMobile aria-hidden="true" className="size-5" />
           </span>
           <div className="min-w-0 flex-1">
-            <h3
-              id="pwa-install-heading"
+            <Heading
+              id={headingId}
               className="text-sm font-semibold text-uct-base-text"
             >
               Instalar aplicación
-            </h3>
+            </Heading>
             <p className="text-xs text-uct-text-secondary">
               Accede a Conecta UCT desde tu pantalla de inicio.
             </p>
@@ -51,16 +58,21 @@ export function PwaInstallCard({ embedded = false }: { embedded?: boolean }) {
         )}
 
         {mode === "prompt" && (
-          <button
+          <Button
             type="button"
+            variant={embedded ? "default" : "outline"}
+            size="lg"
             onClick={handleInstall}
             disabled={installing}
             aria-busy={installing}
-            className="inline-flex min-h-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl bg-uct-primary px-4 text-sm font-semibold text-white transition-colors hover:bg-uct-primary-hover disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary motion-reduce:transition-none"
+            className={cn(
+              "max-w-full cursor-pointer rounded-xl py-2 text-center whitespace-normal",
+              embedded && "bg-uct-primary text-white",
+            )}
           >
-            <MdDownload aria-hidden="true" className="size-5 shrink-0" />
-            <span>{installing ? "Instalando…" : "Instalar"}</span>
-          </button>
+            <MdDownload aria-hidden="true" className="size-5" />
+            {installing ? "Instalando…" : "Instalar"}
+          </Button>
         )}
       </div>
 
@@ -91,7 +103,7 @@ export function PwaInstallCard({ embedded = false }: { embedded?: boolean }) {
         </p>
       )}
 
-      <p role="status" aria-live="polite" className="sr-only">
+      <p role="status" className={mode === "prompt" && statusMessage ? "text-sm text-uct-text-secondary" : "sr-only"}>
         {statusMessage}
       </p>
     </div>
@@ -101,8 +113,8 @@ export function PwaInstallCard({ embedded = false }: { embedded?: boolean }) {
 
   return (
     <section
-      aria-labelledby="pwa-install-heading"
-      className="rounded-2xl border border-uct-border bg-uct-card p-4 sm:p-5"
+      aria-labelledby={headingId}
+      className="mt-6 border-t border-uct-border pt-5"
     >
       {content}
     </section>

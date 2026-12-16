@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, CircleAlert, Eye, EyeOff, LogOut } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
+import { PwaInstallCard } from "@/components/app/pwa-install-card";
 import { usePrefersReducedMotion } from "@/components/theme-provider";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -135,6 +136,9 @@ export function LoginView() {
               </fieldset>
               <p role="status" aria-live="polite" className="sr-only">{phase === "login" ? "Iniciando sesión…" : ""}</p>
             </form>
+            <div inert={busy}>
+              <PwaInstallCard />
+            </div>
           </div>
         </div>
       ) : (

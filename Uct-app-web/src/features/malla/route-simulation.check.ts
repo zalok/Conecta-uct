@@ -22,7 +22,16 @@ assert.deepEqual(periods.map(({ year, term }) => ({ year, term })), [{ year: 202
 assert.equal(periods.length, 2);
 assert.equal(periods[0].courses.find(({ course }) => course.code === 'D')?.conditional, false);
 assert.equal(periods[1].courses.find(({ course }) => course.code === 'C')?.conditional, true);
+assert.deepEqual(periods[1].courses.find(({ course }) => course.code === 'C')?.pendingCodes, ['T']);
 assert.equal(periods[1].courses.find(({ course }) => course.code === 'B')?.conditional, false);
+assert.deepEqual(periods[1].courses.find(({ course }) => course.code === 'B')?.pendingCodes, []);
+const alternativeRules: Requirements = { ...rules, C: { allOf: ['A'], anyOf: ['T', 'D'] } };
+const alternativePeriods = nextSemestersAvailability(state, { year: 2026, term: 2 }, blocks, alternativeRules);
+assert.deepEqual(alternativePeriods[1].courses.find(({ course }) => course.code === 'C')?.pendingCodes, ['T']);
+const multipleRules: Requirements = { ...rules, C: { allOf: ['A', 'T'], byMention: { software: ['T', 'B'], information: [] } } };
+const multipleState = { ...state, progress: { ...state.progress, B: 'taking' as const } };
+const multiplePeriods = nextSemestersAvailability(multipleState, { year: 2026, term: 2 }, blocks, multipleRules);
+assert.deepEqual(multiplePeriods[1].courses.find(({ course }) => course.code === 'C')?.pendingCodes, ['T', 'B']);
 assert.equal(periods.flatMap(({ courses }) => courses).some(({ course }) => ['M', 'U', 'T', 'E'].includes(course.code)), false);
 // El horizonte avanza de manera consecutiva incluso al cambiar el año.
 assert.deepEqual(nextSemestersAvailability(state, { year: 2027, term: 1 }, blocks, rules).map(({ year, term }) => ({ year, term })), [{ year: 2027, term: 2 }, { year: 2028, term: 1 }]);
@@ -90,6 +99,26 @@ assert.equal(sessionData.finalGrades, undefined);
 assert.equal(courseStatus('A', sessionData.state, sessionData.options, blocks, rules).label, 'Estado por confirmar');
 assert.equal(courseStatus('T', sessionData.state, sessionData.options, blocks, rules).label, 'En curso');
 assert.deepEqual(sessionData.availability, [{ year: 2027, term: 2, courses: null }, { year: 2028, term: 1, courses: null }]);
+const firstSemester = mapCurriculum({
+  catalog: [
+    { code: 'INFO1120', name: 'Programación I', credits: 6, semester: 1, requirement: { none: true } },
+    { code: 'INFO1123', name: 'Programación II', credits: 6, semester: 2, requirement: {} },
+    { code: 'ELAC', name: 'Electivo antropológico cristiano', credits: 3, semester: 2, requirement: { none: true } },
+    { code: 'INFO1126', name: 'Programación III', credits: 6, semester: 3, requirement: {} },
+  ],
+  prerequisites: [row('INFO1123', 'INFO1120'), row('INFO1126', 'INFO1123')],
+  mention: null,
+  period: { year: 2026, term: 1 },
+  scheduledCourses: [{ code: 'INFO1120', name: 'Programación I' }],
+  finalGrades: {},
+});
+assert.ok(firstSemester);
+assert.deepEqual(firstSemester.state.progress, { INFO1120: 'taking' });
+assert.deepEqual(firstSemester.availability[0].courses?.map(({ course, conditional, pendingCodes }) => ({ code: course.code, conditional, pendingCodes })), [
+  { code: 'INFO1123', conditional: true, pendingCodes: ['INFO1120'] },
+  { code: 'ELAC', conditional: false, pendingCodes: [] },
+]);
+assert.deepEqual(firstSemester.availability[1].courses, []);
 const gradedSession = mapCurriculum({
   catalog: blocks.flatMap(({ semester, courses }) => courses.map(course => ({
     ...course, semester, requirement: { none: true, ...(rules[course.code]?.mention ? { mention: rules[course.code]?.mention } : {}) },

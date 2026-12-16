@@ -17,6 +17,7 @@ export function useCurrentStudent(): ProfileUser {
       email: 'demo.estudiante@alu.uct.cl',
       name: 'Estudiante Demo (Estudiante)',
       rut: '19.876.543-2',
+      registration: '',
       program: 'Ingeniería Civil en Informática',
       faculty: 'Facultad de Ingeniería',
       campus: 'Campus San Juan Pablo II (Norte)',

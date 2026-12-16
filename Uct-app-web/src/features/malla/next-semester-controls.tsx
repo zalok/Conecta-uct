@@ -5,9 +5,9 @@ import { MdLockOpen, MdLockOutline } from 'react-icons/md';
 import type { Course } from '@/types/malla';
 import { periodLabel, type MallaData } from './malla-data';
 import { MallaDisclosure } from './malla-disclosure';
+import { pendingAssignmentsLabel } from './next-semester';
 
-type Planner = MallaData;
-export function AnnualAvailability({ planner, onDetail }: { planner: Planner; onDetail: (course: Course) => void }) {
+export function AnnualAvailability({ planner, onDetail }: { planner: MallaData; onDetail: (course: Course, pendingCodes?: string[]) => void }) {
 
   const periods = planner.availability;
   const [sideBySide, setSideBySide] = useState(false);
@@ -40,11 +40,11 @@ export function AnnualAvailability({ planner, onDetail }: { planner: Planner; on
         </span>
       }>
         <div className="p-1 pt-2">
-          {courses.length ? <ul className="grid gap-2 sm:grid-cols-2 md:grid-cols-1 md:gap-1.5">{ordered.map(({ course, conditional }) => {
-            const label = conditional ? 'Si apruebas los ramos pendientes' : 'Disponible';
+          {courses.length ? <ul className="grid gap-2 sm:grid-cols-2 md:grid-cols-1 md:gap-1.5">{ordered.map(({ course, conditional, pendingCodes }) => {
+            const label = conditional ? pendingAssignmentsLabel(pendingCodes.length) : 'Disponible';
             const credits = course.credits === null ? 'Créditos por confirmar' : `${course.credits} cr`;
             return <li key={course.code}>
-              <button type="button" onClick={() => onDetail(course)} aria-label={`${course.name} · ${label} · ${course.credits === null ? credits : `${course.credits} créditos`}. Ver información.`} className={`flex min-h-28 w-full flex-col gap-2 rounded-xl border p-4 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary md:grid md:min-h-11 md:grid-cols-[minmax(0,1fr)_auto] md:gap-x-3 md:gap-y-1 md:rounded-lg md:px-3 md:py-2.5 ${conditional ? 'border-dashed border-uct-text-secondary/60 bg-uct-border/40 text-uct-text-secondary' : 'border-uct-malla-disponible-text/60 bg-uct-malla-disponible-bg text-uct-malla-disponible-text'}`}>
+              <button type="button" onClick={() => onDetail(course, conditional ? pendingCodes : undefined)} aria-haspopup="dialog" aria-label={`${course.name} · ${label} · ${course.credits === null ? credits : `${course.credits} créditos`}. Ver información.`} className={`flex min-h-28 w-full flex-col gap-2 rounded-xl border p-4 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary md:grid md:min-h-11 md:grid-cols-[minmax(0,1fr)_auto] md:gap-x-3 md:gap-y-1 md:rounded-lg md:px-3 md:py-2.5 ${conditional ? 'border-dashed border-uct-text-secondary/60 bg-uct-border/40 text-uct-text-secondary' : 'border-uct-malla-disponible-text/60 bg-uct-malla-disponible-bg text-uct-malla-disponible-text'}`}>
                 <span className="flex w-full items-center justify-between gap-2 text-xs md:contents"><span className="md:col-start-2 md:row-start-2 md:text-right">{course.code}</span><span className="shrink-0 tabular-nums md:col-start-2 md:row-start-1 md:max-w-24 md:text-right">{credits}</span></span>
                 <span className="font-heading text-sm font-bold leading-snug wrap-anywhere md:col-start-1 md:row-start-1">{course.name}</span>
                 <span className="mt-auto flex items-start gap-1.5 text-xs font-semibold">{conditional ? <MdLockOutline aria-hidden className="size-4 shrink-0" /> : <MdLockOpen aria-hidden className="size-4 shrink-0" />}<span>{label}</span></span>

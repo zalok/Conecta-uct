@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { useOptionalSession, useSession } from '@/components/app/session-provider';
 import { getInitials, resolveProfileAvatarUrl } from '../avatar';
 import { sessionProfile } from '../profile';
@@ -11,12 +11,18 @@ export function useProfile() {
   const user = sessionProfile(session);
   const [copiedField, setCopiedField] = useState<string | null>(null);
 
-  const copyToClipboard = useCallback((text: string, fieldName: string) => {
-    if (typeof navigator !== 'undefined' && navigator.clipboard) {
-      navigator.clipboard.writeText(text).then(() => {
-        setCopiedField(fieldName);
-        setTimeout(() => setCopiedField(null), 2000);
-      }).catch(() => toast.error('No se pudo copiar. Revisa los permisos del navegador.'));
+  useEffect(() => {
+    if (!copiedField) return;
+    const timer = setTimeout(() => setCopiedField(null), 2000);
+    return () => clearTimeout(timer);
+  }, [copiedField]);
+
+  const copyToClipboard = useCallback(async (text: string, fieldName: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedField(fieldName);
+    } catch {
+      toast.error('No se pudo copiar. Revisa los permisos del navegador.');
     }
   }, []);
 

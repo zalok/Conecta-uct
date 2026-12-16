@@ -103,10 +103,12 @@ try {
   assert.ok(session);
   assert.equal(sessionProfile(session).email, sample.user.email);
   assert.equal(sessionProfile(session).rut, '');
-  const program = { registration: '123456', code: 'P01', name: 'Carrera de ejemplo', plan: '2026', admissionYear: 2026, status: 'Vigente', courses: [] };
+  assert.equal(sessionProfile(session).registration, '');
+  const program = { registration: '00123456', code: 'P01', name: 'Carrera de ejemplo', plan: '2026', admissionYear: 2026, status: 'Vigente', courses: [] };
   const profile = sessionProfile({ ...session, academics: { ...session.academics, programs: [program] } });
   assert.equal(profile.program, program.name);
-  assert.equal(profile.academicStatus, program.status);
+  assert.equal(profile.registration, program.registration);
+  assert.equal(profile.academicStatus, 'REGULAR');
   const scheduleBlock = { courseCode: 'DEMO01', courseName: 'Asignatura de ejemplo', section: '1', group: '', dayOfWeek: 6, startTime: '08:30', endTime: '10:00', periodStart: '', periodEnd: '', room: '', building: '', campus: '' };
   const schedule = { academicYear: 2026, semester: 2, mention: '0', module: '177', provisional: true, timeZone: 'America/Santiago', classes: [scheduleBlock] };
   const scheduledSession = (value: unknown) => ({ ...sample, academics: { ...sample.academics, programs: [{ ...program, schedule: value }] } });

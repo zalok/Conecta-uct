@@ -37,7 +37,7 @@ export function MallaView({ planner }: { planner: MallaData }) {
   } as CSSProperties;
   const initialSemester = semesters.find(({ courses }) => courses.some(({ code }) => planner.state.progress[code] === 'taking'))?.semester ?? 1;
   const [focused, setFocused] = useState<Course | null>(null);
-  const [detail, setDetail] = useState<Course | null>(null);
+  const [detail, setDetail] = useState<{ course: Course; pendingCodes?: string[] } | null>(null);
   const [help, setHelp] = useState(false);
   const [semester, setSemester] = useState(initialSemester);
   const [focusAnnouncement, setFocusAnnouncement] = useState('');
@@ -45,6 +45,7 @@ export function MallaView({ planner }: { planner: MallaData }) {
   const scrollSettleTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const pan = useRef<{ pointerId: number; x: number; left: number } | null>(null);
   const suppressPanClick = useRef(false);
+  const openDetail = useCallback((course: Course, pendingCodes?: string[]) => setDetail({ course, pendingCodes }), []);
 
   const attachMap = useCallback((element: HTMLDivElement | null) => {
     if (!element) return;
@@ -92,15 +93,38 @@ export function MallaView({ planner }: { planner: MallaData }) {
     }, 150);
   }
 
-  function goToSemester(number: number) {
+  function goToSemester(number: number, behavior: ScrollBehavior = isReducedMotionActive() ? 'instant' : 'smooth') {
     const map = mapRef.current;
     if (!map) return;
     const left = semesterScrollLeft(map, number);
     if (left === undefined) return;
-    const reducedMotion = isReducedMotionActive();
-    if (!reducedMotion) syncWhenScrollSettles(map);
-    map.scrollTo({ left, behavior: reducedMotion ? 'instant' : 'smooth' });
+    if (behavior === 'smooth') syncWhenScrollSettles(map);
+    map.scrollTo({ left, behavior });
     setSemester(number);
+  }
+
+  function selectCourse(course: Course) {
+    const count = courseRelations(course.code, planner.state, planner.options, semesters, planner.requirements).length;
+    setFocused(course);
+    setFocusAnnouncement(count > 0
+      ? `${course.name} seleccionado: habilita ${count} ${count === 1 ? 'ramo' : 'ramos'}.`
+      : `${course.name} seleccionado: no tiene ramos dependientes.`);
+  }
+
+  function closeDetail(selectedCode?: string) {
+    setDetail(null);
+    if (!selectedCode) return;
+    const course = planner.effectiveCatalog.find(({ code }) => code === selectedCode);
+    const card = mapRef.current?.querySelector<HTMLButtonElement>(`[data-course-code="${CSS.escape(selectedCode)}"]`);
+    const column = card?.closest<HTMLElement>('[data-semester-column]');
+    if (!course || !card || !column) return;
+    selectCourse(course);
+    requestAnimationFrame(() => {
+      if (!card.isConnected) return;
+      goToSemester(Number(column.dataset.semesterColumn), 'instant');
+      card.focus({ preventScroll: true });
+      card.scrollIntoView({ block: 'center', inline: 'nearest', behavior: isReducedMotionActive() ? 'instant' : 'smooth' });
+    });
   }
 
   function startPan(event: PointerEvent<HTMLDivElement>) {
@@ -174,19 +198,13 @@ export function MallaView({ planner }: { planner: MallaData }) {
               {block.courses.map((course) => {
                 const selected = focused?.code === course.code;
                 const relation = relations.find(({ code }) => code === course.code);
-                return <CourseCard key={course.code} course={course} planner={planner} onDetail={setDetail} desktopDetail focused={selected} relation={relation} dimmed={Boolean(focused && !selected && !relation)} onFocus={(next) => {
+                return <CourseCard key={course.code} course={course} planner={planner} onDetail={openDetail} desktopDetail focused={selected} relation={relation} dimmed={Boolean(focused && !selected && !relation)} onFocus={(next) => {
                   const isUnselecting = focused?.code === next.code;
                   if (isUnselecting) {
                     setFocused(null);
                     setFocusAnnouncement(`Selección quitada en ${next.name}.`);
                   } else {
-                    const nextRelations = courseRelations(next.code, planner.state, planner.options, semesters, planner.requirements);
-                    setFocused(next);
-                    setFocusAnnouncement(
-                      nextRelations.length > 0
-                        ? `${next.name} seleccionado: habilita ${nextRelations.length} ${nextRelations.length === 1 ? 'ramo' : 'ramos'}.`
-                        : `${next.name} seleccionado: no tiene ramos dependientes.`
-                    );
+                    selectCourse(next);
                   }
                 }} />;
               })}
@@ -196,9 +214,9 @@ export function MallaView({ planner }: { planner: MallaData }) {
           <div aria-hidden className="malla-scroll-spacer" />
         </div>
       </section>
-      <AnnualAvailability planner={planner} onDetail={setDetail} />
+      <AnnualAvailability planner={planner} onDetail={openDetail} />
 
-    {detail && <CourseDetail key={detail.code} course={detail} planner={planner} onClose={() => setDetail(null)} />}
+    {detail && <CourseDetail key={detail.course.code} course={detail.course} planner={planner} pendingCodes={detail.pendingCodes} onClose={closeDetail} />}
     <MallaHelp open={help} onOpenChange={setHelp} planner={planner} />
   </div>
     <ShareSpeedDial

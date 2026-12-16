@@ -27,7 +27,7 @@ import { clearAppointmentsStore } from "@/hooks/use-appointments";
 import { clearOfflineSnapshot } from "@/lib/offline-snapshot";
 import { cn } from "@/lib/utils";
 import { NotificationSettings } from "./components/notification-settings";
-import { PwaInstallCard } from "./components/pwa-install-card";
+import { PwaInstallCard } from "@/components/app/pwa-install-card";
 import { SettingsSwitch } from "./components/settings-switch";
 import { useProfile } from "./hooks/use-profile";
 import { settingsGroups } from "./settings-sections";

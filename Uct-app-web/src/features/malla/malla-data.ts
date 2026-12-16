@@ -45,7 +45,7 @@ export function mapCurriculum({ catalog, mention, period, prerequisites, schedul
   ]);
   return getMallaData({
     mention, progress,
-    finalGrades: recordedGrades && Object.keys(recordedGrades).length ? recordedGrades : undefined,
+    finalGrades: recordedGrades,
   }, period, requirements, semesters, scheduledCourses);
 }
 
