@@ -1,4 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { withBackendKey } from '@/lib/api-errors';
+
+const ROUTE = '/api/atencion/google-book';
 
 interface GoogleBookBody {
   scheduleUrl?: string;
@@ -14,7 +17,7 @@ interface GoogleBookBody {
   motivo?: string;
 }
 
-export async function POST(req: NextRequest) {
+export const POST = withBackendKey(ROUTE, async (req: NextRequest) => {
   let body: GoogleBookBody;
   try {
     body = (await req.json()) as GoogleBookBody;
@@ -96,9 +99,9 @@ export async function POST(req: NextRequest) {
     endIso,
     simulated: !bridgeUrl,
   });
-}
+});
 
-export async function DELETE(req: NextRequest) {
+export const DELETE = withBackendKey(ROUTE, async (req: NextRequest) => {
   let body: { googleEventId?: string };
   try {
     body = (await req.json()) as { googleEventId?: string };
@@ -136,13 +139,13 @@ export async function DELETE(req: NextRequest) {
     deletedInGoogle: true,
     simulated: !bridgeUrl,
   });
-}
+});
 
 const NO_STORE_HEADERS = {
   'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0',
 };
 
-export async function GET(req: NextRequest) {
+export const GET = withBackendKey(ROUTE, async (req: NextRequest) => {
   const eventId = req.nextUrl.searchParams.get('eventId');
   if (!eventId) {
     return NextResponse.json({ error: 'Falta eventId' }, { status: 400 });
@@ -171,4 +174,4 @@ export async function GET(req: NextRequest) {
     },
     { headers: NO_STORE_HEADERS }
   );
-}
+});

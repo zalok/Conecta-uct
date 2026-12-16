@@ -1,10 +1,10 @@
 import { NextResponse } from 'next/server';
 import { academicStore, backendConfig } from '@/lib/academic-store';
-import { apiError, withApiErrors } from '@/lib/api-errors';
+import { apiError, withBackendKey } from '@/lib/api-errors';
 
 export const dynamic = 'force-dynamic';
 
-export const GET = withApiErrors('/api/campus', async (request) => {
+export const GET = withBackendKey('/api/campus', async (request) => {
   const config = backendConfig();
   if (!config) return apiError(503, request, '/api/campus');
 
@@ -65,7 +65,7 @@ export const GET = withApiErrors('/api/campus', async (request) => {
     salas: rooms,
   }, {
     headers: {
-      'Cache-Control': 'public, max-age=300, stale-while-revalidate=600',
+      'Cache-Control': 'private, no-store',
     },
   });
 });

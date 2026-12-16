@@ -1,9 +1,12 @@
-import { NextResponse } from 'next/server';
+import { connection, NextResponse } from 'next/server';
+import { authProxyConfig, fetchBackend } from '@/features/auth/server';
 
 export async function GET() {
-  const backendOrigin = process.env.AUTH_BACKEND_ORIGIN ?? 'http://localhost:3001';
+  await connection();
   try {
-    const res = await fetch(`${backendOrigin}/api/campus`, {
+    const config = authProxyConfig();
+    if (!config) throw new Error('Backend sin configurar');
+    const res = await fetchBackend(config, '/api/campus', {
       headers: {
         Accept: 'application/json',
       },

@@ -1,7 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-
-const BACKEND_ORIGIN =
-  process.env.AUTH_BACKEND_ORIGIN || 'http://localhost:3001';
+import { authProxyConfig, fetchBackend } from '@/features/auth/server';
 
 export async function POST(req: NextRequest) {
   let bodyText: string;
@@ -12,11 +10,13 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const res = await fetch(`${BACKEND_ORIGIN}/api/atencion/google-book`, {
+    const config = authProxyConfig();
+    if (!config) throw new Error('Backend sin configurar');
+    const res = await fetchBackend(config, '/api/atencion/google-book', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        Origin: BACKEND_ORIGIN,
+        Origin: config.backend,
       },
       body: bodyText,
     });
@@ -40,11 +40,13 @@ export async function DELETE(req: NextRequest) {
   }
 
   try {
-    const res = await fetch(`${BACKEND_ORIGIN}/api/atencion/google-book`, {
+    const config = authProxyConfig();
+    if (!config) throw new Error('Backend sin configurar');
+    const res = await fetchBackend(config, '/api/atencion/google-book', {
       method: 'DELETE',
       headers: {
         'Content-Type': 'application/json',
-        Origin: BACKEND_ORIGIN,
+        Origin: config.backend,
       },
       body: bodyText,
     });
@@ -70,11 +72,14 @@ export async function GET(req: NextRequest) {
   }
 
   try {
-    const res = await fetch(
-      `${BACKEND_ORIGIN}/api/atencion/google-book?eventId=${encodeURIComponent(eventId)}`,
+    const config = authProxyConfig();
+    if (!config) throw new Error('Backend sin configurar');
+    const res = await fetchBackend(
+      config,
+      `/api/atencion/google-book?eventId=${encodeURIComponent(eventId)}`,
       {
         cache: 'no-store',
-        headers: { Origin: BACKEND_ORIGIN },
+        headers: { Origin: config.backend },
       }
     );
     const data = await res.json();

@@ -6,8 +6,10 @@ import { sessionProfile } from '../perfil/profile';
 import { DEV_FRONTEND_ORIGIN } from '@/lib/dev-origin';
 
 const previousFetch = globalThis.fetch;
-const previousEnv = { frontend: process.env.AUTH_FRONTEND_ORIGIN, backend: process.env.AUTH_BACKEND_ORIGIN };
+const previousEnv = { AUTH_FRONTEND_ORIGIN: process.env.AUTH_FRONTEND_ORIGIN, AUTH_BACKEND_ORIGIN: process.env.AUTH_BACKEND_ORIGIN, BACKEND_API_KEY: process.env.BACKEND_API_KEY };
 const previousNodeEnv = process.env.NODE_ENV;
+const apiKey = 'c'.repeat(64);
+const configEnv = { BACKEND_API_KEY: apiKey };
 const token = "a".repeat(43);
 const nextToken = "b".repeat(43);
 const sample = { user: { id: "00000000-0000-4000-8000-000000000001", email: "demo@alu.uct.cl" }, syncedAt: "2026-01-01T12:00:00Z", academics: { schemaVersion: 1, academicYear: null, programs: [] } };
@@ -17,13 +19,16 @@ const loginRequest = (origin = "http://localhost:3000", body = JSON.stringify({ 
 try {
   process.env.AUTH_FRONTEND_ORIGIN = "http://localhost:3000";
   process.env.AUTH_BACKEND_ORIGIN = "http://localhost:3001";
-  assert.equal(authProxyConfig({ AUTH_BACKEND_ORIGIN: "http://public.example.com" }), null);
-  assert.equal(authProxyConfig({ AUTH_BACKEND_ORIGIN: "https://user:pass@example.com" }), null);
-  assert.ok(authProxyConfig({ NODE_ENV: 'development' })?.frontendOrigins.includes(DEV_FRONTEND_ORIGIN));
-  assert.equal(authProxyConfig({ NODE_ENV: 'production' })?.frontendOrigins.includes(DEV_FRONTEND_ORIGIN), false);
-  assert.ok(authProxyConfig({ NODE_ENV: 'development', AUTH_FRONTEND_ORIGIN: DEV_FRONTEND_ORIGIN }));
-  assert.equal(authProxyConfig({ NODE_ENV: 'production', AUTH_FRONTEND_ORIGIN: DEV_FRONTEND_ORIGIN }), null);
-  assert.equal(authProxyConfig({ NODE_ENV: 'development', AUTH_BACKEND_ORIGIN: DEV_FRONTEND_ORIGIN }), null);
+  delete process.env.BACKEND_API_KEY;
+  assert.equal((await proxyAuth(loginRequest())).status, 503);
+  process.env.BACKEND_API_KEY = apiKey;
+  assert.equal(authProxyConfig({ ...configEnv, AUTH_BACKEND_ORIGIN: "http://public.example.com" }), null);
+  assert.equal(authProxyConfig({ ...configEnv, AUTH_BACKEND_ORIGIN: "https://user:pass@example.com" }), null);
+  assert.ok(authProxyConfig({ ...configEnv, NODE_ENV: 'development' })?.frontendOrigins.includes(DEV_FRONTEND_ORIGIN));
+  assert.equal(authProxyConfig({ ...configEnv, NODE_ENV: 'production' })?.frontendOrigins.includes(DEV_FRONTEND_ORIGIN), false);
+  assert.ok(authProxyConfig({ ...configEnv, NODE_ENV: 'development', AUTH_FRONTEND_ORIGIN: DEV_FRONTEND_ORIGIN }));
+  assert.equal(authProxyConfig({ ...configEnv, NODE_ENV: 'production', AUTH_FRONTEND_ORIGIN: DEV_FRONTEND_ORIGIN }), null);
+  assert.equal(authProxyConfig({ ...configEnv, NODE_ENV: 'development', AUTH_BACKEND_ORIGIN: DEV_FRONTEND_ORIGIN }), null);
   assert.equal(validSession(sample), true);
   const identity = { rut: '12345678-5', fullName: 'Estudiante de Prueba' };
   const identified = { ...sample, user: { ...sample.user, ...identity }, academics: { ...sample.academics, student: identity } };
@@ -39,18 +44,23 @@ try {
     calls++;
     assert.equal(String(input), "http://localhost:3001/api/auth/login");
     const headers = new Headers(init?.headers);
+    assert.equal(headers.get('x-uct-backend-key'), apiKey);
+    assert.equal(init?.redirect, 'manual');
     assert.equal(headers.get("Origin"), "http://localhost:3001");
     assert.equal(headers.get("Cookie"), `uct-session=${token}`);
     assert.equal(new URLSearchParams(String(input).split("?")[1]).has("password"), false);
     assert.equal(JSON.parse(String(init?.body)).password, "test-only");
     return Response.json(sample, { headers: { "Set-Cookie": `uct-session=${nextToken}; Max-Age=604800; Path=/; HttpOnly; SameSite=Lax` } });
   }) as typeof fetch;
-  const response = await proxyAuth(loginRequest());
+  const login = loginRequest();
+  login.headers.set('x-uct-backend-key', 'browser-controlled');
+  const response = await proxyAuth(login);
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), sample);
   assert.match(response.headers.getSetCookie()[0], /HttpOnly/i);
   assert.match(response.headers.getSetCookie()[0], /SameSite=Lax/i);
   assert.equal(response.headers.get("Cache-Control"), "no-store");
+  assert.equal(response.headers.get('x-uct-backend-key'), null);
   assert.equal((await proxyAuth(loginRequest("https://evil.example"))).status, 400);
   assert.equal((await proxyAuth(loginRequest("http://localhost:3000", "x".repeat(17_000)))).status, 413);
   const head = await proxyAuth(new Request("http://localhost:3000/api/auth/login", { method: "HEAD" }));
@@ -114,7 +124,7 @@ try {
   if (previousNodeEnv === undefined) Reflect.deleteProperty(process.env, 'NODE_ENV');
   else Object.assign(process.env, { NODE_ENV: previousNodeEnv });
   globalThis.fetch = previousFetch;
-  for (const [key, value] of [["AUTH_FRONTEND_ORIGIN", previousEnv.frontend], ["AUTH_BACKEND_ORIGIN", previousEnv.backend]] as const) {
+  for (const [key, value] of Object.entries(previousEnv)) {
     if (value === undefined) delete process.env[key]; else process.env[key] = value;
   }
 }

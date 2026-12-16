@@ -1,5 +1,5 @@
 import { academicStore, backendConfig } from '@/lib/academic-store';
-import { apiError, withApiErrors } from '@/lib/api-errors';
+import { apiError, withBackendKey } from '@/lib/api-errors';
 import { hashToken, sessionToken } from '@/lib/auth';
 import {
   buildTestNotificationPayload,
@@ -18,7 +18,7 @@ const SAFE_HEADERS = {
 
 const ROUTE = '/api/notifications/*' as const;
 
-export const POST = withApiErrors(ROUTE, async (request) => {
+export const POST = withBackendKey(ROUTE, async (request) => {
   const config = backendConfig();
   const vapid = vapidConfig();
   if (!config || !vapid) {

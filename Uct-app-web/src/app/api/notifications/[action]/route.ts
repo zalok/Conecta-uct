@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { authProxyConfig } from '@/features/auth/server';
+import { authProxyConfig, fetchBackend } from '@/features/auth/server';
 
 const SAFE_HEADERS = {
   'Cache-Control': 'no-store',
@@ -78,11 +78,10 @@ async function handle(
   }
 
   try {
-    const response = await fetch(`${config.backend}/api/notifications/${action}`, {
+    const response = await fetchBackend(config, `/api/notifications/${action}`, {
       method: request.method,
       headers,
       body,
-      redirect: 'manual',
       cache: 'no-store',
       signal: AbortSignal.any([request.signal, AbortSignal.timeout(30_000)]),
     });

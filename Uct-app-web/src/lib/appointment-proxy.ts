@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { authProxyConfig } from '@/features/auth/server';
+import { authProxyConfig, fetchBackend } from '@/features/auth/server';
 
 const SAFE_HEADERS = {
   'Cache-Control': 'no-store',
@@ -71,11 +71,10 @@ export async function proxyAppointmentRequest(
   }
 
   try {
-    const response = await fetch(`${config.backend}${backendPath}`, {
+    const response = await fetchBackend(config, backendPath, {
       method,
       headers,
       body,
-      redirect: 'manual',
       cache: 'no-store',
       signal: AbortSignal.any([request.signal, AbortSignal.timeout(30_000)]),
     });

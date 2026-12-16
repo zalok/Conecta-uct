@@ -1,3 +1,5 @@
+import { timingSafeEqual } from 'node:crypto';
+
 const categories = {
   400: 'invalid_request',
   401: 'unauthenticated',
@@ -29,6 +31,7 @@ export type ApiRoute =
   | '/api/health'
   | '/api/auth/*'
   | '/api/campus'
+  | '/api/atencion/google-book'
   | '/api/atencion/appointments'
   | '/api/atencion/appointments/*'
   | '/api/notifications/*'
@@ -79,11 +82,11 @@ export function apiError(
     : response;
 }
 
-export function withApiErrors(
+export function withApiErrors<T extends Request>(
   route: ApiRoute,
-  handler: (request: Request) => Response | Promise<Response>,
+  handler: (request: T) => Response | Promise<Response>,
 ) {
-  return async (request: Request): Promise<Response> => {
+  return async (request: T): Promise<Response> => {
     try {
       return await handler(request);
     } catch {
@@ -91,4 +94,24 @@ export function withApiErrors(
       return apiError(500, request, route);
     }
   };
+}
+
+export function withBackendKey<T extends Request>(
+  route: ApiRoute,
+  handler: (request: T) => Response | Promise<Response>,
+) {
+  return withApiErrors(route, (request: T) => {
+    const key = process.env.BACKEND_API_KEY;
+    if (!key || !/^[0-9a-f]{64}$/.test(key)) {
+      return apiError(503, request, route, undefined, 'configuration');
+    }
+
+    const provided = request.headers.get('x-uct-backend-key');
+    if (!provided || !/^[0-9a-f]{64}$/.test(provided) ||
+        !timingSafeEqual(Buffer.from(key, 'hex'), Buffer.from(provided, 'hex'))) {
+      return apiError(401, request, route);
+    }
+
+    return handler(request);
+  });
 }

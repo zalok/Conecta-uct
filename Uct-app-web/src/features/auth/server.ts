@@ -3,6 +3,8 @@ import { DEV_FRONTEND_ORIGIN } from '@/lib/dev-origin';
 
 export function authProxyConfig(env: Record<string, string | undefined> = process.env) {
   try {
+    const apiKey = env.BACKEND_API_KEY;
+    if (!apiKey || !/^[0-9a-f]{64}$/.test(apiKey)) return null;
     const frontend = new URL(env.AUTH_FRONTEND_ORIGIN ?? "http://localhost:3000");
     const backend = new URL(env.AUTH_BACKEND_ORIGIN ?? "http://localhost:3001");
     for (const url of [frontend, backend]) {
@@ -10,9 +12,20 @@ export function authProxyConfig(env: Record<string, string | undefined> = proces
       const localFrontend = url === frontend && env.NODE_ENV === 'development' && url.origin === DEV_FRONTEND_ORIGIN;
       if (url.protocol !== "https:" && !(url.protocol === "http:" && ["localhost", "127.0.0.1"].includes(url.hostname)) && !localFrontend) return null;
     }
-    return { frontend: frontend.origin, backend: backend.origin,
+    return { frontend: frontend.origin, backend: backend.origin, apiKey,
       frontendOrigins: [frontend.origin, ...(env.NODE_ENV === 'development' ? [DEV_FRONTEND_ORIGIN] : [])] };
   } catch { return null; }
+}
+
+export function fetchBackend(
+  config: NonNullable<ReturnType<typeof authProxyConfig>>,
+  path: string,
+  init: RequestInit,
+) {
+  if (!path.startsWith('/api/')) throw new Error('Ruta de backend inválida');
+  const headers = new Headers(init.headers);
+  headers.set('x-uct-backend-key', config.apiKey);
+  return fetch(`${config.backend}${path}`, { ...init, headers, redirect: 'manual' });
 }
 
 function failure(request: Request, status: number, allow?: string) {
@@ -60,8 +73,8 @@ export async function proxyAuth(request: Request): Promise<Response> {
     headers.set("Content-Type", "application/json");
   }
   try {
-    const response = await fetch(`${config.backend}${path}`, {
-      method, headers, body, redirect: "manual", cache: "no-store",
+    const response = await fetchBackend(config, path, {
+      method, headers, body, cache: "no-store",
       signal: AbortSignal.any([request.signal, AbortSignal.timeout(150_000)]),
     });
     if (response.status !== 204 && !response.headers.get("content-type")?.includes("application/json")) return failure(request, 502);

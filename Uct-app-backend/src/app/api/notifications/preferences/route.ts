@@ -1,5 +1,5 @@
 import { academicStore, backendConfig } from '@/lib/academic-store';
-import { apiError, withApiErrors } from '@/lib/api-errors';
+import { apiError, withBackendKey } from '@/lib/api-errors';
 import { readBoundedJson } from '@/lib/appointments';
 import { hashToken, sessionToken } from '@/lib/auth';
 import { parseNotificationPreferencesInput, vapidConfig } from '@/lib/notifications';
@@ -15,7 +15,7 @@ const SAFE_HEADERS = {
 
 const ROUTE = '/api/notifications/*' as const;
 
-export const GET = withApiErrors(ROUTE, async (request) => {
+export const GET = withBackendKey(ROUTE, async (request) => {
   const config = backendConfig();
   if (!config) return apiError(503, request, ROUTE, undefined, 'configuration');
 
@@ -41,7 +41,7 @@ export const GET = withApiErrors(ROUTE, async (request) => {
   );
 });
 
-export const PUT = withApiErrors(ROUTE, async (request) => {
+export const PUT = withBackendKey(ROUTE, async (request) => {
   const config = backendConfig();
   if (!config) return apiError(503, request, ROUTE, undefined, 'configuration');
   if (request.headers.get('origin') !== config.origin) {
