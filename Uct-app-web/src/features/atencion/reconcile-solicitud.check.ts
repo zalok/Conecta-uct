@@ -58,19 +58,19 @@ const emptyFree = new Set<string>();
   assert.equal(result.sincronizadaConGoogle, false);
 }
 
-// 3. Cita dañada en localStorage como Declinada pero con INVITED se corrige a Pendiente
+// 3. Cita ya Declinada por docente es terminal y no revive aunque INVITED siga llegando
 {
+  const declinedReq = baseGoogleRequest({
+    estado: 'Declinada por docente',
+    sincronizadaConGoogle: false,
+  });
   const result = reconcileSolicitudWithGoogle(
-    baseGoogleRequest({
-      estado: 'Declinada por docente',
-      sincronizadaConGoogle: true,
-    }),
+    declinedReq,
     freeWithSlot,
     { exists: true, status: 'active', rsvpStatus: 'INVITED' },
     SYNC_TIME
   );
-  assert.equal(result.estado, 'Pendiente en Google');
-  assert.equal(result.sincronizadaConGoogle, false);
+  assert.equal(result, declinedReq);
 }
 
 // 4. RSVP MAYBE mantiene Pendiente en Google
@@ -148,20 +148,19 @@ const emptyFree = new Set<string>();
   assert.equal(result.sincronizadaConGoogle, false);
 }
 
-// 10. Respaldo sin eventCheck: ya declinada no se confirma aunque falte el bloque
+// 10. Respaldo sin eventCheck: ya declinada es terminal y permanece intacta aunque falte el bloque
 {
+  const declinedReq = baseGoogleRequest({
+    estado: 'Declinada por docente',
+    sincronizadaConGoogle: false,
+  });
   const result = reconcileSolicitudWithGoogle(
-    baseGoogleRequest({
-      estado: 'Declinada por docente',
-      sincronizadaConGoogle: false,
-    }),
+    declinedReq,
     emptyFree,
     null,
     SYNC_TIME
   );
-  assert.equal(result.estado, 'Declinada por docente');
-  assert.equal(result.sincronizadaConGoogle, false);
-  assert.equal(result.ultimaSincronizacion, SYNC_TIME);
+  assert.equal(result, declinedReq);
 }
 
 // 11. Error del bridge cae al respaldo por bloque libre y mantiene Pendiente
@@ -251,4 +250,25 @@ const emptyFree = new Set<string>();
   assert.equal(estadoToCanonicalStatus('Cancelada'), 'cancelled');
 }
 
-console.log('OK: reconcile-solicitud.check.ts (16 checks)');
+// 17. Cita Declinada con bloque libre en Google y sin RSVP no vuelve a Pendiente en Google
+{
+  const declinedReq = baseGoogleRequest({
+    estado: 'Declinada por docente',
+    sincronizadaConGoogle: false,
+  });
+  assert.equal(
+    reconcileSolicitudWithGoogle(declinedReq, freeWithSlot, null, SYNC_TIME),
+    declinedReq
+  );
+  assert.equal(
+    reconcileSolicitudWithGoogle(
+      declinedReq,
+      freeWithSlot,
+      { exists: true, status: 'active' },
+      SYNC_TIME
+    ),
+    declinedReq
+  );
+}
+
+console.log('OK: reconcile-solicitud.check.ts (17 checks)');

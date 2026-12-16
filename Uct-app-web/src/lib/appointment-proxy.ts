@@ -58,8 +58,9 @@ export async function proxyAppointmentRequest(
   }
 
   let body: string | undefined;
-  if (method === 'POST' || method === 'PATCH') {
-    if (request.headers.get('content-type')?.split(';')[0].trim() !== 'application/json') {
+  const contentType = request.headers.get('content-type')?.split(';')[0].trim();
+  if (method === 'POST' || method === 'PATCH' || (method === 'DELETE' && Boolean(contentType))) {
+    if (contentType !== 'application/json') {
       return proxyError(415);
     }
     const text = await request.text();

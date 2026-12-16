@@ -6,6 +6,7 @@ import {
   type PushSubscriptionInput,
   type StoredPushSubscription,
 } from './notifications';
+import type { ParsedValidationFeedback } from './validation-feedback';
 import {
   AppointmentConflictError,
   canTransitionStatus,
@@ -432,6 +433,7 @@ export function academicStore(config: BackendConfig) {
       if (
         row.status !== 'cancelled' &&
         row.status !== 'completed' &&
+        row.status !== 'declined' &&
         row.status !== 'expired'
       ) {
         const { data: updated, error: updateError } = await client
@@ -482,6 +484,20 @@ export function academicStore(config: BackendConfig) {
       const docentesById = new Map<string, DocenteMetaRow>();
       if (docRes.data) docentesById.set(docRes.data.id, docRes.data);
       return toAppointmentDto(targetRow, eventsRes.data ?? [], docentesById);
+    },
+    async ownsGoogleEvent(
+      studentNumber: string,
+      googleEventId: string
+    ): Promise<boolean> {
+      const { data, error } = await client
+        .from('teacher_appointments')
+        .select('id')
+        .eq('student_number', studentNumber)
+        .eq('google_event_id', googleEventId)
+        .limit(1)
+        .maybeSingle<{ id: string }>();
+      if (error) throw new Error('Storage unavailable');
+      return Boolean(data?.id);
     },
     async getNotificationPreferences(accountId: string): Promise<NotificationPreferences> {
       const { data, error } = await client
@@ -700,6 +716,84 @@ export function academicStore(config: BackendConfig) {
       }));
 
       return { accounts, docentesById };
+    },
+    async getValidationFeedbackStats(participantHash: string): Promise<{
+      submittedCount: number;
+      lastSubmittedAt: string | null;
+    }> {
+      const { data, count, error } = await client
+        .from('validation_feedback')
+        .select('created_at', { count: 'exact' })
+        .eq('participant_hash', participantHash)
+        .order('created_at', { ascending: false })
+        .limit(1)
+        .returns<{ created_at: string }[]>();
+      if (error) throw new Error('Storage unavailable');
+      return {
+        submittedCount: count ?? 0,
+        lastSubmittedAt: data?.[0]?.created_at ?? null,
+      };
+    },
+    async createValidationFeedback(
+      participantHash: string,
+      input: ParsedValidationFeedback
+    ): Promise<{ id: string; createdAt: string }> {
+      const { data, error } = await client
+        .from('validation_feedback')
+        .insert({
+          form_version: input.formVersion,
+          participant_hash: participantHash,
+          consent_accepted: input.consentAccepted,
+          participant_first_name: input.participantFirstName,
+          participant_last_name: input.participantLastName,
+          participant_rut: input.participantRut,
+          participant_career: input.participantCareer,
+          participant_role: input.participantRole,
+          mobile_portal_frequency: input.mobilePortalFrequency,
+          device_label: input.deviceLabel,
+          task_evaluations: input.tasks,
+          tasks_attempted_count: input.scores.tasks.tasksAttemptedCount,
+          tasks_completed_count: input.scores.tasks.tasksCompletedCount,
+          task_completion_rate: input.scores.tasks.taskCompletionRate,
+          seq_mean: input.scores.tasks.seqMean,
+          sus_1: input.susItems[0],
+          sus_2: input.susItems[1],
+          sus_3: input.susItems[2],
+          sus_4: input.susItems[3],
+          sus_5: input.susItems[4],
+          sus_6: input.susItems[5],
+          sus_7: input.susItems[6],
+          sus_8: input.susItems[7],
+          sus_9: input.susItems[8],
+          sus_10: input.susItems[9],
+          sus_score: input.scores.sus.score,
+          sus_usability: input.scores.sus.usability,
+          sus_learnability: input.scores.sus.learnability,
+          sus_grade: input.scores.sus.grade,
+          ueq_1: input.ueqItems[0],
+          ueq_2: input.ueqItems[1],
+          ueq_3: input.ueqItems[2],
+          ueq_4: input.ueqItems[3],
+          ueq_5: input.ueqItems[4],
+          ueq_6: input.ueqItems[5],
+          ueq_7: input.ueqItems[6],
+          ueq_8: input.ueqItems[7],
+          ueq_pragmatic: input.scores.ueq.pragmatic,
+          ueq_hedonic: input.scores.ueq.hedonic,
+          ueq_overall: input.scores.ueq.overall,
+          tam_bi_1: input.tamBiItems[0],
+          tam_bi_2: input.tamBiItems[1],
+          tam_bi_mean: input.scores.tamBiMean,
+          worked_well: input.workedWell,
+          issues_found: input.issuesFound,
+          suggestions: input.suggestions,
+          device_info: input.deviceInfo,
+          form_duration_seconds: input.formDurationSeconds,
+        })
+        .select('id,created_at')
+        .single<{ id: string; created_at: string }>();
+      if (error || !data) throw new Error('Storage unavailable');
+      return { id: data.id, createdAt: data.created_at };
     },
   };
 }

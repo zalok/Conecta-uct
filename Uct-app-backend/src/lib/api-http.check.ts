@@ -34,6 +34,8 @@ for (const [path, method] of [
   ['/api/notifications/preferences', 'GET'],
   ['/api/notifications/subscribe', 'POST'],
   ['/api/notifications/test', 'POST'],
+  ['/api/validacion', 'GET'],
+  ['/api/validacion', 'POST'],
 ]) {
   const denied = await fetch(`${base}${path}`, { method });
   assert.equal(denied.status, 401, `${method} ${path}`);
@@ -63,7 +65,7 @@ for (const path of ['/api/auth/google', '/api/auth/callback?code=secret']) {
   assert.equal(response.status, 404);
   await checkError(response, 'GET');
 }
-for (const path of ['/api/auth/session', '/api/auth/malla']) {
+for (const path of ['/api/auth/session', '/api/auth/malla', '/api/atencion/google-book?eventId=demo', '/api/validacion']) {
   const missingSession = await fetch(`${base}${path}`, { headers: backendHeaders });
   assert.ok([401, 503].includes(missingSession.status));
   await checkError(missingSession, 'GET');

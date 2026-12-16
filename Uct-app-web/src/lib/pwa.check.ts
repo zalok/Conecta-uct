@@ -88,6 +88,7 @@ assert.equal(swSource.includes('addEventListener("notificationclick"'), true);
 // 3. Reglas de bypass vs estáticos cacheables y /offline sin JS requerido
 assert.equal(isBypassedPwaPath("/api/auth/session"), true);
 assert.equal(isBypassedPwaPath("/api/atencion/appointments"), true);
+assert.equal(isBypassedPwaPath("/api/validacion"), true);
 assert.equal(isBypassedPwaPath("/sw.js"), true);
 assert.equal(isBypassedPwaPath("/manifest.webmanifest"), true);
 assert.equal(isBypassedPwaPath("/horarios"), false);

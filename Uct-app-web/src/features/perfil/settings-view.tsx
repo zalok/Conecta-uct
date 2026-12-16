@@ -23,6 +23,7 @@ import {
 } from "@/components/theme-provider";
 import { Button } from "@/components/ui/button";
 import { authRequest } from "@/features/auth/client";
+import { clearAppointmentsStore } from "@/hooks/use-appointments";
 import { clearOfflineSnapshot } from "@/lib/offline-snapshot";
 import { cn } from "@/lib/utils";
 import { NotificationSettings } from "./components/notification-settings";
@@ -133,6 +134,7 @@ function AccountGroup() {
     try {
       await authRequest("logout");
       clearOfflineSnapshot();
+      clearAppointmentsStore();
       window.location.replace("/login");
     } catch {
       setLogoutStatus("failed");
@@ -515,6 +517,23 @@ function AppAndDataGroup() {
   return (
     <div className={groupSurfaceClass}>
       <PwaInstallCard embedded />
+
+      <div className="flex flex-wrap items-center justify-between gap-3 p-4 sm:p-5">
+        <div className="min-w-0 flex-1 space-y-0.5">
+          <h3 className="text-sm font-semibold text-uct-base-text">
+            Validación de la app
+          </h3>
+          <p className="text-xs text-uct-text-secondary">
+            Comparte tu experiencia y datos técnicos del equipo de prueba.
+          </p>
+        </div>
+        <Link
+          href="/validacion"
+          className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl border border-uct-border bg-uct-card px-4 text-xs font-semibold text-uct-base-text transition-colors hover:bg-uct-bg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uct-primary motion-reduce:transition-none"
+        >
+          Evaluar
+        </Link>
+      </div>
 
       <div className="space-y-3 p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">

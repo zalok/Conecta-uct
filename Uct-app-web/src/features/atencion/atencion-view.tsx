@@ -131,6 +131,7 @@ export function AtencionView() {
         try {
           const res = await fetch('/api/atencion/google-book', {
             method: 'POST',
+            credentials: 'same-origin',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               scheduleUrl: docenteTarget.googleCalendarUrl,
@@ -173,6 +174,7 @@ export function AtencionView() {
         if (googleEventId) {
           void fetch('/api/atencion/google-book', {
             method: 'DELETE',
+            credentials: 'same-origin',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ googleEventId }),
           }).catch(() => {});
