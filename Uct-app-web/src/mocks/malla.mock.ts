@@ -1,6 +1,5 @@
 import type { Course } from '@/types/malla';
 
-// Datos locales transcritos de la referencia aportada por Estudiante.
 export const firstSemester: Course[] = [
   { code: 'FIS1102', name: 'Física', credits: 6 },
   { code: 'INFO1120', name: 'Programación I', credits: 6 },

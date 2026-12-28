@@ -5,7 +5,7 @@ const GOOGLE_RPC_BASE =
   'https://calendar-pa.clients6.google.com/$rpc/google.internal.calendar.v1.AppointmentBookingService';
 
 // Public client API key embedded by Google Calendar Web App Slots
-const DEFAULT_GOOGLE_SLOTS_KEY = (process.env.GOOGLE_SLOTS_KEY ?? '');
+const DEFAULT_GOOGLE_SLOTS_KEY = process.env.GOOGLE_SLOTS_KEY ?? '';
 
 interface ResolvedSchedule {
   slug: string;

@@ -31,7 +31,7 @@ async function loginInput(request: Request): Promise<{ email: string; password: 
     || Object.keys(data).some(key => !['email', 'password'].includes(key))) throw new TypeError();
   const { email, password } = data;
   if (typeof email !== 'string' || !/^[^\s@]{1,100}@(alu\.)?uct\.cl$/i.test(email)
-    || typeof password !== 'string' || password.length < 1 || password.length > 1024) throw new TypeError();
+    || typeof password !== 'string' || password.length < 1 || Buffer.byteLength(password, 'utf8') > 72 || password.includes('\0')) throw new TypeError();
   return { email: email.toLowerCase(), password };
 }
 function allowLogin(email: string): boolean {
@@ -102,8 +102,8 @@ export const handleAuth = withApiErrors('/api/auth/*', async (request) => {
     if (!allowLogin(input.email)) return finish(apiError(429, request, '/api/auth/*'));
     stage = 'cache_lookup';
     // Acceso de prototipo autorizado: solo cuentas ya guardadas, sin consultas UCT.
-    const account = await store.accountByEmail(input.email);
-    if (!account || !process.env.PROTOTYPE_PASSWORD || input.password !== process.env.PROTOTYPE_PASSWORD) return finish(apiError(401, request, '/api/auth/*'));
+    const account = await store.authenticate(input.email, input.password);
+    if (!account) return finish(apiError(401, request, '/api/auth/*'));
     const nextToken = randomBytes(32).toString('base64url');
     stage = 'session_write';
     await store.createSession(account.id, hash(nextToken), new Date(Date.now() + sessionSeconds * 1000).toISOString());

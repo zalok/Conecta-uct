@@ -14,7 +14,6 @@ function login(email: string, extra: Record<string, unknown> = {}, cookie?: stri
   });
 }
 function mockStore() {
-  process.env.PROTOTYPE_PASSWORD = 'fixture-only';
   process.env.AUTH_ORIGIN = origin;
   process.env.SUPABASE_URL = 'https://db.example.com';
   process.env.SUPABASE_SECRET_KEY = 'server-only-secret';
@@ -41,6 +40,12 @@ function mockStore() {
     expect(headers.get(method === 'GET' ? 'Accept-Profile' : 'Content-Profile'))
       .toBe(url.pathname.endsWith('/prerrequisitos_malla') || isMentionLookup ? 'public' : 'synthetic');
     if (unavailable) return Response.json({ message: 'private-storage-error' }, { status: 403 });
+    if (url.pathname === '/rest/v1/rpc/portal_login') {
+      expect(method).toBe('POST');
+      const body = JSON.parse(String(init?.body));
+      expect(url.searchParams.has('p_password')).toBe(false);
+      return Response.json(accounts.filter(a => a.email === body.p_email && body.p_password === 'fixture-only'));
+    }
     if (url.pathname === '/rest/v1/portal_accounts') {
       expect(method).toBe('GET');
       if (isMentionLookup) {
@@ -96,7 +101,7 @@ function mockStore() {
   return { accounts, sessions, publicPrograms, mallaRecords, requests, fail() { unavailable = true; } };
 }
 afterEach(() => {
-  for (const key of ['PROTOTYPE_PASSWORD', 'AUTH_ORIGIN', 'SUPABASE_URL', 'SUPABASE_SECRET_KEY']) {
+  for (const key of ['AUTH_ORIGIN', 'SUPABASE_URL', 'SUPABASE_SECRET_KEY']) {
     if (originalEnv[key] === undefined) delete process.env[key]; else process.env[key] = originalEnv[key];
   }
   fetchSpy?.mockRestore(); fetchSpy = undefined; log.mockClear();
@@ -215,7 +220,7 @@ test('session rotation, logout and expiry preserve the other account session', a
 });
 test('rejects refresh, captcha, arbitrary IDs, invalid domains, wrong origins and oversized bodies without fetching', async () => {
   const mock = mockStore();
-  for (const extra of [{ refresh: true }, { refresh: false }, { recaptchaToken: 'unused' }, { userId: 'forged' }, { email: 'demo@gmail.com' }, { password: '' }, { password: 42 }]) {
+  for (const extra of [{ refresh: true }, { refresh: false }, { recaptchaToken: 'unused' }, { userId: 'forged' }, { email: 'demo@gmail.com' }, { password: '' }, { password: 42 }, { password: 'á'.repeat(37) }, { password: 'a\0b' }]) {
     expect((await handleAuth(login(mock.accounts[0].email, extra))).status).toBe(400);
   }
   const wrongOrigin = login(mock.accounts[0].email); wrongOrigin.headers.set('Origin', 'https://evil.example');

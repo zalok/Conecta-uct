@@ -106,8 +106,8 @@ export function academicStore(config: BackendConfig) {
         ...(finalGrades === undefined ? {} : { finalGrades }),
       };
     },
-    async accountByEmail(email: string): Promise<Account | null> {
-      const { data, error } = await client.from('portal_accounts').select(fields).eq('email', email).maybeSingle();
+    async authenticate(email: string, password: string): Promise<Account | null> {
+      const { data, error } = await client.rpc('portal_login', { p_email: email, p_password: password }).select(fields).maybeSingle();
       if (error) throw new Error('Storage unavailable');
       return data as Account | null;
     },

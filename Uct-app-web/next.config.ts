@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
-import { DEV_FRONTEND_ORIGIN } from './src/lib/dev-origin';
+import { developmentOrigin } from './src/lib/dev-origin';
 
+const devOrigin = developmentOrigin();
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   async headers() {
@@ -36,8 +37,7 @@ const nextConfig: NextConfig = {
     agentUpgrade: "security",
   },
   allowedDevOrigins: [
-    new URL(DEV_FRONTEND_ORIGIN).hostname,
-    "tablet.example.test",
+    ...(devOrigin ? [devOrigin.hostname] : []),
     "localhost",
     "127.0.0.1",
   ],

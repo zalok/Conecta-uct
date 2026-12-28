@@ -177,7 +177,7 @@ describe('appointments domain rules', () => {
     const parsed = parseGoogleBookCreateInput({
       unixTimestamp: 1797625800,
       durationMinutes: 45,
-      docenteNombre: 'Mg. Docente Demo',
+      docenteNombre: 'Mg. Estudiante Demo',
       docenteEmail: 'demo@uct.cl',
       ubicacion: 'Oficina 301',
       motivo: 'Revisión de avance',
@@ -188,7 +188,7 @@ describe('appointments domain rules', () => {
     expect(parsed).toEqual({
       unixTimestamp: 1797625800,
       durationMinutes: 45,
-      docenteNombre: 'Mg. Docente Demo',
+      docenteNombre: 'Mg. Estudiante Demo',
       docenteEmail: 'demo@uct.cl',
       ubicacion: 'Oficina 301',
       motivo: 'Revisión de avance',

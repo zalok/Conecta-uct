@@ -145,7 +145,7 @@ test('findDueNotificationEvents detecta clases y citas dentro de la ventana hora
     },
   ];
   const docentesById = new Map<string, Pick<DocenteMetaRow, 'id' | 'nombre' | 'ubicacion'>>([
-    ['doc-1', { id: 'doc-1', nombre: 'Dra. Docente Ejemplo 6', ubicacion: 'Oficina 302' }],
+    ['doc-1', { id: 'doc-1', nombre: 'Dra. Elena Soto', ubicacion: 'Oficina 302' }],
   ]);
 
   const events = findDueNotificationEvents({
@@ -170,7 +170,7 @@ test('findDueNotificationEvents detecta clases y citas dentro de la ventana hora
 
   assert.equal(events[1]?.payload.eventType, 'appointment');
   assert.equal(events[1]?.payload.title, 'Reunión en 10 min');
-  assert.ok(events[1]?.payload.body.includes('Dra. Docente Ejemplo 6'));
+  assert.ok(events[1]?.payload.body.includes('Dra. Elena Soto'));
   assert.ok(events[1]?.payload.body.includes('Oficina 302, CJP05'));
 });
 

@@ -1,19 +1,20 @@
 import { NextResponse } from "next/server";
-import { DEV_FRONTEND_ORIGIN } from '@/lib/dev-origin';
+import { developmentOrigin } from '@/lib/dev-origin';
 
 export function authProxyConfig(env: Record<string, string | undefined> = process.env) {
   try {
+    const devOrigin = developmentOrigin(env)?.origin;
     const apiKey = env.BACKEND_API_KEY;
     if (!apiKey || !/^[0-9a-f]{64}$/.test(apiKey)) return null;
     const frontend = new URL(env.AUTH_FRONTEND_ORIGIN ?? "http://localhost:3000");
     const backend = new URL(env.AUTH_BACKEND_ORIGIN ?? "http://localhost:3001");
     for (const url of [frontend, backend]) {
       if (url.username || url.password || url.search || url.hash || url.pathname !== "/") return null;
-      const localFrontend = url === frontend && env.NODE_ENV === 'development' && url.origin === DEV_FRONTEND_ORIGIN;
+      const localFrontend = url === frontend && url.origin === devOrigin;
       if (url.protocol !== "https:" && !(url.protocol === "http:" && ["localhost", "127.0.0.1"].includes(url.hostname)) && !localFrontend) return null;
     }
     return { frontend: frontend.origin, backend: backend.origin, apiKey,
-      frontendOrigins: [frontend.origin, ...(env.NODE_ENV === 'development' ? [DEV_FRONTEND_ORIGIN] : [])] };
+      frontendOrigins: [frontend.origin, ...(devOrigin ? [devOrigin] : [])] };
   } catch { return null; }
 }
 

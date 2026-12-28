@@ -65,7 +65,7 @@ const sampleAppointments: SolicitudAtencion[] = [
   {
     id: "appt-1",
     docenteId: "doc-1",
-    docenteNombre: "Dra. Docente Ejemplo 6",
+    docenteNombre: "Dra. Elena Soto",
     docenteCargo: "Profesor",
     unidadAcademica: "Departamento de Informática",
     bloqueId: "slot-1",
@@ -82,7 +82,7 @@ const sampleAppointments: SolicitudAtencion[] = [
   {
     id: "appt-2",
     docenteId: "doc-2",
-    docenteNombre: "Prof. Docente Ejemplo 7",
+    docenteNombre: "Prof. Carlos Muñoz",
     docenteCargo: "Profesor",
     unidadAcademica: "Departamento de Informática",
     bloqueId: "slot-2",

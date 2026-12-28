@@ -55,11 +55,6 @@ export function buildGoogleCalendarUrl({
 export function getGoogleAppointmentEmbedUrl(rawUrl: string): string {
   if (!rawUrl) return '';
 
-  // Mapeo conocido para el enlace de prueba de Google Appointment Schedule
-  if (rawUrl.includes('exampleScheduleA')) {
-    return 'https://calendar.google.com/calendar/appointments/schedules/exampleSchedule';
-  }
-
   // Si ya tiene el path oficial con /calendar/
   if (rawUrl.includes('/calendar/appointments/schedules/')) {
     return rawUrl;

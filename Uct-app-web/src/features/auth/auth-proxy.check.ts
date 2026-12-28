@@ -3,13 +3,13 @@ import { authProxyConfig, proxyAuth } from "./server";
 import { authRequest, validSession } from "./client";
 import { readSession } from './session';
 import { sessionProfile } from '../perfil/profile';
-import { DEV_FRONTEND_ORIGIN } from '@/lib/dev-origin';
+const DEV_FRONTEND_ORIGIN = 'http://mobile.example.test:3000';
 
 const previousFetch = globalThis.fetch;
-const previousEnv = { AUTH_FRONTEND_ORIGIN: process.env.AUTH_FRONTEND_ORIGIN, AUTH_BACKEND_ORIGIN: process.env.AUTH_BACKEND_ORIGIN, BACKEND_API_KEY: process.env.BACKEND_API_KEY };
+const previousEnv = { DEV_FRONTEND_ORIGIN: process.env.DEV_FRONTEND_ORIGIN, AUTH_FRONTEND_ORIGIN: process.env.AUTH_FRONTEND_ORIGIN, AUTH_BACKEND_ORIGIN: process.env.AUTH_BACKEND_ORIGIN, BACKEND_API_KEY: process.env.BACKEND_API_KEY };
 const previousNodeEnv = process.env.NODE_ENV;
 const apiKey = 'c'.repeat(64);
-const configEnv = { BACKEND_API_KEY: apiKey };
+const configEnv = { DEV_FRONTEND_ORIGIN, BACKEND_API_KEY: apiKey };
 const token = "a".repeat(43);
 const nextToken = "b".repeat(43);
 const sample = { user: { id: "00000000-0000-4000-8000-000000000001", email: "demo@alu.uct.cl" }, syncedAt: "2026-01-01T12:00:00Z", academics: { schemaVersion: 1, academicYear: null, programs: [] } };
@@ -24,6 +24,7 @@ try {
   process.env.BACKEND_API_KEY = apiKey;
   assert.equal(authProxyConfig({ ...configEnv, AUTH_BACKEND_ORIGIN: "http://public.example.com" }), null);
   assert.equal(authProxyConfig({ ...configEnv, AUTH_BACKEND_ORIGIN: "https://user:pass@example.com" }), null);
+  assert.deepEqual(authProxyConfig({ BACKEND_API_KEY: apiKey, NODE_ENV: 'development' })?.frontendOrigins, ['http://localhost:3000']);
   assert.ok(authProxyConfig({ ...configEnv, NODE_ENV: 'development' })?.frontendOrigins.includes(DEV_FRONTEND_ORIGIN));
   assert.equal(authProxyConfig({ ...configEnv, NODE_ENV: 'production' })?.frontendOrigins.includes(DEV_FRONTEND_ORIGIN), false);
   assert.ok(authProxyConfig({ ...configEnv, NODE_ENV: 'development', AUTH_FRONTEND_ORIGIN: DEV_FRONTEND_ORIGIN }));
@@ -69,7 +70,7 @@ try {
   process.env.AUTH_FRONTEND_ORIGIN = "https://app.example.com";
   const secure = await proxyAuth(loginRequest("https://app.example.com"));
   assert.match(secure.headers.getSetCookie()[0], /; Secure/i);
-  Object.assign(process.env, { NODE_ENV: 'development' });
+  Object.assign(process.env, { NODE_ENV: 'development', DEV_FRONTEND_ORIGIN });
   const mobile = await proxyAuth(loginRequest(DEV_FRONTEND_ORIGIN));
   assert.equal(mobile.status, 200);
   assert.match(mobile.headers.getSetCookie()[0], /HttpOnly/i);

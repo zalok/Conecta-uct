@@ -21,7 +21,6 @@ const withoutPrerequisites = [
   'LEN1182', 'INFO1190', 'ELAC', 'ELTE', 'EI1', 'EI2', 'EI3',
 ];
 
-// Prerrequisitos del JSON y aclaraciones confirmados por Estudiante.
 const confirmedRequirements: Requirements = {
   INFO1116: { allOf: ['INFO1120', 'INFO1122', 'INFO1139'] },
   INFO1123: { allOf: ['INFO1120', 'INFO1139', 'INFO1122'] },
@@ -66,7 +65,6 @@ const confirmedRequirements: Requirements = {
 for (const code of withoutPrerequisites) confirmedRequirements[code] = { allOf: [] };
 
 // Nota (1): aprobar todas las actividades hasta el V semestre.
-// Producción escrita no está en el catálogo y Estudiante confirmó que no cuenta.
 confirmedRequirements.INFO1164 = { allOf: coursesThroughSemester(5), throughSemester: 5 };
 
 // Nota (2): aprobar todas las actividades hasta el VII semestre.
